@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="Number Journey"
 config/description="A one-tap running game for learning to add, subtract and tell time."
-config/version="0.5.1"
+config/version="0.6.0"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://art/icon.png"

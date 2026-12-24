@@ -142,7 +142,7 @@ func draw_facts() -> void:
 		list.sort()
 		for j in mini(list.size(), rows * 2):
 			var one := list.size() <= rows
-			var wide: bool = list[j].begins_with("clock")
+			var wide: bool = list[j].begins_with("clock") or list[j].length() > 7
 			Art.text(self, words(list[j]), r.position + Vector2(185 if one else 98 + (j / rows) * 174, 116 + (j % rows) * 38), (24 if one else 16) if wide else 27, Art.INK)
 		if list.size() > rows * 2: Art.text(self, "and %d more" % (list.size() - rows * 2), r.position + Vector2(185, h - 16), 20, Color("6b6257"))
 	if all.is_empty(): Art.text(self, "Play with Guess first turned on and facts show up here.", Vector2(size.x / 2, 132 + h / 2), 30, Art.INK, 16)

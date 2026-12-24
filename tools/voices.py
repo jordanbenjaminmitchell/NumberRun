@@ -62,6 +62,35 @@ for n in range(1, 10): L[f"wh_{n}"] = W[n] + " hundred,"; L[f"whe_{n}"] = W[n] +
 L |= dict(wke="thousand.", wme="million.", s_full="Read the whole number.")
 for d in (6, 7, 8, 9, 11, 12): L[f"pl_{d}"] = f"plus {num(d)}?"
 L |= dict(bonk0="Bonk! Right on the head!", bonk1="Boing! Look at those dizzy eyes!", bonk2="Oopsie! Seeing stars!", bonk3="Bonk! Now he is all wobbly!", tickle0="Hee hee! That tickles!", tickle1="Ha ha ha! Stop that!")
+# Shapes and fractions
+FR = {2: ("half", "halves"), 3: ("third", "thirds"), 4: ("fourth", "fourths"), 5: ("fifth", "fifths"), 6: ("sixth", "sixths"), 8: ("eighth", "eighths")}
+def frac(a, b): return f"{W[a]} {FR[b][a > 1]}"
+for b in FR:
+    for a in range(1, b): L[f"fn_{a}_{b}"] = frac(a, b).capitalize() + "!"; L[f"color_{a}_{b}"] = f"Color {frac(a, b)}!"
+for n in range(2, 7): L[f"share_{n}"] = f"Share it with {num(n)} friends. Cut equal parts, so it is fair!"
+SHAPES = dict(circle="It is round, with no straight sides.", triangle="It has three sides.", square="It has four equal sides and square corners.", rectangle="It has four sides and square corners.", rhombus="It has four equal sides.",
+  trapezoid="It has four sides.", pentagon="It has five sides.", hexagon="It has six sides.", oval="It is stretched out and round.")
+for k, s in SHAPES.items(): a = "an" if k == "oval" else "a"; L[f"find_{k}"] = f"Find all the {k}{'es' if k[-1] == 's' else 's'}!"; L[f"it_{k}"] = f"That is {a} {k}. {s}"
+for n in (3, 4, 5, 6): L[f"side_{n}"] = f"Find every shape with {num(n)} sides!"
+L |= dict(it_half="That is a half circle. It has one straight side.", shapes="Shapes and fractions!", whatpart="One part is how much of the whole?", shared="Fair shares! Everyone gets the same.", notfair="That is not fair yet. Try a different number of parts.", fairq="Which one is cut into equal parts?", unequal="Look closely. Those parts are not the same size.",
+  found="You found them all!", fillgo="Fill the picture! Which shape fits the glowing spot?", fillno="That one does not fit. Look at its sides.", filldone="Look, it came to life!", foldgo="Fold the paper!", foldask="How many equal parts will you see when it opens?", foldno="Let's count the parts together.",
+  lineq="Which fold line makes two matching halves?", lineno="Those halves do not match. Try another one.", lineyes="They match perfectly!", openask="The paper is folded. What will it look like when it opens?", openno="Not that one. Both sides have to match.",
+  nameq="What part is colored?", nameno="Count all the equal parts first. Then count the colored ones.", colorno="Not quite. Count all the equal parts first.", cmpq="Which one is more?", cmpparts="The more parts you cut, the smaller each part is.", cmpsame="The parts are the same size, so more parts is more.", cmpfew="Look at the pictures. That one covers less.")
+L |= dict(story_frac_1="Welcome to the Pizza Place! Tick Tock ate Owl's lunch. Make fair shares for everyone!", story_frac_2="Shape Bay! Old Crab broke all the pictures. Find the right shapes to help Octopus.", story_frac_3="Paper Peaks! Fold and match the paper to get past Shag.", story_frac_4="The Fraction Bakery! Cake Grump wants the whole cake. Show him his part!")
+# Shape Names: the name, what makes it that shape, and the question
+SHAPE_BOOK = dict(circle="A circle is perfectly round, like a coin.", oval="An oval is a stretched out circle, like a race track.", triangle="A triangle has three sides and three corners.", right_triangle="A right triangle has one square corner.",
+  square="A square has four equal sides and four square corners.", rectangle="A rectangle has four sides and four square corners, like a door.", rhombus="A rhombus has four equal sides. It can lean over.", parallelogram="A parallelogram has two pairs of parallel sides.",
+  trapezoid="A trapezoid has a pair of parallel sides.", kite="A kite has two short sides that match, and two long sides that match.", pentagon="A pentagon has five sides.", hexagon="A hexagon has six sides, like a honeycomb.", octagon="An octagon has eight sides, like a stop sign.",
+  half_circle="A half circle is a circle cut in two equal parts.", quarter_circle="A quarter circle is one of four equal parts of a circle.", star="A star has points that stick out.", heart="A heart has two bumps and one point.",
+  cube="A cube has six square faces, like a number block.", rectangular_prism="A rectangular prism has six faces, like a cereal box.", sphere="A sphere is round all over, like a ball.", cylinder="A cylinder has two circle ends and a curved side, like a can.", cone="A cone has one circle and one point, like a party hat.",
+  square_pyramid="A square pyramid has a square bottom, and four triangles that meet at a point.", triangular_pyramid="A triangular pyramid has four triangle faces.", triangular_prism="A triangular prism has two triangle ends, like a tent.", hexagonal_prism="A hexagonal prism has two hexagon ends, like a pencil.", hemisphere="A hemisphere is half of a sphere, like a bowl.")
+for k, s in SHAPE_BOOK.items(): n = k.replace("_", " "); L[f"sn_{k}"] = f"It's {'an' if n[0] in 'aeiou' else 'a'} {n}!"; L[f"sf_{k}"] = s; L[f"sq_{k}"] = f"Which one is the {n}?"; L[f"so_{k}"] = f"{'an' if n[0] in 'aeiou' else 'a'} {n}?"
+L |= dict(shapebook="Shape names! Tap a shape to hear all about it.", whatshape="What shape is this? Is it", shapeor="or", shapestar="You know that one! Here is a gold star.", shapeall="Wow! You know every shape!", findshape="Listen, then find the shape!", nameshape="Look at the shape, then pick its name!", shaperound="Great work! Look at all the shapes you know.")
+# Beast battles
+L |= dict(getup="Uh oh! The beast is getting back up. Battle time!", battle="Right answers load the cannon!", arena="Beast battles! Who do you want to battle?", fizzle="Fizzle! Let's look at it together.", super="One last big shot!", bwin="Kaboom! You won the battle!", friends="Good game! Let's be friends.", whattime="What time is it?", locked="Beat this beast on the map first.", near="Watch out, here it comes!")
+for k, s in dict(meadow="Bramble", ocean="Old Crab", candy="Cake Grump", space="Longshanks", town="Tick Tock", snow="Shag the yeti", farm="Corvin the crow").items(): L[f"vs_{k}"] = f"{s} wants a battle!"
+for n in range(1, 20): L[f"mw_{n}"] = f"{num(n)} plus what,".capitalize()
+for n in range(2, 21): L[f"mk_{n}"] = f"equals {num(n)}?"
 def load(folder):
     import types; sys.modules.setdefault("spacy_curated_transformers", types.ModuleType("spacy_curated_transformers"))
     import onnxruntime as ort
@@ -71,9 +100,9 @@ def load(folder):
     return en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False)), Kokoro.from_session(ort.InferenceSession(str(Path(folder) / "kokoro-v1.0.onnx"), o, providers=["CPUExecutionProvider"]), str(Path(folder) / "voices-v1.0.bin"))
 def make(g, v, k, speed=None):
     import numpy as np, lameenc
-    s = L[k]; ph = g(s)[0].replace("wˌʌt ɪz", "wˌʌt ˈɪz")
+    s = L[k]; ph = g(s)[0].replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
     # Very short lines need a little more time to be clear
-    a, sr = v.create(ph, voice="af_heart", speed=speed or {"we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96}.get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
+    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94}).get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
     loud = np.flatnonzero(np.abs(a) > .012); a = a[max(0, loud[0] - int(sr * .03)):loud[-1] + int(sr * (.05 if s[-1] == "," else .12))]
     # Same loudness for every line, with soft ends
     e = np.sort(np.abs(a))[int(len(a) * .6):]; a = a * min(.11 / np.sqrt((e ** 2).mean()) * 1.35, .93 / np.abs(a).max()); f = int(sr * .012); a[:f] *= np.linspace(0, 1, f); a[-f * 2:] *= np.linspace(1, 0, f * 2)

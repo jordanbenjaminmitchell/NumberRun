@@ -10,7 +10,9 @@ A cut-paper math adventure for young kids. You are the number. Run into a piece 
 
 ## What's inside
 
-There are 120 levels across seven paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and beating it frees a buddy who runs along with you.
+There are 144 levels across seven paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
+
+![Beast battle](docs/battle.png)
 
 ![A boss gate](docs/boss.png)
 
@@ -20,6 +22,8 @@ There are 120 levels across seven paper worlds, each with its own music, weather
 | **Clocks:** inside one hour, over the hour, back and forth, reading the clock. | ![Clocks](docs/clocks.png) |
 | **To 100:** tens, tens and ones, skip counting, coins. | ![To 100](docs/to-100.png) |
 | **Times:** equal groups, rows and columns, same-size jumps, then the facts. | ![Times tables](docs/times.png) |
+| **Fractions:** share food fairly, find and fit shapes, fold paper, then name, color and compare fractions. | ![Fractions](docs/fractions.png) |
+| **Shape Names:** 27 flat and solid shapes to know by grade 4. Look through the book, find the shape you hear, or name the one you see. Every name is spoken. | ![Shape Names](docs/shape-names.png) |
 | **Puzzles:** balance a scale, stack to a flag, launch numbers from a cannon. | ![Balance](docs/balance.png) |
 | **Big Number:** pick what makes more, all the way to 999,999,999. | ![Big Number](docs/big-number.png) |
 | **Add It Up:** only adding. Scoop up loose pieces, pick the bigger of two blocks at every stop, and see how big a number you can make. Then keep going and beat your best. | ![Add It Up](docs/add-it-up.png) |
@@ -61,20 +65,22 @@ Hold the Grown-ups button in Settings for three pages: this week, which facts ar
 
 ## Build
 
-Open `project.godot` with Godot 4.8. Level recipes are at the top of `scripts/Levels.gd`, `scripts/Puzzles.gd` and `scripts/TimesKit.gd`. To run the tests:
+Open `project.godot` with Godot 4.8. Level recipes are at the top of `scripts/Levels.gd`, `scripts/Puzzles.gd`, `scripts/TimesKit.gd` and `scripts/FracKit.gd`. To run the tests:
 
 ```sh
 godot --headless --import
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
 
-The tests solve every kind of puzzle, check that every spoken line exists, and play the game: all the run levels at every speed, two-player games, physics puzzles, beast bonks, Add It Up, times tables, home-made levels, a full daily journey and a Big Number up to the cap. They also check that nothing solid overlaps and that no block on the scale is ever left floating.
+The tests solve every kind of puzzle, check that every spoken line exists, and play the game: all the run levels at every speed, two-player games, physics puzzles, beast bonks, Add It Up, times tables, shapes and fractions, beast battles, home-made levels, a full daily journey and a Big Number up to the cap. They also check that nothing solid overlaps and that no block on the scale is ever left floating.
 
 For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository.
 
 All the art is cut and painted by `tools/art.py`, using the small paper studio in `tools/paper.py`. `tools/sounds.py` makes the music and effects, and `tools/voices.py` makes the spoken lines. See [credits](CREDITS.md).
 
 ## What's new
+
+**0.6.0:** Shapes and fractions: 24 levels with ten kinds of paper activities. Shape Names, with 27 flat and solid shapes. Beast battles after every boss level, and an arena with medals. Six new stickers.
 
 **0.5.1:** Add It Up, a run where you only add and try to beat your biggest number. A new, more natural voice for every spoken line. Beasts now get bonked and dizzy, each in its own way: the robot loses springs and gears, the crab blows bubbles, the crow drops feathers. A beast stands guard at every cannon level.
 

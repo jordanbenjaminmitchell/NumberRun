@@ -461,10 +461,10 @@ func arrive() -> void:
 		if custom.is_empty(): Save.add_stars(mode, level, stars)
 		else: Save.earn(1)
 		Sound.play("win")
-		if boss and custom.is_empty(): Save.set_buddy(place)
+		var after := Battle.ending(self)
 		if not Sound.play_cheer():
 			var lines: Array = ["bosswin" if boss else "win%d" % (rng.randi() % 4)]
-			if boss and custom.is_empty(): lines.append("saved")
+			lines.append_array(after)
 			if read != "": lines.push_front(now_line())
 			talk(lines)
 		confetti()
@@ -474,6 +474,7 @@ func arrive() -> void:
 		miss()
 
 func finish(stars: int) -> void:
+	if Battle.follows(self, mode, stars): return
 	Result.open(self, Vector2(maxf(size.x / 2 - 350, size.x * 0.24 + 130), size.y / 2 - 190), stars, to_map, func(): main.open("run", {mode = mode, level = level, salt = salt + 1, custom = custom, custom_i = custom_i}), func():
 		if level % 6 != 0: main.open("run", {mode = mode, level = level + 1})
 		else: to_map())
@@ -506,7 +507,7 @@ func _draw() -> void:
 	Art.runner(self, look, shown if mode == "clock" else float(roundi(dots)), Vector2.ZERO, BODY, phase, y > 6, state == "win")
 	draw_set_transform(Vector2.ZERO)
 	toys.paint(self, cam, g, now_rect.get_center())
-	if boss and state == "win" and not duel and clock_t > 0.7:
+	if boss and state == "win" and not duel and clock_t > 0.7 and not Battle.fights(self):
 		var bx2 := gate_drawn - cam + 330 + sin(clock_t * 3) * 14
 		Art.shadow(self, Vector2(bx2, g + 5), 90)
 		Art.buddy(self, Vector2(bx2, g - absf(sin(clock_t * 6)) * 50), place, 100)

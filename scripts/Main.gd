@@ -1,8 +1,8 @@
 extends Control
 ## Switches between screens, and keeps track of today's journey.
 const SCREENS := {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown", duo = "Duo", puzzle = "Puzzle",
-	mega = "Mega", collect = "Collect", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers"}
-const PLAYING := ["run", "duo", "puzzle", "mega", "collect", "times"]
+	mega = "Mega", collect = "Collect", frac = "Frac", battle = "Battle", arena = "Arena", shapes = "Shapes", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers"}
+const PLAYING := ["run", "duo", "puzzle", "mega", "collect", "times", "frac", "battle", "shapes"]
 var screen: Control
 var where := "menu"
 var mode := "num"
@@ -22,7 +22,7 @@ func open(name: String, data := {}) -> void:
 	where = name
 	tour = data.get("tour", false)
 	Art.outfit = {}
-	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "make", "stickers"]: Sound.tune("meadow")
+	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "make", "stickers", "arena"]: Sound.tune("meadow")
 	mode = data.get("mode", mode)
 	screen = load("res://scripts/%s.gd" % SCREENS[name]).new()
 	screen.set("main", self)
@@ -46,7 +46,8 @@ func back() -> void:
 		"menu":
 			bank_time()
 			get_tree().quit()
-		"run", "puzzle", "times": screen.to_map()
+		"run", "puzzle", "times", "frac": screen.to_map()
+		"battle": screen.home()
 		"grown": open("settings")
 		"stickers": open("daily")
 		"make": screen.leave()

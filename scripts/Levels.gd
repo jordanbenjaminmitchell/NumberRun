@@ -111,6 +111,11 @@ const PLACES := {
 		["farm", "Carrot Farm", "Rows and columns", "Corvin is after Chick. Plant in rows!"],
 		["space", "Leap Moon", "Same-size jumps", "Help Frog hop the same size every time."],
 		["town", "Times Market", "Times tables", "Show Tick-Tock what you know."]],
+	frac = [
+		["town", "Pizza Place", "Fair shares", "Tick-Tock ate Owl's lunch. Make fair shares!"],
+		["ocean", "Shape Bay", "Find and fit shapes", "Old Crab broke the pictures. Fix them!"],
+		["snow", "Paper Peaks", "Fold and match", "Fold and match to get past Shag."],
+		["candy", "Fraction Bakery", "Name, color, compare", "Cake Grump wants the whole cake!"]],
 }
 const COUNT := 24
 

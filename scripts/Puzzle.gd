@@ -602,17 +602,18 @@ func win() -> void:
 	var stars := 2 if hinted else 3
 	if custom.is_empty(): Save.add_stars("puz", level, stars)
 	else: Save.earn(1)
-	if boss and custom.is_empty(): Save.set_buddy(place)
+	var after := Battle.ending(self)
 	Sound.play("win")
 	if not Sound.play_cheer():
 		var lines: Array = [{balance = "equal", stack = "tower", launch = "tank"}[kind]]
-		if boss and custom.is_empty(): lines.append("saved")
+		lines.append_array(after)
 		Sound.say(lines)
 	if not Art.calm():
 		for i in 90: bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 300), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color(Art.SCRAPS[rng.randi() % 6]), r = rng.randf_range(6, 13)})
 	get_tree().create_timer(3.0).timeout.connect(finish.bind(stars))
 
 func finish(stars: int) -> void:
+	if Battle.follows(self, "puz", stars): return
 	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open("puzzle", {level = level, salt = salt + 1, custom = custom, custom_i = custom_i}), func():
 		if level % 6: main.open("puzzle", {level = level + 1})
 		else: to_map())
@@ -645,7 +646,7 @@ func fan(x: float) -> void:
 func draw_boss(x: float) -> void:
 	if beast:
 		beast.paint(self, beast_at, win_t if state == "win" else 0.0)
-		if boss and state == "win": Art.buddy(self, Vector2(x + 110, ground - absf(sin(win_t * 6)) * 40), place, 92)
+		if boss and state == "win" and not Battle.fights(self): Art.buddy(self, Vector2(x + 110, ground - absf(sin(win_t * 6)) * 40), place, 92)
 
 func token(b: Dictionary, p: Vector2, turn := 0.0, s := SIDE) -> void:
 	draw_set_transform(p, turn)

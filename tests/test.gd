@@ -107,6 +107,9 @@ func run() -> void:
 	collect_test(main, save)
 	await float_test(main)
 	await beast_test(main, save)
+	await frac_test(main, save)
+	shape_test(main, save)
+	battle_test(main, save)
 	await times_test(main, save)
 	await maker_test(main, save)
 	await daily_test(main, save)
@@ -420,6 +423,274 @@ func collect_test(main, save) -> void:
 			check(made[[pace, guess, true, 3]] > made[[pace, guess, false, 3]], "bigger picks make a bigger number")
 	save.cfg.set_value("settings", "guess", true)
 	save.cfg.set_value("settings", "pace", "wait")
+	main.open("menu")
+
+## Shapes and Fractions: every recipe is right, then every level is played, once cleanly and once with slips.
+func frac_test(main, save) -> void:
+	var K = load("res://scripts/FracKit.gd")
+	var G = load("res://scripts/Geo.gd")
+	var has := func(k: String): check(ResourceLoader.exists("res://voice/%s.mp3" % k), "voice " + k)
+	# Fold lines: the good ones really match and the others really do not, measured by cutting and flipping
+	for list in ["yes", "easy", "tricky"]:
+		for e in K.FOLDS[list]:
+			var s := Vector2(e[1], e[2])
+			var m: bool = G.matches(G.shape(e[0], Vector2.ZERO, s), Vector2(e[3], e[4]) * s, Vector2.from_angle(deg_to_rad(e[5])))
+			check(m == (list == "yes"), "fold line %s %s matches=%s" % [list, e, m])
+	for k in G.HALVES: check(G.matches(G.shape(k, Vector2.ZERO, Vector2(200, 200)), Vector2.ZERO, Vector2(0, 1)), "cut-out opens evenly " + k)
+	for food in ["pizza", "choc", "circle", "bar"]:
+		for n in range(2, 9):
+			var sizes: Array = []
+			for i in n: sizes.append(G.area(G.part(food, Vector2.ZERO, 100, K.even(n), i)))
+			check(sizes.max() - sizes.min() < sizes.max() * 0.01, "equal parts are equal %s %d" % [food, n])
+	for name in K.PICTURES:
+		var p: Dictionary = K.PICTURES[name]
+		for b in p.bits: check(absf(b[1] - 50) + b[3] / 2 <= 56 and b[2] + b[4] / 2 <= 102 and b[2] - b[4] / 2 >= -4, "picture fits its sheet %s %s" % [name, b])
+	var rounds := 0
+	for level in range(1, 25):
+		var seen := {}
+		for salt in 80:
+			for q in K.make(level, salt).rounds:
+				rounds += 1
+				seen[q.key] = 1
+				if q.line != "foldgo": has.call(q.line)
+				match q.kind:
+					"fair":
+						for i in 3:
+							var w: Array = q.cards[i]
+							check(w.size() == q.n and (w.max() / w.min() < 1.01) == (i == q.right) and (i == q.right or w.max() / w.min() > 1.9), "one fair card %s" % [q.cards])
+					"find":
+						check(q.items.size() == 8 and q.items.filter(func(x): return x.ok).size() in [3, 4], "eight shapes %s" % q.key)
+						for x in q.items:
+							var sides: int = K.SIDES.get(x.shape, 1)
+							check(x.ok == (K.name_of(x.shape) == q.want if q.want != "" else sides == q.sides), "shape marked right %s in %s" % [x.shape, q.key])
+							if q.want in ["rectangle", "rhombus", "trapezoid"]: check(x.ok or x.shape != "square", "a square is never called wrong for " + q.want)
+							has.call("it_" + K.name_of(x.shape))
+					"fold": check(q.right >= 0 and q.answers[q.right] == 1 << int(q.n), "fold answer %s" % [q])
+					"line":
+						for i in 3:
+							var e: Array = q.cards[i]
+							var s := Vector2(e[1], e[2])
+							check(G.matches(G.shape(e[0], Vector2.ZERO, s), Vector2(e[3], e[4]) * s, Vector2.from_angle(deg_to_rad(e[5]))) == (i == q.right), "one matching fold")
+					"mirror": check(q.cards[q.right] == [q.shape, true] and q.cards.size() == 3, "mirror cards")
+					"name":
+						check(q.right >= 0 and q.answers.size() == 3 and q.a < q.b, "name answers %s" % [q])
+						for i in 3: for j in i: check(q.answers[i][0] * q.answers[j][1] != q.answers[j][0] * q.answers[i][1], "no two answers are equal %s" % [q.answers])
+						has.call("fn_%d_%d" % [q.a, q.b])
+					"color":
+						check(q.parts % int(q.b) == 0 and q.a < q.b, "can be colored %s" % q.key)
+						has.call("fn_%d_%d" % [q.a, q.b])
+					"compare":
+						var x: Array = q.cards[q.right]
+						var y: Array = q.cards[1 - q.right]
+						check(x[0] * y[1] > y[0] * x[1], "more is more %s" % [q.cards])
+						for z in q.cards: has.call("fn_%d_%d" % z)
+		check(seen.size() >= 1, "rounds in level %d" % level)
+	for k in ["whatpart", "shared", "notfair", "unequal", "found", "fillno", "filldone", "foldask", "foldno", "lineno", "lineyes", "openno", "nameno", "colorno", "cmpparts", "cmpsame", "it_half", "getup", "shapes"]: has.call(k)
+	for d in K.DENS: has.call("fn_1_%d" % d)
+	print(rounds, " shape and fraction rounds checked")
+	var done := 0
+	var kinds := {}
+	for level in range(1, 25):
+		for salt in 3:
+			for clean in [true, false]:
+				main.open("frac", {level = level, salt = salt})
+				var g = main.screen
+				g.set_process(false)
+				await process_frame
+				var steps := 0
+				var slipped := -1
+				while g.stage != "win" and steps < 30000:
+					steps += 1
+					g._process(1.0 / 30)
+					if g.stage not in ["play", "ask"]: continue
+					kinds[g.q.kind] = 1
+					var slip: bool = not clean and slipped != g.round_i
+					var before: int = g.slips
+					if g.stage == "ask" and g.q.kind == "share":
+						g.choose_fraction(g.offered.find([1, g.cuts]))
+						continue
+					match g.q.kind:
+						"share":
+							var goal: int = g.q.n
+							if slip: goal = g.q.n + 1
+							elif not clean and g.q.n * 2 <= 8: goal = g.q.n * 2
+							if g.cuts < goal: g.cut_more(1)
+							elif g.cuts > goal: g.cut_more(-1)
+							else:
+								if slip: slipped = g.round_i
+								check(press(g, "Share"), "share button")
+						"fair", "line", "mirror", "compare":
+							if g.anim > 0.4 and (g.chosen < 0 or g.anim > 1.0):
+								g.choose((g.q.right + 1) % g.q.cards.size() if slip else g.q.right)
+								if slip:
+									slipped = g.round_i
+									check(g.slips == before + 1 and g.stage == "play", "a wrong card can be tried again " + g.q.kind)
+						"find":
+							for i in g.q.items.size():
+								if slip and not g.q.items[i].ok:
+									g.down(g.item_at(i))
+									slipped = g.round_i
+									check(g.slips == before + 1, "a wrong shape is noticed")
+									break
+								elif not slip and g.q.items[i].ok and g.got[i] == 0:
+									g.down(g.item_at(i))
+									break
+						"fill":
+							if g.fly.is_empty():
+								for i in g.q.tray.size():
+									var ok: bool = not g.used[i] and g.fits(g.q.tray[i], g.pieces()[g.filled])
+									if ok != slip and not g.used[i]:
+										g.down(g.tray_at(i))
+										g.up(g.tray_at(i))
+										if slip:
+											slipped = g.round_i
+											check(g.slips == before + 1 and g.fly.is_empty(), "a piece that does not fit goes back")
+										break
+						"fold":
+							if g.stage == "play": g.fold()
+							else:
+								g.choose((g.q.right + 1) % 3 if slip else g.q.right)
+								if slip: slipped = g.round_i
+						"name":
+							g.choose_fraction((g.q.right + 1) % 3 if slip else g.q.right)
+							if slip:
+								slipped = g.round_i
+								check(g.slips == before + 1, "a wrong fraction is noticed")
+						"color":
+							var n: int = g.q.a * g.q.parts / g.q.b + (1 if slip else 0)
+							var have: int = g.on.count(true)
+							var m: Array = g.model_at()
+							for i in g.on.size():
+								if g.on[i] == (have > n) and have != n:
+									g.down(G.middle(G.part(g.q.food, m[0], m[1], K.even(g.q.parts), i)))
+									break
+							if g.on.count(true) == n and have == n:
+								g.check_color()
+								if slip:
+									slipped = g.round_i
+									check(g.slips == before + 1, "a wrong coloring is noticed")
+				check(g.stage == "win", "shapes level %d/%d clean=%s stuck in %s %s" % [level, salt, clean, g.q.kind, g.stage])
+				if g.stage == "win": done += 1
+				check((g.slips == 0) == clean, "slips counted %d clean=%s" % [g.slips, clean])
+				g.finish(3)
+				if level % 6 == 0: check(main.where == "battle", "a battle follows level %d" % level)
+	print(done, " of 144 shape and fraction games finished, %d kinds of round" % kinds.size())
+	check(done == 144 and kinds.size() == 10, "all shape and fraction games")
+
+## Shape Names: 27 shapes, every name and fact is spoken, no choice is ever secretly right, and both games can be learned to the end.
+func shape_test(main, save) -> void:
+	var K = load("res://scripts/ShapeKit.gd")
+	var S = load("res://scripts/Shapes.gd")
+	check(K.ORDER.size() == 27 and K.FLAT.size() == 17 and K.SOLID.size() == 10, "27 shapes")
+	for k in K.ORDER:
+		check(K.FLAT.has(k) != K.SOLID.has(k), "flat or solid " + k)
+		for v in ["sn", "sf", "sq", "so"]: check(ResourceLoader.exists("res://voice/%s_%s.mp3" % [v, k]), "voice %s_%s" % [v, k])
+		check(S.facts_for(k).size() >= 2, "facts " + k)
+		if K.is_solid(k):
+			var m: Dictionary = K.mesh(k)
+			if m.v.size() > 0:
+				# Count edges, then check faces + corners = edges + 2, and compare with what the book says
+				var edges := {}
+				for f in m.f: for i in f.size(): edges[[mini(f[i], f[(i + 1) % f.size()]), maxi(f[i], f[(i + 1) % f.size()])]] = 1
+				check(m.v.size() + m.f.size() == edges.size() + 2, "solid is closed " + k)
+				var told: Array = S.facts_for(k)
+				check(int(told[0]) == m.f.size() and int(told[1]) == edges.size() and int(told[2]) == m.v.size(), "book counts right %s %s" % [k, told])
+		else:
+			var sides := {triangle = 3, right_triangle = 3, square = 4, rectangle = 4, rhombus = 4, parallelogram = 4, trapezoid = 4, kite = 4, pentagon = 5, hexagon = 6, octagon = 8, star = 10}
+			if sides.has(k):
+				check(K.outline(k).size() == sides[k], "side count " + k)
+				check(int(S.facts_for(k)[0]) == sides[k] or k == "star", "book sides " + k)
+	for v in ["shapebook", "whatshape", "shapeor", "shapestar", "shapeall", "findshape", "nameshape", "shaperound"]: check(ResourceLoader.exists("res://voice/%s.mp3" % v), "voice " + v)
+	var r := RandomNumberGenerator.new()
+	for k in K.ORDER:
+		for n in [6, 14, 27]:
+			for finding in [true, false]:
+				for i in 12:
+					var o: Array = K.others(k, K.ORDER.slice(0, n), 3, finding, r)
+					check(o.size() == 3 and not o.has(k), "three other shapes for " + k)
+					for x in o: check(not K.is_a(x, k) if finding else not K.is_a(k, x), "%s is not a wrong answer for %s" % [x, k])
+	for k in K.ORDER: if save.cfg.has_section_key("facts", K.title(k)): save.cfg.erase_section_key("facts", K.title(k))
+	main.open("shapes")
+	var g = main.screen
+	g.set_process(false)
+	for k in K.ORDER: g.show_one(k)
+	check(g.open == K.ORDER[26], "book turns to the last shape")
+	var rounds := 0
+	for n in 60:
+		var tab: String = ["find", "name"][n % 2]
+		g.go(tab)
+		var steps := 0
+		while g.state != "done" and steps < 4000:
+			steps += 1
+			if g.state == "ask":
+				check(g.cards.has(g.ask) and g.cards.size() == (4 if tab == "find" else 3), "cards hold the answer")
+				if n % 10 == 3 and g.tried.is_empty(): g.pick((g.cards.find(g.ask) + 1) % g.cards.size())
+				else: g.pick(g.cards.find(g.ask))
+			g._process(0.3)
+		check(g.state == "done", "shape round ends " + tab)
+		rounds += 1
+		if K.known_count() == 27: break
+	check(K.known_count() >= 25, "shapes can all be learned, %d known after %d rounds" % [K.known_count(), rounds])
+	print("Shape Names: %d of 27 known after %d rounds" % [K.known_count(), rounds])
+	main.open("menu")
+
+## Every kind of battle question is right, and every battle can be won at every speed, with or without misses.
+func battle_test(main, save) -> void:
+	var Q = load("res://scripts/Quiz.gd")
+	var r := RandomNumberGenerator.new()
+	r.seed = 3
+	var has := func(k: String): check(ResourceLoader.exists("res://voice/%s.mp3" % k), "voice " + k)
+	var asked := 0
+	for mode in Q.MODES:
+		for page in 4:
+			var seen := {}
+			for i in 400:
+				var q: Dictionary = Q.make(mode, page, r, {"8+5": true, "13-4": true, "3\u00d74": true, "clock+30": true, "1/4": true, "7+15": true} if i % 2 else {})
+				asked += 1
+				seen[q.text + str(q.pic) + str(q.choices)] = 1
+				check(q.right >= 0 and q.choices.size() >= 2 and q.choices.size() <= 3, "battle question %s %d %s" % [mode, page, q])
+				for a in q.choices.size(): for b in a: check(str(q.choices[a]) != str(q.choices[b]), "different answers %s" % [q.choices])
+				for k in q.lines + q.why_lines: has.call(k)
+				if q.pic.has("hint"):
+					var right: int = q.choices[q.right]
+					if mode == "puz": check(right == q.pic.d and str(q.text).ends_with(str(q.pic.a + right)), "missing number %s" % q.text)
+					elif mode == "times": check(right == q.pic.a * q.pic.d, "times %s" % q.text)
+					else: check(right == q.pic.a + q.pic.d and right >= 0 and right <= 100, "sum %s" % q.text)
+			check(seen.size() > 8, "battle variety %s %d has %d" % [mode, page, seen.size()])
+	for w in ["meadow", "ocean", "candy", "space", "town", "snow", "farm"]: has.call("vs_" + w)
+	for k in ["battle", "arena", "fizzle", "super", "bwin", "friends", "locked", "near", "getup"]: has.call(k)
+	print(asked, " battle questions checked")
+	var won := 0
+	var fights := 0
+	for pace in ["wait", "slow", "fast"]:
+		save.cfg.set_value("settings", "pace", pace)
+		for mode in Q.MODES + ["arena"]:
+			for part in 4:
+				for clean in [true, false]:
+					fights += 1
+					if mode == "arena": main.open("battle", {arena = ["meadow", "farm", "space", "ocean"][part], level = 1})
+					else: main.open("battle", {mode = mode, level = part * 6 + 6, stars = 2})
+					var g = main.screen
+					g.set_process(false)
+					var steps := 0
+					var last_hits := 0
+					while g.state != "win" and steps < 30000:
+						steps += 1
+						g._process(1.0 / 30)
+						check(g.hits >= last_hits and g.hits <= g.need, "hits only go up")
+						last_hits = g.hits
+						if g.state == "ask" and g.st > (0.2 if steps % 7 else 12.0):
+							var n: int = g.q.choices.size()
+							g.pick(g.q.right if clean or g.out.size() > 0 else (g.q.right + 1) % n)
+					check(g.state == "win" and g.hits == g.need, "battle won %s %s %d clean=%s, %s after %d hits" % [pace, mode, part, clean, g.state, g.hits])
+					if g.state == "win": won += 1
+					check((g.misses == 0) == clean, "misses counted")
+					for i in 200: g._process(1.0 / 30)
+					check(absf(g.beast.lean) < 0.01, "the beast gets up again")
+					g.finish()
+	save.cfg.set_value("settings", "pace", "wait")
+	print(won, " of %d battles won" % fights)
+	main.open("arena")
 	main.open("menu")
 
 ## Hit every beast with a cannon ball and with a dropped block. It must react, and the math must not change.

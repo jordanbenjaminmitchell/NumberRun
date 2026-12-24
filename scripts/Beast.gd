@@ -26,6 +26,8 @@ var hits := 0
 var since := 9.0
 var spoke := 9.0
 var t := 0.0
+var daze := 0            # hits that last, in a battle: more stars and more wobble each time
+var lean := 0.0          # falling over
 var bits: Array = []     # leaves, bubbles, springs: whatever this beast is made of
 
 static func make(w: String) -> Beast:
@@ -128,17 +130,17 @@ func tick(d: float) -> void:
 
 ## 0 to 1: how dizzy it looks right now.
 func wooze() -> float:
-	return clampf(dizzy * 1.6, 0, 1)
+	return maxf(clampf(dizzy * 1.6, 0, 1), minf(1, daze * 0.24))
 
 ## Lean, squash and jump for whoever is being drawn at p.
 func pose(ci: CanvasItem, p: Vector2, dance := 0.0) -> void:
 	var still := Art.calm()
-	var turn := 0.0
+	var turn := lean
 	var up := hop
 	if dance > 0:
 		up += absf(sin(dance * 7)) * 30
-		turn = sin(dance * 7) * 0.13
-	elif not still: turn = sin(Time.get_ticks_msec() * 0.0016) * 0.015
+		turn += sin(dance * 7) * 0.13
+	elif not still: turn += sin(Time.get_ticks_msec() * 0.0016) * 0.015
 	if not still:
 		turn += tip + sin(t * FEEL[world][3]) * FEEL[world][2] * wooze()
 		if giggle > 0: turn += sin(t * 34) * 0.035 * minf(1, giggle * 2)
@@ -150,20 +152,22 @@ func paint(ci: CanvasItem, p: Vector2, dance := 0.0, tall := TALL) -> void:
 	Art.shadow(ci, p, tall * (0.92 - sq * 0.4) - up)
 	stars(ci, p, false, tall)
 	pose(ci, p, dance)
-	ci.draw_texture_rect(Art.pic("monster_" + world + ("_dizzy" if dizzy > 0 else "")), Rect2(-tall / 2, -tall * 0.972, tall, tall), false)
+	ci.draw_texture_rect(Art.pic("monster_" + world + ("_dizzy" if dizzy > 0 or daze > 2 else "")), Rect2(-tall / 2, -tall * 0.972, tall, tall), false)
 	ci.draw_set_transform(Vector2.ZERO)
 	stars(ci, p, true, tall)
 	for b in bits: _bit(ci, b, p)
 
 ## Stars go round the head: the far half behind it, the near half in front.
 func stars(ci: CanvasItem, p: Vector2, near: bool, tall := TALL) -> void:
-	if dizzy <= 0: return
+	if dizzy <= 0 and daze <= 0: return
 	var k := tall / TALL
 	var q: Vector2 = at(Vector2(BODY[world][4], BODY[world][5]), p, tall) + Vector2(sin(tip) * tall * 0.8, -hop - sq * tall * 0.8)
-	var a := wooze()
+	var a := 1.0 if daze > 0 else wooze()
+	var many := 5 if daze == 0 else 1 + daze
+	if lean > 0.3: q = p + Vector2(tall * 0.9 * sin(lean), -tall * 0.9 * cos(lean) - 30)
 	var spin := 0.6 if Art.calm() else t * 4.4
-	for i in 5:
-		var o := Vector2.from_angle(spin + TAU * i / 5)
+	for i in many:
+		var o := Vector2.from_angle(spin + TAU * i / many)
 		if (o.y > 0) != near: continue
 		var c: Vector2 = q + Vector2(o.x * 82, o.y * 20) * k
 		var r := (17 + o.y * 4) * k * a

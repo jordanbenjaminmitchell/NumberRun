@@ -1,5 +1,5 @@
 """Cut and paint all the art in the game. Usage: python3 tools/art.py [part ...]
-Parts: digits ui things worlds monsters buddies stickers wear logo. No parts means everything."""
+Parts: digits ui things fractions worlds monsters buddies stickers wear logo. No parts means everything."""
 import json, sys
 from pathlib import Path
 from paper import *
@@ -90,6 +90,32 @@ if doing("things"):
     s = thing(220, 180, 5)
     for q in (-1, 1): s.cut(move(curve([(0, 0), (34, -30), (62, 6), (50, 30), (74, 40), (20, 42)], 7), 110 + q * 18, 118, 1, 0, q), "4e7f4b", step=20, wob=1.6, shadow=SOFT)
     s.cut(curve([(44, 104), (60, 58), (110, 42), (160, 58), (176, 104), (150, 146), (110, 154), (70, 146)]), "6e9b57", step=26, wob=1.6, shadow=(3, 5, 4, .36)); s.cut(curve([(70, 122), (110, 104), (150, 122), (140, 146), (110, 152), (80, 146)]), "dfe3a6", step=22, wob=1.2, shadow=None); [s.cut(oval(110 + q * 32, 50, 21, n=18), "6e9b57", step=16, wob=1, shadow=SOFT) for q in (-1, 1)]; [eye(s, 110 + q * 32, 49, 13) for q in (-1, 1)]; smile(s, 110, 88, 30, 11); save(s, "frog")
+
+# ------------------------------------------------------------------ shapes and fractions, and the beast battles
+if doing("fractions"):
+    s = Sheet(512, 512, 4, bg="f4f4f4", bgbrush=.9); s.img().convert("RGB").save(OUT / "paper.png")
+    s = thing(512, 512, 11); s.cut(oval(256, 256, 250, n=64), "c98a45", step=34, wob=1.5, shadow=None); [s.crayon([(256 + math.cos(a) * 236, 256 + math.sin(a) * 236), (256 + math.cos(a + .1) * 240, 256 + math.sin(a + .1) * 240)], 9, "a8692c", .55) for a in np.arange(0, 6.28, .23)]
+    s.cut(oval(256, 256, 216, n=60), "c4472d", step=28, wob=2.4, shadow=None); s.cut(oval(256, 256, 203, n=60), "f0c25a", step=24, wob=3.4, shadow=(1, 2, 2, .25))
+    for i in range(34): a, r = s.rng.uniform(0, 6.28), math.sqrt(s.rng.random()) * 186; s.cut(oval(256 + math.cos(a) * r, 256 + math.sin(a) * r, s.rng.uniform(10, 24), s.rng.uniform(8, 16), n=12), s.rng.choice(["f7d785", "e8b244"]), step=9, wob=1.4, shadow=None, edge=.04)
+    for k, (n, r) in enumerate(((8, 150), (8, 92))):
+        for i in range(n): a = (i + .5) * math.tau / n - math.pi / 2 + (k * .0); x, y = 256 + math.cos(a) * r, 256 + math.sin(a) * r; (s.cut(oval(x, y, 23, n=20), "b23a2a", step=11, wob=1, shadow=SOFT), [s.cut(oval(x + dx, y + dy, 3.6, n=8), "8d2a1e", step=5, wob=.4, shadow=None, edge=0) for dx, dy in ((-8, -5), (6, -8), (2, 8))]) if k == 0 else s.cut(move(curve([(0, 0), (-8, -12), (0, -28), (8, -12)], 4), x, y + 8, 1, a), GREEN, step=9, wob=.8, shadow=SOFT)
+    save(s, "food_pizza")
+    s = thing(512, 512, 12); s.cut(oval(256, 256, 250, n=64), "c98f4a", step=22, wob=3, shadow=None); [s.crayon([(256 + math.cos(a) * 222, 256 + math.sin(a) * 222), (256 + math.cos(a) * 246, 256 + math.sin(a) * 246)], 6, "8f5a2a", .6) for a in np.arange(0, 6.28, .157)]; s.cut(oval(256, 256, 212, n=56), "8f2f3a", step=26, wob=2, shadow=None)
+    for i in range(70): a, r = s.rng.uniform(0, 6.28), math.sqrt(s.rng.random()) * 194; s.cut(oval(256 + math.cos(a) * r, 256 + math.sin(a) * r, 17, n=14), s.rng.choice(["a83a48", "7a2430", "c2525c"]), step=9, wob=.8, shadow=SOFT)
+    save(s, "food_pie")
+    s = thing(720, 260, 13); s.cut(rbox(2, 2, 716, 256, 10), "5a3322", step=90, wob=1.4, shadow=None)
+    for r in range(3):
+        for c in range(12): s.cut(box(12 + c * 58.4, 10 + r * 81, 53, 76), "744531", step=90, wob=.8, shadow=(1, 3, 2, .45)); s.cut(box(21 + c * 58.4, 19 + r * 81, 35, 58), "8b5940", step=90, wob=.6, shadow=None)
+    save(s, "food_choc")
+    s = thing(720, 260, 14); s.cut(rbox(2, 2, 716, 256, 12), "e9b7a8", step=90, wob=1.6, shadow=None); s.cut(rbox(14, 14, 692, 232, 10), "e4848e", step=60, wob=2.6, shadow=None); [s.cut(move(box(-9, -3, 18, 6), s.rng.uniform(30, 690), s.rng.uniform(28, 232), 1, s.rng.uniform(0, 3)), s.rng.choice([CREAM, YELLOW, "2a7f7a", BLUE, RED]), step=20, wob=.4, shadow=SOFT) for _ in range(110)]; save(s, "food_cake")
+    s = thing(360, 360, 5); s.cut(oval(178, 176, 166, n=56), "f3ede0", step=30, wob=1.4, shadow=(4, 8, 7, .36)); s.cut(oval(178, 176, 128, n=50), "e6ddca", step=26, wob=1.2, shadow=None); s.crayon(oval(178, 176, 150, n=60) + [(328, 176)], 4, "2a7f7a", .7); save(s, "plate")
+    # The cage that holds a friend, front and back
+    s = thing(220, 260, 6); s.cut(oval(108, 236, 92, 16, n=26), "6f4526", step=20, wob=1.4, shadow=(3, 5, 4, .35)); save(s, "cage_back")
+    s = thing(220, 260, 6); [s.cut(ribbon([(108 + q * 84, 234), (108 + q * 84, 90), (108 + q * 50, 44), (108, 26)], 8, 7), YELLOW, step=24, wob=.8, shadow=SOFT) for q in (-1, -.5, 0, .5, 1)]; s.cut(rbox(18, 222, 180, 24, 6), "8a5a3a", step=40, wob=1.4, shadow=SOFT); s.cut(oval(108, 24, 15, n=14), RED, step=9, wob=.8, shadow=SOFT); save(s, "cage")
+    # A paper splat for hits, and a burst behind the big moments
+    s = thing(256, 256, 7); s.cut([(128 + math.cos(i * math.pi / 14) * (118 if i % 2 == 0 else 72 + (i % 3) * 8), 128 + math.sin(i * math.pi / 14) * (118 if i % 2 == 0 else 72 + (i % 3) * 8)) for i in range(28)], YELLOW, step=60, wob=1.4, shadow=(3, 5, 4, .35)); s.cut([(128 + math.cos(i * math.pi / 14 + .1) * (84 if i % 2 == 0 else 52), 128 + math.sin(i * math.pi / 14 + .1) * (84 if i % 2 == 0 else 52)) for i in range(28)], CREAM, step=60, wob=1.2, shadow=None); save(s, "burst")
+    for n, c, c2 in (("bronze", "b9683a", "d08a5c"), ("silver", "a9aaa4", "cfcfc6"), ("gold", "e0a52e", "f0cf7a")):
+        s = thing(160, 200, 8); [s.cut([(80 + q * 6, 90), (80 + q * 44, 8), (80 + q * 12, 8), (80 - q * 12, 74)], [BLUE, RED][q > 0], step=40, wob=1, shadow=SOFT) for q in (-1, 1)]; s.cut(oval(79, 130, 56, n=34), c, step=20, wob=1.2, shadow=(3, 5, 4, .36)); s.cut(oval(79, 130, 43, n=30), c2, step=18, wob=1, shadow=None); s.cut([(79 + math.cos(i * math.pi / 5 - math.pi / 2) * (28 if i % 2 == 0 else 13), 130 + math.sin(i * math.pi / 5 - math.pi / 2) * (28 if i % 2 == 0 else 13)) for i in range(10)], c, step=30, wob=.7, shadow=SOFT); save(s, "medal_" + n)
 
 # ------------------------------------------------------------------ worlds: far, mid and near strips that repeat, a sky and the ground
 W, H = 2048, 460
@@ -417,7 +443,13 @@ def st_flower(s): s.cut(ribbon([(128, 240), (131, 120)], 11, 8), GREEN, step=40)
 def st_fish(s): s.cut([(74, 128), (26, 84), (36, 128), (26, 174)], ORANGE, step=30); s.cut(curve([(58, 128), (100, 78), (166, 74), (224, 124), (168, 180), (100, 178)]), ORANGE, step=22); [s.cut(ribbon([(x, 128 - h), (x + 9, 128), (x, 128 + h)], 13), CREAM, step=20, shadow=None) for x, h in ((104, 44), (146, 49))]; eye(s, 184, 116, 13)
 def st_apple(s): s.cut(curve([(128, 78), (84, 62), (44, 104), (58, 180), (104, 222), (128, 212), (152, 222), (198, 180), (212, 104), (172, 62)]), RED, step=22); s.cut(ribbon([(128, 84), (134, 56), (148, 36)], 10, 7), "6f4526", step=20); s.cut(move(curve([(0, 0), (26, -30), (62, -18), (30, 10)], 6), 138, 58), GREEN, step=13, shadow=SOFT); s.crayon([(76, 104), (68, 132)], 9, CREAM, .7)
 def st_cactus(s): [s.cut(ribbon(p, 34, 30), GREEN, step=26, wob=1.4) for p in ([(128, 206), (128, 60)], [(128, 160), (76, 156), (74, 104)], [(128, 138), (182, 134), (184, 84)])]; [s.crayon([(x, y), (x + 5, y + 8)], 3, CREAM, .9, 0) for x, y in ((120, 80), (134, 104), (118, 130), (134, 160), (72, 118), (184, 100))]; s.cut(curve([(112, 60), (128, 34), (144, 60)], 5), "e4576b", step=12); s.cut([(82, 196), (174, 196), (162, 240), (94, 240)], ORANGE, step=40)
-THINGS = ("sun", "moon", "star", "rocket", "barn", "tree", "boat", "kite", "lolly", "snowman", "clock", "flower", "fish", "apple", "cactus")
+def st_pizza(s): s.cut([(128, 232), (36, 70), (220, 70)], "f0c25a", step=60, wob=1.6); s.cut(curve([(26, 76), (40, 38), (128, 22), (216, 38), (230, 76), (128, 60)], 6), "c98a45", step=22); [(dot(s, x, y, 17, "b23a2a", SOFT)) for x, y in ((98, 104), (156, 110), (128, 160))]; s.cut(move(curve([(0, 0), (-7, -10), (0, -24), (7, -10)], 4), 128, 118), GREEN, step=8, shadow=SOFT)
+def st_donut(s): dot(s, 128, 128, 92, "d9a441", SOFT); s.cut(curve([(128, 48), (186, 62), (208, 122), (186, 184), (128, 206), (66, 188), (46, 124), (72, 62)]), "e4848e", step=18, wob=2, shadow=SOFT); [s.cut(move(box(-8, -2.5, 16, 5), 128 + math.cos(a) * 62, 128 + math.sin(a) * 62, 1, a * 3), [CREAM, YELLOW, BLUE, "2a7f7a"][i % 4], step=20, wob=.4, shadow=None) for i, a in enumerate(np.arange(16) * math.tau / 16)]; dot(s, 128, 128, 30, "fdf9ee", SOFT)
+def st_rainbow(s): [s.cut([*oval(128, 190, 104 - i * 17, a0=math.pi, a1=math.tau, n=26), *oval(128, 190, 88 - i * 17, a0=math.tau, a1=math.pi, n=26)], c, step=24, wob=1, shadow=SOFT) for i, c in enumerate((RED, ORANGE, YELLOW, GREEN, BLUE))]; [cloud(s, 128 + q * 78, 200, .42) for q in (-1, 1)]
+def st_crown(s): s.cut([(40, 196), (30, 82), (82, 132), (128, 52), (174, 132), (226, 82), (216, 196)], YELLOW, step=50, wob=1.6); s.cut(box(40, 172, 176, 26), "d99a2b", step=60, shadow=SOFT); [dot(s, x, y, r, c, SOFT) for x, y, r, c in ((128, 148, 14, RED), (76, 158, 10, BLUE), (180, 158, 10, BLUE), (128, 48, 11, RED), (30, 80, 10, RED), (226, 80, 10, RED))]
+def st_butterfly(s): [(s.cut(curve([(128, 118), (128 + q * 34, 48), (128 + q * 98, 44), (128 + q * 96, 112), (128 + q * 50, 132)], 7), ORANGE, step=20), s.cut(curve([(128, 128), (128 + q * 60, 140), (128 + q * 78, 186), (128 + q * 40, 210), (128 + q * 10, 170)], 7), "b0476a", step=18), dot(s, 128 + q * 66, 84, 14, YELLOW), dot(s, 128 + q * 48, 172, 10, YELLOW), s.crayon([(128, 76), (128 + q * 20, 40)], 5, INK, 1, 0)) for q in (-1, 1)]; s.cut(curve([(128, 66), (140, 100), (134, 190), (128, 204), (122, 190), (116, 100)], 6), "4a3328", step=18)
+def st_trophy(s): [s.crayon(oval(128 + q * 58, 92, 26, 30, n=26), 13, "d99a2b", 1, 0) for q in (-1, 1)]; s.cut(curve([(66, 40), (190, 40), (182, 112), (146, 150), (110, 150), (74, 112)], 3), YELLOW, step=26); s.cut(box(117, 146, 22, 44), "d99a2b", step=30); s.cut(rbox(78, 186, 100, 34, 6), "6f4526", step=40); s.cut(star_pts(128, 92, 30, .5), CREAM, step=30, shadow=SOFT)
+THINGS = ("pizza", "donut", "rainbow", "crown", "butterfly", "trophy", "sun", "moon", "star", "rocket", "barn", "tree", "boat", "kite", "lolly", "snowman", "clock", "flower", "fish", "apple", "cactus")
 def diecut(im, name, size=224, rim=9):
     b = im.getbbox(); im = im.crop(b); k = (size - 40) / max(im.size); im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS); c = Image.new("RGBA", (size, size)); c.alpha_composite(im, ((size - im.width) // 2, (size - im.height) // 2)); m = c.split()[3].point(lambda v: 255 if v > 150 else 0)
     s = Sheet(size, size, 2); rimm = ndimage.gaussian_filter(grow(m, rim), 1.0); s.put(np.clip((rimm - .3) * 2.2, 0, 1), s.paint("fdf9ee", 0, 0, size, size, .15), 0, 0, (2, 4, 3, .4)); o = s.img(); o.alpha_composite(c); save(o, f"sticker_{name}")

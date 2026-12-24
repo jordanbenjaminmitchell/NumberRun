@@ -1,0 +1,187 @@
+class_name Quiz
+## Questions for beast battles, taken from the same ideas as the levels just played.
+## draw says how the choices look: num, cents, clock, face, frac, shape or line.
+const MODES := ["num", "clock", "big", "times", "puz", "frac"]
+
+static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {}) -> Dictionary:
+	match mode:
+		"clock": return clock(page, r)
+		"big": return big(page, r)
+		"times": return times(page, r, shaky)
+		"puz": return missing(page, r)
+		"frac": return frac(page, r)
+	return num(page, r, shaky)
+
+static func pack(text: String, lines: Array, choices: Array, right: Variant, draw: String, fact: String, why: String, why_lines: Array) -> Dictionary:
+	return {text = text, lines = lines, choices = choices, right = choices.find(right), draw = draw, fact = fact, why = why, why_lines = why_lines, pic = {}}
+
+static func sum_quiz(a: int, d: int, r: RandomNumberGenerator, mode := "num") -> Dictionary:
+	var sign_text := "+" if d > 0 else "\u2212"
+	var side := "p" if d > 0 else "m"
+	var lines: Array = ["ask_%d_%s%d" % [a, side, absi(d)]] if mode == "num" else ["wi_%d" % a, ("pl_%d" if d > 0 else "mi_%d") % absi(d)]
+	var why: Array = ["eq_%d_%s%d" % [a, side, absi(d)]] if mode == "num" else ["now_%d" % (a + d)]
+	var q := pack("%d %s %d = ?" % [a, sign_text, absi(d)], lines, Levels.choices(mode, a, d, r), a + d, "num", Levels.fact(mode, a, d), "%d %s %d = %d" % [a, sign_text, absi(d), a + d], why)
+	q.pic = {hint = "frames" if mode == "num" else "rods", a = a, d = d}
+	return q
+
+static func num(page: int, r: RandomNumberGenerator, shaky: Dictionary) -> Dictionary:
+	# Facts that were missed lately come first, some of the time
+	if r.randf() < 0.45:
+		var weak: Array = []
+		for k in shaky:
+			for s in ["+", "-"]:
+				var two: PackedStringArray = k.split(s)
+				if two.size() == 2 and two[0].is_valid_int() and two[1].is_valid_int():
+					var a := int(two[0])
+					var d := int(two[1]) * (1 if s == "+" else -1)
+					var top := maxi(a, a + d)
+					if a >= 1 and absi(d) in range(1, 11) and a + d >= 0 and top <= (10 if page == 0 else 20): weak.append([a, d])
+		if not weak.is_empty():
+			var w: Array = weak[r.randi() % weak.size()]
+			return sum_quiz(w[0], w[1], r)
+	for attempt in 200:
+		var rec: Dictionary = Levels.NUM[clampi(page, 0, 3) * 6 + r.randi() % 6]
+		var d: int = rec.d[r.randi() % rec.d.size()]
+		var a := r.randi_range(1, rec.hi)
+		if a + d < 0 or a + d > rec.hi or absi(d) > 10: continue
+		if rec.has("ten") and page > 0 and (a - 10) * (a + d - 10) > 0 and r.randf() < 0.8: continue
+		return sum_quiz(a, d, r)
+	return sum_quiz(3, 2, r)
+
+static func big(page: int, r: RandomNumberGenerator) -> Dictionary:
+	if page == 3:   # coins
+		var c: Array = [1, 5, 10, 25]
+		var d: int = c[r.randi() % 4]
+		var a: int = c[1 + r.randi() % 3] * r.randi_range(1, 3)
+		if a + d > 100: a = 25
+		var q := pack("%d\u00a2 + %d\u00a2 = ?" % [a, d], ["wi_%d" % a, "cpl_%d" % d], Levels.choices("big", a, d, r), a + d, "cents", Levels.fact("big", a, d), "%d\u00a2 + %d\u00a2 = %d\u00a2" % [a, d, a + d], ["cnow_%d" % (a + d)])
+		q.pic = {hint = "rods", a = a, d = d}
+		return q
+	for attempt in 200:
+		var d: int = [[10, 20, 30, -10, -20, 40], [10, 20, 1, 2, 3, 5, -10, -1, -2], [10, 5, 5, 10, 2]][page][r.randi() % [6, 9, 5][page]]
+		var a: int = r.randi_range(1, 9) * 10 if page == 0 else r.randi_range(11, 89)
+		if page == 2: a = r.randi_range(1, 95 / absi(d)) * absi(d)
+		if a + d < 1 or a + d > 100 or not ResourceLoader.exists("res://voice/%s_%d.mp3" % ["pl" if d > 0 else "mi", absi(d)]): continue
+		return sum_quiz(a, d, r, "big")
+	return sum_quiz(20, 10, r, "big")
+
+static func times(page: int, r: RandomNumberGenerator, shaky: Dictionary) -> Dictionary:
+	var a := r.randi_range(2, [3, 4, 5, 6][page])
+	var b: int = [[2, 3, 5], [2, 3, 4, 5], [2, 3, 5, 10], [2, 3, 4, 5, 6, 10]][page][r.randi() % [3, 4, 4, 6][page]]
+	if r.randf() < 0.45:
+		for k in shaky:
+			var two: PackedStringArray = k.split("\u00d7")
+			if two.size() == 2 and int(two[0]) in range(2, 7) and int(two[1]) in [2, 3, 4, 5, 6, 10]:
+				a = int(two[0])
+				b = int(two[1])
+				if r.randf() < 0.5: break
+	var q := pack("%d \u00d7 %d = ?" % [a, b], ["tq_%d_%d" % [a, b]], TimesKit.choices(a, b, r), a * b, "num", TimesKit.fact(a, b), "%d \u00d7 %d = %d" % [a, b, a * b], ["tm_%d_%d" % [a, b]])
+	q.pic = {hint = "rows", a = a, d = b}
+	return q
+
+## "7 + ? = 12": the thinking behind the scale, the tower and the tank.
+static func missing(page: int, r: RandomNumberGenerator) -> Dictionary:
+	var top: int = [10, 15, 20, 20][page]
+	var n := r.randi_range(4 if page == 0 else 8, top)
+	var b := r.randi_range(1, mini(10, n - 1))
+	var a := n - b
+	var out: Array = [b]
+	for v in FracKit.mix(r, [b - 1, b + 1, b + 2, b - 2, a, b + 3]):
+		if out.size() < 3 and v > 0 and v <= 20 and not out.has(v): out.append(v)
+	out.sort()
+	var q := pack("%d + ? = %d" % [a, n], ["mw_%d" % a, "mk_%d" % n], out, b, "num", Levels.fact("num", a, b), "%d + %d = %d" % [a, b, n], ["eq_%d_p%d" % [a, b]])
+	q.pic = {hint = "frames", a = a, d = b}
+	return q
+
+static func clock(page: int, r: RandomNumberGenerator) -> Dictionary:
+	var step: int = [30, 15, 5, 5][page] if page < 3 else [30, 15, 5][r.randi() % 3]
+	var v: int = r.randi_range(0, 720 / step - 1) * step
+	var d := 0
+	if page == 1 and r.randf() < 0.6: d = [30, 60, 15][r.randi() % 3]
+	if page == 2 and r.randf() < 0.6: d = [-30, -60, -15, 30][r.randi() % 4]
+	var to := posmod(v + d, 720)
+	var out: Array = [to]
+	for w in FracKit.mix(r, [to + 60, to - 60, to + 30, to + 15 if step < 30 else to + 90, to - 30, to + 5 if step < 15 else to + 60]):
+		if out.size() < 3 and not out.has(posmod(w, 720)): out.append(posmod(w, 720))
+	out.sort()
+	var faces := page == 3
+	var lines: Array = ["whattime"] if d == 0 else ["tis_%d" % v, "t_%s%d" % ["p" if d > 0 else "m", absi(d)], "asktime"]
+	if faces: lines = ["tget_%d" % v]
+	var text: String = "What time is it?" if d == 0 else "%s %s" % ["+" if d > 0 else "\u2212", "1 hour" if absi(d) == 60 else "%d min" % absi(d)]
+	if faces: text = Levels.show("clock", v)
+	var q := pack(text, lines, out, to, "face" if faces else "clock", "", "It is %s" % Levels.show("clock", to), ["tis_%d" % to])
+	if d: q.fact = Levels.fact("clock", v, d)
+	if not faces: q.pic = {show = "clock", v = v}
+	return q
+
+static func frac(page: int, r: RandomNumberGenerator) -> Dictionary:
+	match page:
+		1:
+			# Flat and solid shapes, the ones already met in Shape Names and a few more
+			var from: Array = ShapeKit.ORDER.slice(0, 18)
+			var want: String = from[r.randi() % from.size()]
+			var cards: Array = ShapeKit.others(want, from, 2, true, r)
+			cards.append(want)
+			return pack("Find the %s" % ShapeKit.title(want), ["sq_" + want], FracKit.mix(r, cards), want, "shape", ShapeKit.title(want), "That is the %s" % ShapeKit.title(want), ["sn_" + want])
+		2:
+			var o := FracKit.round_for("line", {hard = r.randi() % 2}, r)
+			return pack("Which fold matches?", ["lineq"], o.cards, o.cards[o.right], "line", "matching halves", "Both halves match", ["lineyes"])
+	if page == 3 and r.randf() < 0.4:
+		var o := FracKit.round_for("compare", {same = true} if r.randf() < 0.5 else {}, r)
+		var best: Array = o.cards[o.right]
+		var low: Array = o.cards[1 - o.right]
+		return pack("Which is more?", ["cmpq"], o.cards, best, "frac", "which is more", "%d/%d is more than %d/%d" % [best[0], best[1], low[0], low[1]], ["fn_%d_%d" % best])
+	var n := FracKit.round_for("name", {unit = true, d = [2, 3, 4]} if page == 0 else {d = [3, 4, 5, 6, 8]}, r)
+	var q := pack("What part is colored?", ["nameq"], n.answers, [n.a, n.b], "frac", "%d/%d" % [n.a, n.b], "%d of %d equal parts" % [n.a, n.b], ["fn_%d_%d" % [n.a, n.b]])
+	q.pic = {show = "model", food = n.food, a = n.a, b = n.b}
+	return q
+
+## What a choice looks like. r is about half its height.
+static func paint(ci: CanvasItem, c: Vector2, draw: String, v: Variant, r: float) -> void:
+	match draw:
+		"num": Art.text(ci, str(v), c, int(r * 1.25), Color.WHITE, 8)
+		"cents": Art.text(ci, "%d\u00a2" % v, c, int(r * 1.0), Color.WHITE, 8)
+		"clock": Art.text(ci, Levels.show("clock", v), c, int(r * 0.9), Color.WHITE, 8)
+		"face": Art.clock(ci, c, r, v, true, false)
+		"frac": Geo.fraction(ci, v[0], v[1], c, r * 0.86, Color.WHITE)
+		"shape":
+			ShapeKit.draw(ci, v, c, r * 0.84, Time.get_ticks_msec() * 0.001, "e9b23b")
+		"line":
+			var k := r / 128.0
+			Geo.cut(ci, Geo.shape(v[0], c, Vector2(v[1], v[2]) * k), Color("e9b23b"), 3)
+			var u := Vector2.from_angle(deg_to_rad(v[5]))
+			var o := c + Vector2(v[3] * v[1], v[4] * v[2]) * k
+			Geo.dashes(ci, o - u * 130 * k, o + u * 130 * k, Art.INK, 4)
+
+## Pictures that help after a miss: ten frames, rods or rows. mid is the middle of the picture.
+static func hint(ci: CanvasItem, p: Dictionary, mid: Vector2) -> void:
+	match p.get("hint", ""):
+		"frames":
+			var cell := 30.0
+			var top := maxi(p.a, p.a + p.d)
+			var frames := 1 if top <= 10 else 2
+			for f in frames:
+				var o := mid + Vector2((f - frames / 2.0) * (cell * 5 + 24) + 12, -cell)
+				Art.panel(ci, Rect2(o - Vector2(8, 8), Vector2(cell * 5 + 16, cell * 2 + 16)), Art.CREAM)
+				for i in 10:
+					var n: int = f * 10 + i
+					var c := o + Vector2(i % 5 + 0.5, i / 5 + 0.5) * cell
+					ci.draw_circle(c, cell * 0.38, Color(0, 0, 0, 0.1), true, -1, true)
+					if n < mini(p.a, p.a + p.d): Art.ball(ci, c, cell * 0.38, Color("e07a2f"))
+					elif n < top:
+						Art.ball(ci, c, cell * 0.38, Color("3f74a3") if p.d > 0 else Color("d8cfbd"))
+						if p.d < 0: ci.draw_line(c - Vector2(8, 8), c + Vector2(8, 8), Color("c4472d"), 4, true)
+		"rods":
+			var x := mid.x - 230
+			Art.panel(ci, Rect2(mid - Vector2(250, 44), Vector2(500, 88)), Art.CREAM)
+			for part in [[mini(p.a, p.a + p.d), Color("e07a2f")], [absi(p.d), Color("3f74a3") if p.d > 0 else Color("cbbfa9")]]:
+				for i in part[0] / 10:
+					ci.draw_rect(Rect2(x, mid.y - 30, 12, 60), part[1])
+					for k in range(1, 10): ci.draw_line(Vector2(x, mid.y - 30 + k * 6), Vector2(x + 12, mid.y - 30 + k * 6), Color(Art.INK, 0.4), 1)
+					x += 16
+				for i in part[0] % 10: Art.ball(ci, Vector2(x + 8 + (i / 3) * 18, mid.y - 20 + (i % 3) * 20), 8, part[1])
+				x += (18 * ((part[0] % 10 + 2) / 3)) + 18
+		"rows":
+			var cell := minf(30, 130.0 / p.a)
+			Art.panel(ci, Rect2(mid - Vector2(p.d, p.a) * cell / 2 - Vector2(12, 12), Vector2(p.d, p.a) * cell + Vector2(24, 24)), Art.CREAM)
+			for y in int(p.a): for x in int(p.d): Art.ball(ci, mid + Vector2(x + 0.5 - p.d / 2.0, y + 0.5 - p.a / 2.0) * cell, cell * 0.36, Color(["e07a2f", "3f74a3"][y % 2]))

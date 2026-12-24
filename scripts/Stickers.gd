@@ -115,7 +115,7 @@ func _draw() -> void:
 	Art.panel(self, Rect2(14, size.y - 136, size.x - 28, 124), Color("e8d9b5"))
 	if tray.is_empty() and held.is_empty(): Art.text(self, "Finish today's journey to get a sticker." if Save.stickers().is_empty() else "All your stickers are in the book!", Vector2(size.x / 2, size.y - 74), 30, Art.INK)
 	for i in mini(shown(), tray.size() - first): put(tray[first + i], slot(i), 0.76)
-	Art.text(self, "%d of %d" % [mini(30, unique()), Save.STICKERS.size()], Vector2(size.x / 2, 62), 44, Art.INK, 16)
+	Art.text(self, "%d of %d" % [unique(), Save.STICKERS.size()], Vector2(size.x / 2, 62), 44, Art.INK, 16)
 	if not held.is_empty(): put(held.id, held.p, held.s, 10)
 
 func unique() -> int:

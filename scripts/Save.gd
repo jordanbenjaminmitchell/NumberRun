@@ -157,10 +157,11 @@ func daily() -> Dictionary:
 	var pick := func(mode: String) -> int:
 		var top := frontier(mode)
 		return rng.randi_range(maxi(1, top - 2), top)
-	var last := "big" if frontier("num") > 12 else "num"
+	# The last stop takes turns: shapes and fractions one day, more numbers the next
+	var last: String = "frac" if rng.randf() < 0.5 else ("big" if frontier("num") > 12 else "num")
 	d = {date = today(), done = 0, sticker = false, plan = [
 		{go = "run", mode = "num", level = pick.call("num")}, {go = "puzzle", mode = "puz", level = pick.call("puz")}, {go = "run", mode = "clock", level = pick.call("clock")},
-		{go = "times", mode = "times", level = pick.call("times")}, {go = "run", mode = last, level = pick.call(last)}]}
+		{go = "times", mode = "times", level = pick.call("times")}, {go = "frac" if last == "frac" else "run", mode = last, level = pick.call(last)}]}
 	for s in d.plan: s.salt = rng.randi_range(100, 90000)
 	cfg.set_value("daily", "now", d)
 	write()
@@ -173,7 +174,7 @@ func daily_step() -> void:
 	write()
 
 # ---------------------------------------------------------------- stickers
-const STICKERS := ["sun", "moon", "star", "rocket", "barn", "tree", "boat", "kite", "lolly", "snowman", "clock", "flower", "fish", "apple", "cactus", "frog",
+const STICKERS := ["pizza", "donut", "rainbow", "crown", "butterfly", "trophy", "sun", "moon", "star", "rocket", "barn", "tree", "boat", "kite", "lolly", "snowman", "clock", "flower", "fish", "apple", "cactus", "frog",
 	"b_meadow", "b_ocean", "b_candy", "b_space", "b_town", "b_snow", "b_farm", "m_meadow", "m_ocean", "m_candy", "m_space", "m_town", "m_snow", "m_farm"]
 
 func stickers() -> Array:

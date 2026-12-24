@@ -275,13 +275,16 @@ func win() -> void:
 	wait = 0
 	var stars := 3 if slips == 0 else (2 if slips < 3 else 1)
 	Save.add_stars("times", level, stars)
-	if boss: Save.set_buddy(place)
+	var after := Battle.ending(self)
 	Sound.play("win")
 	if not Art.calm():
 		for i in 90: bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 300), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color(Art.SCRAPS[rng.randi() % 6]), r = rng.randf_range(6, 13)})
 	get_tree().create_timer(3.2).timeout.connect(finish.bind(stars))
 
+	if not after.is_empty(): Sound.add(after)
+
 func finish(stars: int) -> void:
+	if Battle.follows(self, "times", stars): return
 	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open("times", {level = level, salt = salt + 1}), func():
 		if level % 6: main.open("times", {level = level + 1})
 		else: to_map())
@@ -365,7 +368,7 @@ func _draw() -> void:
 	var happy := state == "win"
 	if beast: beast.paint(self, beast_at, maxf(0, wait - 1.6) if happy else 0.0, 200)
 	call("draw_" + kind)
-	if boss and happy: Art.buddy(self, Vector2(size.x * 0.21, ground - absf(sin(wait * 6)) * 40), place, 92)
+	if boss and happy and not Battle.fights(self): Art.buddy(self, Vector2(size.x * 0.21, ground - absf(sin(wait * 6)) * 40), place, 92)
 	for s in shots:
 		var top := Vector2(beast.area(beast_at, 200).get_center().x, beast.area(beast_at, 200).position.y)
 		var p: Vector2

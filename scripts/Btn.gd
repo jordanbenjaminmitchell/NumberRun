@@ -39,7 +39,9 @@ func _draw() -> void:
 		var h := minf(size.y * 0.74, size.y * 0.8 * t.get_height() / t.get_width())
 		var w := h * t.get_width() / t.get_height()
 		draw_texture_rect(t, Rect2(Vector2(size.y * 0.5 + 2 - w / 2, c.y - h / 2), Vector2(w, h)), false)
-		Art.text(self, label, Vector2((size.y * 0.86 + size.x) / 2 - 2, c.y), size_px, ink)
+		var fit := size_px
+		while fit > 16 and (Art.font if fit >= 36 or Art.has_digit(label) else Art.read).get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > size.x - size.y * 0.86 - 14: fit -= 1
+		Art.text(self, label, Vector2((size.y * 0.86 + size.x) / 2 - 4, c.y), fit, ink)
 	elif icon_name != "" and label != "" and size.y >= 130:
 		glyph(c - Vector2(0, 28), 27)
 		Art.text(self, label, c + Vector2(0, 34), size_px, ink)
