@@ -10,6 +10,9 @@ var q: Dictionary
 var kind := ""
 var place := ""
 var boss := false
+var beast: Beast
+var beast_at := Vector2.ZERO
+var shots: Array = []     # every right answer tosses an egg at the beast
 var state := "build"
 var a := 1
 var b := 1
@@ -47,6 +50,7 @@ func _ready() -> void:
 	kind = q.kind
 	place = Levels.world("times", level)
 	boss = Levels.boss(level)
+	if boss: beast = Beast.make(place)
 	Sound.tune(place)
 	set_fact(q.a, q.b)
 	eggs.resize(a)
@@ -92,6 +96,7 @@ func build() -> void:
 	for c in get_children(): c.queue_free()
 	box = null
 	ground = size.y - 150
+	beast_at = Vector2(size.x * (0.1 if kind != "array" else 0.09), ground + 4)
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("2a7f7a"), to_map))
 	add_child(Btn.make(Rect2(152, 24, 88, 88), "voice", "", Color("7a3e5d"), func(): Sound.say([task_line()])))
 	if state == "build": controls()
@@ -247,6 +252,7 @@ func answer(v: int) -> void:
 	Save.earn(1)
 	Sound.play("plus")
 	msg = "%d %s %d = %d" % [x, TIMES, y, v]
+	if beast: shots.append({t = 0.0, from = Vector2(size.x / 2, ground - 160), back = false})
 	msg_t = 9.0
 	clear_box()
 	var line := "tm_%d_%d" % [x, y]
@@ -287,6 +293,15 @@ func tell(s: String) -> void:
 func _process(d: float) -> void:
 	t += d
 	msg_t = maxf(0, msg_t - d)
+	if beast: beast.tick(d)
+	for i in range(shots.size() - 1, -1, -1):
+		var s: Dictionary = shots[i]
+		s.t += d * 1.7
+		if s.t >= 1 and not s.back:
+			s.back = true
+			beast.bonk(1.1, 1, false)
+			Sound.play("knock", 0.8)
+		if s.t > 1.9: shots.remove_at(i)
 	for i in range(pops.size() - 1, -1, -1):
 		pops[i].t += d * 3
 		if pops[i].t > 1: pops.remove_at(i)
@@ -330,6 +345,9 @@ func _process(d: float) -> void:
 	queue_redraw()
 
 func _gui_input(e: InputEvent) -> void:
+	if beast and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and beast.touches(e.position, 0, beast_at, 200):
+		beast.tickle()
+		return
 	if state == "build" and kind == "groups" and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		for i in a: if basket(i).grow_individual(4, 60, 4, 4).has_point(e.position): change(i, 1)
 
@@ -345,9 +363,17 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func _draw() -> void:
 	Art.scenery(self, size, level * 260.0, place, ground)
 	var happy := state == "win"
-	if boss: Art.monster(self, Vector2(size.x * (0.1 if kind != "array" else 0.09), ground + 4), place, wait if happy else 0.0, 200)
+	if beast: beast.paint(self, beast_at, maxf(0, wait - 1.6) if happy else 0.0, 200)
 	call("draw_" + kind)
 	if boss and happy: Art.buddy(self, Vector2(size.x * 0.21, ground - absf(sin(wait * 6)) * 40), place, 92)
+	for s in shots:
+		var top := Vector2(beast.area(beast_at, 200).get_center().x, beast.area(beast_at, 200).position.y)
+		var p: Vector2
+		if not s.back: p = (s.from as Vector2).lerp(top, s.t) - Vector2(0, sin(s.t * PI) * 170)
+		else: p = top + Vector2(-70 * (s.t - 1), -260 * (s.t - 1) + 900 * (s.t - 1) * (s.t - 1))
+		draw_set_transform(p, s.t * 9)
+		draw_texture_rect(Art.pic("egg"), Rect2(-26, -32, 52, 60), false)
+		draw_set_transform(Vector2.ZERO)
 	head()
 	for x in bits: Art._scrap(self, x.p, x.p.y * 0.02 + x.r, x.r * 0.8, x.c)
 

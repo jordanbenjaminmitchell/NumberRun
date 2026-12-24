@@ -1,8 +1,8 @@
 extends Control
 const PACE := {wait = "Wait for me", slow = "Turtle", fast = "Rabbit"}
 const ROWS := [["guess", "Guess first", true], ["bigtext", "Big words", false], ["contrast", "Easy to see", false], ["calm", "Calm mode", false],
-	["slowvoice", "Slow talking", false], ["voice", "Voice", true], ["music", "Music", true]]
-const SAY := {guess = "s_guess", bigtext = "s_big", contrast = "s_contrast", calm = "s_calm", slowvoice = "s_slowvoice"}
+	["slowvoice", "Slow talking", false], ["voice", "Voice", true], ["fullnum", "Say full number", true], ["music", "Music", true]]
+const SAY := {guess = "s_guess", bigtext = "s_big", contrast = "s_contrast", calm = "s_calm", slowvoice = "s_slowvoice", fullnum = "s_full"}
 var main
 var held := -1.0
 var hold: Btn
@@ -36,8 +36,7 @@ func build() -> void:
 			Art.panel(q, box, Color.WHITE, 14, 5)
 			if on: q.draw_polyline(PackedVector2Array([Vector2(35, c.y), Vector2(46, c.y + 13), Vector2(66, c.y - 14)]), Color("4e7f4b"), 9, true)
 		add_child(b)
-	hold = Btn.make(at.call(8), "people", "Grown-ups: hold", Color("7a3e5d"), func(): pass)
-	hold.size.x = w * 2 + 28
+	hold = Btn.make(at.call(9), "people", "Grown-ups: hold", Color("7a3e5d"), func(): pass)
 	hold.button_down.connect(func(): held = 0)
 	hold.button_up.connect(func(): held = -1)
 	hold.draw_more = func(q: Btn, c: Vector2):

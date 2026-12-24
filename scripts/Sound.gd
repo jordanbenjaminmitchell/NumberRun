@@ -31,7 +31,7 @@ func _ready() -> void:
 	add_child(voice)
 	add_child(music)
 	voice.finished.connect(_next)
-	for n in ["jump", "plus", "minus", "tap", "bump", "win", "thud", "knock", "coin"]:
+	for n in ["jump", "plus", "minus", "tap", "bump", "win", "thud", "knock", "coin", "boing", "dizzy", "giggle"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://sfx/%s.wav" % n)
 		p.volume_db = -5
@@ -85,6 +85,10 @@ func _next() -> void:
 		missing.append(path)
 		push_warning("Missing voice: " + path)
 		_next()
+
+## Nobody is talking right now.
+func quiet() -> bool:
+	return not voice.playing and queue.is_empty() and not cheer.playing
 
 func play(n: String, pitch := 1.0) -> void:
 	fx[n].pitch_scale = pitch

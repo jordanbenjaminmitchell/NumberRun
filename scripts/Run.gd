@@ -51,6 +51,7 @@ var place := ""
 var custom := {}        # a level from Build your own
 var custom_i := -1
 var boss := false
+var beast: Beast
 var kb := 0.0            # knockback speed
 var sq := 0.0            # squash (minus) and stretch (plus), a little spring
 var sqv := 0.0
@@ -73,6 +74,7 @@ func _ready() -> void:
 		place = custom.world
 		lv = {start = custom.start, items = custom.pieces.duplicate(), target = custom.target, lo = 0, hi = 20, read = "", coin = false}
 	if place == "": place = Levels.world(mode, level)
+	if boss and not duel: beast = Beast.make(place)
 	add_child(toys)
 	toys.setup(place, duel)
 	read = lv.read
@@ -257,6 +259,7 @@ func show_answers() -> void:
 
 func _process(d: float) -> void:
 	clock_t += d
+	if beast: beast.tick(d)
 	sum_t = maxf(0, sum_t - d)
 	bonus_t = maxf(0, bonus_t - d)
 	pop = maxf(0, pop - d * 3)
@@ -567,8 +570,10 @@ func draw_gate(x: float, g: float) -> void:
 	else:
 		Art.panel(self, Rect2(x - 118, g - 340, 236, 128), Color("fbf3e0"), 30, 7)
 		Art.text(self, str(team_goal) if team else amount(lv.target), Vector2(x, g - 276), 92 if mode == "num" else 78, Art.INK)
-	if boss and not duel:
-		Art.monster(self, Vector2(x + 76 + open * 130, g + 4), place, (clock_t * (0.4 if Art.calm() else 1.0)) if state == "win" else 0.0)
+	if beast:
+		# The gate swings open and bonks whoever was leaning on it
+		if state == "win" and clock_t > 0.16 and beast.hits == 0: beast.bonk(1.25, -1, false)
+		beast.paint(self, Vector2(x + 76 + open * 130, g + 4), maxf(0, clock_t - 1.3) * (0.4 if Art.calm() else 1.0) if state == "win" else 0.0)
 
 func draw_chips() -> void:
 	var n := items.size()

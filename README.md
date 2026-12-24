@@ -22,6 +22,7 @@ There are 120 levels across seven paper worlds, each with its own music, weather
 | **Times:** equal groups, rows and columns, same-size jumps, then the facts. | ![Times tables](docs/times.png) |
 | **Puzzles:** balance a scale, stack to a flag, launch numbers from a cannon. | ![Balance](docs/balance.png) |
 | **Big Number:** pick what makes more, all the way to 999,999,999. | ![Big Number](docs/big-number.png) |
+| **Add It Up:** only adding. Scoop up loose pieces, pick the bigger of two blocks at every stop, and see how big a number you can make. Then keep going and beat your best. | ![Add It Up](docs/add-it-up.png) |
 | **Build:** make your own runs and puzzles. Only targets that can be reached are offered, so every level can be won. | ![Build your own](docs/build.png) |
 | **Today's Journey:** five short stops picked for the player, then a sticker for the sticker book. | ![Sticker book](docs/stickers.png) |
 | **Paint and Shop:** color every number, and spend stars on 58 things to wear. There is nothing to buy with money. | ![Shop](docs/shop.png) |
@@ -31,12 +32,16 @@ There are 120 levels across seven paper worlds, each with its own music, weather
 ## How it plays
 
 - **Wait for me** is the normal speed. The runner stops at each piece until you pick Grab or Jump, with no time limit. Turtle and rabbit speeds are there for a challenge.
+- **Say full number** says every big number in full, all the way up to nine hundred ninety-nine million. Turn it off for the short way, like "More than four million". Tap to skip ahead.
 - **Guess first** asks for the answer before each piece is added. A right answer earns a star, and a wrong one just shows the answer.
 - Blocks are solid. Grab one and it bursts into the balls, tens rods or coins it is worth, which bounce around and then fly up to be counted.
+- Beasts can be bonked. Hit one with the cannon, or drop a block on its head, and it squashes, sees stars and wobbles around. Tap one to tickle it. The block always comes back, and none of it changes the math.
 - Missing the number is not a game over. The track keeps going with new pieces, and the ones that work glow.
 - Missed facts come back more often.
 - Everything is spoken and works offline. There are no ads, accounts or tracking.
 - Every level is open from the start. The replay button makes a new puzzle.
+
+![A dizzy alien](docs/bonk.png)
 
 ## For grown-ups
 
@@ -63,13 +68,15 @@ godot --headless --import
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
 
-The tests solve every kind of puzzle, check that every spoken line exists, and play the game: all the run levels at every speed, two-player games, physics puzzles, times tables, home-made levels, a full daily journey and a Big Number up to the cap. They also check that nothing solid overlaps and that no block on the scale is ever left floating.
+The tests solve every kind of puzzle, check that every spoken line exists, and play the game: all the run levels at every speed, two-player games, physics puzzles, beast bonks, Add It Up, times tables, home-made levels, a full daily journey and a Big Number up to the cap. They also check that nothing solid overlaps and that no block on the scale is ever left floating.
 
 For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository.
 
 All the art is cut and painted by `tools/art.py`, using the small paper studio in `tools/paper.py`. `tools/sounds.py` makes the music and effects, and `tools/voices.py` makes the spoken lines. See [credits](CREDITS.md).
 
 ## What's new
+
+**0.5.1:** Add It Up, a run where you only add and try to beat your biggest number. A new, more natural voice for every spoken line. Beasts now get bonked and dizzy, each in its own way: the robot loses springs and gears, the crab blows bubbles, the crow drops feathers. A beast stands guard at every cannon level.
 
 **0.5.0:** All new cut-paper art, with a different beast for every world and new lettering. A times table world, Build your own, Today's Journey with a sticker book, a weekly page for grown-ups, and 58 things to wear. Blocks on the scale now ride with the pan.
 

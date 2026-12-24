@@ -35,6 +35,16 @@ func build() -> void:
 			var p := c + Vector2((i - 2) * 40, 40)
 			q.draw_colored_polygon(Art.snipped(p, 15, 10), Color("4e7f4b") if i < d.done else Color("fbf3e0"))
 	add_child(day)
+	var top: int = Save.cfg.get_value("add", "best", 1)
+	var up := Btn.make(Rect2(48, 226, 200, 150), "", "", Color("c4472d"), func(): main.open("collect"))
+	up.draw_more = func(q: Btn, c: Vector2):
+		Art.text(q, "Add It", c - Vector2(0, 44), 38, Color.WHITE, 10)
+		Art.text(q, "Up!", c - Vector2(0, 6), 42, Color.WHITE, 10)
+		if top > 1: Art.text(q, "Best " + preload("res://scripts/Mega.gd").commas(top), c + Vector2(0, 40), 24, Color.WHITE, 8)
+		else: for i in 3:
+			Art.ball(q, c + Vector2((i - 1) * 46, 40), 19, Color("2f5d8a"))
+			Art.text(q, "+1", c + Vector2((i - 1) * 46, 40), 19, Color.WHITE, 5)
+	add_child(up)
 	add_child(Btn.make(Rect2(48, 28, 88, 88), "gear", "", Color("4a4e8a"), func():
 		main.open("settings")
 		Sound.say(["settings"])))

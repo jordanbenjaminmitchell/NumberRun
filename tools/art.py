@@ -274,6 +274,19 @@ def fringe(s, x0, x1, y, up, c, teeth=16, bow=0, shadow=(1, 4, 3, .32)):
     n = max(3, int((x1 - x0) / teeth)); top = [(x0 + (x1 - x0) * i / 10, y - up - bow * math.sin(math.pi * i / 10)) for i in range(11)]; low = []
     for i in range(n, -1, -1): x = x0 + (x1 - x0) * i / n; b = bow * math.sin(math.pi * i / n); low += [(x, y - b + s.rng.uniform(-4, 6))]; low += [(x - (x1 - x0) / n / 2, y - b - 15 + s.rng.uniform(-4, 4))] if i else []
     s.cut(top + low, c, step=30, wob=1.2, shadow=shadow)
+DIZZY = False
+def swap(l, real, silly):
+    """Draw the usual face, or put the silly one in the very same place. Everything else on the beast stays exactly as it was."""
+    if not DIZZY: return real()
+    a, c = l.a.copy(), l.c.copy(); real(); st = l.rng.getstate(); l.a[:], l.c[:] = a, c; l.rng.seed(5); silly(); l.rng.setstate(st)
+def whirl(l, x, y, r, way=1, white=CREAM, c=INK, cut=True):
+    """An eye that has gone all swirly."""
+    if cut: l.cut(oval(x, y, r, r * 1.04, n=22), white, step=r * .7, wob=.5, shadow=(1, 2, 1.5, .3))
+    l.crayon([(x + way * math.cos(t) * r * .78 * t / 14.5, y + math.sin(t) * r * .78 * t / 14.5) for t in np.linspace(.6, 14.5, 60)], max(2.6, r * .15), c, 1, 0)
+def woozy(l, x, y, w, c=INK, tongue="e4848e", t=6):
+    """A wobbly line of a mouth with the tongue hanging out."""
+    l.cut(curve([(x + w * .15, y), (x + w * .62, y - 1), (x + w * .6, y + w * .5), (x + w * .38, y + w * .66), (x + w * .17, y + w * .48)], 5), tongue, step=9, wob=.7, shadow=SOFT)
+    l.crayon([(x - w + 2 * w * i / 24, y + 5 * math.sin(i * 1.05)) for i in range(25)], t, c, 1, 0)
 def m_meadow():   # Bramble, a walking hedge
     s = Sheet(420, 420, 3)
     for q in (-1, 1): s.cut(ribbon([(210 + q * 62, 330), (210 + q * 66, 400)], 26, 22), "5a3d2b", step=30); s.cut(curve([(210 + q * 66 - 32, 408), (210 + q * 66 - 24, 390), (210 + q * 66 + 10, 386), (210 + q * 66 + 34, 408)], 5), "5a3d2b", step=14, shadow=SOFT); s.cut(ribbon([(210 + q * 130, 220), (210 + q * 172, 280), (210 + q * 166, 330)], 20, 14), "5a3d2b", step=24); [s.cut(ribbon([(210 + q * 166, 326), (210 + q * 166 + d, 352)], 8, 4), "5a3d2b", step=20, shadow=SOFT) for d in (-13, 0, 13)]
@@ -284,17 +297,21 @@ def m_meadow():   # Bramble, a walking hedge
         if (x - 210) ** 2 / 92 ** 2 + (y - 212) ** 2 / 62 ** 2 < 1: continue
         s.cut(move(curve([(0, 0), (-9, -14), (0, -32), (9, -14)], 4), x, y + 12, s.rng.uniform(.8, 1.25), a + 1.57 if r > .5 else s.rng.uniform(-1, 1)), s.rng.choice(["3f6b4c", "5d8a50", "7c9a4b", "356050", "8aa765"]), step=10, wob=.8, shadow=(1, 2, 2, .32))
     s.cut(curve([(120, 212), (150, 164), (210, 150), (270, 164), (300, 212), (262, 262), (210, 270), (158, 262)]), "26392c", step=24, wob=2, shadow=None)
-    for q in (-1, 1): eye(s, 210 + q * 38, 204, 20, (q * -.1, .12), "f6d68a"); s.cut([(210 + q * 14, 188), (210 + q * 64, 172), (210 + q * 64, 184), (210 + q * 16, 200)], "5d8a50", step=20, wob=1, shadow=SOFT)
-    smile(s, 210, 236, 30, 10, "f6d68a", 5); [dot(s, x, y, 9, RED, SOFT) for x, y in ((96, 150), (118, 138), (330, 260), (318, 278), (300, 120))]; return s
+    def real():
+        for q in (-1, 1): eye(s, 210 + q * 38, 204, 20, (q * -.1, .12), "f6d68a"); s.cut([(210 + q * 14, 188), (210 + q * 64, 172), (210 + q * 64, 184), (210 + q * 16, 200)], "5d8a50", step=20, wob=1, shadow=SOFT)
+        smile(s, 210, 236, 30, 10, "f6d68a", 5)
+    swap(s, real, lambda: (whirl(s, 172, 200, 25, 1, "f6d68a"), whirl(s, 248, 200, 25, -1, "f6d68a"), woozy(s, 210, 240, 28, "f6d68a", t=5)))
+    [dot(s, x, y, 9, RED, SOFT) for x, y in ((96, 150), (118, 138), (330, 260), (318, 278), (300, 120))]; return s
 def m_ocean():    # Old Crab
     s = Sheet(420, 420, 4)
     for q in (-1, 1):
         for i in range(3): a = .5 + i * .42; k = (210 + q * (96 + i * 12), 296 - i * 22); s.cut(ribbon([k, (k[0] + q * 52, k[1] - 14 + i * 4), (k[0] + q * (60 + i * 8), 404)], 17, 8), "b9462a", step=24)
         s.cut(ribbon([(210 + q * 110, 230), (210 + q * 160, 190), (210 + q * 148, 140)], 22, 18), "c9553a", step=24); s.cut(move(curve([(0, 40), (-44, 10), (-42, -48), (-16, -70), (-10, -26), (2, -12), (14, -30), (24, -66), (44, -34), (40, 14)], 7), 210 + q * 146, 104, 1, q * .15, q), "d9603b", step=20, wob=1.6)
-        s.cut(ribbon([(210 + q * 40, 190), (210 + q * 46, 130)], 12, 10), "c9553a", step=24); eye(s, 210 + q * 47, 116, 24, (-q * .2, .16))
+        s.cut(ribbon([(210 + q * 40, 190), (210 + q * 46, 130)], 12, 10), "c9553a", step=24); swap(s, lambda: eye(s, 210 + q * 47, 116, 24, (-q * .2, .16)), lambda: whirl(s, 210 + q * 47, 114, 29, q))
     s.cut(curve([(70, 262), (92, 200), (160, 168), (260, 168), (328, 200), (350, 262), (310, 326), (210, 346), (110, 326)]), "d9603b", step=30, wob=2.4); s.cut(curve([(112, 296), (210, 282), (308, 296), (280, 326), (210, 338), (140, 326)]), "f0c9a0", step=26, wob=1.6, shadow=None)
     for x, y, r in ((130, 226, 11), (160, 204, 8), (290, 222, 12), (262, 200, 7), (116, 254, 6), (308, 252, 7)): dot(s, x, y, r, "a83c22")
-    s.crayon([(168, 256), (188, 264), (210, 258), (232, 264), (252, 256)], 6, INK, 1, 0); s.cut([(190, 262), (202, 262), (196, 276)], CREAM, step=30, wob=.5, shadow=None); [s.cut(oval(x, y, 9, n=10), "e8d9b5", step=8, shadow=SOFT) for x, y in ((206, 182), (222, 188), (212, 196))]; return s
+    swap(s, lambda: (s.crayon([(168, 256), (188, 264), (210, 258), (232, 264), (252, 256)], 6, INK, 1, 0), s.cut([(190, 262), (202, 262), (196, 276)], CREAM, step=30, wob=.5, shadow=None)), lambda: woozy(s, 210, 254, 42))
+    [s.cut(oval(x, y, 9, n=10), "e8d9b5", step=8, shadow=SOFT) for x, y in ((206, 182), (222, 188), (212, 196))]; return s
 def m_candy():    # Cake Grump
     s = Sheet(420, 420, 5)
     for q in (-1, 1): s.cut(box(210 + q * 60 - 18, 340, 36, 56), "8f5a43", step=30); s.cut(curve([(210 + q * 64 - 34, 408), (210 + q * 64 - 26, 386), (210 + q * 64 + 26, 386), (210 + q * 64 + 34, 408)], 5), "6b3e2e", step=14, shadow=SOFT); s.cut(ribbon([(210 + q * 140, 250), (210 + q * 178, 292), (210 + q * 150, 326)], 18, 14), "8f5a43", step=22); dot(s, 210 + q * 148, 330, 15, CREAM, SOFT)
@@ -303,16 +320,20 @@ def m_candy():    # Cake Grump
     p = [(52, 112), (368, 112)]; n = 8
     for i in range(n * 2 + 1): p.append((368 - 316 * i / (n * 2), (212 if i % 4 == 1 else 190) if i % 2 else 158))
     s.cut(curve(p, 6), "e4848e", step=20, wob=1.8); [s.cut(move(box(-8, -2.5, 16, 5), s.rng.uniform(76, 344), s.rng.uniform(122, 150), 1, s.rng.uniform(0, 3)), s.rng.choice([CREAM, YELLOW, "2a7f7a", BLUE]), step=20, wob=.4, shadow=None) for _ in range(22)]
-    for q in (-1, 1): eye(s, 210 + q * 50, 236, 25, (-q * .15, .18)); s.cut([(210 + q * 18, 226), (210 + q * 86, 196), (210 + q * 88, 212), (210 + q * 22, 242)], "6b3e2e", step=24, wob=1, shadow=SOFT)
-    s.crayon([(172 + i * 7.6, 298 - 13 * math.sin(math.pi * i / 10)) for i in range(11)], 7, "4a2a1f", 1, 0); return s
+    def real():
+        for q in (-1, 1): eye(s, 210 + q * 50, 236, 25, (-q * .15, .18)); s.cut([(210 + q * 18, 226), (210 + q * 86, 196), (210 + q * 88, 212), (210 + q * 22, 242)], "6b3e2e", step=24, wob=1, shadow=SOFT)
+        s.crayon([(172 + i * 7.6, 298 - 13 * math.sin(math.pi * i / 10)) for i in range(11)], 7, "4a2a1f", 1, 0)
+    swap(s, real, lambda: (whirl(s, 158, 236, 33, 1), whirl(s, 262, 236, 33, -1), woozy(s, 210, 296, 44, "4a2a1f", CREAM, 7))); return s
 def m_space():    # Longshanks, one eye and three legs
     s = Sheet(420, 420, 6); c, d = "7f9a4e", "5f7a3c"
     for x, k in ((150, -34), (210, 0), (270, 34)): s.cut(ribbon([(200 + (x - 210) * .4, 250), (x, 320), (x + k * .5, 400)], 19, 14), d, step=24); s.cut(oval(x + k * .5, 402, 25, 12, n=16), d, step=11, shadow=SOFT)
     for q in (-1, 1): s.cut(ribbon([(210 + q * 50, 190), (210 + q * 110, 226), (210 + q * 134, 296)], 15, 11), d, step=22); [s.cut(ribbon([(210 + q * 134, 292), (210 + q * 134 + e, 322)], 9, 7), d, step=18, shadow=SOFT) for e in (-14, 0, 14)]
     s.cut(ribbon([(210, 60), (224, 28), (212, 8)], 9, 6), d, step=16); dot(s, 211, 12, 13, "d9603b", SOFT)
     s.cut(curve([(144, 262), (136, 170), (150, 88), (210, 48), (270, 88), (284, 170), (276, 262), (210, 292)]), c, step=26, wob=2); [s.cut(oval(x, y, r, r * .8, n=14), d, step=10, shadow=None) for x, y, r in ((164, 214, 13), (252, 236, 15), (184, 262, 9), (262, 186, 8), (222, 270, 7))]
-    s.cut(oval(210, 130, 50, 48, n=34), CREAM, step=20, shadow=SOFT); s.cut(oval(212, 136, 27, n=24), "d9603b", step=14, shadow=None); s.cut(oval(212, 138, 13, 16, n=14), INK, step=9, shadow=None); dot(s, 203, 126, 6, CREAM); s.cut(curve([(158, 108), (180, 80), (210, 72), (240, 80), (262, 108), (238, 102), (210, 98), (182, 102)]), d, step=18, wob=1, shadow=SOFT)
-    s.crayon([(178 + i * 6.4, 204 + 12 * math.sin(math.pi * i / 10)) for i in range(11)], 6, INK, 1, 0); s.cut([(196, 213), (208, 215), (202, 226)], CREAM, step=30, wob=.4, shadow=None); return s
+    def real():
+        s.cut(oval(210, 130, 50, 48, n=34), CREAM, step=20, shadow=SOFT); s.cut(oval(212, 136, 27, n=24), "d9603b", step=14, shadow=None); s.cut(oval(212, 138, 13, 16, n=14), INK, step=9, shadow=None); dot(s, 203, 126, 6, CREAM); s.cut(curve([(158, 108), (180, 80), (210, 72), (240, 80), (262, 108), (238, 102), (210, 98), (182, 102)]), d, step=18, wob=1, shadow=SOFT)
+        s.crayon([(178 + i * 6.4, 204 + 12 * math.sin(math.pi * i / 10)) for i in range(11)], 6, INK, 1, 0); s.cut([(196, 213), (208, 215), (202, 226)], CREAM, step=30, wob=.4, shadow=None)
+    swap(s, real, lambda: (whirl(s, 210, 128, 56, 1), woozy(s, 212, 212, 36))); return s
 def m_town():     # Old Tick-Tock, a wind-up strongbox
     s = Sheet(420, 420, 7)
     s.cut(ribbon([(330, 220), (372, 220)], 14), "87867c", step=30); s.cut(move(curve([(0, 0), (6, -34), (34, -40), (40, -14), (22, 0), (40, 14), (34, 40), (6, 34)], 6), 366, 220), YELLOW, step=16, holes=[oval(390, 199, 9, n=12), oval(390, 241, 9, n=12)])
@@ -320,8 +341,13 @@ def m_town():     # Old Tick-Tock, a wind-up strongbox
     s.cut(ribbon([(88, 236), (46, 268), (56, 320)], 15), "87867c", step=20); s.cut(curve([(40, 316), (72, 316), (76, 344), (62, 336), (56, 350), (48, 336), (36, 344)], 4), "44505e", step=12, shadow=SOFT)
     s.cut(rbox(82, 104, 256, 238, 16), "c9705a", step=60, wob=2.4); s.cut(rbox(98, 120, 224, 206, 10), "d98a5f", step=60, wob=2, shadow=None); [dot(s, x, y, 6.5, YELLOW, SOFT) for x in (108, 312) for y in (130, 316)]
     s.cut(box(226, 262, 74, 44), "e9d3a7", step=30, shadow=SOFT); [s.crayon([(230 + i * 11, 262), (230 + i * 11, 268)], 2.4, "8a6a45", 1, 0) for i in range(7)]; s.cut(box(118, 72, 184, 34), "44505e", step=50); s.cut([(196, 74), (224, 74), (216, 34), (204, 34)], "44505e", step=30); dot(s, 210, 30, 12, RED, SOFT)
-    for q, r in ((-1, 41), (1, 33)): x = 210 + q * 50; s.cut(oval(x, 188, r, n=30), YELLOW, step=16, shadow=SOFT); s.cut(oval(x, 188, r - 9, n=26), CREAM, step=14, shadow=None); s.cut(oval(x + 4, 190, r * .34, n=14), INK, step=9, shadow=None, edge=0)
-    [s.crayon([(160 + math.cos(a) * 25, 188 + math.sin(a) * 25), (160 + math.cos(a) * 30, 188 + math.sin(a) * 30)], 3, INK, 1, 0) for a in np.arange(12) * math.pi / 6]
+    def real():
+        for q, r in ((-1, 41), (1, 33)): x = 210 + q * 50; s.cut(oval(x, 188, r, n=30), YELLOW, step=16, shadow=SOFT); s.cut(oval(x, 188, r - 9, n=26), CREAM, step=14, shadow=None); s.cut(oval(x + 4, 190, r * .34, n=14), INK, step=9, shadow=None, edge=0)
+        [s.crayon([(160 + math.cos(a) * 25, 188 + math.sin(a) * 25), (160 + math.cos(a) * 30, 188 + math.sin(a) * 30)], 3, INK, 1, 0) for a in np.arange(12) * math.pi / 6]
+    def silly():
+        for q, r in ((-1, 45), (1, 37)): x = 210 + q * 50; s.cut(oval(x, 188, r, n=30), YELLOW, step=16, shadow=SOFT); whirl(s, x, 188, r - 9, q)
+        s.crayon([(130, 120), (150, 126), (172, 118), (190, 128)], 5, "5b2f2a", 1, 0)
+    swap(s, real, silly)
     s.cut(rbox(126, 252, 84, 44, 5), "5b2f2a", step=30, shadow=None); [s.cut(box(130 + i * 13.4, 256, 10.4, 36), CREAM, step=30, wob=.7, shadow=None) for i in range(6)]; s.crayon([(128, 274), (208, 274)], 4, "5b2f2a", 1, 0); return s
 def m_snow():     # Shag, the yeti
     s = Sheet(420, 420, 8); a, b, c = "f6f3ea", "dfe8e4", "c3d3d3"
@@ -331,8 +357,8 @@ def m_snow():     # Shag, the yeti
     for q in (-1, 1):
         s.cut(curve([(210 + q * 112, 168), (210 + q * 168, 214), (210 + q * 186, 300), (210 + q * 150, 330), (210 + q * 122, 250)], 8), b, step=26, wob=2); [fringe(s, min(210 + q * 124, 210 + q * 184) + 0, max(210 + q * 124, 210 + q * 184), y, 40, (a, c)[k % 2], 17) for k, y in enumerate((326, 286, 246))]; s.cut(curve([(210 + q * 166 - 24, 322), (210 + q * 166 - 20, 352), (210 + q * 166, 360), (210 + q * 166 + 20, 350), (210 + q * 166 + 22, 322)], 5), "5f7f93", step=13, shadow=SOFT)
     s.cut(curve([(136, 172), (150, 116), (210, 98), (270, 116), (284, 172), (262, 222), (210, 236), (158, 222)]), "5f7f93", step=24, wob=1.6, shadow=SOFT); fringe(s, 128, 292, 126, 48, a, 18, 14)
-    for q in (-1, 1): eye(s, 210 + q * 34, 158, 17, (-q * .1, .1))
-    s.cut(curve([(194, 178), (210, 172), (226, 178), (210, 190)], 5), "35506b", step=9, shadow=None); s.crayon([(172 + i * 7.6, 204 + 8 * math.sin(math.pi * i / 10)) for i in range(11)], 6, "263b50", 1, 0); [s.cut([(210 + q * 26 - 7, 207), (210 + q * 26 + 7, 207), (210 + q * 26, 188)], CREAM, step=30, wob=.5, shadow=None) for q in (-1, 1)]; return s
+    swap(s, lambda: [eye(s, 210 + q * 34, 158, 17, (-q * .1, .1)) for q in (-1, 1)], lambda: [whirl(s, 210 + q * 35, 152, 24, q) for q in (-1, 1)])
+    s.cut(curve([(194, 178), (210, 172), (226, 178), (210, 190)], 5), "35506b", step=9, shadow=None); swap(s, lambda: (s.crayon([(172 + i * 7.6, 204 + 8 * math.sin(math.pi * i / 10)) for i in range(11)], 6, "263b50", 1, 0), [s.cut([(210 + q * 26 - 7, 207), (210 + q * 26 + 7, 207), (210 + q * 26, 188)], CREAM, step=30, wob=.5, shadow=None) for q in (-1, 1)]), lambda: woozy(s, 210, 204, 34, "263b50")); return s
 def m_farm():     # Corvin the crow
     s = Sheet(420, 420, 9); k, k2 = "2e3140", "444a5e"
     for q in (-1, 1): s.cut(ribbon([(210 + q * 34, 320), (210 + q * 38, 398)], 11, 9), ORANGE, step=30); [s.cut(ribbon([(210 + q * 38, 396), (210 + q * 38 + d, 410)], 8, 4), ORANGE, step=20, shadow=SOFT) for d in (-30, 0, 30)]
@@ -341,11 +367,13 @@ def m_farm():     # Corvin the crow
     for i in range(5): s.cut(ribbon([(262 - i * 4, 190 + i * 20), (316 - i * 6, 236 + i * 23)], 34, 11), (k2, "383c4e")[i % 2], step=26, shadow=SOFT)
     fringe(s, 132, 236, 262, 34, k2, 17, -6, SOFT); fringe(s, 140, 230, 232, 30, "383c4e", 17, -6, SOFT)
     s.cut([(122, 176), (32, 196), (118, 212)], ORANGE, step=40, wob=1.4); s.cut([(120, 206), (54, 206), (118, 226)], "b55a1c", step=40, wob=1.2, shadow=SOFT)
-    eye(s, 164, 172, 25, (-.2, .08)); s.cut([(134, 150), (196, 142), (196, 156), (136, 164)], k2, step=24, wob=.8, shadow=SOFT)
+    swap(s, lambda: (eye(s, 164, 172, 25, (-.2, .08)), s.cut([(134, 150), (196, 142), (196, 156), (136, 164)], k2, step=24, wob=.8, shadow=SOFT)), lambda: (whirl(s, 166, 170, 33, 1), s.cut(curve([(60, 204), (84, 206), (82, 238), (68, 246), (58, 232)], 5), "e4848e", step=9, wob=.7, shadow=SOFT)))
     s.cut(oval(196, 112, 108, 22, n=44), "d9a441", step=26, wob=1.8); s.cut(curve([(132, 108), (144, 42), (196, 26), (250, 44), (260, 108), (196, 118)]), "e6bb62", step=24, wob=1.6, shadow=SOFT); s.cut([(133, 84), (258, 84), (261, 106), (131, 106)], RED, step=40, shadow=None); [s.crayon([(140 + i * 22, 52), (136 + i * 23, 80)], 2.6, "a87a28", .7) for i in range(6)]; [s.cut(ribbon([(300, 112), (326 + i * 10, 100 + i * 14)], 5, 2), "d9a441", step=20, shadow=None) for i in range(3)]; return s
 MONSTERS = ("meadow", "ocean", "candy", "space", "town", "snow", "farm")
 if doing("monsters"):
-    for n in MONSTERS: save(globals()["m_" + n](), f"monster_{n}")
+    for n in MONSTERS:
+        DIZZY = False; save(globals()["m_" + n](), f"monster_{n}")
+        DIZZY = True; save(globals()["m_" + n](), f"monster_{n}_dizzy")
 
 # ------------------------------------------------------------------ buddies
 def face(s, x, y, d, r=9, cheeks="d98a7a"):

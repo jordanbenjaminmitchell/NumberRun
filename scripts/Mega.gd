@@ -27,6 +27,7 @@ var asked := false
 var phase := 0.0
 var t := 0.0
 var pause_t := 0.0
+var talk_t := 0.0        # how long the runner may wait for a long number to be read
 var msg := ""
 var msg2 := ""
 var msg_good := true
@@ -136,22 +137,35 @@ static func words(n: int) -> String:
 	if n % 1000 or n == 0: a.append(str(n % 1000))
 	return " ".join(a)
 
-static func small_lines(n: int) -> Array:
+## Part of a long number, up to 999, with "million" or "thousand" after it. unit is "m", "k" or "". last is true at the very end.
+static func part(v: int, unit: String, last: bool) -> Array:
 	var a: Array = []
-	if n >= 100: a.append_array(["w_%d" % (n / 100), "w_hundred"])
-	if n % 100: a.append("w_%d" % (n % 100))
+	var h := v / 100
+	var r := v % 100
+	if h: a.append(("whe_%d" if unit == "" and r == 0 and last else "wh_%d") % h)
+	if r: a.append({m = "wm_%d", k = "wk_%d"}.get(unit, "we_%d") % r)
+	elif unit != "": a.append({m = "wm", k = "wk"}[unit] + "e" if last else {m = "w_million", k = "w_thousand"}[unit])
 	return a
 
-static func say_number(n: int) -> Array:
+## The whole number, however long it is. When full is off, very long numbers are cut short: "More than 4 million".
+static func say_number(n: int, full := true) -> Array:
+	var m := n / 1000000
+	var k := n / 1000 % 1000
+	var r := n % 1000
+	if not full and m > 0 and k > 0 and r > 0: return ["w_morethan"] + part(m, "m", true)
 	var a: Array = []
-	var groups := int(n >= 1000000) + int(n / 1000 % 1000 > 0) + int(n % 1000 > 0)
-	if groups == 3:
-		a.append("w_morethan")
-		return a + small_lines(n / 1000000) + ["w_million"]
-	if n >= 1000000: a += small_lines(n / 1000000) + ["w_million"]
-	if n / 1000 % 1000: a += small_lines(n / 1000 % 1000) + ["w_thousand"]
-	if n % 1000: a += small_lines(n % 1000)
+	if m: a += part(m, "m", k == 0 and r == 0)
+	if k: a += part(k, "k", r == 0)
+	if r: a += part(r, "", true)
 	return a
+
+static func reads_all() -> bool:
+	return Save.on("fullnum", true)
+
+## Move on without waiting for the voice.
+func skip() -> void:
+	talk_t = 0
+	pause_t = minf(pause_t, 0.15)
 
 func take(up: bool) -> void:
 	if state == "stop":
@@ -170,10 +184,12 @@ func take(up: bool) -> void:
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.position.y < 210 and e.position.x > 260: Sound.say(say_number(value))
+		elif state == "pause": skip()
 		elif not waits() and spot_x - px < NEAR + 60: take(true)
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if not e.pressed or e.is_echo(): return
+	if state == "pause": skip()
 	match e.keycode:
 		KEY_SPACE, KEY_UP: take(true)
 		KEY_ENTER, KEY_RIGHT: take(false)
@@ -212,7 +228,8 @@ func _process(d: float) -> void:
 		"pause":
 			pause_t -= d
 			if jump >= 0: fly(d)
-			if pause_t <= 0:
+			talk_t -= d
+			if pause_t <= 0 and (talk_t <= 0 or Sound.quiet()):
 				state = "run"
 				next_pair()
 		"win": phase += d * 9
@@ -220,6 +237,7 @@ func _process(d: float) -> void:
 	for b in bits:
 		b.v.y += 900 * d
 		b.p += b.v * d
+	if not bits.is_empty(): bits = bits.filter(func(b): return b.p.y < size.y + 60)
 	queue_redraw()
 
 func fly(d: float) -> void:
@@ -285,8 +303,9 @@ func hit(p: Dictionary) -> void:
 		toys.body(Vector2(spot_x + rng.randf_range(-40, 40), up + rng.randf_range(-30, 30)), Vector2(rng.randf_range(-260, 420), rng.randf_range(-620, -160)), rng.randf_range(12, 19), "ball", c, {fly = i % 2 == 0})
 	toys.puff(Vector2(spot_x, up), 8)
 	store(value, picks)
-	var lines: Array = say_number(value)
-	for s in STEPS: if was < s[0] and value >= s[0]: lines = [s[1]]
+	var lines: Array = say_number(value, reads_all())
+	for s in STEPS: if was < s[0] and value >= s[0]: lines = [s[1]] + (lines if reads_all() and value != s[0] else [])
+	talk_t = 10.0 if reads_all() else 0.0
 	if value >= CAP: win()
 	else: Sound.say(lines)
 	var w := world_for(value)
@@ -319,8 +338,9 @@ func _draw() -> void:
 	var home := size.x * 0.27
 	var cam := px - home
 	Art.scenery(self, size, cam, place, g)
-	if state in ["run", "stop"]:
+	if state in ["run", "stop"] and not pair.is_empty():
 		for i in 2: block(pair[i], Vector2(spot_x - cam, g - 6 - SIZE / 2 - i * (high() + 85)), g)
+	extras(cam, g)
 	var y := lift()
 	if state == "win" and not Art.calm(): y = absf(sin(t * 6)) * 60
 	var foot := Vector2(home, g - y)
@@ -345,6 +365,10 @@ func _draw() -> void:
 	toys.paint(self, cam, g, Vector2(size.x / 2, 90))
 	hud()
 	for b in bits: Art._scrap(self, b.p, b.p.y * 0.02 + b.r, b.r * 0.8, b.c)
+
+## More things on the track, for modes built on this one.
+func extras(_cam: float, _g: float) -> void:
+	pass
 
 func block(p: Dictionary, c: Vector2, g: float) -> void:
 	var s := label(p)

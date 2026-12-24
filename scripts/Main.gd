@@ -1,8 +1,8 @@
 extends Control
 ## Switches between screens, and keeps track of today's journey.
 const SCREENS := {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown", duo = "Duo", puzzle = "Puzzle",
-	mega = "Mega", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers"}
-const PLAYING := ["run", "duo", "puzzle", "mega", "times"]
+	mega = "Mega", collect = "Collect", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers"}
+const PLAYING := ["run", "duo", "puzzle", "mega", "collect", "times"]
 var screen: Control
 var where := "menu"
 var mode := "num"

@@ -5,6 +5,7 @@ var mode := "num"
 var page := -1
 var t := 0.0
 var spots: Array = []
+var beast: Beast
 
 func _ready() -> void:
 	if page < 0:
@@ -34,6 +35,7 @@ func next_stop() -> int:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	spots.clear()
+	beast = Beast.make(place()[0])
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
 	var sp := Btn.make(Rect2(size.x - 136, 24, 88, 88), Save.pace(), "", Color("b55a1c"), func(): pass)
 	sp.pressed.connect(func():
@@ -58,10 +60,13 @@ func build() -> void:
 	queue_redraw()
 
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.position.y < 220: enter()
+	if not (e is InputEventMouseButton and e.pressed): return
+	if spots.size() == 6 and beast.touches(e.position, 0, spots[5] - Vector2(0, 56)): beast.tickle()
+	elif e.position.y < 220: enter()
 
 func _process(d: float) -> void:
 	t += d
+	beast.tick(d)
 	queue_redraw()
 
 func _draw() -> void:
@@ -82,7 +87,7 @@ func _draw() -> void:
 	for i in range(1, 100, 4): draw_line(line[i], line[i + 1], Color("b98147"), 6, true)
 	var boss: Vector2 = spots[5]
 	var won := Save.stars(mode, page * 6 + 6) > 0
-	Art.monster(self, boss + Vector2(0, -56), w, t * 0.5 if won and not Art.calm() else 0.0)
+	beast.paint(self, boss + Vector2(0, -56), t * 0.5 if won and not Art.calm() else 0.0)
 	if won: Art.buddy(self, boss + Vector2(-104, 34 - absf(sin(t * 4)) * (0.0 if Art.calm() else 14.0)), w, 84)
 	var here := next_stop()
 	if here < 5 or not won:

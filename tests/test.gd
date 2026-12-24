@@ -104,7 +104,9 @@ func run() -> void:
 	await duo_test(main, save)
 	await puzzle_test(main)
 	mega_test(main, save)
+	collect_test(main, save)
 	await float_test(main)
+	await beast_test(main, save)
 	await times_test(main, save)
 	await maker_test(main, save)
 	await daily_test(main, save)
@@ -277,10 +279,32 @@ func mega_test(main, save) -> void:
 	var M = load("res://scripts/Mega.gd")
 	var saved: Dictionary = {}
 	for n in [1, 9, 20, 99, 100, 101, 350, 1000, 1001, 12000, 250000, 999999, 1000000, 4250000, 4250007, 87000000, 999000000]:
-		for k in M.say_number(n): saved[k] = true
+		for full in [true, false]: for k in M.say_number(n, full): saved[k] = true
 	for s in M.STEPS: saved[s[1]] = true
 	for k in ["mega", "which", "m_win"]: saved[k] = true
-	for n in range(1, 100): saved["w_%d" % n] = true
+	for n in range(1, 100): for k in ["w", "wm", "wk", "we"]: saved["%s_%d" % [k, n]] = true
+	for n in range(1, 10): for k in ["wh", "whe"]: saved["%s_%d" % [k, n]] = true
+	check(M.say_number(987654321) == ["wh_9", "wm_87", "wh_6", "wk_54", "wh_3", "we_21"], "reads the whole number %s" % [M.say_number(987654321)])
+	check(M.say_number(987654321, false) == ["w_morethan", "wh_9", "wm_87"], "short way still works")
+	check(M.say_number(200000) == ["wh_2", "wke"] and M.say_number(5000300) == ["wm_5", "whe_3"] and M.say_number(400002) == ["wh_4", "w_thousand", "we_2"], "round numbers read right")
+	var back := {}
+	for i in 100:   # spoken words always add back up to the number
+		back["wm_%d" % i] = i * 1000000
+		back["wk_%d" % i] = i * 1000
+		back["we_%d" % i] = i
+	for i in 3000:
+		var n: int = [randi_range(1, 999), randi_range(1000, 999999), randi_range(1000000, 999999999)][i % 3]
+		var sum := 0
+		var hundreds := 0
+		for k in M.say_number(n):
+			if k.begins_with("whe_"): sum += int(k.trim_prefix("whe_")) * 100
+			elif k.begins_with("wh_"): hundreds = int(k.trim_prefix("wh_")) * 100
+			else:
+				var unit: int = 1000000 if k.begins_with("wm") or k == "w_million" else (1000 if k.begins_with("wk") or k == "w_thousand" else 1)
+				sum += hundreds * unit + back.get(k, 0)
+				hundreds = 0
+		check(sum == n, "spoken %d comes out as %d" % [n, sum])
+	check(Save_on(save), "whole numbers are read by default")
 	for k in saved: check(ResourceLoader.exists("res://voice/%s.mp3" % k), "voice " + k)
 	check(M.commas(999999999) == "999,999,999" and M.commas(1000) == "1,000" and M.commas(100) == "100", "commas")
 	check(M.words(4250007) == "4 million 250 thousand 7", "words")
@@ -345,6 +369,115 @@ func float_test(main) -> void:
 	print("Scale: %d block positions checked, %d floating" % [looked, bad_frames])
 	check(looked > 10000, "scale was really watched")
 	check(bad_frames == 0, "no floating blocks, got %d" % bad_frames)
+
+## Add It Up: only ever adds, every round ends, and the bigger picks make the bigger number.
+func collect_test(main, save) -> void:
+	var C = load("res://scripts/Collect.gd")
+	var r := RandomNumberGenerator.new()
+	for stage in 24:
+		for i in 60:
+			var a: Array = C.blocks_for(stage, r)
+			check(a[0].n != a[1].n and a[0].n > 0 and a[1].n > 0, "two different adding blocks %d" % stage)
+			for p in a: if p.has("parts"): check(p.parts[0] + p.parts[1] == p.n and p.parts[0] > 0 and p.parts[1] > 0, "joined blocks add up %s" % p)
+	for k in ["addup", "add_go", "add_made", "add_best", "pl_6", "pl_11", "pl_12"]: check(ResourceLoader.exists("res://voice/%s.mp3" % k), "voice " + k)
+	var made := {}
+	for pace in ["wait", "slow", "fast"]:
+		save.cfg.set_value("settings", "pace", pace)
+		for guess in [true, false]:
+			save.cfg.set_value("settings", "guess", guess)
+			for smart in [true, false]:
+				if save.cfg.has_section("add"): save.cfg.erase_section("add")
+				for round_n in 4:
+					main.open("collect")
+					var g = main.screen
+					g.set_process(false)
+					g.rng.seed = 50 + round_n
+					g.next_pair()
+					var was: int = g.value
+					var sum: int = was
+					var seen: int = was
+					var steps := 0
+					var asked := 0
+					while g.state != "win" and steps < 60000:
+						steps += 1
+						g._process(1.0 / 60)
+						if g.state == "stop" or pace != "wait" and g.state == "run" and g.asked and not g.committed and g.jump < 0 and not g.ending:
+							var up: bool = g.pair[1].n > g.pair[0].n
+							if up == smart: g.take(true)
+							elif pace == "wait": g.take(false)
+						elif g.state == "guess" and g.jump < 0:
+							asked += 1
+							check(g.answers.has(g.value + g.pending.n) and g.answers.size() == 3, "right answer is offered")
+							g.answer(g.answers[steps % 3])
+						check(g.value >= seen, "the number never goes down")
+						seen = g.value
+					check(g.state == "win" and g.picks - g.start_picks == 12, "round %d ends, %s smart=%s, %s after %d" % [round_n, pace, smart, g.state, g.picks])
+					check(g.value > was and save.cfg.get_value("add", "best") == g.value, "best number is kept")
+					check((asked > 0) == (guess and round_n == 0), "small sums are asked only at the start, %d in round %d" % [asked, round_n])
+					check(g.good == 12 if smart else g.good == 0, "picks are judged right %d" % g.good)
+					made[[pace, guess, smart, round_n]] = g.value
+				if smart: print("Add It Up %s: %d, %d, %d, %d" % [pace, made[[pace, guess, true, 0]], made[[pace, guess, true, 1]], made[[pace, guess, true, 2]], made[[pace, guess, true, 3]]])
+			check(made[[pace, guess, true, 3]] > made[[pace, guess, false, 3]], "bigger picks make a bigger number")
+	save.cfg.set_value("settings", "guess", true)
+	save.cfg.set_value("settings", "pace", "wait")
+	main.open("menu")
+
+## Hit every beast with a cannon ball and with a dropped block. It must react, and the math must not change.
+func beast_test(main, save) -> void:
+	var B = load("res://scripts/Beast.gd")
+	var hit := 0
+	var worlds := ["meadow", "ocean", "candy", "space", "town", "snow", "farm"]
+	for w in worlds:
+		check(ResourceLoader.exists("res://art/monster_%s_dizzy.png" % w), "dizzy picture " + w)
+		for kind in ["launch", "stack", "balance"]:
+			main.open("puzzle", {custom = {kind = kind, target = 7, pieces = [3, 4, 5], world = w, boss = true}, custom_i = -1})
+			var g = main.screen
+			var tag := "%s %s" % [w, kind]
+			for f in 40: await physics_frame
+			check(g.beast != null and g.beast.world == w, "beast is there " + tag)
+			for go in 2:
+				var before: int = g.beast.hits
+				var was: int = g.total()
+				if kind == "launch":
+					g.use(g.blocks[go])
+					# Point straight at its face
+					g.aim = (g.beast.area(g.beast_at).get_center() - g.gun).normalized() * 600 + Vector2(0, -20)
+					var pts: PackedVector2Array = g.path(g.aim)
+					check(pts.size() > 0 and g.on_beast(pts[pts.size() - 1]) and not g.lands(g.aim), "the dotted line shows the hit " + tag)
+					g.fire()
+				else:
+					g.down(g.blocks[go].home)
+					var over: Vector2 = g.beast.area(g.beast_at).get_center()
+					g.held.pos = over
+					g.up(over)
+				var saw := false
+				for f in 260:
+					await physics_frame
+					if g.beast.hits > before and g.beast.dizzy > 1: saw = true
+					check(absf(g.beast.sq) <= 0.43 and absf(g.beast.tip) <= 0.51, "beast keeps its shape " + tag)
+					if kind != "launch" and g.total() != was: check(false, "a tossed block is never counted " + tag)
+				check(saw, "beast gets dizzy %s, hits %d" % [tag, g.beast.hits])
+				if saw: hit += 1
+				if kind != "launch" or not g.in_tank(g.blocks[go]): check(g.blocks[go].state == "tray", "block comes back to the tray %s is %s" % [tag, g.blocks[go].state])
+				check(g.state == "play", "still playing " + tag)
+			check(g.beast.dizzy < 3.6, "dizzy wears off " + tag)
+	# Every cannon level has a beast to aim at, and the number on the side can be bonked too
+	for level in range(13, 25):
+		main.open("puzzle", {level = level})
+		if main.screen.kind == "launch": check(main.screen.beast != null, "cannon %d has a beast" % level)
+	main.open("puzzle", {level = 1})
+	var g2 = main.screen
+	for f in 30: await physics_frame
+	g2.down(g2.blocks[0].home)
+	g2.up(g2.pal.area(g2.pal_at, 150).get_center())
+	for f in 200: await physics_frame
+	check(g2.pal.hits >= 1 and g2.blocks[0].state == "tray", "the number gets bonked")
+	g2.down(g2.pal.area(g2.pal_at, 150).get_center())
+	for k in ["bonk0", "bonk1", "bonk2", "bonk3", "tickle0", "tickle1"]: check(ResourceLoader.exists("res://voice/%s.mp3" % k), "voice " + k)
+	print(hit, " of 42 beast bonks landed")
+	check(hit == 42, "every bonk lands")
+
+func Save_on(save) -> bool: return save.on("fullnum", true)
 
 func press(g, label: String, icon := "") -> bool:
 	for b in g.box.get_children():

@@ -30,6 +30,15 @@ save("thud", sweep(150, 55, .16, .6) )
 save("knock", bell(330, .12, .3) + .15 * np.random.default_rng(1).normal(size=int(R*.12)) * np.exp(-t(.12)*60))
 b = np.zeros(int(R*.35)); put(b, 0, bell(hz(91), .2, .3)); put(b, .06, bell(hz(98), .25, .3)); save("coin", b)
 
+# A springy bonk, the little birds after it, and a giggle
+x = t(.55); f = 210 + 150*np.exp(-x*4)*np.sin(2*np.pi*13*x) + 120*x; b = .5*np.exp(-x*6)*np.minimum(1, x*300)*np.tanh(1.4*np.sin(2*np.pi*np.cumsum(f)/R)); put(b, 0, .5*np.exp(-t(.08)*45)*np.sin(2*np.pi*140*t(.08))); save("boing", b)
+b = np.zeros(int(R*1.9))
+for i in range(9): q = sweep(1500 + 260*(i % 3), 2300 + 200*(i % 2), .09, .16*(1 - i/12)); put(b, .3 + i*.165, q)
+save("dizzy", b)
+b = np.zeros(int(R*.8))
+for i in range(5): x = t(.1); f = 560 + 60*(i % 2) - 24*i + 900*np.maximum(0, .03 - x); put(b, i*.125, .3*np.sin(np.pi*x/.1)**.7*(np.sin(2*np.pi*np.cumsum(f)/R) + .4*np.sin(4*np.pi*np.cumsum(f)/R) + .2*np.sin(6*np.pi*np.cumsum(f)/R)))
+save("giggle", b)
+
 # One tune per world. Needs ffmpeg for the final .ogg files.
 CH = {"maj": [(0,(0,4,7)),(5,(0,5,9)),(7,(-1,2,7)),(0,(0,4,7)),(9,(0,4,9)),(5,(0,5,9)),(7,(-1,2,7)),(0,(0,4,7))],
       "min": [(0,(0,3,7)),(8,(0,3,8)),(3,(-2,3,7)),(10,(-2,2,5)),(0,(0,3,7)),(5,(0,5,8)),(7,(-1,2,7)),(0,(0,3,7))]}

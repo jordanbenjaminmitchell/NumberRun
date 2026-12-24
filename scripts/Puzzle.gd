@@ -46,6 +46,10 @@ var tank := Rect2()
 var wall := Rect2()
 var kick := 0.0
 var fire_btn: Btn
+var beast: Beast         # watches from the side, or stands right in the line of fire
+var beast_at := Vector2.ZERO
+var pal := Beast.make("num")
+var pal_at := Vector2.ZERO
 
 func _ready() -> void:
 	rng.randomize()
@@ -58,6 +62,8 @@ func _ready() -> void:
 		place = custom.world
 		pz = {kind = custom.kind, goal = custom.target, need = custom.target, fixed = [], tray = custom.pieces.duplicate(), left = Puzzles.split(rng, custom.target, 2 if custom.target > 1 else 1), high = false, wall = false, step = 1}
 	kind = pz.kind
+	# The beast stands guard at every cannon, not only the last one
+	if boss or kind == "launch" and custom.is_empty(): beast = Beast.make(place)
 	Sound.tune(place)
 	resized.connect(func(): if state == "play": build())
 	build()
@@ -108,7 +114,27 @@ func build() -> void:
 	floor_body.add_child(fs)
 	floor_body.position = Vector2(0, ground)
 	floor_body.physics_material_override = slick
+	floor_body.collision_layer = 3
 	root.add_child(floor_body)
+	beast_at = Vector2(size.x * {balance = 0.09, stack = 0.13, launch = 0.32}[kind], ground + 4)
+	pal_at = Vector2(size.x * (0.08 if kind == "balance" else 0.14), ground)
+	# Tossed blocks and cannon balls really bounce off whoever is standing there
+	for who in [beast, null if beast or kind == "launch" else pal]:
+		if who == null: continue
+		var at := beast_at if who == beast else pal_at
+		var tall := Beast.TALL if who == beast else 150.0
+		var sb := StaticBody2D.new()
+		var sc := CollisionPolygon2D.new()
+		sc.polygon = who.outline(at, tall)
+		sb.add_child(sc)
+		sb.position = who.area(at, tall).get_center()
+		sb.collision_layer = 3 if kind == "launch" else 2
+		var m := PhysicsMaterial.new()
+		m.bounce = 0.55
+		m.friction = 0.2
+		sb.physics_material_override = m
+		sb.set_meta("who", who)
+		root.add_child(sb)
 	var n: int = pz.tray.size()
 	var gap := minf(122, (size.x - 330) / n)
 	for i in n:
@@ -142,7 +168,7 @@ func pan_at(s: int) -> Vector2:
 	return pivot + Vector2(cos(tilt) * arm * d, sin(tilt) * arm * d + 190)
 
 func on_pan(b: Dictionary, s: int) -> bool:
-	if b.state != "out": return false
+	if b.state != "out" or b.get("toss", false): return false
 	if b.n < 0: return s == 1
 	var d: Vector2 = b.body.position - pans[s].position
 	return absf(d.x) < 124 and d.y < 8 and d.y > -250
@@ -166,7 +192,7 @@ func build_stack() -> void:
 		y -= v * unit / 2
 
 func in_tower(b: Dictionary) -> bool:
-	return b.state == "out" and absf(b.body.position.x - base.x) < 84 and b.body.position.y < base.y
+	return b.state == "out" and not b.get("toss", false) and absf(b.body.position.x - base.x) < 84 and b.body.position.y < base.y
 
 func tower_top() -> float:
 	var top := base.y
@@ -205,6 +231,9 @@ func path(a: Vector2) -> PackedVector2Array:
 		v.y += 980 * PULL / 60.0
 		p += v / 60.0
 		if p.y > ground - BALL or p.x > size.x: break
+		if beast and beast.touches(p, BALL, beast_at):
+			pts.append(p)
+			break
 		if wall.size.x > 0 and wall.grow(BALL).has_point(p): break
 		if p.x > tank.position.x - BALL - 14 and p.y > tank.position.y - BALL * 0.5 and p.x < tank.position.x: break
 		if p.x > tank.position.x and p.y > tank.position.y + 40: break
@@ -216,7 +245,11 @@ func lands(a: Vector2) -> bool:
 	if pts.is_empty(): return false
 	var e := pts[pts.size() - 1]
 	for q in pts: if q.y < 40: return false
-	return e.x > tank.position.x + BALL + 14 and e.x < tank.end.x - BALL - 6 and e.y > tank.position.y
+	return not on_beast(e) and e.x > tank.position.x + BALL + 14 and e.x < tank.end.x - BALL - 6 and e.y > tank.position.y
+
+## Will a ball at p touch the beast?
+func on_beast(p: Vector2) -> bool:
+	return beast != null and beast.touches(p, BALL + 1, beast_at)
 
 func good_aim() -> Vector2:
 	var best := aim
@@ -254,6 +287,7 @@ func in_tank(b: Dictionary) -> bool:
 func give_body(b: Dictionary, at: Vector2) -> void:
 	b.state = "out"
 	b.t = 0.0
+	b.speed = 0.0
 	b.pos = at
 	if kind == "balance" and b.n < 0:
 		b.sway = 0.4
@@ -280,12 +314,41 @@ func give_body(b: Dictionary, at: Vector2) -> void:
 	r.position = at
 	r.contact_monitor = true
 	r.max_contacts_reported = 2
-	r.body_entered.connect(func(_o): if b.t > 0.05: Sound.play("knock", clampf(1.5 - absi(b.n) * 0.06 / pz.step, 0.6, 1.5)))
+	r.body_entered.connect(bump.bind(b))
 	root.add_child(r)
 	b.body = r
 
+## A block touched something. Beasts feel it.
+func bump(o: Node, b: Dictionary) -> void:
+	if o.has_meta("who"):
+		var who: Beast = o.get_meta("who")
+		var v: float = b.get("speed", 300.0)
+		if v > 90 and who.bonk(clampf(v / 650, 0.55, 1.25), signf(b.body.position.x - o.position.x), state == "play"): Sound.play("knock", 0.8)
+		return
+	if b.t <= 0.05: return
+	Sound.play("knock", clampf(1.5 - absi(b.n) * 0.06 / pz.step, 0.6, 1.5))
+	if b.get("speed", 0.0) > 420 and beast: beast.startle()
+
+## Let go of a block over someone and it drops on their head. It comes straight back to the tray.
+func toss(b: Dictionary, p: Vector2) -> void:
+	b.toss = true
+	b.state = "out"
+	give_body(b, p)
+	b.body.collision_layer = 0
+	b.body.collision_mask = 2
+	b.body.gravity_scale = 1.6
+	b.body.linear_velocity = Vector2(rng.randf_range(-20, 20), 160)
+	b.body.physics_material_override = null
+
+## Who is under the finger?
+func someone(p: Vector2, r := 0.0) -> Beast:
+	if beast and beast.touches(p, r, beast_at): return beast
+	if beast == null and kind != "launch" and pal.touches(p, r, pal_at, 150): return pal
+	return null
+
 func take_back(b: Dictionary) -> void:
 	loosen()
+	b.toss = false
 	if b.body:
 		b.pos = b.body.position
 		b.body.queue_free()
@@ -310,6 +373,12 @@ func use(b: Dictionary) -> void:
 
 func drop(b: Dictionary, at: Vector2) -> void:
 	hint_on = false
+	var who := someone(at, 34)
+	if who == null and beast and absf(at.x - beast_at.x) < 90 and at.y < beast_at.y and kind != "launch": who = beast
+	if kind == "launch" and at.distance_to(gun) < 130: who = null
+	if who and b.n > 0:
+		toss(b, Vector2(at.x, minf(at.y, who.area(beast_at if who == beast else pal_at, Beast.TALL if who == beast else 150.0).position.y - (70 if kind != "stack" else maxf(70, b.n * unit / 2 + 20)))))
+		return
 	match kind:
 		"balance":
 			if absf(at.x - pan_at(1).x) < 150 and at.y < pan_at(1).y + 60:
@@ -348,6 +417,9 @@ func down(p: Vector2) -> void:
 			take_back(b)
 			Sound.play("tap")
 			return
+	if kind != "launch":
+		var who := someone(p)
+		if who: who.tickle()
 	if kind == "launch" and p.y < ground + 20:
 		aiming = true
 		point_at(p)
@@ -460,7 +532,7 @@ func supported(b: Dictionary, s: int) -> bool:
 	var low := bottom(b)
 	if absf(low - pans[s].position.y) < 5: return true
 	for o in blocks:
-		if o == b or not o.body or o.state != "out": continue
+		if o == b or not o.body or o.state != "out" or o.get("toss", false): continue
 		if absf(o.body.position.x - b.body.position.x) < SIDE * 1.2 and absf(low - (2 * o.body.position.y - bottom(o))) < 6: return true
 	return false
 
@@ -469,6 +541,7 @@ func bottom(b: Dictionary) -> float:
 	return b.body.position.y + SIDE / 2 * (absf(cos(a)) + absf(sin(a)))
 
 func _physics_process(d: float) -> void:
+	for b in blocks: if b.body: b.speed = maxf(b.body.linear_velocity.length(), b.get("speed", 0.0) * 0.8)
 	if kind != "balance" or pans.is_empty(): return
 	# A pan scale: the heavier side sinks, and it only rests level when both sides weigh the same
 	var diff := float(weigh(1) - weigh(0))
@@ -481,6 +554,8 @@ func _physics_process(d: float) -> void:
 func _process(d: float) -> void:
 	t += d
 	kick = maxf(0, kick - d * 4)
+	if beast: beast.tick(d)
+	pal.tick(d)
 	for b in blocks:
 		b.t += d
 		if b.state == "tray": b.pos = b.pos.lerp(b.home, minf(1, d * 12))
@@ -510,13 +585,16 @@ func strays(b: Dictionary) -> void:
 		"balance": lost = lost or p.y > ground - SIDE and b.t > 0.8
 		"stack": lost = lost or absf(p.x - base.x) > 100 and b.t > 1.1
 		"launch":
+			if b.get("toss", false): lost = lost or b.t > 1.6
 			lost = lost or not in_tank(b) and (b.t > 5 or b.t > 0.7 and b.body.linear_velocity.length() < 30)
 			if in_tank(b) and b.n < 0 and total() < 0 and b.body.linear_velocity.length() < 60:
 				lost = true
 				Sound.say(["toosmall"])
+	if b.get("toss", false): lost = p.x < -80 or p.y > ground - 45 and b.t > 0.7 or b.t > 2.4
 	if lost:
+		var tossed: bool = b.get("toss", false)
 		take_back(b)
-		Sound.play("bump")
+		if not tossed: Sound.play("bump")
 
 func win() -> void:
 	state = "win"
@@ -557,12 +635,17 @@ func fan(x: float) -> void:
 	var happy := state == "win"
 	var y := absf(sin(win_t * 6)) * 40 if happy and not Art.calm() else 0.0
 	Art.shadow(self, Vector2(x, ground + 4), 120)
-	Art.runner(self, "num", pz.goal, Vector2(x, ground - y), 112, t * 5 if happy else 0.0, y > 6, happy)
+	var p := Vector2(x, ground - y)
+	pal.stars(self, p + Vector2(0, 4), false, 150)
+	pal.pose(self, p)
+	Art.runner(self, "num", pz.goal, Vector2.ZERO, 112, t * 5 if happy else 0.0, y > 6, happy)
+	draw_set_transform(Vector2.ZERO)
+	pal.stars(self, p + Vector2(0, 4), true, 150)
 
 func draw_boss(x: float) -> void:
-	if boss:
-		Art.monster(self, Vector2(x, ground + 4), place, win_t if state == "win" else 0.0)
-		if state == "win": Art.buddy(self, Vector2(x + 110, ground - absf(sin(win_t * 6)) * 40), place, 92)
+	if beast:
+		beast.paint(self, beast_at, win_t if state == "win" else 0.0)
+		if boss and state == "win": Art.buddy(self, Vector2(x + 110, ground - absf(sin(win_t * 6)) * 40), place, 92)
 
 func token(b: Dictionary, p: Vector2, turn := 0.0, s := SIDE) -> void:
 	draw_set_transform(p, turn)
@@ -693,6 +776,7 @@ func draw_launch() -> void:
 		for i in range(2, pts.size(), 4):
 			draw_circle(pts[i] + Vector2(1, 3), 8, Color(0.13, 0.09, 0.12, 0.3), true, -1, true)
 			draw_circle(pts[i], 7.5, Color("e9b23b") if lands(aim) else Art.CREAM, true, -1, true)
+		if pts.size() > 0 and on_beast(pts[pts.size() - 1]): Art.star(self, pts[pts.size() - 1], 24)
 		if pts.size() > 0 and lands(aim): draw_arc(pts[pts.size() - 1], 20, 0, TAU, 24, Color("c4472d"), 6, true)
 	Art.shadow(self, Vector2(gun.x, ground + 5), 220)
 	var dir := speed_for(aim).angle()
