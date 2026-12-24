@@ -57,9 +57,10 @@ func recipe() -> Array:
 	return FracKit.make(level, salt).rounds
 
 func pictured() -> bool:
-	return q.kind not in ["fair", "line", "compare"]
+	return q.kind not in ["fair", "line", "compare", "sizes"]
 
 func ask_lines() -> Array:
+	if q.has("lines"): return q.lines
 	return [q.line if stage != "ask" else ask_line()]
 
 func _ready() -> void:
@@ -137,6 +138,9 @@ func words() -> String:
 		"name": return "What part is colored?"
 		"color": return "Color %s" % say_fraction(q.a, q.b)
 		"compare": return "Which one is more?"
+		"sizes": return "Which one is more?" if not q.tie else "Which is more, or the same?"
+		"add": return "Put the parts together"
+		"sub": return "Take the parts away"
 	return ""
 
 static func plural(k: String) -> String:
@@ -158,7 +162,13 @@ func controls() -> void:
 				for s in 2: box.add_child(Btn.make(Rect2(size.x / 2 - 330 + s * 250, y, 96, 98), ["minus", "plus"][s], "", Color("d9692a") if s == 0 else Color("2f5d8a"), cut_more.bind(s * 2 - 1)))
 				box.add_child(big_button(Rect2(size.x / 2 + 60, y, 270, 98), "check", "Share", share))
 		"fair", "line", "mirror", "compare": cards()
-		"name": if stage == "play": fraction_buttons(q.answers)
+		"sizes":
+			cards()
+			if q.tie and stage == "play":
+				var same := big_button(Rect2(size.x / 2 - 170, y, 340, 98), "", "Same size", choose.bind(2))
+				same.color = Color("7a3e5d")
+				box.add_child(same)
+		"name", "add", "sub": if stage == "play": fraction_buttons(q.answers)
 		"color": if stage == "play": box.add_child(big_button(Rect2(size.x / 2 - 140, y, 280, 98), "check", "Done", check_color))
 		"fold":
 			if stage == "play": box.add_child(big_button(Rect2(size.x / 2 - 150, y, 300, 98), "", "Fold", fold))
@@ -176,7 +186,7 @@ func big_button(r: Rect2, icon: String, label: String, act: Callable) -> Btn:
 var offered: Array = []
 
 func fraction_buttons(list: Array) -> void:
-	offered = list if q.kind == "name" else list.duplicate()
+	offered = list.duplicate() if q.kind == "share" else list
 	if q.kind == "share": offered.sort_custom(func(x, y): return x[0] * y[1] < y[0] * x[1])
 	for i in offered.size():
 		var f: Array = offered[i]
@@ -185,6 +195,9 @@ func fraction_buttons(list: Array) -> void:
 		box.add_child(b)
 
 func card_rect(i: int) -> Rect2:
+	if q.kind == "sizes":
+		var h := (ground - 184) / 2
+		return Rect2(190 if beast else 90, 178 + i * h, size.x - (250 if beast else 180), h - 10)
 	var n: int = q.cards.size()
 	var side := (110.0 if beast else 0.0) + (250.0 if q.kind == "mirror" else 0.0)
 	var room := size.x - 80 - side
@@ -235,7 +248,9 @@ func fact() -> String:
 		"fill": return "fitting shapes"
 		"fold": return "folding"
 		"line", "mirror": return "matching halves"
-		"compare": return "which is more"
+		"compare", "sizes": return "comparing fractions"
+		"add": return "adding fractions"
+		"sub": return "taking away fractions"
 	return "%d/%d" % [q.a, q.b]
 
 func next() -> void:
@@ -319,6 +334,15 @@ func choose_fraction(i: int) -> void:
 		if f == [asked, cuts]: right("fn_%d_%d" % [asked, cuts], "%d of %d equal parts: %s" % [asked, cuts, say_fraction(asked, cuts)])
 		else: wrong("nameno", "%d outlined parts out of %d." % [asked, cuts])
 		return
+	if q.kind in ["add", "sub"]:
+		if stage != "play": return
+		var sum := "%d/%d %s %d/%d = %d/%d" % [q.a, q.b, "+" if q.kind == "add" else "\u2212", q.c, q.b, q.n, q.b]
+		if f == [q.n, q.b]:
+			clear_box()
+			right("fwhole" if q.n == q.b else "fn_%d_%d" % [q.n, q.b], sum + (", one whole!" if q.n == q.b else ""), 3.6)
+		elif f[1] != q.b: wrong("samebottom", "The parts are still %s." % (FracKit.ONE[q.b] + "s"))
+		else: wrong("countparts", "Count the parts again.")
+		return
 	if q.kind != "name" or stage != "play": return
 	if f == [q.a, q.b]: right("fn_%d_%d" % [q.a, q.b], "%d of %d equal parts: %s" % [q.a, q.b, say_fraction(q.a, q.b)])
 	else: wrong("nameno", "%d equal parts. %d colored." % [q.b, q.a])
@@ -342,6 +366,15 @@ func choose(i: int) -> void:
 		"mirror":
 			if ok: right("lineyes", "Both sides match!", 3.0)
 			else: wrong("openno", "Both sides have to match.")
+		"sizes":
+			var x: Array = q.cards[0]
+			var z: Array = q.cards[1]
+			if ok and i == 2: right("samesize", "%d/%d and %d/%d are the same size!" % [x[0], x[1], z[0], z[1]], 3.4)
+			elif ok:
+				var best: Array = q.cards[i]
+				var low: Array = q.cards[1 - i]
+				right("fn_%d_%d" % best, "%d/%d is more than %d/%d" % [best[0], best[1], low[0], low[1]], 3.0)
+			else: wrong("cmplook", "Look where the color ends.")
 		"compare":
 			var a: Array = q.cards[q.right]
 			var b: Array = q.cards[1 - q.right]
@@ -488,8 +521,9 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if i < 0 or i > 8: return
 	match q.kind:
 		"fair", "line", "mirror", "compare": if i < q.cards.size(): choose(i)
+		"sizes": if i < (3 if q.tie else 2): choose(i)
 		"fold": if i < 3: choose(i)
-		"name", "share": if i < offered.size() and (stage == "ask" or q.kind == "name"): choose_fraction(i)
+		"name", "share", "add", "sub": if i < offered.size() and (stage == "ask" or q.kind in ["name", "add", "sub"]): choose_fraction(i)
 		"find": if i < q.items.size(): tap_item(i)
 		"fill": if i < q.tray.size(): place_piece(i, tray_at(i))
 		"color": toggle(i)
@@ -756,6 +790,16 @@ func draw_name() -> void:
 	Geo.model(self, q.food, m[0], m[1], list)
 	if stage == "pause" or fresh == false: number_parts(m, q.b)
 
+func draw_add() -> void:
+	var cx := size.x / 2 + (50.0 if beast else 0.0)
+	Art.panel(self, Rect2(cx - 440, 178, 880, ground - 186), Color("e8d9b5"))
+	var won: bool = stage in ["pause", "win"]
+	var r := minf(98, (ground - 330) * 0.42) if q.food == "circle" else 104.0
+	Geo.sum_scene(self, q, cx, 256, 50, lerpf(340, ground, 0.5) - 4, r, clampf((anim - 0.15) / 1.1, 0.001, 1) if won else 0.0, won)
+
+func draw_sub() -> void:
+	draw_add()
+
 func draw_color() -> void:
 	var m := model_at()
 	mat(m)
@@ -810,6 +854,16 @@ func draw_card(b: Btn, c: Vector2, i: int) -> void:
 			var e: Array = q.cards[i]
 			var s := minf(room.x * 0.72, room.y * 0.72)
 			cut_out(b, c, s, e[0], e[1], 1.0 if not me else clampf(anim / 0.9, 0, 1))
+		"sizes":
+			# Both bars start at the same place and are the same length, so the colored ends can be compared
+			var f: Array = q.cards[i]
+			Geo.fraction(b, f[0], f[1], Vector2(76, c.y), minf(64, room.y * 0.36), Art.INK)
+			var r := Rect2(150, room.y * 0.17, room.x - 200, room.y * 0.66)
+			Geo.strip(b, r, f[0], f[1], Color("e07a2f") if i == 0 else Color("2a7f7a"))
+			if stage == "pause" or not fresh:
+				for g in q.cards:
+					var x: float = r.position.x + r.size.x * g[0] / g[1]
+					b.draw_dashed_line(Vector2(x, 6), Vector2(x, room.y - 6), Color("c4472d"), 5, 10)
 		"compare":
 			var f: Array = q.cards[i]
 			var shown: bool = not q.blind or stage == "pause" or not fresh

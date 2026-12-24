@@ -72,7 +72,8 @@ static func part(kind: String, c: Vector2, r: float, w: Array, i: int) -> Packed
 	var p := PackedVector2Array()
 	if round_food(kind):
 		if w.size() > 1: p.append(c)
-		var n := maxi(4, int(ceil((b - a) * 40)))
+		# Equal parts always get the same number of points, so one can slide onto another
+		var n := maxi(4, int(ceil(w[i] / sum * 40 - 0.001)))
 		for k in n + (1 if w.size() > 1 else 0): p.append(c + Vector2.from_angle(TAU * lerpf(a, b, float(k) / n) - PI / 2) * r)
 	else:
 		var s := food_size(kind, r)
@@ -164,3 +165,56 @@ static func model(ci: CanvasItem, kind: String, c: Vector2, r: float, on: Array,
 		var p := part(kind, c + away(kind, w, i) * r * 0.035, r, w, i)
 		cut(ci, p, tint if on[i] else Art.CREAM, 4)
 		edge(ci, p, Color(Art.INK, 0.55), 2.5)
+
+## A long bar cut into b equal parts with no gaps, so two bars can be lined up and compared.
+static func strip(ci: CanvasItem, r: Rect2, a: int, b: int, tint: Color) -> void:
+	var w := r.size.x / b
+	cut(ci, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), Color("fffaf0"), 4)
+	for i in a: cut(ci, PackedVector2Array([r.position + Vector2(i * w, 0), r.position + Vector2((i + 1) * w, 0), r.position + Vector2((i + 1) * w, r.size.y), r.position + Vector2(i * w, r.size.y)]), tint, 0)
+	for i in range(1, b): ci.draw_line(r.position + Vector2(i * w, 0), r.position + Vector2(i * w, r.size.y), Color(Art.INK, 0.7), 3)
+	ci.draw_rect(r, Color(Art.INK, 0.7), false, 3)
+
+## Adding or taking away with the same size parts. q has a, b, c, n, kind and food.
+## go runs from 0 to 1 while the parts slide together or fall away. done shows the answer.
+static func sum_scene(ci: CanvasItem, q: Dictionary, cx: float, eq_y: float, sz: float, y: float, r: float, go: float, done: bool) -> void:
+	var one := Color("e07a2f")
+	var two := Color("2a7f7a")
+	var adding: bool = q.kind == "add"
+	var s := sz / 50.0
+	fraction(ci, q.a, q.b, Vector2(cx - 236 * s, eq_y), sz, Color("b55a1c"))
+	Art.text(ci, "+" if adding else "\u2212", Vector2(cx - 142 * s, eq_y), int(sz * 1.25), Art.INK)
+	fraction(ci, q.c, q.b, Vector2(cx - 48 * s, eq_y), sz, Color("1f6b67") if adding else Color("b55a1c"))
+	Art.text(ci, "=", Vector2(cx + 60 * s, eq_y), int(sz * 1.25), Art.INK)
+	if done: fraction(ci, q.n, q.b, Vector2(cx + 166 * s, eq_y), sz, Color("4e7f4b"))
+	else: Art.text(ci, "?", Vector2(cx + 166 * s, eq_y), int(sz * 1.7), Color("7a3e5d"))
+	var w := FracKit.even(q.b)
+	var far := r * 1.35 if q.food == "circle" else food_size(q.food, r).x * 0.5 + r * 0.24
+	var m1 := Vector2(cx - far if adding else cx, y)
+	var m2 := Vector2(cx + far, y)
+	var piece := func(m: Vector2, i: int) -> PackedVector2Array: return part(q.food, m + away(q.food, w, i) * r * 0.035, r, w, i)
+	var show_part := func(p: PackedVector2Array, c: Color, lift: float):
+		cut(ci, p, c, lift)
+		edge(ci, p, Color(Art.INK, 0.6 * c.a), 2.2)
+	for i in int(q.b):
+		var gone: bool = not adding and i >= q.a - q.c and i < q.a
+		show_part.call(piece.call(m1, i), one if i < q.a and not (gone and go > 0) else Color("fffaf0"), 3.0)
+		if adding: show_part.call(piece.call(m2, i), two if i < q.c and go <= 0 else Color("fffaf0"), 3.0)
+	var f := go * go * (3 - 2 * go)
+	for j in int(q.c):
+		if adding:
+			if go <= 0: continue
+			# Every part slides into the next empty place
+			var a: PackedVector2Array = piece.call(m2, j)
+			var b: PackedVector2Array = piece.call(m1, q.a + j)
+			var p := PackedVector2Array()
+			for k in a.size(): p.append(a[k].lerp(b[k], f) - Vector2(0, sin(f * PI) * r * 0.5))
+			show_part.call(p, two, 5.0)
+		else:
+			var i: int = q.a - 1 - j
+			var p: PackedVector2Array = piece.call(m1, i)
+			for k in p.size(): p[k] += Vector2(0, f * r * 1.1)
+			if go > 0 and go < 1: show_part.call(p, Color(one, 1 - f), 0.0)
+			if go < 1:
+				var c := middle(p) if q.food != "circle" else m1 + away("circle", w, i) * r * 0.62 + Vector2(0, f * r * 1.1)
+				var x := r * 0.13
+				for d in [Vector2(x, x), Vector2(x, -x)]: ci.draw_line(c - d, c + d, Color(0.17, 0.15, 0.13, 1 - f), maxf(3, r * 0.05), true)

@@ -99,7 +99,7 @@ func ask() -> void:
 		var known: Array = Quiz.MODES.filter(func(k): return Save.stars(k, 1) > 0)
 		if known.is_empty(): known = ["num"]
 		m = known[rng.randi() % known.size()]
-		page = mini(3, (Save.frontier(m) - 1) / 6)
+		page = (Save.frontier(m) - 1) / 6
 	for attempt in 12:
 		q = Quiz.make(m, page, rng, Save.shaky())
 		if q.text + str(q.pic) + str(q.right) != last_fact: break
@@ -432,7 +432,18 @@ func draw_top() -> void:
 	var sz := 56 if not pic else 40
 	while sz > 24 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > room - (60 if not pic else 270): sz -= 2
 	var tw := Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-	if pic:
+	if pic and q.pic.show in ["fsum", "fpair"]:
+		# Fractions to add, take away or compare are always shown as pictures too
+		var r := Rect2(c.x - 300, 20, 600, 240)
+		Art.panel(self, r, Art.CREAM)
+		if q.pic.show == "fsum": Geo.sum_scene(self, q.pic, c.x, 78, 34, 194, 46.0 if q.pic.food == "circle" else 62.0, 0, false)
+		else:
+			Art.text(self, s, Vector2(c.x, 50), 34, Art.INK)
+			for i in 2:
+				var f: Array = q.pic.cards[i]
+				Geo.fraction(self, f[0], f[1], Vector2(r.position.x + 52, 118 + i * 92), 30, Art.INK)
+				Geo.strip(self, Rect2(r.position.x + 96, 84 + i * 92, 470, 70), f[0], f[1], Color("e07a2f") if i == 0 else Color("2a7f7a"))
+	elif pic:
 		var ww := tw + 290
 		Art.panel(self, Rect2(c.x - ww / 2, 20, ww, 226), Art.CREAM)
 		var pc := Vector2(c.x - ww / 2 + 124, 130)
@@ -449,5 +460,7 @@ func draw_top() -> void:
 	if state == "look" or state == "ask" and not out.is_empty():
 		if q.pic.has("hint"): Quiz.hint(self, q.pic, Vector2(c.x, 200))
 		elif q.pic.get("show", "") == "model": Art.text(self, "%d equal parts" % q.pic.b, Vector2(c.x, 282), 34, Art.INK, 16)
+		elif q.pic.get("show", "") == "fsum": Art.text(self, "Same size parts, same bottom number.", Vector2(c.x, 296), 32, Art.INK, 16)
+		elif q.pic.get("show", "") == "fpair": Art.text(self, "Which one is colored farther?", Vector2(c.x, 296), 32, Art.INK, 16)
 		elif q.pic.has("show") and q.pic.show != "clock": Art.text(self, "Look closely at the numbers.", Vector2(c.x, 282), 32, Art.INK, 16)
 		elif q.draw == "line": Art.text(self, "Both sides must match.", Vector2(c.x, 160), 34, Art.INK, 16)

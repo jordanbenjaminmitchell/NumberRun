@@ -447,8 +447,10 @@ func frac_test(main, save) -> void:
 	for name in K.PICTURES:
 		var p: Dictionary = K.PICTURES[name]
 		for b in p.bits: check(absf(b[1] - 50) + b[3] / 2 <= 56 and b[2] + b[4] / 2 <= 102 and b[2] - b[4] / 2 >= -4, "picture fits its sheet %s %s" % [name, b])
+	# Every equal part has as many points as its neighbors, so parts can slide into each other's places
+	for n in range(2, 9): for i in n: check(G.part("circle", Vector2.ZERO, 90, K.even(n), i).size() == G.part("circle", Vector2.ZERO, 90, K.even(n), 0).size(), "parts have the same points %d" % n)
 	var rounds := 0
-	for level in range(1, 25):
+	for level in range(1, 31):
 		var seen := {}
 		for salt in 80:
 			for q in K.make(level, salt).rounds:
@@ -481,13 +483,28 @@ func frac_test(main, save) -> void:
 					"color":
 						check(q.parts % int(q.b) == 0 and q.a < q.b, "can be colored %s" % q.key)
 						has.call("fn_%d_%d" % [q.a, q.b])
+					"add", "sub":
+						check(q.a != q.c and q.n == (q.a + q.c if q.kind == "add" else q.a - q.c) and q.n >= 1 and q.n <= q.b, "same bottoms, different tops %s" % q.key)
+						check(q.answers.size() == 3 and q.answers[q.right] == [q.n, q.b], "sum answers %s" % [q])
+						for i in 3: for j in i: check(q.answers[i][0] * q.answers[j][1] != q.answers[j][0] * q.answers[i][1], "no two answers are equal %s" % [q.answers])
+						if q.kind == "add": check(q.answers.has([q.n, q.b * 2]) , "adding the bottoms is offered as a slip %s" % [q.answers])
+						for l in q.lines: has.call(l)
+						if q.n < q.b: has.call("fn_%d_%d" % [q.n, q.b])
+					"sizes":
+						var x: Array = q.cards[0]
+						var y: Array = q.cards[1]
+						var d: float = float(x[0]) / x[1] - float(y[0]) / y[1]
+						check(x[0] != y[0] and x[1] != y[1], "tops and bottoms both differ %s" % [q.cards])
+						check(q.right == (2 if absf(d) < 0.0001 else (0 if d > 0 else 1)) and (q.tie or q.right < 2), "sizes %s right %d" % [q.cards, q.right])
+						check(absf(d) < 0.0001 or absf(d) > 0.07, "the difference can be seen %s" % [q.cards])
+						for z in q.cards: has.call("fn_%d_%d" % z)
 					"compare":
 						var x: Array = q.cards[q.right]
 						var y: Array = q.cards[1 - q.right]
 						check(x[0] * y[1] > y[0] * x[1], "more is more %s" % [q.cards])
 						for z in q.cards: has.call("fn_%d_%d" % z)
 		check(seen.size() >= 1, "rounds in level %d" % level)
-	for k in ["whatpart", "shared", "notfair", "unequal", "found", "fillno", "filldone", "foldask", "foldno", "lineno", "lineyes", "openno", "nameno", "colorno", "cmpparts", "cmpsame", "it_half", "getup", "shapes"]: has.call(k)
+	for k in ["fwhole", "samebottom", "countparts", "cmptie", "samesize", "cmplook", "story_frac_5", "whatpart", "shared", "notfair", "unequal", "found", "fillno", "filldone", "foldask", "foldno", "lineno", "lineyes", "openno", "nameno", "colorno", "cmpparts", "cmpsame", "it_half", "getup", "shapes"]: has.call(k)
 	for d in K.DENS: has.call("fn_1_%d" % d)
 	print(rounds, " shape and fraction rounds checked")
 	# Most fractions have more than 1 on top. One half is the only one that can not.
@@ -497,12 +514,12 @@ func frac_test(main, save) -> void:
 		if f[1] == 2: return
 		if not by_kind.has(kind): by_kind[kind] = [0, 0]
 		by_kind[kind][0 if f[0] == 1 else 1] += 1
-	for level in range(19, 25): for salt in 80: for q in K.make(level, salt).rounds:
-		if q.kind == "compare": for f in q.cards: count_top.call(q.kind, f)
-		else: count_top.call(q.kind, [q.a, q.b])
+	for level in range(19, 31): for salt in 80: for q in K.make(level, salt).rounds:
+		if q.kind in ["compare", "sizes"]: for f in q.cards: count_top.call(q.kind, f)
+		else: count_top.call(q.kind, [q.get("n", q.a), q.b])
 	var qr := RandomNumberGenerator.new()
 	qr.seed = 9
-	for page in [0, 3]: for i in 300:
+	for page in [0, 3, 4]: for i in 300:
 		var quiz: Dictionary = load("res://scripts/Quiz.gd").make("frac", page, qr)
 		count_top.call("battle", quiz.choices[quiz.right])
 	for kind in by_kind: check(by_kind[kind][1] > by_kind[kind][0] * 2, "most %s fractions have more than 1 on top %s" % [kind, by_kind[kind]])
@@ -510,7 +527,7 @@ func frac_test(main, save) -> void:
 	print("Fractions with 1 on top, and with more: ", by_kind)
 	var done := 0
 	var kinds := {}
-	for level in range(1, 25):
+	for level in range(1, 31):
 		for salt in 3:
 			for clean in [true, false]:
 				main.open("frac", {level = level, salt = salt})
@@ -542,7 +559,7 @@ func frac_test(main, save) -> void:
 							else:
 								if slip: slipped = g.round_i
 								check(press(g, "Share"), "share button")
-						"fair", "line", "mirror", "compare":
+						"fair", "line", "mirror", "compare", "sizes":
 							if g.anim > 0.4 and (g.chosen < 0 or g.anim > 1.0):
 								g.choose((g.q.right + 1) % g.q.cards.size() if slip else g.q.right)
 								if slip:
@@ -574,7 +591,7 @@ func frac_test(main, save) -> void:
 							else:
 								g.choose((g.q.right + 1) % 3 if slip else g.q.right)
 								if slip: slipped = g.round_i
-						"name":
+						"name", "add", "sub":
 							g.choose_fraction((g.q.right + 1) % 3 if slip else g.q.right)
 							if slip:
 								slipped = g.round_i
@@ -597,8 +614,8 @@ func frac_test(main, save) -> void:
 				check((g.slips == 0) == clean, "slips counted %d clean=%s" % [g.slips, clean])
 				g.finish(3)
 				if level % 6 == 0: check(main.where == "battle", "a battle follows level %d" % level)
-	print(done, " of 144 shape and fraction games finished, %d kinds of round" % kinds.size())
-	check(done == 144 and kinds.size() == 10, "all shape and fraction games")
+	print(done, " of 180 shape and fraction games finished, %d kinds of round" % kinds.size())
+	check(done == 180 and kinds.size() == 13, "all shape and fraction games")
 	print("Fair shares about one part: %d, about more: %d" % [tops.one, tops.more])
 	check(tops.more > tops.one, "fair shares are mostly about more than one part")
 
@@ -845,7 +862,7 @@ func battle_test(main, save) -> void:
 	var has := func(k: String): check(ResourceLoader.exists("res://voice/%s.mp3" % k), "voice " + k)
 	var asked := 0
 	for mode in Q.MODES:
-		for page in 4:
+		for page in load("res://scripts/Levels.gd").pages(mode):
 			var seen := {}
 			for i in 400:
 				var q: Dictionary = Q.make(mode, page, r, {"8+5": true, "13-4": true, "3\u00d74": true, "clock+30": true, "1/4": true, "7+15": true} if i % 2 else {})
@@ -868,7 +885,7 @@ func battle_test(main, save) -> void:
 	for pace in ["wait", "slow", "fast"]:
 		save.cfg.set_value("settings", "pace", pace)
 		for mode in Q.MODES + ["arena"]:
-			for part in 4:
+			for part in (4 if mode == "arena" else load("res://scripts/Levels.gd").pages(mode)):
 				for clean in [true, false]:
 					fights += 1
 					if mode == "arena": main.open("battle", {arena = ["meadow", "farm", "space", "ocean"][part], level = 1})

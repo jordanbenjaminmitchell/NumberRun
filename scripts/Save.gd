@@ -215,7 +215,7 @@ func shaky() -> Dictionary:
 ## A buddy is saved once any of its bosses is beaten.
 func saved(world: String) -> bool:
 	for mode in Levels.PLACES:
-		for i in 4:
+		for i in Levels.pages(mode):
 			if Levels.PLACES[mode][i][0] == world and stars(mode, i * 6 + 6) > 0: return true
 	return false
 
@@ -260,8 +260,9 @@ func newly_solid() -> Array:
 # ---------------------------------------------------------------- today's journey
 ## The first level without stars, or the last one.
 func frontier(mode: String) -> int:
-	for i in range(1, 25): if stars(mode, i) == 0: return i
-	return 24
+	var last := Levels.count(mode)
+	for i in range(1, last + 1): if stars(mode, i) == 0: return i
+	return last
 
 func daily() -> Dictionary:
 	var d: Dictionary = cfg.get_value("daily", "now", {})

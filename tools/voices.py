@@ -67,6 +67,10 @@ FR = {2: ("half", "halves"), 3: ("third", "thirds"), 4: ("fourth", "fourths"), 5
 def frac(a, b): return f"{W[a]} {FR[b][a > 1]}"
 for b in FR:
     for a in range(1, b): L[f"fn_{a}_{b}"] = frac(a, b).capitalize() + "!"; L[f"color_{a}_{b}"] = f"Color {frac(a, b)}!"
+for b in (3, 4, 5, 6, 8):
+    for a in range(1, b): L[f"fw_{a}_{b}"] = f"What is {frac(a, b)},"; L[f"fp_{a}_{b}"] = f"plus {frac(a, b)}?"; L[f"fm_{a}_{b}"] = f"take away {frac(a, b)}?"
+L |= dict(fwhole="One whole!", samebottom="The parts did not change size, so the bottom number stays the same.", countparts="Good bottom number! Now count the colored parts again.", cmptie="Which one is more? Or are they the same size?", samesize="They are the same size!", cmplook="Look at where the color ends. Which one goes farther?",
+  story_frac_5="Welcome to Fraction Station! Longshanks is out of rocket fuel. Add up the tanks, and compare them!")
 for n in range(2, 8): L[f"parts_{n}"] = f"{num(n)} parts are how much of the whole?".capitalize()
 for n in range(2, 7): L[f"share_{n}"] = f"Share it with {num(n)} friends. Cut equal parts, so it is fair!"
 SHAPES = dict(circle="It is round, with no straight sides.", triangle="It has three sides.", square="It has four equal sides and square corners.", rectangle="It has four sides and square corners.", rhombus="It has four equal sides.",
@@ -129,7 +133,7 @@ def make(g, v, k, speed=None):
     import numpy as np, lameenc
     s = L[k]; ph = g(s)[0].replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
     # Very short lines need a little more time to be clear
-    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94}).get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
+    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"fw_2_6": 1.0, "fp_2_6": 1.18, "fp_3_6": 1.12, "fm_3_6": 1.0, "fm_4_6": 1.0, "ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94}).get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
     loud = np.flatnonzero(np.abs(a) > .012); a = a[max(0, loud[0] - int(sr * .03)):loud[-1] + int(sr * (.05 if s[-1] == "," else .12))]
     # Same loudness for every line, with soft ends
     e = np.sort(np.abs(a))[int(len(a) * .6):]; a = a * min(.11 / np.sqrt((e ** 2).mean()) * 1.35, .93 / np.abs(a).max()); f = int(sr * .012); a[:f] *= np.linspace(0, 1, f); a[-f * 2:] *= np.linspace(1, 0, f * 2)

@@ -10,7 +10,7 @@ var beast: Beast
 func _ready() -> void:
 	if page < 0:
 		page = 0
-		while page < 3 and Save.stars(mode, page * 6 + 6) > 0: page += 1
+		while page < Levels.pages(mode) - 1 and Save.stars(mode, page * 6 + 6) > 0: page += 1
 	resized.connect(build)
 	build()
 	enter(false)
@@ -24,7 +24,7 @@ func enter(speak := true) -> void:
 	else: Sound.add(["story_%s_%d" % [mode, page + 1]])
 
 func turn(by: int) -> void:
-	page = posmod(page + by, 4)
+	page = posmod(page + by, Levels.pages(mode))
 	enter()
 	build.call_deferred()
 
@@ -98,8 +98,9 @@ func _draw() -> void:
 	Art.panel(self, title, Color("fbf3e0"), 34, 7)
 	Art.text(self, place()[1], title.position + Vector2(260, 42), 52, Art.INK)
 	Art.text(self, place()[2], title.position + Vector2(260, 88), 34, Color("7a3e5d"))
-	for i in 4:
-		draw_colored_polygon(Art.snipped(Vector2(size.x / 2 - 45 + i * 30, 160), 10 if i == page else 7, 9), Color("c4472d") if i == page else Art.CREAM)
+	var many := Levels.pages(mode)
+	for i in many:
+		draw_colored_polygon(Art.snipped(Vector2(size.x / 2 + (i - (many - 1) / 2.0) * 30, 160), 10 if i == page else 7, 9), Color("c4472d") if i == page else Art.CREAM)
 	var say := Rect2(170, size.y - 104, size.x - 340, 64)
 	Art.panel(self, say, Color("fbf3e0"), 26, 5)
 	Art.text(self, place()[3], say.get_center(), 32, Art.INK)

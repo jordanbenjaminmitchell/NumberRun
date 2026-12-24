@@ -29,8 +29,16 @@ const LIST := [
 	[["name", {d = [3, 4]}], ["name", {d = [4, 5]}], ["name", {d = [5, 6]}], ["name", {d = [6, 8]}]],
 	[["compare", {same = true}], ["compare", {}], ["compare", {same = true}], ["compare", {}]],
 	[["color", {d = [2], parts = [4]}], ["color", {d = [3], parts = [6]}], ["color", {d = [4], parts = [8]}]],
-	[["name", {d = [4, 6]}], ["compare", {blind = true}], ["color", {d = [4], parts = [8]}], ["compare", {blind = true}], ["name", {d = [5, 8]}]],
+	[["name", {d = [4, 6]}], ["compare", {}], ["color", {d = [4], parts = [8]}], ["compare", {same = true}], ["name", {d = [5, 8]}]],
+	[["add", {d = [4, 5]}], ["add", {d = [5, 6]}], ["add", {d = [6, 8]}]],
+	[["sub", {d = [4, 5]}], ["sub", {d = [5, 6]}], ["sub", {d = [6, 8]}]],
+	[["add", {d = [5, 6, 8]}], ["sub", {d = [5, 6, 8]}], ["add", {d = [3, 5, 6, 8], whole = true}], ["sub", {d = [6, 8]}]],
+	[["sizes", {}], ["sizes", {}], ["sizes", {}], ["sizes", {}]],
+	[["sizes", {tie = true}], ["sizes", {tie = true}], ["sizes", {tie = true}], ["sizes", {tie = true}]],
+	[["add", {d = [6, 8]}], ["sizes", {tie = true}], ["sub", {d = [6, 8]}], ["add", {d = [5, 6, 8], whole = true}], ["sizes", {}]],
 ]
+## Different numbers, exactly the same size.
+const TWINS := [[[1, 2], [2, 4]], [[1, 2], [3, 6]], [[1, 2], [4, 8]], [[2, 3], [4, 6]], [[3, 4], [6, 8]], [[1, 3], [2, 6]], [[2, 4], [4, 8]], [[2, 4], [3, 6]]]
 ## Pictures made of shapes, on a 100 by 100 sheet: shape, middle, size, turn in degrees, color.
 const PICTURES := {
 	house = {hard = 0, eyes = [50, 60, 11], bits = [["square", 50, 66, 52, 52, 0, "e07a2f"], ["triangle", 50, 24, 68, 32, 0, "c4472d"], ["rectangle", 50, 81, 16, 22, 0, "7a3e5d"]]},
@@ -154,6 +162,41 @@ static func round_for(kind: String, o: Dictionary, r: RandomNumberGenerator) -> 
 			q.food = one(r, ["circle", "bar"])
 			q.line = "color_%d_%d" % [q.a, q.b]
 			q.key = "color %d/%d of %d" % [q.a, q.b, q.parts]
+		"add", "sub":
+			# The bottoms always match and the tops never do
+			q.b = one(r, o.d)
+			for attempt in 200:
+				q.a = r.randi_range(1, q.b - 1)
+				q.c = r.randi_range(1, q.b - 1)
+				var n: int = q.a + q.c if kind == "add" else q.a - q.c
+				if q.a == q.c or n < 1: continue
+				if kind == "add" and (n != q.b if o.has("whole") else n >= q.b): continue
+				# Mostly answers with more than 1 on top
+				if kind == "sub" and n == 1 and q.b > 3 and r.randf() < 0.85: continue
+				if q.a == 1 and q.b > 4 and r.randf() < 0.6: continue
+				q.n = n
+				break
+			q.answers = sum_answers(q, r)
+			q.right = q.answers.find([q.n, q.b])
+			q.food = one(r, ["circle", "bar"])
+			q.lines = ["fw_%d_%d" % [q.a, q.b], ("fp_%d_%d" if kind == "add" else "fm_%d_%d") % [q.c, q.b]]
+			q.line = q.lines[0]
+			q.key = "%s %d %d %d" % [kind, q.a, q.c, q.b]
+		"sizes":
+			q.tie = o.has("tie")
+			if q.tie and r.randf() < 0.4: q.cards = mix(r, one(r, TWINS))
+			else:
+				for attempt in 300:
+					var pair := mix(r, DENS)
+					q.cards = [[r.randi_range(1, pair[0] - 1), pair[0]], [r.randi_range(1, pair[1] - 1), pair[1]]]
+					var tops := [q.cards[0][0], q.cards[1][0]]
+					var gap := absf(float(tops[0]) / pair[0] - float(tops[1]) / pair[1])
+					# Tops and bottoms both differ, and the difference can be seen
+					if tops[0] != tops[1] and gap > 0.07 and (tops.min() > 1 or r.randf() < 0.25): break
+			var cross: int = q.cards[0][0] * q.cards[1][1] - q.cards[1][0] * q.cards[0][1]
+			q.right = 2 if cross == 0 else (0 if cross > 0 else 1)
+			q.line = "cmptie" if q.tie else "cmpq"
+			q.key = "sizes %s" % [q.cards]
 		"compare":
 			var x: Array
 			var y: Array
@@ -176,6 +219,17 @@ static func round_for(kind: String, o: Dictionary, r: RandomNumberGenerator) -> 
 			q.line = "cmpq"
 			q.key = "compare %s" % [q.cards]
 	return q
+
+## The usual slips: adding the bottoms too, being one off, and doing the opposite.
+static func sum_answers(q: Dictionary, r: RandomNumberGenerator) -> Array:
+	var near: Array = [[q.n, q.b * 2]] if q.kind == "add" else [[q.a + q.c, q.b]] if q.a + q.c <= q.b else [[q.a, q.b]]
+	near += mix(r, [[q.n + 1, q.b], [q.n - 1, q.b], [q.a, q.b], [q.c, q.b]]) + [[q.n, q.b + 1], [q.n, q.b + 2]]
+	var out: Array = [[q.n, q.b]]
+	for f in near:
+		if out.size() == 3: break
+		if f[0] < 1 or f[0] > f[1]: continue
+		if out.all(func(o): return o[0] * f[1] != f[0] * o[1]): out.append(f)
+	return mix(r, out)
 
 static func even(n: int) -> Array:
 	var w: Array = []

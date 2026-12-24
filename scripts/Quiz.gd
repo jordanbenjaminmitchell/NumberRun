@@ -127,11 +127,19 @@ static func frac(page: int, r: RandomNumberGenerator) -> Dictionary:
 		2:
 			var o := FracKit.round_for("line", {hard = r.randi() % 2}, r)
 			return pack("Which fold matches?", ["lineq"], o.cards, o.cards[o.right], "line", "matching halves", "Both halves match", ["lineyes"])
-	if page == 3 and r.randf() < 0.4:
-		var o := FracKit.round_for("compare", {same = true} if r.randf() < 0.5 else {}, r)
+	if page == 4 and r.randf() < 0.66:
+		var o := FracKit.round_for("add" if r.randf() < 0.5 else "sub", {d = [5, 6, 8]}, r)
+		var sum := "%d/%d %s %d/%d = %d/%d" % [o.a, o.b, "+" if o.kind == "add" else "\u2212", o.c, o.b, o.n, o.b]
+		var s := pack(sum.get_slice("=", 0) + "= ?", o.lines, o.answers, [o.n, o.b], "frac", "adding fractions" if o.kind == "add" else "taking away fractions", sum, ["fn_%d_%d" % [o.n, o.b]])
+		s.pic = {show = "fsum", kind = o.kind, a = o.a, b = o.b, c = o.c, n = o.n, food = o.food}
+		return s
+	if page == 4 or page == 3 and r.randf() < 0.4:
+		var o := FracKit.round_for("sizes", {}, r) if page == 4 else FracKit.round_for("compare", {same = true} if r.randf() < 0.5 else {}, r)
 		var best: Array = o.cards[o.right]
 		var low: Array = o.cards[1 - o.right]
-		return pack("Which is more?", ["cmpq"], o.cards, best, "frac", "which is more", "%d/%d is more than %d/%d" % [best[0], best[1], low[0], low[1]], ["fn_%d_%d" % best])
+		var s := pack("Which is more?", ["cmpq"], o.cards, best, "frac", "comparing fractions", "%d/%d is more than %d/%d" % [best[0], best[1], low[0], low[1]], ["fn_%d_%d" % best])
+		s.pic = {show = "fpair", cards = o.cards}
+		return s
 	var n := FracKit.round_for("name", {d = [3, 4]} if page == 0 else {d = [3, 4, 5, 6, 8]}, r)
 	var q := pack("What part is colored?", ["nameq"], n.answers, [n.a, n.b], "frac", "%d/%d" % [n.a, n.b], "%d of %d equal parts" % [n.a, n.b], ["fn_%d_%d" % [n.a, n.b]])
 	q.pic = {show = "model", food = n.food, a = n.a, b = n.b}
