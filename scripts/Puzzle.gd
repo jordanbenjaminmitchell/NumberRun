@@ -10,6 +10,9 @@ var salt := 0
 var pz: Dictionary
 var kind := ""
 var place := ""
+var custom := {}
+var custom_i := -1
+var boss := false
 var blocks: Array = []   # {n, home, pos, state: tray, held, out or cannon, body, t, lock}
 var root := Node2D.new()
 var held := {}
@@ -29,6 +32,7 @@ var slick := PhysicsMaterial.new()
 var tilt := 0.0
 var spin := 0.0
 var pans: Array = []
+var pan_was := [Vector2.ZERO, Vector2.ZERO]
 var arm := 320.0
 var pivot := Vector2.ZERO
 # stack
@@ -45,20 +49,28 @@ var fire_btn: Btn
 
 func _ready() -> void:
 	rng.randomize()
-	pz = Puzzles.make(level, salt)
-	kind = pz.kind
+	boss = level % 6 == 0
 	place = Levels.world("puz", level)
+	if custom.is_empty(): pz = Puzzles.make(level, salt)
+	else:
+		level = 1
+		boss = custom.boss
+		place = custom.world
+		pz = {kind = custom.kind, goal = custom.target, need = custom.target, fixed = [], tray = custom.pieces.duplicate(), left = Puzzles.split(rng, custom.target, 2 if custom.target > 1 else 1), high = false, wall = false, step = 1}
+	kind = pz.kind
 	Sound.tune(place)
 	resized.connect(func(): if state == "play": build())
 	build()
 	var lines: Array = ["do_" + kind]
 	if kind != "balance": lines.push_front("get_%d" % pz.goal)
-	elif level > 18: lines.append("balloon")
-	if level == 24: lines.push_front("boss")
+	elif pz.tray.any(func(n): return n < 0): lines.append("balloon")
+	if boss: lines.push_front("boss")
 	Sound.say(lines)
 
 func to_map() -> void:
-	main.open("map", {mode = "puz", page = (level - 1) / 6})
+	if main.tour: main.open("daily")
+	elif not custom.is_empty(): main.open("make", {edit = custom_i})
+	else: main.open("map", {mode = "puz", page = (level - 1) / 6})
 
 func solid(r: Rect2, bounce := 0.0) -> StaticBody2D:
 	var b := StaticBody2D.new()
@@ -102,8 +114,8 @@ func build() -> void:
 	for i in n:
 		var home := Vector2(size.x / 2 + (i - (n - 1) / 2.0) * gap, size.y - 70)
 		blocks.append({n = pz.tray[i], home = home, pos = home, state = "tray", body = null, t = 0.0, lock = false})
-	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("18b8c4"), to_map))
-	add_child(Btn.make(Rect2(152, 24, 88, 88), "hint", "", Color("8a45d6"), hint))
+	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("2a7f7a"), to_map))
+	add_child(Btn.make(Rect2(152, 24, 88, 88), "hint", "", Color("7a3e5d"), hint))
 	call("build_" + kind)
 
 # ---------------------------------------------------------------- balance
@@ -118,6 +130,7 @@ func build_balance() -> void:
 		p.position = pan_at(s)
 		root.add_child(p)
 		pans.append(p)
+		pan_was[s] = p.position
 	for q in [[0, pz.left], [1, pz.fixed]]:
 		for i in q[1].size():
 			var b := {n = q[1][i], home = Vector2.ZERO, pos = Vector2.ZERO, state = "out", body = null, t = 0.0, lock = true}
@@ -171,7 +184,7 @@ func build_launch() -> void:
 	if pz.wall:
 		wall = Rect2(size.x * 0.47, ground - 190, 54, 190)
 		solid(wall, 0.1)
-	fire_btn = Btn.make(Rect2(size.x - 48 - 210, size.y - 98, 210, 84), "fast", "Go!", Color("e8334a"), fire)
+	fire_btn = Btn.make(Rect2(size.x - 48 - 210, size.y - 98, 210, 84), "fast", "Go!", Color("c4472d"), fire)
 	fire_btn.icon_name = "next"
 	fire_btn.size_px = 44
 	add_child(fire_btn)
@@ -256,6 +269,8 @@ func give_body(b: Dictionary, at: Vector2) -> void:
 		c.shape = RectangleShape2D.new()
 		c.shape.size = Vector2(132, b.n * unit) if kind == "stack" else Vector2(SIDE, SIDE)
 	r.add_child(c)
+	# Nothing naps in mid-air when the thing under it moves or is taken away
+	r.can_sleep = false
 	r.linear_damp_mode = RigidBody2D.DAMP_MODE_REPLACE
 	r.linear_damp = 0.0
 	r.angular_damp = 2.0
@@ -270,6 +285,7 @@ func give_body(b: Dictionary, at: Vector2) -> void:
 	b.body = r
 
 func take_back(b: Dictionary) -> void:
+	loosen()
 	if b.body:
 		b.pos = b.body.position
 		b.body.queue_free()
@@ -391,7 +407,8 @@ func total() -> int:
 func still() -> bool:
 	for b in blocks:
 		if b.state == "held" or b.state == "cannon": return false
-		if b.body and b.body.linear_velocity.length() > 14: return false
+		if kind == "balance" and b.body and b.get("glued", -1) < 0: return false
+		if kind != "balance" and b.body and b.body.linear_velocity.length() > 14: return false
 	return true
 
 func solved() -> bool:
@@ -408,6 +425,49 @@ func hint() -> void:
 	Sound.say(["hint" if Puzzles.solve(pz.tray, pz.need, placed()) else "takeoff"])
 	if kind == "launch": aim = good_aim()
 
+## Let every block fall again, because something it leaned on may have moved.
+func loosen() -> void:
+	if kind != "balance": return
+	for b in blocks:
+		if b.body and b.get("glued", -1) >= 0:
+			b.glued = -1
+			b.rest = 0.0
+			b.body.freeze = false
+
+## Once a block has settled on a pan it travels with the pan, so it can never be left floating.
+func ride(d: float) -> void:
+	for b in blocks:
+		if not b.body or b.state != "out": continue
+		if b.get("glued", -1) >= 0:
+			b.body.position = pans[b.glued].position + b.rel
+			continue
+		var s := 0 if on_pan(b, 0) else (1 if on_pan(b, 1) else -1)
+		if s < 0:
+			b.rest = 0.0
+			continue
+		var speed: float = (b.body.position - b.get("was", b.body.position) - (pans[s].position - pan_was[s])).length() / d
+		b.was = b.body.position
+		b.rest = b.get("rest", 0.0) + d if speed < 9 and supported(b, s) else 0.0
+		if b.rest > 0.2:
+			b.glued = s
+			b.rel = b.body.position - pans[s].position
+			b.body.freeze_mode = RigidBody2D.FREEZE_MODE_KINEMATIC
+			b.body.freeze = true
+	for s in 2: pan_was[s] = pans[s].position
+
+## True when the block is really resting on the pan or on another block.
+func supported(b: Dictionary, s: int) -> bool:
+	var low := bottom(b)
+	if absf(low - pans[s].position.y) < 5: return true
+	for o in blocks:
+		if o == b or not o.body or o.state != "out": continue
+		if absf(o.body.position.x - b.body.position.x) < SIDE * 1.2 and absf(low - (2 * o.body.position.y - bottom(o))) < 6: return true
+	return false
+
+func bottom(b: Dictionary) -> float:
+	var a: float = b.body.rotation
+	return b.body.position.y + SIDE / 2 * (absf(cos(a)) + absf(sin(a)))
+
 func _physics_process(d: float) -> void:
 	if kind != "balance" or pans.is_empty(): return
 	# A pan scale: the heavier side sinks, and it only rests level when both sides weigh the same
@@ -416,6 +476,7 @@ func _physics_process(d: float) -> void:
 	spin += ((want - tilt) * 26 - spin * 5.2) * d
 	tilt += spin * d
 	for s in 2: pans[s].position = pan_at(s)
+	ride(d)
 
 func _process(d: float) -> void:
 	t += d
@@ -461,19 +522,20 @@ func win() -> void:
 	state = "win"
 	win_t = 0
 	var stars := 2 if hinted else 3
-	Save.add_stars("puz", level, stars)
-	if level % 6 == 0: Save.set_buddy(place)
+	if custom.is_empty(): Save.add_stars("puz", level, stars)
+	else: Save.earn(1)
+	if boss and custom.is_empty(): Save.set_buddy(place)
 	Sound.play("win")
 	if not Sound.play_cheer():
 		var lines: Array = [{balance = "equal", stack = "tower", launch = "tank"}[kind]]
-		if level % 6 == 0: lines.append("saved")
+		if boss and custom.is_empty(): lines.append("saved")
 		Sound.say(lines)
 	if not Art.calm():
-		for i in 90: bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 300), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color.from_hsv(rng.randf(), 0.7, 1), r = rng.randf_range(6, 13)})
+		for i in 90: bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 300), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color(Art.SCRAPS[rng.randi() % 6]), r = rng.randf_range(6, 13)})
 	get_tree().create_timer(3.0).timeout.connect(finish.bind(stars))
 
 func finish(stars: int) -> void:
-	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open("puzzle", {level = level, salt = salt + 1}), func():
+	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open("puzzle", {level = level, salt = salt + 1, custom = custom, custom_i = custom_i}), func():
 		if level % 6: main.open("puzzle", {level = level + 1})
 		else: to_map())
 
@@ -483,7 +545,7 @@ func _draw() -> void:
 	call("draw_" + kind)
 	draw_tray()
 	draw_top()
-	for b in bits: draw_rect(Rect2(b.p, Vector2(b.r, b.r * 1.5)), b.c)
+	for b in bits: Art._scrap(self, b.p, b.p.y * 0.02 + b.r, b.r * 0.8, b.c)
 
 func names(a: Array) -> String:
 	var s := ""
@@ -498,7 +560,7 @@ func fan(x: float) -> void:
 	Art.runner(self, "num", pz.goal, Vector2(x, ground - y), 112, t * 5 if happy else 0.0, y > 6, happy)
 
 func draw_boss(x: float) -> void:
-	if level % 6 == 0:
+	if boss:
 		Art.monster(self, Vector2(x, ground + 4), place, win_t if state == "win" else 0.0)
 		if state == "win": Art.buddy(self, Vector2(x + 110, ground - absf(sin(win_t * 6)) * 40), place, 92)
 
@@ -506,16 +568,15 @@ func token(b: Dictionary, p: Vector2, turn := 0.0, s := SIDE) -> void:
 	draw_set_transform(p, turn)
 	var r := Rect2(-s / 2 - 3, -s / 2 - 3, s + 6, s + 6)
 	if kind == "launch":
-		Art.ball(self, Vector2.ZERO, s / 2, Color("3d8bff") if b.n > 0 else Color("ff7a2e"))
+		Art.ball(self, Vector2.ZERO, s / 2, Color("3f74a3") if b.n > 0 else Color("e07a2f"))
 	elif b.n < 0: draw_texture_rect(Art.pic("balloon"), Rect2(-s * 0.62, -s * 0.66, s * 1.24, s * 1.55), false)
-	else: draw_texture_rect(Art.pic("plus"), r, false, Color(0.92, 0.78, 1.0) if b.lock else Color.WHITE)
+	else: draw_texture_rect(Art.pic("plus"), r, false, Color("b9ad9b") if b.lock else Color.WHITE)
 	Art.text(self, str(b.n) if b.n > 0 else "\u2212" + str(-b.n), Vector2(0, -1), int(s * (0.56 if absi(b.n) < 10 else 0.46)), Color.WHITE, 10)
 	draw_set_transform(Vector2.ZERO)
 
 func ring(p: Vector2, r: float, good: bool) -> void:
 	var beat := 0.0 if Art.calm() else sin(t * 6) * 5
-	draw_circle(p, r + beat, Color(1, 0.88, 0.25, 0.7) if good else Color(1, 1, 1, 0.5), true, -1, true)
-	draw_arc(p, r + beat, 0, TAU, 40, Art.INK, 5, true)
+	Art.halo(self, p, r + beat)
 
 func draw_tray() -> void:
 	for i in pz.tray.size():
@@ -530,14 +591,14 @@ func draw_tray() -> void:
 	if hint_on and good == 0:
 		var best := Puzzles.solve(pz.tray, pz.need)
 		for i in pz.tray.size():
-			if blocks[i].state in ["out", "cannon"] and not best & (1 << i): draw_arc(spot(blocks[i]), 50, 0, TAU, 40, Color("ffe14d"), 9, true)
+			if blocks[i].state in ["out", "cannon"] and not best & (1 << i): draw_arc(spot(blocks[i]), 50, 0, TAU, 40, Color("e9b23b"), 9, true)
 
 func draw_top() -> void:
 	var r := Rect2(size.x - 48 - 210, 24, 210, 150)
 	if kind != "balance":
-		Art.panel(self, r, Color("fff6df"), 30, 7)
+		Art.panel(self, r, Color("fbf3e0"), 30, 7)
 		Art.text(self, "Get to", r.position + Vector2(105, 34), 32, Art.INK)
-		Art.text(self, str(pz.goal), r.position + Vector2(105, 95), 84, Color("8a45d6"), 12, Color.WHITE)
+		Art.text(self, str(pz.goal), r.position + Vector2(105, 95), 84, Color("7a3e5d"), 12, Color.WHITE)
 	var a: Array = []
 	for b in blocks:
 		if kind == "balance" and on_pan(b, 1) or kind == "stack" and in_tower(b) or kind == "launch" and in_tank(b):
@@ -558,12 +619,12 @@ func draw_top() -> void:
 		var mid := size.x / 2
 		if kind != "balance": mid = (250 + r.position.x) / 2
 		var ok: bool = total() == pz.goal
-		Art.panel(self, Rect2(mid - w2 / 2, 30, w2, 78), Color("bff2c8") if ok else Color("fff6df"), 28, 6)
+		Art.panel(self, Rect2(mid - w2 / 2, 30, w2, 78), Color("cfe0b4") if ok else Color("fbf3e0"), 28, 6)
 		Art.text(self, s, Vector2(mid, 68), sz, Art.INK)
 
 func draw_balance() -> void:
 	draw_boss(size.x * 0.09)
-	if level % 6: fan(size.x * 0.08)
+	if not boss: fan(size.x * 0.08)
 	Art.shadow(self, Vector2(pivot.x, ground + 4), 230)
 	draw_texture_rect(Art.pic("post"), Rect2(pivot.x - 95, pivot.y - 42, 190, ground - pivot.y + 50), false)
 	for s in 2:
@@ -581,59 +642,58 @@ func draw_balance() -> void:
 	draw_set_transform(Vector2.ZERO)
 	var l := weigh(0)
 	var w := weigh(1)
-	draw_circle(pivot, 44, Art.INK, true, -1, true)
-	draw_circle(pivot, 38, Color("bff2c8") if l == w else Color("fff6df"), true, -1, true)
+	draw_colored_polygon(Art.snipped(pivot + Vector2(2, 5), 45, 18), Color(0.13, 0.09, 0.12, 0.3))
+	draw_colored_polygon(Art.snipped(pivot, 45, 18), Color("cfe0b4") if l == w else Art.CREAM)
 	Art.text(self, "=" if l == w else (">" if l > w else "<"), pivot, 56, Art.INK)
 
 func draw_stack() -> void:
 	draw_boss(size.x * 0.13)
-	if level % 6: fan(size.x * 0.14)
+	if not boss: fan(size.x * 0.14)
 	var x := base.x - 130
 	var top: float = base.y - pz.goal * unit
 	var every: int = pz.step
-	Art.panel(self, Rect2(x - 46, top - 26, 56, pz.goal * unit + 46), Color("ffe07a"), 12, 5)
+	Art.panel(self, Rect2(x - 46, top - 26, 56, pz.goal * unit + 46), Color("f0cf8a"), 12, 5)
 	for i in range(0, int(pz.goal) + 1, every):
 		var y := base.y - i * unit
 		var big: bool = i % (every * 5) == 0 or i == pz.goal
 		draw_line(Vector2(x + 8 - (24 if big else 14), y), Vector2(x + 8, y), Art.INK, 4 if big else 2.5)
 		if big and (i == pz.goal or pz.goal - i > every * 1.5): Art.text(self, str(i), Vector2(x - 28, y), 19, Art.INK)
-	draw_dashed_line(Vector2(x, top), Vector2(base.x + 150, top), Color("e8334a"), 6, 16)
+	draw_dashed_line(Vector2(x, top), Vector2(base.x + 150, top), Color("c4472d"), 6, 16)
 	draw_line(Vector2(base.x + 150, base.y + 20), Vector2(base.x + 150, top - 62), Art.INK, 8, true)
 	var wave := 0.0 if Art.calm() else sin(t * 4) * 6
-	draw_colored_polygon(PackedVector2Array([Vector2(base.x + 152, top - 62), Vector2(base.x + 244, top - 40 + wave), Vector2(base.x + 152, top)]), Color("e8334a"))
+	draw_colored_polygon(PackedVector2Array([Vector2(base.x + 152, top - 62), Vector2(base.x + 244, top - 40 + wave), Vector2(base.x + 152, top)]), Color("c4472d"))
 	Art.text(self, str(pz.goal), Vector2(base.x + 180, top - 32), 32, Color.WHITE, 8)
 	Art.shadow(self, Vector2(base.x, ground + 5), 240)
-	draw_texture_rect(Art.pic("box"), Rect2(base.x - 92, base.y - 3, 184, 30), false, Color("b98a5e"))
+	draw_texture_rect(Art.pic("box"), Rect2(base.x - 92, base.y - 3, 184, 30), false, Color("b98147"))
 	for b in blocks:
 		if not b.body: continue
 		var h: float = b.n * unit
 		draw_set_transform(b.body.position, b.body.rotation)
-		var c := Color.from_hsv(fposmod(b.n / pz.step * 0.13 + 0.55, 1), 0.62, 0.98)
+		var c := Color(["2a7f7a", "d9692a", "4a4e8a", "b0476a", "4e7f4b", "8a5a3a", "2f5d8a", "c4472d", "d99a2b"][b.n / pz.step % 9])
 		Art.panel(self, Rect2(-66, -h / 2, 132, h), c, int(minf(12, h / 3)), 4)
-		draw_rect(Rect2(-58, -h / 2 + 5, 116, maxf(2, h * 0.16)), Color(1, 1, 1, 0.35))
-		for k in range(1, b.n / pz.step): draw_line(Vector2(-62, h / 2 - k * unit * pz.step), Vector2(-44, h / 2 - k * unit * pz.step), Color(Art.INK, 0.6), 2)
+		for k in range(1, b.n / pz.step): draw_line(Vector2(-62, h / 2 - k * unit * pz.step), Vector2(-44, h / 2 - k * unit * pz.step), Color(Art.CREAM, 0.7), 2.5)
 		Art.text(self, str(b.n), Vector2(0, 0), int(clampf(h * 0.8, 17, 46)), Color.WHITE, 8)
-		if b.lock: for q in [-52, 52]: draw_circle(Vector2(q, 0), 4, Art.INK, true, -1, true)
+		if b.lock: for q in [-52, 52]: draw_circle(Vector2(q, 0), 4, Art.CREAM, true, -1, true)
 		draw_set_transform(Vector2.ZERO)
 
 func draw_launch() -> void:
 	draw_boss(size.x * 0.32)
 	if wall.size.x > 0:
-		for k in 3: draw_texture_rect(Art.pic("box"), Rect2(wall.position + Vector2(-5, k * 63 - 3), Vector2(64, 68)), false, Color("c98a4b"))
+		for k in 3: draw_texture_rect(Art.pic("box"), Rect2(wall.position + Vector2(-5, k * 63 - 3), Vector2(64, 68)), false, Color("b98147"))
 	Art.shadow(self, Vector2(tank.get_center().x, ground + 5), 330)
-	if pz.high: draw_texture_rect(Art.pic("box"), Rect2(tank.position.x + 2, tank.end.y - 4, 226, 142), false, Color("b98a5e"))
-	draw_rect(tank, Color(0.75, 0.93, 1, 0.45))
+	if pz.high: draw_texture_rect(Art.pic("box"), Rect2(tank.position.x + 2, tank.end.y - 4, 226, 142), false, Color("b98147"))
+	draw_rect(tank, Color(0.98, 0.95, 0.88, 0.4))
 	for b in blocks: if b.body: token(b, b.body.position, 0.0, BALL * 2)
-	draw_rect(Rect2(tank.position + Vector2(16, 10), Vector2(16, 150)), Color(1, 1, 1, 0.4))
-	for r in [Rect2(tank.position.x - 14, tank.position.y, 14, 190), Rect2(tank.end.x, tank.position.y - 60, 14, 250), Rect2(tank.position.x - 14, tank.end.y - 12, 258, 14)]: Art.panel(self, r, Color("8a63d6"), 6, 3)
+	for r in [Rect2(tank.position.x - 14, tank.position.y, 14, 190), Rect2(tank.end.x, tank.position.y - 60, 14, 250), Rect2(tank.position.x - 14, tank.end.y - 12, 258, 14)]: Art.panel(self, r, Color("2a7f7a"), 6, 3)
 	var tag := Rect2(tank.get_center().x - 74, tank.end.y + 4, 148, 46)
-	Art.panel(self, tag, Color("bff2c8") if total() == pz.goal else Color("fff6df"), 18, 5)
+	Art.panel(self, tag, Color("cfe0b4") if total() == pz.goal else Color("fbf3e0"), 18, 5)
 	Art.text(self, "%d of %d" % [total(), pz.goal], tag.get_center(), 32, Art.INK)
 	if state == "play":
 		var pts := path(aim)
-		for i in range(2, pts.size(), 4): draw_circle(pts[i], 9, Art.INK, true, -1, true)
-		for i in range(2, pts.size(), 4): draw_circle(pts[i], 6, Color("7dffb0") if lands(aim) else Color.WHITE, true, -1, true)
-		if pts.size() > 0 and lands(aim): draw_arc(pts[pts.size() - 1], 20, 0, TAU, 24, Color("2ec46d"), 7, true)
+		for i in range(2, pts.size(), 4):
+			draw_circle(pts[i] + Vector2(1, 3), 8, Color(0.13, 0.09, 0.12, 0.3), true, -1, true)
+			draw_circle(pts[i], 7.5, Color("e9b23b") if lands(aim) else Art.CREAM, true, -1, true)
+		if pts.size() > 0 and lands(aim): draw_arc(pts[pts.size() - 1], 20, 0, TAU, 24, Color("c4472d"), 6, true)
 	Art.shadow(self, Vector2(gun.x, ground + 5), 220)
 	var dir := speed_for(aim).angle()
 	draw_set_transform(gun - Vector2.from_angle(dir) * kick * 20, dir)

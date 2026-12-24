@@ -1,7 +1,6 @@
 extends Control
 var main
 var t := 0.0
-var last := 1
 
 func _ready() -> void:
 	resized.connect(build)
@@ -9,33 +8,39 @@ func _ready() -> void:
 
 func build() -> void:
 	for c in get_children(): c.queue_free()
-	var w := minf(286.0, (size.x - 70) / 4 - 14)
 	var go := func(m: String, line: String): return func():
 		main.open("map", {mode = m})
 		Sound.say([line])
-	var list := [["Numbers", Color("1f7bf2"), go.call("num", "numbers")], ["Clocks", Color("e8640f"), go.call("clock", "clocks")], ["To 100", Color("1f9e55"), go.call("big", "big")],
-		["Big Number", Color("b3246b"), func(): main.open("mega")],
-		["Puzzles", Color("0f8f9c"), go.call("puz", "puzzles")],
-		["2 Players", Color("c2410c"), func(): main.open("duo")],
-		["Paint", Color("8a45d6"), func():
+	var list := [
+		["Numbers", "2f5d8a", "sticker_star", go.call("num", "numbers")], ["Clocks", "d9692a", "sticker_clock", go.call("clock", "clocks")], ["To 100", "4e7f4b", "silver", go.call("big", "big")],
+		["Times", "7a3e5d", "basket", go.call("times", "times")], ["Puzzles", "2a7f7a", "pan", go.call("puz", "puzzles")],
+		["Big Number", "c4472d", "sticker_rocket", func(): main.open("mega")], ["2 Players", "4a4e8a", "sticker_b_meadow", func(): main.open("duo")],
+		["Build", "8a5a3a", "box", func(): main.open("make")], ["Paint", "b0476a", "sticker_flower", func():
 			main.open("paint")
-			Sound.say(["paint"])]]
-	for i in 7:
-		var many := 4 if i < 4 else 3
-		var x := size.x / 2 - many * (w + 14) / 2 + 7 + (i % 4) * (w + 14)
-		var b := Btn.make(Rect2(x, size.y - (172 if i < 4 else 88), w, 80), "", list[i][0], list[i][1], list[i][2])
-		b.size_px = 38
+			Sound.say(["paint"])], ["Shop", "b98147", "hat_wizard", func():
+			main.open("shop")
+			Sound.say(["shop"])]]
+	var w := minf(242.0, (size.x - 70) / 5 - 12)
+	for i in 10:
+		var b := Btn.make(Rect2(size.x / 2 - 2.5 * (w + 12) + 6 + (i % 5) * (w + 12), size.y - (184 if i < 5 else 94), w, 82), "", list[i][0], Color(list[i][1]), list[i][3])
+		b.picture = list[i][2]
+		b.size_px = 26
 		add_child(b)
-	add_child(Btn.make(Rect2(48, 28, 88, 88), "gear", "", Color("6b74ff"), func():
+	var d := Save.daily()
+	var day := Btn.make(Rect2(size.x - 48 - 300, 226, 300, 150), "", "", Color("e9b23b"), func(): main.open("daily"))
+	day.draw_more = func(q: Btn, c: Vector2):
+		Art.text(q, "Today's", c - Vector2(0, 42), 36, Art.INK)
+		Art.text(q, "Journey", c - Vector2(0, 6), 40, Art.INK)
+		for i in 5:
+			var p := c + Vector2((i - 2) * 40, 40)
+			q.draw_colored_polygon(Art.snipped(p, 15, 10), Color("4e7f4b") if i < d.done else Color("fbf3e0"))
+	add_child(day)
+	add_child(Btn.make(Rect2(48, 28, 88, 88), "gear", "", Color("4a4e8a"), func():
 		main.open("settings")
 		Sound.say(["settings"])))
-	var shop := Btn.make(Rect2(152, 28, 170, 88), "star", str(Save.wallet()), Color("b05cff"), func():
-		main.open("shop")
-		Sound.say(["shop"]))
-	add_child(shop)
 	var i := 0
 	for k in ["music", "voice"]:
-		var b := Btn.make(Rect2(size.x - 136 - i * 100, 28, 88, 88), k, "", Color("18b8c4"), func(): pass)
+		var b := Btn.make(Rect2(size.x - 136 - i * 100, 28, 88, 88), k, "", Color("2a7f7a"), func(): pass)
 		b.off = not Save.on(k)
 		b.pressed.connect(func():
 			b.off = not Save.toggle(k)
@@ -49,15 +54,20 @@ func _process(d: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var g := size.y - 186
-	Art.scenery(self, size, t * 150, "meadow", g)
-	Art.text(self, "Number Journey", Vector2(size.x / 2, 190), 122, Color("ffe14d"), 34)
+	var g := size.y - 200
+	Art.scenery(self, size, t * 90, "meadow", g)
+	var tx := Art.pic("title")
+	var w := minf(760, size.x - 590)
+	draw_texture_rect(tx, Rect2((300 + size.x - 250) / 2 - w / 2, 22, w, w * tx.get_height() / tx.get_width()), false)
+	Art.panel(self, Rect2(152, 34, 130, 76), Art.CREAM)
+	Art.star(self, Vector2(186, 72), 22)
+	Art.text(self, str(Save.wallet()), Vector2(240, 72), 34, Art.INK)
 	var beat := fmod(t, 1.8)
 	var hop := sin(PI * clampf(beat / 0.6, 0, 1)) * 34
 	var n := int(t / 1.8) % 20 + 1
-	Art.shadow(self, Vector2(size.x * 0.34, g + 4), 170 - hop)
-	Art.shadow(self, Vector2(size.x * 0.66, g + 4), 170)
-	if Save.buddy() != "": Art.buddy(self, Vector2(size.x * 0.5, g - absf(sin(t * 5)) * 22), Save.buddy(), 96)
-	Art.trail(self, Vector2(size.x * 0.34, g - hop), 190, t * 9)
-	Art.runner(self, "num", n, Vector2(size.x * 0.34, g - hop), 170, t * 9, hop > 4)
-	Art.runner(self, "clock", 180 + floorf(t) * 5, Vector2(size.x * 0.66, g), 160, t * 9 + 1)
+	Art.shadow(self, Vector2(size.x * 0.27, g + 4), 190 - hop)
+	Art.shadow(self, Vector2(size.x * 0.55, g + 4), 180)
+	if Save.buddy() != "": Art.buddy(self, Vector2(size.x * 0.415, g - absf(sin(t * 5)) * 22), Save.buddy(), 104)
+	Art.trail(self, Vector2(size.x * 0.27, g - hop), 200, t * 9)
+	Art.runner(self, "num", n, Vector2(size.x * 0.27, g - hop), 200, t * 9, hop > 4)
+	Art.runner(self, "clock", 180 + floorf(t) * 5, Vector2(size.x * 0.55, g), 176, t * 9 + 1)

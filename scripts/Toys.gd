@@ -5,10 +5,10 @@ extends Node2D
 ## Here x runs along the track and y = 0 is the ground.
 const FEEL := { # gravity, bounce, how fast things slow down in the air
 	meadow = [1.5, 0.5, 0.1], ocean = [0.55, 0.35, 1.6], candy = [1.4, 0.72, 0.1],
-	space = [0.45, 0.6, 0.0], town = [1.6, 0.4, 0.1], snow = [1.4, 0.2, 0.3]}
+	farm = [1.5, 0.45, 0.1], space = [0.45, 0.6, 0.0], town = [1.6, 0.4, 0.1], snow = [1.4, 0.2, 0.3]}
 const PROPS := {
-	meadow = ["ball", ["ff5c5c", "ffe14d", "5cc8ff"]], ocean = ["ball", ["ff9a5c", "ffd6e8", "7fe3d4"]], candy = ["ball", ["ff5fa2", "7ad7f0", "ffd23f", "a57bff"]],
-	space = ["ball", ["b9a8e8", "8f7fc4"]], town = ["box", ["c98a4b", "b5763a"]], snow = ["ball", ["ffffff", "e6f4ff"]]}
+	meadow = ["ball", ["c4472d", "e9b23b", "2f6f8f"]], ocean = ["ball", ["e8684a", "efd9a4", "57a69a"]], candy = ["ball", ["b0476a", "2a7f7a", "e9b23b", "e07a2f"]], farm = ["ball", ["e07a2f", "d9a441"]],
+	space = ["ball", ["c9c2ae", "8d8a96"]], town = ["box", ["d9b48a", "c99f6f"]], snow = ["ball", ["fbf3e0", "e6ece6"]]}
 const MOST := 46
 var world := "meadow"
 var loose: Array = []
@@ -170,10 +170,10 @@ func _one(ci: CanvasItem, o: Dictionary, p: Vector2, turn: float, k: float) -> v
 	# Round things keep their light on top. Boxes and coins show their spin.
 	if o.look == "ball":
 		Art.ball(ci, p, r * k, o.c)
-		if o.prop: ci.draw_circle(p + Vector2.from_angle(turn) * r * 0.45, r * 0.17, Color(1, 1, 1, 0.8), true, -1, true)
+		if o.prop: ci.draw_circle(p + Vector2.from_angle(turn) * r * 0.4, r * 0.2, Color(Art.CREAM, 0.9), true, -1, true)
 		return
 	ci.draw_set_transform(p, turn, Vector2(k, k))
-	if o.look == "coin": ci.draw_texture_rect(Art.pic("penny" if o.c == Color("c8743c") else "silver"), Rect2(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2), false)
+	if o.look == "coin": ci.draw_texture_rect(Art.pic("penny" if o.c == Color("b9683a") else "silver"), Rect2(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2), false)
 	elif o.look == "piece": Art.piece(ci, Rect2(-r, -r, r * 2, r * 2), o.plus, true)
 	else:
 		ci.draw_texture_rect(Art.pic("box"), Rect2(-r * 1.18, -r * 1.18 * o.tall, r * 2.36, r * 2.36 * o.tall), false, o.c)

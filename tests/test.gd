@@ -104,6 +104,10 @@ func run() -> void:
 	await duo_test(main, save)
 	await puzzle_test(main)
 	mega_test(main, save)
+	await float_test(main)
+	await times_test(main, save)
+	await maker_test(main, save)
+	await daily_test(main, save)
 	# Practice brings shaky facts back
 	save.note("8+5", false)
 	check(save.shaky().has("8+5"), "shaky")
@@ -117,20 +121,28 @@ func run() -> void:
 	save.cfg.set_value("shop", "stars", 6)
 	check(not save.buy("hat_crown", 30) and save.buy("hat_cap", 5) and save.wallet() == 1, "shop prices")
 	main.open("shop")
+	var ids := {}
 	for it in main.screen.ITEMS:
-		save.earn(30)
+		ids[it[0] + "_" + it[1]] = it[2]
+		check(it[2] > 0, "costs stars")
+		if it[0] in ["hat", "face", "back"]: check(ResourceLoader.exists("res://art/%s_%s.png" % [it[0], it[1]]), "picture of " + it[1])
+		elif it[0] == "shoes": check(load("res://scripts/Art.gd").SHOES.has(it[1]) or ResourceLoader.exists("res://art/shoe_%s.png" % it[1]), "shoes " + it[1])
+	print("Shop: %d different things to buy" % ids.size())
+	check(ids.size() == main.screen.ITEMS.size() and ids.size() >= 50, "at least 50 things to buy, all different")
+	for it in main.screen.ITEMS:
+		save.earn(60)
 		main.screen.choose(it)
 		check(save.wearing(it[0]) == it[1], "wear " + it[1])
 		await process_frame
-	for page in ["settings", "grown", "duo"]:
+	for page in ["settings", "grown", "duo", "make", "daily", "stickers"]:
 		main.open(page)
 		await process_frame
-	for m in ["num", "clock", "big", "puz"]:
+	for m in ["num", "clock", "big", "puz", "times"]:
 		for i in 4:
 			voice.call("story_%s_%d" % [m, i + 1])
 			main.open("map", {mode = m, page = i})
 			await process_frame
-	var spoken := ["puzzles", "do_balance", "do_stack", "do_launch", "equal", "tower", "tank", "balloon", "hint", "takeoff", "big", "saved", "duo", "race", "team", "both", "p1", "p2", "hold", "choose", "asktime", "gate", "almost", "boss", "bosswin", "shop", "poor", "settings", "yes0", "yes1", "yes2"]
+	var spoken := ["times", "howmany", "countagain", "toofar", "notyet", "onemore", "build", "canwin", "needmore", "daily", "dailynext", "dailydone", "dailyall", "stickers", "puzzles", "do_balance", "do_stack", "do_launch", "equal", "tower", "tank", "balloon", "hint", "takeoff", "big", "saved", "duo", "race", "team", "both", "p1", "p2", "hold", "choose", "asktime", "gate", "almost", "boss", "bosswin", "shop", "poor", "settings", "yes0", "yes1", "yes2"]
 	for k in ["wait", "slow", "fast"]: spoken.append("pace_" + k)
 	for k in ["guess", "big", "contrast", "calm", "slowvoice"]: spoken.append("s_" + k)
 	for k in spoken: voice.call(k)
@@ -301,3 +313,236 @@ func mega_test(main, save) -> void:
 	check(used[["wait", true]] < used[["wait", false]], "better picks win sooner")
 	check(save.cfg.get_value("mega", "value") == 1, "starts over after a win")
 	main.open("menu")
+
+
+## Nothing on the scale may float. After every change, each settled block must rest on its pan or on another block, all the time.
+func float_test(main) -> void:
+	var looked := 0
+	var bad_frames := 0
+	for level in [1, 2, 3, 4, 5, 6, 19, 22]:
+		for salt in 4:
+			main.open("puzzle", {level = level, salt = salt})
+			var g = main.screen
+			var rng := RandomNumberGenerator.new()
+			rng.seed = level * 10 + salt
+			var kids: int = g.pz.tray.size()
+			for f in 70: await physics_frame
+			for turn in 9:
+				var i := rng.randi_range(0, kids - 1)
+				var b: Dictionary = g.blocks[i]
+				if g.state != "play": break
+				if b.state == "tray": g.use(b)
+				elif b.state == "out": g.take_back(b)
+				# Give it time to land, then watch every frame while the beam is still swinging
+				for f in 75: await physics_frame
+				for f in 60:
+					await physics_frame
+					for o in g.blocks:
+						if o.state != "out" or not o.body: continue
+						looked += 1
+						var s := 0 if g.on_pan(o, 0) else (1 if g.on_pan(o, 1) else -1)
+						if s < 0 or not g.supported(o, s): bad_frames += 1
+	print("Scale: %d block positions checked, %d floating" % [looked, bad_frames])
+	check(looked > 10000, "scale was really watched")
+	check(bad_frames == 0, "no floating blocks, got %d" % bad_frames)
+
+func press(g, label: String, icon := "") -> bool:
+	for b in g.box.get_children():
+		if b is Button and not b.is_queued_for_deletion() and (label != "" and b.label == label or label == "" and b.icon_name == icon):
+			b.pressed.emit()
+			return true
+	return false
+
+func times_test(main, save) -> void:
+	var K = load("res://scripts/TimesKit.gd")
+	var done := 0
+	for level in range(1, 25):
+		var seen := {}
+		for salt in 60:
+			var q: Dictionary = K.make(level, salt)
+			seen[str([q.a, q.b, q.rounds])] = 1
+			check(q.n == q.a * q.b and q.a in [2, 3, 4, 5, 6] and q.b in [2, 3, 4, 5, 6, 10], "times fact %d %s" % [level, q])
+			if q.kind == "hops":
+				check(q.cards.has(q.b) and q.cards.size() >= 2, "hop cards %d %s" % [level, q])
+				for c in q.cards: if c != q.b: check(q.n % c != 0, "wrong hop size misses %d %s" % [level, q])
+			for f in [[q.a, q.b]] + q.rounds:
+				for k in ["gr", "ar", "rows", "tm", "tq"]: check(ResourceLoader.exists("res://voice/%s_%d_%d.mp3" % [k, f[0], f[1]]), "voice %s %s" % [k, f])
+				for k in ["any", "hop"]: check(ResourceLoader.exists("res://voice/%s_%d.mp3" % [k, f[0] * f[1]]), "voice %s %s" % [k, f])
+				var ch: Array = K.choices(f[0], f[1], RandomNumberGenerator.new())
+				check(ch.size() == 3 and ch.has(f[0] * f[1]), "times choices %s" % [ch])
+		check(seen.size() > 2 or level < 3 or level == 4, "times variety %d has %d" % [level, seen.size()])
+		for salt in 2:
+			for clean in [true, false]:
+				main.open("times", {level = level, salt = salt})
+				var g = main.screen
+				g.set_process(false)
+				await process_frame
+				var steps := 0
+				var slipped := false
+				while g.state != "win" and steps < 20000:
+					steps += 1
+					g._process(1.0 / 30)
+					if g.state == "build":
+						match g.kind:
+							"groups": for i in g.a: if g.state == "build" and g.eggs[i] < g.b: g.change(i, 1)
+							"array":
+								if not clean and not slipped:
+									slipped = true
+									g.plant()
+									check(g.state == "build" and g.slips + int(g.q.ask == "any") >= 1, "wrong field is not accepted %d" % level)
+								while g.rows < g.a: g.resize_field(1, 0)
+								while g.cols < g.b: g.resize_field(0, 1)
+								check(press(g, "Plant"), "plant button")
+							"hops":
+								if g.hop_t < 0:
+									var use: int = g.b
+									if not clean and not slipped and g.size_b == 0:
+										slipped = true
+										for c in g.q.cards: if c != g.b: use = c
+									if g.size_b: use = g.size_b
+									check(press(g, "Hop %d" % use), "hop button")
+					elif g.state == "ask":
+						var right: int = g.groups() * g.each()
+						if not clean and g.kind in ["groups", "facts"] and not slipped:
+							slipped = true
+							for v in g.answers: if v != right and g.state == "ask": g.answer(v)
+							check(g.state == "count" and g.slips == 1, "a wrong answer counts again %d" % level)
+						else: check(press(g, str(right)), "answer button %d" % level)
+				check(g.state == "win", "times level %d/%d clean=%s ends in %s" % [level, salt, clean, g.state])
+				if clean: check(g.slips == 0, "clean run has no slips")
+				if g.state == "win": done += 1
+				g.finish(3)
+	print(done, " of 96 times table games finished")
+	check(done == 96, "all times table games")
+
+func maker_test(main, save) -> void:
+	var M = load("res://scripts/Maker.gd")
+	var P = load("res://scripts/Puzzles.gd")
+	var L = load("res://scripts/Levels.gd")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var good := 0
+	for i in 200:
+		var m: Dictionary = M.fresh()
+		m.kind = ["run", "balance", "stack", "launch"][i % 4]
+		m.world = M.WORLDS[i % 7]
+		m.boss = i % 3 == 0
+		m.start = rng.randi_range(0, 20)
+		m.pieces = []
+		for k in rng.randi_range(0, 6): m.pieces.append(rng.randi_range(1, 10) * (-1 if rng.randf() < 0.3 else 1))
+		M.tidy(m)
+		if not M.ready_to_play(m): continue
+		good += 1
+		if m.kind == "run": check(L.solve(m.start, m.pieces, m.target, 0, 20) > 0, "home-made run can be won %s" % m)
+		else: check(P.solve(m.pieces, m.target) > 0, "home-made puzzle can be won %s" % m)
+	check(good > 120, "most home-made levels are playable")
+	# Build one through the screen, then beat one of each kind
+	save.keep_made([])
+	main.open("make")
+	var g = main.screen
+	await process_frame
+	g.get_children().filter(func(b): return b is Button and b.label == "New" and not b.is_queued_for_deletion())[0].pressed.emit()
+	await process_frame
+	await process_frame
+	check(save.made().size() == 1 and g.page == "edit", "new level opens")
+	for kind in ["run", "balance", "stack", "launch"]:
+		g.it = {kind = kind, world = "farm", start = 3, pieces = [4, 2, 5, 3] if kind == "stack" else [4, 2, -1, 3], target = 9 if kind == "stack" else (8 if kind == "run" else 5), boss = true}
+		g.store()
+		await process_frame
+		await process_frame
+		save.cfg.set_value("settings", "pace", "wait")
+		save.cfg.set_value("settings", "guess", false)
+		var before: int = save.stars("num", 17)
+		g.play()
+		var r = main.screen
+		if kind == "run":
+			r.set_process(false)
+			var n := 0
+			while r.state != "win" and n < 60000:
+				n += 1
+				if r.state == "stop":
+					if r.hint_mask() & (1 << r.idx): r.take()
+					else: r.tap()
+				r._process(1.0 / 60)
+		else:
+			for f in 60: await physics_frame
+			var mask: int = P.solve(r.pz.tray, r.pz.need)
+			for order in 2:
+				for i in 4:
+					if mask & (1 << i) and (r.pz.tray[i] > 0) == (order == 0):
+						await put(r, i)
+						for f in 100: await physics_frame
+			for f in 500: if r.state == "play": await physics_frame
+		check(r.state == "win", "home-made %s can be beaten, state %s" % [kind, r.state])
+		check(save.stars("num", 17) == before, "home-made levels leave the map alone")
+		r.finish(3)
+		r.to_map()
+		await process_frame
+		g = main.screen
+		check(main.where == "make" and g.page == "edit" and g.edit == 0, "back to the builder")
+	save.keep_made([])
+
+func daily_test(main, save) -> void:
+	for k in ["daily", "stickers"]: if save.cfg.has_section(k): save.cfg.erase_section(k)
+	var d: Dictionary = save.daily()
+	check(d.plan.size() == 5 and d.done == 0 and d == save.daily(), "a plan that stays the same all day")
+	for i in 5:
+		main.open("daily")
+		await process_frame
+		var s: Dictionary = save.daily().plan[i]
+		check(s.level >= 1 and s.level <= 24, "daily level")
+		main.screen.go()
+		check(main.tour and main.where == s.go, "stop %d starts %s" % [i, s.go])
+		await process_frame
+		main.screen.finish(3)
+		check(save.daily().done == i + 1, "stop %d is ticked off" % i)
+	main.open("daily")
+	await process_frame
+	var offer: Array = save.sticker_offer()
+	check(offer.size() == 3 and offer[0] != offer[1] and offer[1] != offer[2] and offer[0] != offer[2], "three different stickers")
+	save.take_sticker(offer[1])
+	save.take_sticker(offer[0])
+	check(save.stickers() == [offer[1]], "one sticker a day")
+	for id in save.STICKERS: check(ResourceLoader.exists("res://art/sticker_%s.png" % id), "sticker picture " + id)
+	# The book: tap to place, drag to move, tap to resize, drag back to the tray
+	main.open("stickers")
+	await process_frame
+	var b = main.screen
+	var from: Vector2 = b.slot(0)
+	b.down(from)
+	b.up(from)
+	await process_frame
+	await process_frame
+	check(b.placed.size() == 1 and b.tray.is_empty(), "sticker placed")
+	var p: Vector2 = b.at(b.placed[0])
+	b.down(p)
+	b.held.p = Vector2(300, 300)
+	b.up(Vector2(300, 300))
+	await process_frame
+	await process_frame
+	check(b.at(b.placed[0]).distance_to(Vector2(300, 300)) < 2, "sticker moved")
+	b.down(Vector2(300, 300))
+	b.up(Vector2(300, 300))
+	check(b.placed[0].s == 1.6, "sticker grew")
+	main.open("stickers")
+	b = main.screen
+	await process_frame
+	check(b.placed.size() == 1, "page is remembered")
+	b.down(b.at(b.placed[0]))
+	b.held.p = Vector2(300, b.size.y - 60)
+	b.up(Vector2(300, b.size.y - 60))
+	await process_frame
+	await process_frame
+	check(b.placed.is_empty() and b.tray.size() == 1, "sticker back in the tray")
+	# The weekly page
+	var w: Array = save.week()
+	check(w.size() == 7 and w[6].date == save.today(), "the week ends today, %s" % w[6].date)
+	for i in 6: check(w[i].date < w[i + 1].date, "days in order")
+	for i in 3: save.note("6×6", true)
+	check(save.newly_solid().has("6×6"), "newly solid")
+	save.note("6×6", false)
+	check(not save.newly_solid().has("6×6") and save.shaky().has("6×6"), "a miss makes it shaky again")
+	check(save.week()[6].tries >= 4 and save.week()[6].right >= 3 and save.week()[6].levels > 0, "today is logged")
+	for tab in ["week", "facts", "cheers"]:
+		main.open("grown", {tab = tab})
+		await process_frame

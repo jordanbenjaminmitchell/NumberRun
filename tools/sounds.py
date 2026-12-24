@@ -20,7 +20,8 @@ hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 save("jump", sweep(260, 720, .28))
 b = np.zeros(int(R*.6)); put(b, 0, bell(hz(76), .5)); put(b, .08, bell(hz(83), .5)); save("plus", b)
 b = np.zeros(int(R*.6)); put(b, 0, bell(hz(79), .5)); put(b, .08, bell(hz(72), .5)); save("minus", b)
-save("tap", bell(hz(84), .15, .35))
+# A soft tap with a little paper rustle
+pn = np.random.default_rng(4).normal(size=int(R*.09)) * np.exp(-t(.09)*55); save("tap", .30*pn + .35*np.exp(-t(.09)*60)*np.sin(2*np.pi*420*t(.09)))
 save("bump", sweep(240, 110, .3, .5))
 b = np.zeros(int(R*1.8))
 for i, m in enumerate((72, 76, 79, 84, 79, 84, 88)): put(b, i*.13, bell(hz(m), .9, .4))
@@ -35,7 +36,7 @@ CH = {"maj": [(0,(0,4,7)),(5,(0,5,9)),(7,(-1,2,7)),(0,(0,4,7)),(9,(0,4,9)),(5,(0
 def soft(f, s, v): x = t(s); return v * np.sin(np.pi*np.minimum(1, x/s))**.7 * (np.sin(2*np.pi*f*x) + .3*np.sin(2*np.pi*f*2.003*x))
 def pluck(f, s, v): x = t(s); return v * np.exp(-x*9) * (2*np.abs(2*((f*x) % 1) - 1) - 1)
 def reed(f, s, v): x = t(s); return v * np.minimum(1, x*40) * np.minimum(1, (s-x)*20) * np.tanh(1.6*np.sin(2*np.pi*f*x + .15*np.sin(2*np.pi*5*x)))
-WORLDS = dict(meadow=(60, .30, "maj", bell, 1), ocean=(57, .36, "maj", soft, 2), candy=(65, .25, "maj", pluck, 3), space=(57, .38, "min", soft, 4), town=(58, .33, "maj", reed, 5), snow=(62, .34, "maj", bell, 6))
+WORLDS = dict(meadow=(60, .30, "maj", bell, 1), ocean=(57, .36, "maj", soft, 2), candy=(65, .25, "maj", pluck, 3), space=(57, .38, "min", soft, 4), town=(58, .33, "maj", reed, 5), snow=(62, .34, "maj", bell, 6), farm=(55, .28, "maj", pluck, 7))
 import subprocess
 for name, (key, beat, kind, voice, seed) in WORLDS.items():
     g = np.random.default_rng(seed); L = int(R * beat * 8 * 16); m = np.zeros(L + R)

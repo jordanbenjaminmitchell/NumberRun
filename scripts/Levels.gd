@@ -87,25 +87,30 @@ const BIG := [
 ## Every six levels is a place: world, name, what it teaches, story.
 const PLACES := {
 	num = [
-		["meadow", "Sunny Meadow", "Up to 10", "A furry monster is hiding Bunny. Let's run!"],
-		["ocean", "Coral Bay", "Up to 20", "Little Octopus needs your help."],
-		["candy", "Candy Land", "Mix it up", "Can you find Gummy Bear?"],
-		["space", "Star Moon", "Make a ten", "Make a ten to reach the little alien."]],
+		["meadow", "Sunny Meadow", "Up to 10", "Bramble is hiding Bunny. Let's run!"],
+		["ocean", "Coral Bay", "Up to 20", "Old Crab won't let Octopus go."],
+		["candy", "Candy Land", "Mix it up", "Cake Grump has Bear."],
+		["space", "Star Moon", "Make a ten", "Make a ten to get past Longshanks."]],
 	clock = [
-		["town", "Clock Town", "In the hour", "Owl is stuck in the tower. Mind the time!"],
-		["snow", "Snowy Peaks", "Over the hour", "Penguin is waiting for you."],
+		["town", "Clock Town", "In the hour", "Tick-Tock locked Owl in the tower."],
+		["snow", "Snowy Peaks", "Over the hour", "Shag the yeti has Penguin."],
 		["meadow", "Sunny Meadow", "Back and forth", "Bunny got lost in time."],
-		["space", "Star Moon", "Read the clock", "Read the clocks to find the alien."]],
+		["space", "Star Moon", "Read the clock", "Read the clocks to get past Longshanks."]],
 	big = [
-		["candy", "Candy Land", "Tens", "Jump by tens to find Gummy Bear."],
+		["candy", "Candy Land", "Tens", "Jump by tens to find Bear."],
 		["ocean", "Coral Bay", "Tens and ones", "Octopus needs you!"],
 		["snow", "Snowy Peaks", "Skip counting", "Skip count up the hill to Penguin."],
 		["town", "Clock Town", "Coins", "Market day! Use your coins to help Owl."]],
 	puz = [
-		["snow", "Balance Peak", "Make both sides equal", "Penguin's scale is stuck. Make both sides equal!"],
+		["snow", "Balance Peak", "Make both sides equal", "Shag jammed the scale. Make both sides equal!"],
 		["town", "Tower Town", "Stack to the flag", "Stack blocks to reach Owl."],
-		["space", "Cannon Moon", "Launch to fill the tank", "Launch the right numbers to help the alien."],
+		["space", "Cannon Moon", "Launch to fill the tank", "Launch the right numbers past Longshanks."],
 		["candy", "Mix-Up Machines", "Balance, stack and launch", "Every machine is here!"]],
+	times = [
+		["meadow", "Egg Hunt", "Equal groups", "Put the same number in every basket."],
+		["farm", "Carrot Farm", "Rows and columns", "Corvin is after Chick. Plant in rows!"],
+		["space", "Leap Moon", "Same-size jumps", "Help Frog hop the same size every time."],
+		["town", "Times Market", "Times tables", "Show Tick-Tock what you know."]],
 }
 const COUNT := 24
 

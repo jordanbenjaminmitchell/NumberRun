@@ -1,8 +1,13 @@
 extends Control
-## Switches between the menu, level map, a run and paint mode.
+## Switches between screens, and keeps track of today's journey.
+const SCREENS := {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown", duo = "Duo", puzzle = "Puzzle",
+	mega = "Mega", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers"}
+const PLAYING := ["run", "duo", "puzzle", "mega", "times"]
 var screen: Control
 var where := "menu"
 var mode := "num"
+var tour := false        # true while playing a stop on today's journey
+var secs := 0.0
 
 func _ready() -> void:
 	open("menu")
@@ -12,23 +17,41 @@ func open(name: String, data := {}) -> void:
 		screen.queue_free()
 		remove_child(screen)
 	Sound.hush()
+	bank_time()
+	Art.tidy_pics()
 	where = name
+	tour = data.get("tour", false)
 	Art.outfit = {}
-	if name in ["menu", "shop", "paint", "settings", "grown", "duo"]: Sound.tune("meadow")
+	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "make", "stickers"]: Sound.tune("meadow")
 	mode = data.get("mode", mode)
-	screen = load("res://scripts/%s.gd" % {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown", duo = "Duo", puzzle = "Puzzle", mega = "Mega"}[name]).new()
+	screen = load("res://scripts/%s.gd" % SCREENS[name]).new()
 	screen.set("main", self)
-	for k in data: screen.set(k, data[k])
+	for k in data: if k != "tour": screen.set(k, data[k])
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
 
+func _process(d: float) -> void:
+	if where in PLAYING:
+		secs += minf(d, 0.5)
+		if secs > 20: bank_time()
+
+func bank_time() -> void:
+	if secs < 1: return
+	Save.log_day("secs", int(secs))
+	secs = 0
+	Save.write()
+
 func back() -> void:
 	match where:
-		"menu": get_tree().quit()
-		"puzzle": open("map", {mode = "puz", page = (screen.level - 1) / 6})
-		"run": open("map", {page = (screen.level - 1) / 6})
+		"menu":
+			bank_time()
+			get_tree().quit()
+		"run", "puzzle", "times": screen.to_map()
 		"grown": open("settings")
+		"stickers": open("daily")
+		"make": screen.leave()
 		_: open("menu")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST: back()
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST: bank_time()

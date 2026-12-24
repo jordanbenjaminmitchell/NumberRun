@@ -51,8 +51,8 @@ func _ready() -> void:
 	Sound.tune(place)
 	add_child(toys)
 	toys.setup(place, 0)
-	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("18b8c4"), func(): main.open("menu")))
-	add_child(Btn.make(Rect2(152, 24, 88, 88), "again", "", Color("ff9f1c"), func():
+	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
+	add_child(Btn.make(Rect2(152, 24, 88, 88), "again", "", Color("e07a2f"), func():
 		store(1, 0)
 		main.open("mega")))
 	resized.connect(func(): if state == "stop": show_box())
@@ -190,7 +190,7 @@ func show_box() -> void:
 	add_child(box)
 	for i in 2:
 		var p: Dictionary = pair[i]
-		var b := Btn.make(Rect2(size.x - 48 - 330, size.y - 300 - i * 142, 330, 128), "", "", Color("1f7bf2") if p.op == "+" else Color("d6336c"), take.bind(i == 1))
+		var b := Btn.make(Rect2(size.x - 48 - 330, size.y - 300 - i * 142, 330, 128), "", "", Color("2f5d8a") if p.op == "+" else Color("b0476a"), take.bind(i == 1))
 		b.draw_more = func(q: Btn, c: Vector2):
 			Art.text(q, label(p), c + Vector2(24, 0), 56 if p.n < 100000 else 40, Color.WHITE, 12)
 			var tip := Vector2(44, c.y)
@@ -281,7 +281,7 @@ func hit(p: Dictionary) -> void:
 		clone_t = 0.9
 	var up := -230.0 if p == pair[1] else -70.0
 	for i in mini(22, 6 + picks):
-		var c := Color("4aa3ff") if p.op == "+" else Color("ff5fa2")
+		var c := Color("4f86b5") if p.op == "+" else Color("b0476a")
 		toys.body(Vector2(spot_x + rng.randf_range(-40, 40), up + rng.randf_range(-30, 30)), Vector2(rng.randf_range(-260, 420), rng.randf_range(-620, -160)), rng.randf_range(12, 19), "ball", c, {fly = i % 2 == 0})
 	toys.puff(Vector2(spot_x, up), 8)
 	store(value, picks)
@@ -298,7 +298,7 @@ func hit(p: Dictionary) -> void:
 
 func confetti(n: int) -> void:
 	if Art.calm(): return
-	for i in n: bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 400), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color.from_hsv(rng.randf(), 0.7, 1), r = rng.randf_range(6, 13)})
+	for i in n: bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 400), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color(Art.SCRAPS[rng.randi() % 6]), r = rng.randf_range(6, 13)})
 
 func win() -> void:
 	state = "win"
@@ -344,15 +344,14 @@ func _draw() -> void:
 	Art.outfit = {}
 	toys.paint(self, cam, g, Vector2(size.x / 2, 90))
 	hud()
-	for b in bits: draw_rect(Rect2(b.p, Vector2(b.r, b.r * 1.5)), b.c)
+	for b in bits: Art._scrap(self, b.p, b.p.y * 0.02 + b.r, b.r * 0.8, b.c)
 
 func block(p: Dictionary, c: Vector2, g: float) -> void:
 	var s := label(p)
 	var w := maxf(SIZE, Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x + 44)
 	Art.shadow(self, Vector2(c.x, g + 4), w * 1.3, 1.0 if c.y > g - 100 else 0.4)
 	var r := Rect2(c - Vector2(w, SIZE) / 2, Vector2(w, SIZE))
-	Art.panel(self, r, Color("1f7bf2") if p.op == "+" else Color("d6336c"), 28, 6)
-	draw_rect(Rect2(r.position + Vector2(20, 12), Vector2(w - 40, 20)), Color(1, 1, 1, 0.28))
+	Art.panel(self, r, Color("2f5d8a") if p.op == "+" else Color("b0476a"), 28, 6)
 	Art.text(self, s, c, 46 if w > SIZE else 60, Color.WHITE, 12)
 
 func hud() -> void:
@@ -361,21 +360,21 @@ func hud() -> void:
 	var room := size.x - 270 - 40
 	var c := Vector2(260 + room / 2, 74)
 	var w := Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x + 80
-	Art.panel(self, Rect2(c.x - w / 2, 18, w, 112), Color("fff6df").lerp(Color("ffe14d"), clampf(flash * 2.5, 0, 1)), 34, 7)
-	Art.text(self, s, c, sz, Color("8a45d6"), 14, Color.WHITE)
+	Art.panel(self, Rect2(c.x - w / 2, 18, w, 112), Color("fbf3e0").lerp(Color("e9b23b"), clampf(flash * 2.5, 0, 1)), 34, 7)
+	Art.text(self, s, c, sz, Color("7a3e5d"), 14, Color.WHITE)
 	# A road of zeros: one more digit each time the number gets ten times bigger
 	var bar := Rect2(c.x - 270, 140, 540, 26)
-	Art.panel(self, bar, Color("fff6df"), 13, 4)
+	Art.panel(self, bar, Color("fbf3e0"), 13, 4)
 	var f := clampf(log(maxf(1, shown)) / log(float(CAP)), 0, 1)
-	if f > 0.03: Art.panel(self, Rect2(bar.position, Vector2(540 * f, 26)), Color("2ec46d"), 13, 4)
-	for i in range(1, 9): draw_line(bar.position + Vector2(60 * i, 5), bar.position + Vector2(60 * i, 21), Art.INK, 3)
+	draw_rect(Rect2(bar.position + Vector2(4, 5), Vector2(532 * f, 16)), Color("4e7f4b"))
+	for i in range(1, 9): draw_line(bar.position + Vector2(60 * i, 5), bar.position + Vector2(60 * i, 21), Color("b98147"), 3)
 	Art.text(self, "Goal %s" % commas(CAP), Vector2(c.x, 190), 28, Color.WHITE, 16)
 	if value >= 1000 and state != "win": Art.text(self, words(value), Vector2(c.x, 226), 32, Color.WHITE, 16)
 	if state == "pause":
 		Art.text(self, msg, Vector2(size.x * 0.55, 276), 44 if msg.length() < 30 else 32, Color.WHITE, 18)
-		Art.text(self, msg2, Vector2(size.x * 0.55, 326), 36, Color("a8ffbf") if msg_good else Color("ffe7a0"), 16)
+		Art.text(self, msg2, Vector2(size.x * 0.55, 326), 36, Color("cfe0b4") if msg_good else Color("fbf3e0"), 16)
 	elif state in ["run", "stop"] and asked: Art.text(self, "Which makes more?", Vector2(size.x / 2, size.y - 94), 42, Color.WHITE, 18)
 	elif state == "win":
-		Art.text(self, "The biggest number!", Vector2(size.x / 2, 270), 76, Color("ffe14d"), 30)
+		Art.text(self, "The biggest number!", Vector2(size.x / 2, 270), 76, Color("e9b23b"), 30)
 	var few: int = Save.cfg.get_value("mega", "fewest", 0)
 	Art.text(self, "Blocks: %d" % picks + ("   Best: %d" % few if few else ""), Vector2(size.x / 2, size.y - 38), 30, Color.WHITE, 16)

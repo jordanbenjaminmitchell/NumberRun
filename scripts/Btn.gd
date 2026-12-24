@@ -3,9 +3,10 @@ extends Button
 ## A chunky toy button with a drawn icon, so no reading is needed.
 var icon_name := ""
 var label := ""
-var color := Color("2e86ff")
+var color := Color("2f5d8a")
 var size_px := 34
 var off := false
+var picture := ""
 var picked := false
 var draw_more := Callable()
 
@@ -26,52 +27,54 @@ static func make(at: Rect2, icon: String, words: String, c: Color, act: Callable
 	return b
 
 func _draw() -> void:
-	var down := 5.0 if button_pressed or get_draw_mode() == DRAW_PRESSED else 0.0
-	var r := mini(26, int(size.y / 3))
-	Art.panel(self, Rect2(0, 7, size.x, size.y - 7), color.darkened(0.35), r, 5)
-	Art.panel(self, Rect2(0, down, size.x, size.y - 8), color, r, 5)
-	var shine := StyleBoxFlat.new()
-	shine.bg_color = Color(1, 1, 1, 0.2)
-	shine.set_corner_radius_all(maxi(4, r - 8))
-	draw_style_box(shine, Rect2(9, down + 8, size.x - 18, (size.y - 8) * 0.36))
-	if picked: Art.panel(self, Rect2(-5, down - 5, size.x + 10, size.y + 2), Color.TRANSPARENT, r + 4, 9)
-	var c := Vector2(size.x / 2, (size.y - 8) / 2 + down)
+	var down := 4.0 if button_pressed or get_draw_mode() == DRAW_PRESSED else 0.0
+	if picked: Art.panel(self, Rect2(-8, -8, size.x + 16, size.y + 12), Color("e9b23b"))
+	Art.panel(self, Rect2(0, 6, size.x, size.y - 6), color.darkened(0.3))
+	Art.panel(self, Rect2(0, down, size.x, size.y - 7), color, 0, 0, false)
+	var c := Vector2(size.x / 2, (size.y - 7) / 2 + down)
 	if draw_more.is_valid(): draw_more.call(self, c)
-	if icon_name != "" and label != "" and size.y >= 130:
+	var ink := Art.INK if color.get_luminance() > 0.62 else Art.CREAM
+	if picture != "":
+		var t := Art.pic(picture)
+		var h := minf(size.y * 0.74, size.y * 0.8 * t.get_height() / t.get_width())
+		var w := h * t.get_width() / t.get_height()
+		draw_texture_rect(t, Rect2(Vector2(size.y * 0.5 + 2 - w / 2, c.y - h / 2), Vector2(w, h)), false)
+		Art.text(self, label, Vector2((size.y * 0.86 + size.x) / 2 - 2, c.y), size_px, ink)
+	elif icon_name != "" and label != "" and size.y >= 130:
 		glyph(c - Vector2(0, 28), 27)
-		Art.text(self, label, c + Vector2(0, 34), size_px, Color.WHITE, 12)
+		Art.text(self, label, c + Vector2(0, 34), size_px, ink)
 	elif icon_name != "" and label != "":
 		glyph(Vector2(size.y * 0.5, c.y), size.y * 0.24)
-		Art.text(self, label, c + Vector2(size.y * 0.24, 0), size_px, Color.WHITE, 10)
+		Art.text(self, label, c + Vector2(size.y * 0.24, 0), size_px, ink)
 	elif icon_name != "":
 		glyph(c, minf(size.x, size.y) * 0.27)
 	elif label != "":
-		Art.text(self, label, c, size_px, Color.WHITE, 10)
-	if off: draw_line(c + Vector2(-26, 26), c + Vector2(26, -26), Color("e8334a"), 9, true)
+		Art.text(self, label, c, size_px, ink)
+	if off:
+		draw_line(c + Vector2(-26, 26), c + Vector2(26, -26), Color("2a2622"), 13, true)
+		draw_line(c + Vector2(-26, 26), c + Vector2(26, -26), Color("e9b23b"), 7, true)
 
-func poly(c: Vector2, k: float, pts: Array, col := Color.WHITE) -> void:
+func poly(c: Vector2, k: float, pts: Array, col := Color("fbf3e0")) -> void:
 	var p := PackedVector2Array()
 	for q in pts: p.append(c + Vector2(q[0], q[1]) * k)
 	draw_colored_polygon(p, col)
-	p.append(p[0])
-	draw_polyline(p, Art.INK, 4, true)
 
-static func star(c: Vector2, r: float) -> PackedVector2Array:
+static func star(c: Vector2, r: float, inner := 0.5, n := 5) -> PackedVector2Array:
 	var p := PackedVector2Array()
-	for i in 10:
-		var a := TAU * i / 10 - PI / 2
-		p.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.5))
+	for i in n * 2:
+		var a := TAU * i / (n * 2) - PI / 2
+		p.append(c + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * inner))
 	return p
 
 func glyph(c: Vector2, k: float) -> void:
-	var W := Color.WHITE
+	var W := Art.CREAM
 	match icon_name:
 		"home": poly(c, k, [[0, -1.1], [1.1, -.1], [.75, -.1], [.75, .9], [-.75, .9], [-.75, -.1], [-1.1, -.1]])
 		"next": poly(c, k, [[-.8, -1], [1, 0], [-.8, 1]])
 		"back": poly(c, k, [[.8, -1], [-1, 0], [.8, 1]])
 		"again", "undo":
 			var f := 1.0 if icon_name == "again" else -1.0
-			for q in [[k * .36 + 7, Art.INK], [k * .36, W]]:
+			for q in [[k * .34, W]]:
 				draw_arc(c, k * .75, 0.0 if f > 0 else PI, (0.0 if f > 0 else PI) + f * TAU * .72, 28, q[1], q[0], true)
 			var e := c + Vector2(0, -k * .75)
 			poly(e, k, [[-.15 * f, -.55], [.65 * f, 0], [-.15 * f, .55]])
@@ -105,8 +108,7 @@ func glyph(c: Vector2, k: float) -> void:
 			poly(c, k, [[-.65, -.5], [.65, -.5], [.5, 1], [-.5, 1]])
 			draw_line(c + Vector2(-k * .9, -k * .72), c + Vector2(k * .9, -k * .72), W, k * .26, true)
 		"star":
-			draw_colored_polygon(star(c, k * 1.25), Art.INK)
-			draw_colored_polygon(star(c, k * .95), Color("ffe14d"))
+			draw_colored_polygon(star(c, k * 1.2), Color("e9b23b"))
 		"grid":
 			for x in 2:
 				for y in 2: draw_rect(Rect2(c + Vector2(x - .95, y - .95) * k, Vector2(.8, .8) * k), W)
@@ -132,6 +134,10 @@ func glyph(c: Vector2, k: float) -> void:
 				draw_circle(c + Vector2(q[0], .15 - q[1] * .55) * k, k * .45 * q[1], W, true, -1, true)
 				draw_circle(c + Vector2(q[0], .75) * k, k * .66 * q[1], W, true, -1, true)
 		"hint":
-			draw_circle(c + Vector2(0, -k * .25), k * .75, Color("ffe14d"), true, -1, true)
-			draw_arc(c + Vector2(0, -k * .25), k * .75, 0, TAU, 28, Art.INK, 4, true)
+			draw_circle(c + Vector2(0, -k * .25), k * .75, Color("e9b23b"), true, -1, true)
 			for y in [.65, .95]: draw_line(c + Vector2(-k * .32, k * y), c + Vector2(k * .32, k * y), W, k * .2, true)
+		"check": draw_polyline(PackedVector2Array([c + Vector2(-k * .8, 0), c + Vector2(-k * .2, k * .65), c + Vector2(k * .9, -k * .7)]), W, k * .36, true)
+		"plus":
+			draw_rect(Rect2(c + Vector2(-k * .85, -k * .2), Vector2(k * 1.7, k * .4)), W)
+			draw_rect(Rect2(c + Vector2(-k * .2, -k * .85), Vector2(k * .4, k * 1.7)), W)
+		"minus": draw_rect(Rect2(c + Vector2(-k * .85, -k * .2), Vector2(k * 1.7, k * .4)), W)

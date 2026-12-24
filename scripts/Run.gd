@@ -48,6 +48,9 @@ var pop := 0.0
 var bits: Array = []
 var toys := Toys.new()
 var place := ""
+var custom := {}        # a level from Build your own
+var custom_i := -1
+var boss := false
 var kb := 0.0            # knockback speed
 var sq := 0.0            # squash (minus) and stretch (plus), a little spring
 var sqv := 0.0
@@ -61,7 +64,14 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
-	lv = Levels.make(mode, level, salt, Save.shaky())
+	boss = Levels.boss(level)
+	if custom.is_empty(): lv = Levels.make(mode, level, salt, Save.shaky())
+	else:
+		mode = "num"
+		level = 17
+		boss = custom.boss
+		place = custom.world
+		lv = {start = custom.start, items = custom.pieces.duplicate(), target = custom.target, lo = 0, hi = 20, read = "", coin = false}
 	if place == "": place = Levels.world(mode, level)
 	add_child(toys)
 	toys.setup(place, duel)
@@ -74,15 +84,17 @@ func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return
 	Sound.tune(place)
-	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("18b8c4"), to_map))
+	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("2a7f7a"), to_map))
 	resized.connect(func(): if choice_box: rebuild())
 	var lines: Array = [goal_line()]
-	if Levels.boss(level): lines.push_front("boss")
+	if boss: lines.push_front("boss")
 	if level <= 2 and salt == 0 and not waits(): lines.append("how")
 	talk(lines)
 
 func to_map() -> void:
-	main.open("map", {page = (level - 1) / 6})
+	if main.tour: main.open("daily")
+	elif not custom.is_empty(): main.open("make", {edit = custom_i})
+	else: main.open("map", {mode = mode, page = (level - 1) / 6})
 
 ## In two-player games the host does the talking.
 func talk(lines: Array, after := false) -> void:
@@ -220,8 +232,8 @@ func show_choice() -> void:
 	new_box()
 	var x := size.x - 48 - 2 * 270
 	var y := size.y - 430 if not duel else maxf(232, size.y - 545)
-	var g := Btn.make(Rect2(x, y, 250, 140), "grab", "Grab", Color("1f9e55"), take)
-	var j := Btn.make(Rect2(x + 270, y, 250, 140), "jump", "Jump", Color("8a45d6"), tap)
+	var g := Btn.make(Rect2(x, y, 250, 140), "grab", "Grab", Color("4e7f4b"), take)
+	var j := Btn.make(Rect2(x + 270, y, 250, 140), "jump", "Jump", Color("7a3e5d"), tap)
 	for b in [g, j]:
 		b.size_px = 48
 		if duel: b.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -234,7 +246,7 @@ func show_answers() -> void:
 	var y := size.y - 430 if not duel else maxf(232, size.y - 545)
 	for i in answers.size():
 		var n: int = answers[i]
-		var b := Btn.make(Rect2(x + i * (w + 14), y, w, 160), "", "", Color("1f6fe5"), answer.bind(n))
+		var b := Btn.make(Rect2(x + i * (w + 14), y, w, 160), "", "", Color("2f5d8a"), answer.bind(n))
 		if read == "face":
 			b.draw_more = func(q: Btn, c: Vector2): Art.clock(q, c, 66, n, true, false)
 		else:
@@ -399,8 +411,8 @@ func burst(d: int) -> void:
 		for i in absi(d) % 10 if mode == "big" else absi(d): parts.append(["ball", 15.0, 1.0])
 	for q in parts:
 		var v := Vector2(rng.randf_range(-40, 380), rng.randf_range(-620, -260)) if plus else Vector2(rng.randf_range(-520, -120), rng.randf_range(-520, -200))
-		var c := Color("4aa3ff") if plus else Color("ff8a3d")
-		if q[0] == "coin": c = Color("c8743c") if absi(d) == 1 else Color("c3cad6")
+		var c := Color("4f86b5") if plus else Color("e07a2f")
+		if q[0] == "coin": c = Color("b9683a") if absi(d) == 1 else Color("b8b7ac")
 		toys.body(at + Vector2(rng.randf_range(-34, 34), rng.randf_range(-30, 30)), v, q[1], q[0], c, {fly = plus, tall = q[2]})
 	toys.puff(Vector2(pending.x if plus else px, -50), 6)
 
@@ -418,7 +430,7 @@ func win_now() -> void:
 func confetti() -> void:
 	if Art.calm(): return
 	for i in 90:
-		bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 300), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color.from_hsv(rng.randf(), 0.7, 1), r = rng.randf_range(6, 13)})
+		bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 300), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color(Art.SCRAPS[rng.randi() % 6]), r = rng.randf_range(6, 13)})
 
 func retry(goal: int) -> void:
 	lv.target = goal
@@ -443,27 +455,28 @@ func arrive() -> void:
 	elif value == lv.target:
 		state = "win"
 		var stars := maxi(1, 3 - laps)
-		Save.add_stars(mode, level, stars)
+		if custom.is_empty(): Save.add_stars(mode, level, stars)
+		else: Save.earn(1)
 		Sound.play("win")
-		if Levels.boss(level): Save.set_buddy(place)
+		if boss and custom.is_empty(): Save.set_buddy(place)
 		if not Sound.play_cheer():
-			var lines: Array = ["bosswin" if Levels.boss(level) else "win%d" % (rng.randi() % 4)]
-			if Levels.boss(level): lines.append("saved")
+			var lines: Array = ["bosswin" if boss else "win%d" % (rng.randi() % 4)]
+			if boss and custom.is_empty(): lines.append("saved")
 			if read != "": lines.push_front(now_line())
 			talk(lines)
 		confetti()
-		get_tree().create_timer(3.0 if Levels.boss(level) else 1.7).timeout.connect(finish.bind(stars))
+		get_tree().create_timer(3.0 if boss else 1.7).timeout.connect(finish.bind(stars))
 	else:
 		talk([goal_line(), "again"] if read != "" else [now_line(), goal_line(), "again"])
 		miss()
 
 func finish(stars: int) -> void:
-	Result.open(self, Vector2(maxf(size.x / 2 - 350, size.x * 0.24 + 130), size.y / 2 - 190), stars, to_map, func(): main.open("run", {mode = mode, level = level, salt = salt + 1}), func():
+	Result.open(self, Vector2(maxf(size.x / 2 - 350, size.x * 0.24 + 130), size.y / 2 - 190), stars, to_map, func(): main.open("run", {mode = mode, level = level, salt = salt + 1, custom = custom, custom_i = custom_i}), func():
 		if level % 6 != 0: main.open("run", {mode = mode, level = level + 1})
 		else: to_map())
 
 func _draw() -> void:
-	if duel: Art.outfit = {} if duel == 1 else {hat = "crown" if Save.wearing("hat") != "crown" else "cap", shoes = "blue" if Save.wearing("shoes") != "blue" else "gold", trail = ""}
+	if duel: Art.outfit = {} if duel == 1 else {hat = "crown" if Save.wearing("hat") != "crown" else "cap", shoes = "blue" if Save.wearing("shoes") != "blue" else "gold", trail = "", face = "shades" if Save.wearing("face") != "shades" else "glasses", back = "cape" if Save.wearing("back") != "cape" else "pack"}
 	var g := size.y - 150
 	var home := size.x * 0.24
 	var cam := px - home - kb * 0.05
@@ -490,18 +503,17 @@ func _draw() -> void:
 	Art.runner(self, look, shown if mode == "clock" else float(roundi(dots)), Vector2.ZERO, BODY, phase, y > 6, state == "win")
 	draw_set_transform(Vector2.ZERO)
 	toys.paint(self, cam, g, now_rect.get_center())
-	if Levels.boss(level) and state == "win" and not duel and clock_t > 0.7:
+	if boss and state == "win" and not duel and clock_t > 0.7:
 		var bx2 := gate_drawn - cam + 330 + sin(clock_t * 3) * 14
 		Art.shadow(self, Vector2(bx2, g + 5), 90)
 		Art.buddy(self, Vector2(bx2, g - absf(sin(clock_t * 6)) * 50), place, 100)
 	if bonus_t > 0:
 		var p := Vector2(home + 20, g - 250 - (1.6 - bonus_t) * 50)
-		draw_colored_polygon(Btn.star(p, 34), Art.INK)
-		draw_colored_polygon(Btn.star(p, 26), Color("ffe14d"))
-		if not duel: Art.text(self, "+1", p + Vector2(60, 0), 44, Color("ffe14d"), 16)
+		Art.star(self, p, 30)
+		if not duel: Art.text(self, "+1", p + Vector2(60, 0), 44, Color("e9b23b"), 16)
 	draw_chips()
 	draw_hud()
-	for b in bits: draw_rect(Rect2(b.p, Vector2(b.r, b.r * 1.5)), b.c)
+	for b in bits: Art._scrap(self, b.p, b.p.y * 0.02 + b.r, b.r * 0.8, b.c)
 	Art.outfit = {}
 
 func draw_piece(i: int, cam: float, g: float) -> void:
@@ -512,8 +524,7 @@ func draw_piece(i: int, cam: float, g: float) -> void:
 	var r := Rect2(x - 65 * k, g - 6 - 130 * k, 130 * k, 130 * k)
 	if laps > 0 and it.state == 0 and hint_mask() & (1 << i):
 		var beat := 0.0 if Art.calm() else sin(Time.get_ticks_msec() * 0.006) * 8
-		draw_circle(r.get_center(), 100 * k + beat, Color(1, 0.88, 0.25, 0.75), true, -1, true)
-		draw_arc(r.get_center(), 100 * k + beat, 0, TAU, 48, Art.INK, 5, true)
+		Art.halo(self, r.get_center(), 104 * k + beat)
 	Art.shadow(self, Vector2(r.get_center().x, g + 4), 190 * k)
 	Art.piece(self, r, it.d > 0, it.state >= 2)
 	var n := absi(it.d)
@@ -530,13 +541,13 @@ func draw_piece(i: int, cam: float, g: float) -> void:
 	elif mode == "big" and n >= 10:
 		for q in n / 10:
 			var o := c + Vector2((q - (n / 10 - 1) / 2.0) * 15 - 5, 14) * k
-			draw_rect(Rect2(o, Vector2(10, 38) * k), Color.WHITE)
+			draw_rect(Rect2(o, Vector2(10, 38) * k), Art.CREAM)
 			for w in range(1, 5): draw_line(o + Vector2(0, w * 7.6) * k, o + Vector2(10, w * 7.6) * k, Color(Art.INK, 0.6), 1.5)
 	else:
 		for q in n:
 			var in_row := mini(5, n - (q / 5) * 5)
 			var p := c + Vector2((q % 5 - (in_row - 1) / 2.0) * 18, (30 if n <= 5 else 25) + (q / 5) * 19) * k
-			draw_circle(p, 7 * k, Color.WHITE, true, -1, true)
+			draw_circle(p, 7 * k, Art.CREAM, true, -1, true)
 
 ## Once a child has missed, the pieces that work from here glow.
 func hint_mask() -> int:
@@ -548,15 +559,15 @@ func draw_gate(x: float, g: float) -> void:
 	if x > size.x + 260 or x < -300: return
 	var open := clampf(clock_t * 2, 0, 1) if state == "win" else 0.0
 	for i in 5:
-		draw_line(Vector2(x - 56 + i * 28, g - 6 - open * 190), Vector2(x - 56 + i * 28, g - 190), Color("fff6df"), 11)
+		draw_line(Vector2(x - 56 + i * 28, g - 6 - open * 190), Vector2(x - 56 + i * 28, g - 190), Color("6f4526"), 8)
 	Art.shadow(self, Vector2(x, g + 4), 300)
 	var ready: bool = state == "win" or value == lv.target and read == "" and not team
 	draw_texture_rect(Art.pic("gate_open" if ready else "gate"), Rect2(x - 118, g - 334, 236, 337), false)
 	if read == "face": Art.clock(self, Vector2(x, g - 262), 74, lv.target, true, false)
 	else:
-		Art.panel(self, Rect2(x - 118, g - 340, 236, 128), Color("fff6df"), 30, 7)
+		Art.panel(self, Rect2(x - 118, g - 340, 236, 128), Color("fbf3e0"), 30, 7)
 		Art.text(self, str(team_goal) if team else amount(lv.target), Vector2(x, g - 276), 92 if mode == "num" else 78, Art.INK)
-	if Levels.boss(level) and not duel:
+	if boss and not duel:
 		Art.monster(self, Vector2(x + 76 + open * 130, g + 4), place, (clock_t * (0.4 if Art.calm() else 1.0)) if state == "win" else 0.0)
 
 func draw_chips() -> void:
@@ -568,7 +579,7 @@ func draw_chips() -> void:
 		var hh := 56 * k
 		var r := Rect2(size.x / 2 - n * w / 2 + i * w + 5, size.y - 52 - hh / 2, w - 10, hh)
 		var faded: bool = it.state >= 2
-		if i == (idx - 1 if state == "guess" else idx) and state != "win": Art.panel(self, r.grow(6), Color("ffe14d"), 30, 0)
+		if i == (idx - 1 if state == "guess" else idx) and state != "win": Art.panel(self, r.grow(8), Color("e9b23b"))
 		Art.piece(self, r, it.d > 0, faded, 4)
 		var s: String = ("+" if it.d > 0 else MINUS) + ("1h" if absi(it.d) == 60 else str(absi(it.d)))
 		Art.text(self, s, r.get_center(), int(32 * k), Color(1, 1, 1, 0.6 if faded else 1.0), 8)
@@ -576,13 +587,13 @@ func draw_chips() -> void:
 func draw_hud() -> void:
 	var tall := 196.0 if read == "face" else 150.0
 	goal_rect = Rect2(size.x - 48 - 210, 24, 210, tall)
-	Art.panel(self, goal_rect, Color("fff6df"), 30, 7)
+	Art.panel(self, goal_rect, Color("fbf3e0"), 30, 7)
 	Art.text(self, "Team" if team else "Get to", goal_rect.position + Vector2(105, 34), 32, Art.INK)
 	if read == "face": Art.clock(self, goal_rect.position + Vector2(105, 120), 66, lv.target, true, false)
-	else: Art.text(self, str(team_goal) if team else amount(lv.target), goal_rect.position + Vector2(105, 95), 84 if mode == "num" else 70, Color("8a45d6"), 12, Color.WHITE)
+	else: Art.text(self, str(team_goal) if team else amount(lv.target), goal_rect.position + Vector2(105, 95), 84 if mode == "num" else 70, Color("7a3e5d"), 12, Color.WHITE)
 	if duel:
 		var tag := Rect2(24, 24, 74, 74)
-		Art.panel(self, tag, Color("1f7bf2") if duel == 1 else Color("f0651a"), 24, 6)
+		Art.panel(self, tag, Color("2f5d8a") if duel == 1 else Color("d9692a"), 24, 6)
 		Art.text(self, str(duel), tag.get_center(), 50, Color.WHITE, 12)
 	var mid := size.x / 2 - 30 if not duel else (110 + goal_rect.position.x) / 2
 	var eq := Vector2(mid, 190)
@@ -595,19 +606,18 @@ func draw_hud() -> void:
 		for f in frames:
 			var o := Vector2(x0 + f * (fw + 20), 28)
 			var full := dots >= f * 10 + 10
-			Art.panel(self, Rect2(o, Vector2(fw, cell * 2 + 16)), Color("ffe14d") if full else Color("fff6df"), 18, 6)
+			Art.panel(self, Rect2(o, Vector2(fw, cell * 2 + 16)), Color("e9b23b") if full else Color("fbf3e0"), 18, 6)
 			for k in 10:
 				var id := f * 10 + k
 				var p := o + Vector2(8 + cell * (k % 5) + cell / 2, 8 + cell * (k / 5) + cell / 2)
 				draw_circle(p, cell * 0.4, Color(0, 0, 0, 0.09), true, -1, true)
-				if id < roundi(dots): Art.ball(self, p, cell * 0.38, Color("ff7a2e") if f == 0 else Color("3d8bff"))
+				if id < roundi(dots): Art.ball(self, p, cell * 0.38, Color("e07a2f") if f == 0 else Color("3f74a3"))
 				if id == lv.target - 1 and not team:
-					draw_arc(p, 18, 0, TAU, 28, Art.INK, 9, true)
-					draw_arc(p, 18, 0, TAU, 28, Color("c58bff"), 4, true)
+					draw_arc(p, cell * 0.44, 0, TAU, 28, Color("c4472d"), 5, true)
 	elif mode == "big":
 		var wide := 440.0 if not duel else 400.0
 		now_rect = Rect2(mid - wide / 2, 24, wide, 116)
-		Art.panel(self, now_rect, Color("fff6df"), 24, 6)
+		Art.panel(self, now_rect, Color("fbf3e0"), 24, 6)
 		var v := roundi(dots)
 		var o := now_rect.position + Vector2(18, 14)
 		if lv.coin:
@@ -626,16 +636,15 @@ func draw_hud() -> void:
 				var bar := Rect2(o + Vector2(q * 25, 0), Vector2(19, 88))
 				draw_rect(bar, Color(0, 0, 0, 0.08))
 				if q < v / 10:
-					draw_rect(bar, Color("ff7a2e"))
-					draw_rect(Rect2(bar.position, Vector2(6, 88)), Color(1, 1, 1, 0.35))
+					draw_rect(bar, Color("e07a2f"))
 					for w in range(1, 10): draw_line(bar.position + Vector2(0, w * 8.8), bar.position + Vector2(19, w * 8.8), Color(Art.INK, 0.45), 1.5)
 			for q in 9:
 				var c := o + Vector2(278 + (q % 3) * 32, 14 + (q / 3) * 30)
 				draw_circle(c, 13, Color(0, 0, 0, 0.08), true, -1, true)
-				if q < v % 10: Art.ball(self, c, 13, Color("3d8bff"))
+				if q < v % 10: Art.ball(self, c, 13, Color("3f74a3"))
 	elif read == "face":
 		now_rect = Rect2(mid - 130, 40, 260, 120)
-		Art.panel(self, now_rect, Color("fff6df"), 30, 7)
+		Art.panel(self, now_rect, Color("fbf3e0"), 30, 7)
 		Art.text(self, Levels.show(mode, value), Vector2(mid, 100), 92, Art.INK)
 		eq.y = 205
 	elif read == "digits":
@@ -645,7 +654,7 @@ func draw_hud() -> void:
 	else:
 		now_rect = Rect2(mid - 350, 20, 480, 230)
 		Art.clock(self, Vector2(mid - 235, 138), 96, shown, true)
-		Art.panel(self, Rect2(mid - 70, 40, 190, 96), Color("fff6df"), 26, 7)
+		Art.panel(self, Rect2(mid - 70, 40, 190, 96), Color("fbf3e0"), 26, 7)
 		Art.text(self, Levels.show(mode, value), Vector2(mid + 25, 88), 66, Art.INK)
 		eq = Vector2(mid + 120, 190)
 	var s := ""
@@ -664,5 +673,5 @@ func draw_hud() -> void:
 	if s != "": Art.text(self, s, eq, int((60 if mode != "clock" else 50) * (Art.big() if mode != "clock" else minf(Art.big(), 1.1))), Color.WHITE, 20)
 	if not waits() and not duel and level == 1 and state == "run" and laps == 0 and ahead() < NEAR and jump < 0:
 		var p := Vector2(size.x * 0.24, size.y - 400)
-		Art.panel(self, Rect2(p - Vector2(140, 34), Vector2(280, 68)), Color("ffe14d"), 28, 6)
+		Art.panel(self, Rect2(p - Vector2(140, 34), Vector2(280, 68)), Color("e9b23b"), 28, 6)
 		Art.text(self, "Tap to jump!", p, 38, Art.INK)

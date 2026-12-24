@@ -1,6 +1,6 @@
 extends Control
 ## Paint any digit or the clock face. The runner wears it in every mode.
-const COLORS := ["ff4d4d", "ff9f1c", "ffe14d", "2ec46d", "18b8c4", "2e86ff", "6b4dff", "ff7ab8", "8a5a3c", "ffffff", "9a98ad", "23204a"]
+const COLORS := ["d23b2a", "ee8a2c", "f3c33c", "5c9a48", "2a8f88", "2c6db0", "6b4aa8", "d9588a", "8a5a3a", "fbf3e0", "9b948a", "2a2622"]
 const STAMPS := ["star", "heart", "flower"]
 const S := 512
 var main
@@ -50,12 +50,12 @@ func build() -> void:
 	for n in [pic, shine, edge]:
 		n.position = canvas.position
 		n.size = canvas.size
-	add_child(Btn.make(Rect2(48, 16, 88, 88), "home", "", Color("18b8c4"), func(): main.open("menu")))
+	add_child(Btn.make(Rect2(48, 16, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
 	var tw := 82.0
 	var x0 := size.x / 2 - tw * 5.5 + 50
 	for i in Art.NAMES.size():
 		var n: String = Art.NAMES[i]
-		var b := Btn.make(Rect2(x0 + i * tw, 16, tw - 8, 88), "", "", Color("fff6df"), choose.bind(n))
+		var b := Btn.make(Rect2(x0 + i * tw, 16, tw - 8, 88), "", "", Color("fbf3e0"), choose.bind(n))
 		b.draw_more = func(q: Btn, c: Vector2):
 			if n == "clock": Art.clock(q, c, 29, 180)
 			else: q.draw_texture_rect(Art.tex[n], Rect2(c - Vector2(31, 31), Vector2(62, 62)), false)
@@ -82,7 +82,7 @@ func build() -> void:
 	var rx := size.x - 48 - 244
 	for i in 3:
 		var r: int = [12, 26, 50][i]
-		var b := Btn.make(Rect2(rx + i * 84, top, 76, 84), "", "", Color("6b74ff"), func():
+		var b := Btn.make(Rect2(rx + i * 84, top, 76, 84), "", "", Color("4a4e8a"), func():
 			tool_name = "brush"
 			radius = r
 			marks())
@@ -90,14 +90,14 @@ func build() -> void:
 		add_child(b)
 		btns["b%d" % r] = b
 		var st: String = STAMPS[i]
-		var s := Btn.make(Rect2(rx + i * 84, top + 92, 76, 84), "", "", Color("ff7ab8"), func():
+		var s := Btn.make(Rect2(rx + i * 84, top + 92, 76, 84), "", "", Color("b0476a"), func():
 			tool_name = st
 			marks())
 		s.draw_more = func(q: Btn, c: Vector2): q.draw_colored_polygon(shape(st, c, 24), Color.WHITE)
 		add_child(s)
 		btns[st] = s
-	add_child(Btn.make(Rect2(rx, top + 184, 118, 84), "fill", "", Color("ff9f1c"), fill))
-	var er := Btn.make(Rect2(rx + 126, top + 184, 118, 84), "", "", Color("ff9f1c"), func():
+	add_child(Btn.make(Rect2(rx, top + 184, 118, 84), "fill", "", Color("e07a2f"), fill))
+	var er := Btn.make(Rect2(rx + 126, top + 184, 118, 84), "", "", Color("e07a2f"), func():
 		tool_name = "erase"
 		marks())
 	er.draw_more = func(q: Btn, c: Vector2):
@@ -105,12 +105,12 @@ func build() -> void:
 		q.poly(c, 22, [[-1.4, .4], [.1, .4], [.1, 1], [-1.4, 1]])
 	add_child(er)
 	btns.erase = er
-	add_child(Btn.make(Rect2(rx, top + 276, 118, 84), "undo", "", Color("18b8c4"), step_back))
-	add_child(Btn.make(Rect2(rx + 126, top + 276, 118, 84), "trash", "", Color("e8334a"), func():
+	add_child(Btn.make(Rect2(rx, top + 276, 118, 84), "undo", "", Color("2a7f7a"), step_back))
+	add_child(Btn.make(Rect2(rx + 126, top + 276, 118, 84), "trash", "", Color("c4472d"), func():
 		push()
 		Art.paint[who].fill(Color.TRANSPARENT)
 		done()))
-	var allb := Btn.make(Rect2(rx, top + 4 * 92 + 6, 244, 84), "", "", Color("2ec46d"), all_of_them)
+	var allb := Btn.make(Rect2(rx, top + 4 * 92 + 6, 244, 84), "", "", Color("4e7f4b"), all_of_them)
 	allb.draw_more = func(q: Btn, c: Vector2):
 		var im: Texture2D = Art.tex[who]
 		for k in 3: q.draw_texture_rect(im, Rect2(c + Vector2(-98 + k * 66, -32), Vector2(64, 64)), false)
@@ -230,7 +230,7 @@ func _gui_input(e: InputEvent) -> void:
 		live.update(Art.paint[who])
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("bfe9ff"))
+	draw_texture_rect(Art.pic("desk"), Rect2(Vector2.ZERO, size), false)
 	Art.panel(self, canvas.grow(4), Color.WHITE, 36, 6)
 
 func _exit_tree() -> void:

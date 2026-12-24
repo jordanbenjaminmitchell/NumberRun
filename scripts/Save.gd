@@ -23,6 +23,7 @@ func add_stars(mode: String, level: int, n: int) -> void:
 	# A replay always earns one star, so playing again is never for nothing
 	earn(maxi(1, n - before))
 	if n > before: cfg.set_value("stars", "%s_%d" % [mode, level], n)
+	log_day("levels")
 	write()
 
 func wallet() -> int:
@@ -72,6 +73,11 @@ func note(fact: String, right: bool) -> void:
 	a.append(int(right))
 	if a.size() > 6: a.pop_front()
 	cfg.set_value("facts", fact, a)
+	log_day("tries")
+	if right: log_day("right")
+	if grade(a) == "solid":
+		if not cfg.has_section_key("solid", fact): cfg.set_value("solid", fact, today())
+	elif cfg.has_section_key("solid", fact): cfg.erase_section_key("solid", fact)
 	write()
 
 func facts() -> Dictionary:
@@ -105,4 +111,100 @@ func buddy() -> String:
 
 func set_buddy(world: String) -> void:
 	cfg.set_value("shop", "buddy", world)
+	write()
+
+# ---------------------------------------------------------------- days, for the weekly page
+static func today() -> String:
+	return Time.get_date_string_from_system()
+
+func log_day(what: String, n := 1) -> void:
+	var d: Dictionary = cfg.get_value("days", today(), {}).duplicate()
+	d[what] = d.get(what, 0) + n
+	cfg.set_value("days", today(), d)
+
+## The last seven days, oldest first: [{date, weekday, tries, right, levels, secs}]
+func week() -> Array:
+	var out: Array = []
+	var noon := int(Time.get_unix_time_from_datetime_string(today() + "T12:00:00"))
+	for i in range(6, -1, -1):
+		var at := Time.get_datetime_dict_from_unix_time(noon - i * 86400)
+		var key := "%04d-%02d-%02d" % [at.year, at.month, at.day]
+		var d: Dictionary = cfg.get_value("days", key, {}).duplicate()
+		d.date = key
+		d.weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][at.weekday]
+		out.append(d)
+	return out
+
+## Facts that became solid in the last seven days.
+func newly_solid() -> Array:
+	var out: Array = []
+	if not cfg.has_section("solid"): return out
+	var first: String = week()[0].date
+	for k in cfg.get_section_keys("solid"): if cfg.get_value("solid", k) >= first: out.append(k)
+	return out
+
+# ---------------------------------------------------------------- today's journey
+## The first level without stars, or the last one.
+func frontier(mode: String) -> int:
+	for i in range(1, 25): if stars(mode, i) == 0: return i
+	return 24
+
+func daily() -> Dictionary:
+	var d: Dictionary = cfg.get_value("daily", "now", {})
+	if d.get("date", "") == today(): return d
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("day-" + today())
+	var pick := func(mode: String) -> int:
+		var top := frontier(mode)
+		return rng.randi_range(maxi(1, top - 2), top)
+	var last := "big" if frontier("num") > 12 else "num"
+	d = {date = today(), done = 0, sticker = false, plan = [
+		{go = "run", mode = "num", level = pick.call("num")}, {go = "puzzle", mode = "puz", level = pick.call("puz")}, {go = "run", mode = "clock", level = pick.call("clock")},
+		{go = "times", mode = "times", level = pick.call("times")}, {go = "run", mode = last, level = pick.call(last)}]}
+	for s in d.plan: s.salt = rng.randi_range(100, 90000)
+	cfg.set_value("daily", "now", d)
+	write()
+	return d
+
+func daily_step() -> void:
+	var d := daily().duplicate(true)
+	d.done = mini(5, d.done + 1)
+	cfg.set_value("daily", "now", d)
+	write()
+
+# ---------------------------------------------------------------- stickers
+const STICKERS := ["sun", "moon", "star", "rocket", "barn", "tree", "boat", "kite", "lolly", "snowman", "clock", "flower", "fish", "apple", "cactus", "frog",
+	"b_meadow", "b_ocean", "b_candy", "b_space", "b_town", "b_snow", "b_farm", "m_meadow", "m_ocean", "m_candy", "m_space", "m_town", "m_snow", "m_farm"]
+
+func stickers() -> Array:
+	return cfg.get_value("stickers", "have", [])
+
+## Three to choose from. New ones first.
+func sticker_offer() -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("sticker-" + today())
+	var fresh: Array = STICKERS.filter(func(s): return not stickers().has(s))
+	var out: Array = []
+	while out.size() < 3:
+		var pool: Array = fresh.filter(func(s): return not out.has(s))
+		if pool.is_empty(): pool = STICKERS.filter(func(s): return not out.has(s))
+		out.append(pool[rng.randi() % pool.size()])
+	return out
+
+func take_sticker(id: String) -> void:
+	var d := daily().duplicate(true)
+	if d.done < 5 or d.sticker: return
+	d.sticker = true
+	var have := stickers().duplicate()
+	have.append(id)
+	cfg.set_value("daily", "now", d)
+	cfg.set_value("stickers", "have", have)
+	write()
+
+# ---------------------------------------------------------------- levels made by the player
+func made() -> Array:
+	return cfg.get_value("made", "list", []).duplicate(true)
+
+func keep_made(list: Array) -> void:
+	cfg.set_value("made", "list", list)
 	write()
