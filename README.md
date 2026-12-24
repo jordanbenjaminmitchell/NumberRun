@@ -1,3 +1,5 @@
-# Number Run for Android
+# Number Journey for Android
 
-The latest signed build, version 0.3.0. [Download NumberRun.apk](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/NumberRun.apk)
+The latest signed build, version 0.4.0. [Download NumberJourney.apk](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/NumberJourney.apk)
+
+NumberRun.apk is the same file, kept so older links still work.
