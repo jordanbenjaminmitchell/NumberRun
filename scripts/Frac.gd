@@ -29,6 +29,8 @@ var fresh := true         # no slip yet in this round
 # share
 var cuts := 1
 var dealt := 0
+var asked := 1            # how many of the parts the question is about
+var share_picks: Array = []
 # find
 var got: Array = []
 # fill
@@ -121,11 +123,11 @@ func clear_box() -> void:
 	add_child(box)
 
 func ask_line() -> String:
-	return "foldask" if q.kind == "fold" else "whatpart"
+	return "foldask" if q.kind == "fold" else ("whatpart" if asked == 1 else "parts_%d" % asked)
 
 func words() -> String:
 	match q.kind:
-		"share": return "Share with %d friends" % q.n if stage != "ask" else "One part is how much?"
+		"share": return "Share with %d friends" % q.n if stage != "ask" else ("One part is how much?" if asked == 1 else "%d parts are how much?" % asked)
 		"fair": return "Which one has equal parts?"
 		"find": return "Find every shape with %d sides" % q.sides if q.want == "" else "Find all the %s" % plural(q.want)
 		"fill": return "Which shape fits?"
@@ -151,7 +153,7 @@ func controls() -> void:
 	var y := size.y - 124
 	match q.kind:
 		"share":
-			if stage == "ask": fraction_buttons([[1, cuts]] + others(cuts))
+			if stage == "ask": fraction_buttons(share_picks)
 			elif stage == "play":
 				for s in 2: box.add_child(Btn.make(Rect2(size.x / 2 - 330 + s * 250, y, 96, 98), ["minus", "plus"][s], "", Color("d9692a") if s == 0 else Color("2f5d8a"), cut_more.bind(s * 2 - 1)))
 				box.add_child(big_button(Rect2(size.x / 2 + 60, y, 270, 98), "check", "Share", share))
@@ -173,15 +175,9 @@ func big_button(r: Rect2, icon: String, label: String, act: Callable) -> Btn:
 
 var offered: Array = []
 
-## The two nearest other part names.
-func others(n: int) -> Array:
-	var a: Array = FracKit.DENS.filter(func(d): return d != n)
-	a.sort_custom(func(x, y): return absi(x - n) < absi(y - n))
-	return [[1, a[0]], [1, a[1]]]
-
 func fraction_buttons(list: Array) -> void:
 	offered = list if q.kind == "name" else list.duplicate()
-	if q.kind == "share": offered.sort_custom(func(x, y): return x[1] < y[1])
+	if q.kind == "share": offered.sort_custom(func(x, y): return x[0] * y[1] < y[0] * x[1])
 	for i in offered.size():
 		var f: Array = offered[i]
 		var b := Btn.make(Rect2(size.x / 2 - 318 + i * 216, size.y - 144, 204, 132), "", "", Color("2f5d8a"), choose_fraction.bind(i))
@@ -292,9 +288,12 @@ func dealt_all() -> void:
 		if q.name and FracKit.DENS.has(cuts):
 			stage = "ask"
 			anim = 0
+			# Usually about more than one part: 2 of the 5 parts are two fifths
+			asked = 1 if cuts == 2 or rng.randf() < 0.15 else rng.randi_range(2, cuts - 1)
+			share_picks = FracKit.fractions_near(asked, cuts, rng)
 			tell("Fair shares!", 2.5)
 			Sound.play("plus")
-			Sound.say(["shared", "whatpart"])
+			Sound.say(["shared", ask_line()])
 			controls()
 		else: right("shared", "Fair! Everyone gets %d." % (cuts / int(q.n)) if cuts > q.n else "Fair! Everyone gets the same.")
 	else:
@@ -317,8 +316,8 @@ func choose_fraction(i: int) -> void:
 	var f: Array = offered[i]
 	if q.kind == "share":
 		if stage != "ask": return
-		if f == [1, cuts]: right("fn_1_%d" % cuts, "1 of %d equal parts is %s" % [cuts, say_fraction(1, cuts)])
-		else: wrong("nameno", "Count the parts: there were %d." % cuts)
+		if f == [asked, cuts]: right("fn_%d_%d" % [asked, cuts], "%d of %d equal parts: %s" % [asked, cuts, say_fraction(asked, cuts)])
+		else: wrong("nameno", "%d outlined parts out of %d." % [asked, cuts])
 		return
 	if q.kind != "name" or stage != "play": return
 	if f == [q.a, q.b]: right("fn_%d_%d" % [q.a, q.b], "%d of %d equal parts: %s" % [q.a, q.b, say_fraction(q.a, q.b)])
@@ -631,7 +630,7 @@ func draw_share() -> void:
 		var home := c + Geo.away(q.food, w, i) * r * 0.05
 		var mine: int = i / q.n
 		var count: int = cuts / int(q.n) + int(i % int(q.n) < cuts % int(q.n))
-		var spot := friend_at(i % int(q.n)) - Vector2(0, 128) + Vector2((mine - (count - 1) / 2.0) * 40, 0)
+		var spot := friend_at(i % int(q.n)) - Vector2(0, 128) + Vector2((mine - (count - 1) / 2.0) * (56.0 if round_one else food_r() * 1.65 / cuts + 10), 0)
 		var here := Geo.part(q.food, Vector2.ZERO, r, w, i)
 		var m := Geo.middle(here)
 		var k := lerpf(1.0, 0.62 if round_one else 0.5, f)
@@ -639,7 +638,13 @@ func draw_share() -> void:
 		var p2 := PackedVector2Array()
 		for v in here: p2.append(at + (v - m) * k)
 		var s := Geo.food_size(q.food, r) * k
-		Geo.cut(self, p2, Color.WHITE, 5, q.food, Rect2(at - m * k - s / 2, s))
+		# The parts in the question are outlined and counted. The rest turn gray but stay easy to count.
+		var about: bool = q.name and stage in ["ask", "pause"]
+		Geo.cut(self, p2, Color.WHITE if not about or i < asked else Color(0.66, 0.66, 0.68), 5, q.food, Rect2(at - m * k - s / 2, s))
+		if about and i < asked:
+			Geo.edge(self, p2, Color("fbf3e0"), 9)
+			Geo.edge(self, p2, Color("2f5d8a"), 5)
+			Art.text(self, str(i + 1), at - Vector2(0, 62), 30, Art.INK, 16)
 	if stage == "play":
 		var tag := Rect2(size.x / 2 - 224, size.y - 116, 134, 82)
 		Art.panel(self, tag, Art.CREAM)

@@ -67,6 +67,7 @@ FR = {2: ("half", "halves"), 3: ("third", "thirds"), 4: ("fourth", "fourths"), 5
 def frac(a, b): return f"{W[a]} {FR[b][a > 1]}"
 for b in FR:
     for a in range(1, b): L[f"fn_{a}_{b}"] = frac(a, b).capitalize() + "!"; L[f"color_{a}_{b}"] = f"Color {frac(a, b)}!"
+for n in range(2, 8): L[f"parts_{n}"] = f"{num(n)} parts are how much of the whole?".capitalize()
 for n in range(2, 7): L[f"share_{n}"] = f"Share it with {num(n)} friends. Cut equal parts, so it is fair!"
 SHAPES = dict(circle="It is round, with no straight sides.", triangle="It has three sides.", square="It has four equal sides and square corners.", rectangle="It has four sides and square corners.", rhombus="It has four equal sides.",
   trapezoid="It has four sides.", pentagon="It has five sides.", hexagon="It has six sides.", oval="It is stretched out and round.")

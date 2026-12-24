@@ -85,6 +85,8 @@ All the art is cut and painted by `tools/art.py`, using the small paper studio i
 
 ## What's new
 
+**0.7.1:** Fraction questions now use all kinds of numerators, not mostly 1.
+
 **0.7.0:** The Measuring World: 24 levels with nineteen kinds of hands-on activities, all in imperial units. Up to four players, each with their own progress, and a code to move a player to a new phone. A roomier menu.
 
 **0.6.0:** Shapes and fractions: 24 levels with ten kinds of paper activities. Shape Names, with 27 flat and solid shapes. Beast battles after every boss level, and an arena with medals. Six new stickers.

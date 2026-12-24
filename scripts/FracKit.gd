@@ -24,12 +24,12 @@ const LIST := [
 	[["mirror", {}], ["mirror", {}], ["mirror", {}]],
 	[["line", {hard = 1}], ["mirror", {}], ["fold", {n = 3}]],
 	[["mirror", {}], ["line", {hard = 1}], ["fold", {n = 3}], ["mirror", {}]],
-	[["name", {unit = true, d = [2, 3, 4]}], ["name", {unit = true, d = [3, 4, 6]}], ["name", {unit = true, d = [4, 5, 6, 8]}]],
+	[["name", {unit = true, d = [2, 3, 4]}], ["name", {d = [3, 4]}], ["name", {d = [4, 5, 6]}]],
 	[["color", {d = [3]}], ["color", {d = [4]}], ["color", {d = [5, 6, 8]}]],
 	[["name", {d = [3, 4]}], ["name", {d = [4, 5]}], ["name", {d = [5, 6]}], ["name", {d = [6, 8]}]],
 	[["compare", {same = true}], ["compare", {}], ["compare", {same = true}], ["compare", {}]],
-	[["color", {d = [2], parts = [4]}], ["color", {d = [2, 3], parts = [6]}], ["color", {d = [2, 4], parts = [8]}]],
-	[["name", {d = [4, 6]}], ["compare", {blind = true}], ["color", {d = [2, 4], parts = [8]}], ["compare", {blind = true}], ["name", {d = [5, 8]}]],
+	[["color", {d = [2], parts = [4]}], ["color", {d = [3], parts = [6]}], ["color", {d = [4], parts = [8]}]],
+	[["name", {d = [4, 6]}], ["compare", {blind = true}], ["color", {d = [4], parts = [8]}], ["compare", {blind = true}], ["name", {d = [5, 8]}]],
 ]
 ## Pictures made of shapes, on a 100 by 100 sheet: shape, middle, size, turn in degrees, color.
 const PICTURES := {
@@ -149,7 +149,7 @@ static func round_for(kind: String, o: Dictionary, r: RandomNumberGenerator) -> 
 		"color":
 			q.b = one(r, o.d)
 			q.parts = one(r, o.parts) if o.has("parts") else q.b
-			q.a = 1 if q.b == 2 else r.randi_range(1 if o.has("parts") else 2, q.b - 1)
+			q.a = 1 if q.b == 2 else r.randi_range(2, q.b - 1)
 			if o.has("parts"): while q.parts % int(q.b) != 0: q.b = one(r, o.d)
 			q.food = one(r, ["circle", "bar"])
 			q.line = "color_%d_%d" % [q.a, q.b]
@@ -163,9 +163,11 @@ static func round_for(kind: String, o: Dictionary, r: RandomNumberGenerator) -> 
 				y = x
 				while y == x: y = [r.randi_range(1, b - 1), b]
 			else:
-				var pair := mix(r, DENS)
-				x = [1, pair[0]]
-				y = [1, pair[1]]
+				# The same number of parts, but the parts are different sizes: 2/3 or 2/5
+				var top := 1 if r.randf() < 0.2 else r.randi_range(2, 4)
+				var pair := mix(r, DENS.filter(func(d): return d > top))
+				x = [top, pair[0]]
+				y = [top, pair[1]]
 			q.cards = [x, y]
 			q.right = 0 if x[0] * y[1] > y[0] * x[1] else 1
 			q.blind = o.has("blind")
@@ -198,8 +200,8 @@ static func fractions_near(a: int, b: int, r: RandomNumberGenerator) -> Array:
 		if out.size() == 3: break
 		if q[0] < 1 or q[1] < 2 or q[0] >= q[1]: continue
 		if out.all(func(o): return o[0] * q[1] != q[0] * o[1]): out.append(q)
-	for d in [2, 3, 4, 5]:
-		if out.size() < 3 and out.all(func(o): return o[0] * d != o[1]): out.append([1, d])
+	for q in [[2, 3], [3, 4], [2, 5], [1, 2], [1, 3], [1, 4]]:
+		if out.size() < 3 and out.all(func(o): return o[0] * q[1] != q[0] * o[1]): out.append(q)
 	return mix(r, out)
 
 static func find_round(q: Dictionary, o: Dictionary, r: RandomNumberGenerator) -> void:

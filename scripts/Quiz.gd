@@ -132,7 +132,7 @@ static func frac(page: int, r: RandomNumberGenerator) -> Dictionary:
 		var best: Array = o.cards[o.right]
 		var low: Array = o.cards[1 - o.right]
 		return pack("Which is more?", ["cmpq"], o.cards, best, "frac", "which is more", "%d/%d is more than %d/%d" % [best[0], best[1], low[0], low[1]], ["fn_%d_%d" % best])
-	var n := FracKit.round_for("name", {unit = true, d = [2, 3, 4]} if page == 0 else {d = [3, 4, 5, 6, 8]}, r)
+	var n := FracKit.round_for("name", {d = [3, 4]} if page == 0 else {d = [3, 4, 5, 6, 8]}, r)
 	var q := pack("What part is colored?", ["nameq"], n.answers, [n.a, n.b], "frac", "%d/%d" % [n.a, n.b], "%d of %d equal parts" % [n.a, n.b], ["fn_%d_%d" % [n.a, n.b]])
 	q.pic = {show = "model", food = n.food, a = n.a, b = n.b}
 	return q

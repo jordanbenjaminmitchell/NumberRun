@@ -490,6 +490,24 @@ func frac_test(main, save) -> void:
 	for k in ["whatpart", "shared", "notfair", "unequal", "found", "fillno", "filldone", "foldask", "foldno", "lineno", "lineyes", "openno", "nameno", "colorno", "cmpparts", "cmpsame", "it_half", "getup", "shapes"]: has.call(k)
 	for d in K.DENS: has.call("fn_1_%d" % d)
 	print(rounds, " shape and fraction rounds checked")
+	# Most fractions have more than 1 on top. One half is the only one that can not.
+	var tops := {one = 0, more = 0}
+	var by_kind := {}
+	var count_top := func(kind: String, f: Array):
+		if f[1] == 2: return
+		if not by_kind.has(kind): by_kind[kind] = [0, 0]
+		by_kind[kind][0 if f[0] == 1 else 1] += 1
+	for level in range(19, 25): for salt in 80: for q in K.make(level, salt).rounds:
+		if q.kind == "compare": for f in q.cards: count_top.call(q.kind, f)
+		else: count_top.call(q.kind, [q.a, q.b])
+	var qr := RandomNumberGenerator.new()
+	qr.seed = 9
+	for page in [0, 3]: for i in 300:
+		var quiz: Dictionary = load("res://scripts/Quiz.gd").make("frac", page, qr)
+		count_top.call("battle", quiz.choices[quiz.right])
+	for kind in by_kind: check(by_kind[kind][1] > by_kind[kind][0] * 2, "most %s fractions have more than 1 on top %s" % [kind, by_kind[kind]])
+	for n in range(2, 8): has.call("parts_%d" % n)
+	print("Fractions with 1 on top, and with more: ", by_kind)
 	var done := 0
 	var kinds := {}
 	for level in range(1, 25):
@@ -509,7 +527,10 @@ func frac_test(main, save) -> void:
 					var slip: bool = not clean and slipped != g.round_i
 					var before: int = g.slips
 					if g.stage == "ask" and g.q.kind == "share":
-						g.choose_fraction(g.offered.find([1, g.cuts]))
+						check(g.offered.has([g.asked, g.cuts]) and g.offered.size() == 3 and g.asked < g.cuts, "share answers %s" % [g.offered])
+						if g.asked > 1: tops.more += 1
+						else: tops.one += 1
+						g.choose_fraction(g.offered.find([g.asked, g.cuts]))
 						continue
 					match g.q.kind:
 						"share":
@@ -578,6 +599,8 @@ func frac_test(main, save) -> void:
 				if level % 6 == 0: check(main.where == "battle", "a battle follows level %d" % level)
 	print(done, " of 144 shape and fraction games finished, %d kinds of round" % kinds.size())
 	check(done == 144 and kinds.size() == 10, "all shape and fraction games")
+	print("Fair shares about one part: %d, about more: %d" % [tops.one, tops.more])
+	check(tops.more > tops.one, "fair shares are mostly about more than one part")
 
 ## The Measuring World: every recipe is right and in imperial units, then every level is played with the real tools.
 func meas_test(main, save) -> void:
