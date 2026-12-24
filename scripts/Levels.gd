@@ -21,6 +21,13 @@ const NUM := [
 	{s = [6, 7, 8], d = [6, 7, 8, -2, -3, -4], c = 5, hi = 20, takes = 2, minus = true, ten = true},
 	{s = [14, 15, 16], d = [4, 5, -6, -7, -8, -9], c = 5, hi = 20, takes = 2, minus = true, ten = true},
 	{s = [1], d = [9, 8, 7, 6, -3, -4, -5], c = 6, hi = 20, takes = 3, minus = true, ten = true},
+	# Make a ten: every answer jumps over 10, and the ten frame shows the split
+	{s = [9], d = [2, 3, 4, 5, 6], c = 3, hi = 20, takes = 1, ten = true},
+	{s = [8], d = [3, 4, 5, 6, 7], c = 3, hi = 20, takes = 1, ten = true},
+	{s = [7, 6], d = [4, 5, 6, 7, 8], c = 3, hi = 20, takes = 1, ten = true},
+	{s = [11, 12, 13], d = [-3, -4, -5, -6], c = 3, hi = 20, takes = 1, minus = true, ten = true},
+	{s = [14, 15, 16], d = [-6, -7, -8, -9], c = 4, hi = 20, takes = 1, minus = true, ten = true},
+	{s = [4, 5, 6], d = [7, 8, 9, -7, -8, -9], c = 5, hi = 20, takes = 2, minus = true},
 ]
 ## Clocks: s are starting minutes. inside: stay in the hour. over: the answer is in a different hour.
 const CLOCK := [
@@ -42,7 +49,15 @@ const CLOCK := [
 	{s = [50, 10], d = [20, 30, -5, -10], c = 4, takes = 2, minus = true, over = true},
 	{s = [20, 40], d = [60, -15, -20, 30], c = 5, takes = 2, minus = true, over = true},
 	{s = [25, 35, 55], d = [60, -60, 20, 15, -10, -5], c = 6, takes = 3, minus = true, over = true},
+	# Read the clock. read = face: the gate is a clock face. read = digits: the runner is, and the gate is digits
+	{s = [0, 30], d = [30, 60], c = 3, takes = 1, read = "face"},
+	{s = [0, 30], d = [30, 60], c = 3, takes = 1, read = "digits"},
+	{s = [0, 15, 30], d = [15, 30, 60], c = 3, takes = 1, read = "face"},
+	{s = [0, 15, 45], d = [15, 30, -15], c = 4, takes = 1, read = "digits"},
+	{s = [0, 5, 10, 20], d = [5, 10, 20, 30], c = 4, takes = 2, read = "face"},
+	{s = [5, 25, 40, 55], d = [5, 10, 20, -5, -10, 60], c = 5, takes = 2, read = "digits"},
 ]
+const COUNT := 24
 
 static func recipe(mode: String, level: int) -> Dictionary:
 	return (NUM if mode == "num" else CLOCK)[level - 1]
@@ -79,7 +94,52 @@ static func grab_all(value: int, items: Array, lo: int, hi: int) -> int:
 static func pick(rng: RandomNumberGenerator, a: Array) -> int:
 	return a[rng.randi() % a.size()]
 
-static func make(mode: String, level: int, salt := 0) -> Dictionary:
+## Smart practice: makes a few puzzles and keeps the one that uses the most shaky facts.
+static func make(mode: String, level: int, salt := 0, shaky := {}) -> Dictionary:
+	var best := one(mode, level, salt)
+	if shaky.is_empty(): return best
+	var top := practice(mode, best, shaky)
+	for k in range(1, 13):
+		var p := one(mode, level, salt * 100 + k + 5000)
+		var n := practice(mode, p, shaky)
+		if n > top:
+			top = n
+			best = p
+	return best
+
+## How many shaky facts come up on the shortest way to the target.
+static func practice(mode: String, p: Dictionary, shaky: Dictionary) -> int:
+	var m := solve(p.start, p.items, p.target, p.lo, p.hi)
+	var v: int = p.start
+	var n := 0
+	for i in p.items.size():
+		if m & (1 << i):
+			if shaky.has(fact(mode, v, p.items[i])): n += 1
+			v += p.items[i]
+	return n
+
+## The name of a fact. Clock facts are grouped by the jump and whether it leaves the hour.
+static func fact(mode: String, v: int, d: int) -> String:
+	if mode == "num": return "%d%s%d" % [v, "+" if d > 0 else "-", absi(d)]
+	var over := v / 60 != (v + d) / 60 and absi(d) != 60
+	return "clock%s%d%s" % ["+" if d > 0 else "-", absi(d), " over" if over else ""]
+
+## Three answers to pick from: the right one and two near misses, smallest first.
+static func choices(mode: String, v: int, d: int, rng: RandomNumberGenerator) -> Array:
+	var right := v + d
+	var near: Array = [right - 1, right + 1, right - 2, right + 2, v - d, right + 10, right - 10]
+	if mode == "clock": near = [right - 5, right + 5, right + 10, right - 10, right + 60, right - 60, v - d]
+	var out: Array = [right]
+	for tries in 60:
+		var n := pick(rng, near)
+		if out.size() < 3 and not out.has(n) and n != v and n >= (60 if mode == "clock" else 0) and n <= (839 if mode == "clock" else 20): out.append(n)
+	out.sort()
+	return out
+
+static func boss(level: int) -> bool:
+	return level % 6 == 0
+
+static func one(mode: String, level: int, salt: int) -> Dictionary:
 	var r := recipe(mode, level)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s-%d-%d" % [mode, level, salt])
@@ -117,7 +177,7 @@ static func make(mode: String, level: int, salt := 0) -> Dictionary:
 			if ok: good.append(v)
 		if not good.is_empty():
 			good.sort()
-			return {start = start, items = items, target = pick(rng, good), lo = lo, hi = hi}
+			return {start = start, items = items, target = pick(rng, good), lo = lo, hi = hi, read = r.get("read", "")}
 	push_error("No puzzle for %s %d" % [mode, level])
 	return {}
 

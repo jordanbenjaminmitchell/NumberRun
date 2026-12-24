@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="Number Run"
 config/description="A one-tap running game for learning to add, subtract and tell time."
-config/version="0.1.0"
+config/version="0.2.0"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://art/icon.png"
@@ -22,6 +22,9 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[audio]
+driver/enable_input=true
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

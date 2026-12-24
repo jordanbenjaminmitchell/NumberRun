@@ -33,7 +33,10 @@ func _draw() -> void:
 	if picked: Art.panel(self, Rect2(-5, down - 5, size.x + 10, size.y + 2), Color.TRANSPARENT, r + 4, 9)
 	var c := Vector2(size.x / 2, (size.y - 8) / 2 + down)
 	if draw_more.is_valid(): draw_more.call(self, c)
-	if icon_name != "" and label != "":
+	if icon_name != "" and label != "" and size.y >= 130:
+		glyph(c - Vector2(0, 28), 27)
+		Art.text(self, label, c + Vector2(0, 34), size_px, Color.WHITE, 12)
+	elif icon_name != "" and label != "":
 		glyph(Vector2(size.y * 0.5, c.y), size.y * 0.24)
 		Art.text(self, label, c + Vector2(size.y * 0.24, 0), size_px, Color.WHITE, 10)
 	elif icon_name != "":
@@ -98,7 +101,29 @@ func glyph(c: Vector2, k: float) -> void:
 			poly(c, k, [[-.65, -.5], [.65, -.5], [.5, 1], [-.5, 1]])
 			draw_line(c + Vector2(-k * .9, -k * .72), c + Vector2(k * .9, -k * .72), W, k * .26, true)
 		"star":
-			draw_colored_polygon(star(c, k * 1.15), Color("ffe14d"))
+			draw_colored_polygon(star(c, k * 1.25), Art.INK)
+			draw_colored_polygon(star(c, k * .95), Color("ffe14d"))
 		"grid":
 			for x in 2:
 				for y in 2: draw_rect(Rect2(c + Vector2(x - .95, y - .95) * k, Vector2(.8, .8) * k), W)
+		"wait":
+			for x in [-.42, .42]: draw_line(c + Vector2(x * k, -k * .85), c + Vector2(x * k, k * .85), W, k * .42)
+		"jump":
+			draw_arc(c + Vector2(-k * .1, k * .75), k * 1.15, PI, TAU * .95, 24, W, k * .3, true)
+			poly(c + Vector2(k * 1.0, k * .55), k, [[-.55, -.3], [.55, -.3], [0, .55]])
+		"grab":
+			draw_line(c + Vector2(-k * 1.1, 0), c + Vector2(k * .2, 0), W, k * .4)
+			poly(c + Vector2(k * .45, 0), k, [[-.3, -.8], [.8, 0], [-.3, .8]])
+		"gear":
+			for i in 8: draw_line(c, c + Vector2.from_angle(TAU * i / 8) * k * 1.1, W, k * .36, true)
+			draw_circle(c, k * .8, W, true, -1, true)
+			draw_circle(c, k * .34, Art.INK, true, -1, true)
+		"mic":
+			draw_line(c + Vector2(0, -k * .6), c + Vector2(0, 0), W, k * .7, true)
+			for y in [-.6, 0]: draw_circle(c + Vector2(0, y * k), k * .35, W, true, -1, true)
+			draw_arc(c, k * .62, 0, PI, 16, W, k * .17, true)
+			draw_line(c + Vector2(0, k * .6), c + Vector2(0, k * 1.05), W, k * .17, true)
+		"people":
+			for q in [[-.5, 1.0], [.6, .75]]:
+				draw_circle(c + Vector2(q[0], .15 - q[1] * .55) * k, k * .45 * q[1], W, true, -1, true)
+				draw_circle(c + Vector2(q[0], .75) * k, k * .66 * q[1], W, true, -1, true)

@@ -5,8 +5,28 @@ var music := AudioStreamPlayer.new()
 var queue: Array = []
 var fx := {}
 var missing: Array = []
+var cheer := AudioStreamPlayer.new()
+var mic := AudioStreamPlayer.new()
+var recorder := AudioEffectRecord.new()
 
 func _ready() -> void:
+	# Slow talking stretches time and shifts the pitch back, so it still sounds like a person
+	var bus := AudioServer.bus_count
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(bus, "Voice")
+	var fix := AudioEffectPitchShift.new()
+	fix.pitch_scale = 1.0 / 0.78
+	fix.fft_size = AudioEffectPitchShift.FFT_SIZE_1024
+	AudioServer.add_bus_effect(bus, fix)
+	AudioServer.set_bus_effect_enabled(bus, 0, false)
+	voice.bus = "Voice"
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(bus + 1, "Mic")
+	AudioServer.set_bus_mute(bus + 1, true)
+	AudioServer.add_bus_effect(bus + 1, recorder)
+	mic.bus = "Mic"
+	add_child(mic)
+	add_child(cheer)
 	add_child(voice)
 	add_child(music)
 	voice.finished.connect(_next)
@@ -27,6 +47,9 @@ func refresh() -> void:
 	else:
 		music.stop()
 	if not Save.on("voice"): hush()
+	var slow := Save.on("slowvoice", false)
+	voice.pitch_scale = 0.78 if slow else 1.0
+	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Voice"), 0, slow)
 
 func hush() -> void:
 	queue.clear()
@@ -37,6 +60,11 @@ func say(lines: Array) -> void:
 	if not Save.on("voice"): return
 	queue = lines.duplicate()
 	_next()
+
+## Say this after whatever is already being said.
+func add(lines: Array) -> void:
+	if not voice.playing and queue.is_empty(): say(lines)
+	elif Save.on("voice"): queue.append_array(lines)
 
 func _next() -> void:
 	if queue.is_empty(): return
@@ -51,3 +79,45 @@ func _next() -> void:
 
 func play(n: String) -> void:
 	fx[n].play()
+
+## Family cheers: up to three short recordings, kept on this device.
+func cheer_path(i: int) -> String:
+	return "user://cheer_%d.wav" % i
+
+func has_cheer(i: int) -> bool:
+	return FileAccess.file_exists(cheer_path(i))
+
+## True when a family cheer was played in place of the usual line.
+func play_cheer(i := -1) -> bool:
+	var have: Array = []
+	for k in 3: if has_cheer(k) and (i < 0 or i == k): have.append(k)
+	if have.is_empty(): return false
+	var s := AudioStreamWAV.load_from_file(ProjectSettings.globalize_path(cheer_path(have.pick_random())))
+	if s == null: return false
+	hush()
+	cheer.stream = s
+	cheer.play()
+	return true
+
+func start_recording() -> bool:
+	if OS.get_name() == "Android" and not OS.get_granted_permissions().has("android.permission.RECORD_AUDIO"):
+		OS.request_permission("RECORD_AUDIO")
+		return false
+	hush()
+	music.stop()
+	mic.stream = AudioStreamMicrophone.new()
+	mic.play()
+	recorder.set_recording_active(true)
+	return true
+
+func stop_recording(i: int) -> void:
+	recorder.set_recording_active(false)
+	var r := recorder.get_recording()
+	mic.stop()
+	mic.stream = null
+	if r: r.save_to_wav(cheer_path(i))
+	refresh()
+	play_cheer(i)
+
+func erase_cheer(i: int) -> void:
+	if has_cheer(i): DirAccess.remove_absolute(ProjectSettings.globalize_path(cheer_path(i)))

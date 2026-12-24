@@ -14,7 +14,7 @@ func open(name: String, data := {}) -> void:
 	Sound.hush()
 	where = name
 	mode = data.get("mode", mode)
-	screen = load("res://scripts/%s.gd" % {menu = "Menu", map = "Map", run = "Run", paint = "Paint"}[name]).new()
+	screen = load("res://scripts/%s.gd" % {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown"}[name]).new()
 	screen.set("main", self)
 	for k in data: screen.set(k, data[k])
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -24,6 +24,7 @@ func back() -> void:
 	match where:
 		"menu": get_tree().quit()
 		"run": open("map")
+		"grown": open("settings")
 		_: open("menu")
 
 func _notification(what: int) -> void:
