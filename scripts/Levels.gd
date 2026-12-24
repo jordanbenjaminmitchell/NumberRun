@@ -101,6 +101,11 @@ const PLACES := {
 		["ocean", "Coral Bay", "Tens and ones", "Octopus needs you!"],
 		["snow", "Snowy Peaks", "Skip counting", "Skip count up the hill to Penguin."],
 		["town", "Clock Town", "Coins", "Market day! Use your coins to help Owl."]],
+	puz = [
+		["snow", "Balance Peak", "Make both sides equal", "Penguin's scale is stuck. Make both sides equal!"],
+		["town", "Tower Town", "Stack to the flag", "Stack blocks to reach Owl."],
+		["space", "Cannon Moon", "Launch to fill the tank", "Launch the right numbers to help the alien."],
+		["candy", "Mix-Up Machines", "Balance, stack and launch", "Every machine is here!"]],
 }
 const COUNT := 24
 

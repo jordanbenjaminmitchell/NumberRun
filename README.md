@@ -1,8 +1,8 @@
-# Number Run
+# Number Journey
 
 A one-tap running game for learning to add, subtract and tell time. You are the number. Run into a piece to grab it, tap to jump over it, and reach the gate as exactly the right number.
 
-**[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/NumberRun.apk)** for 64-bit phones and tablets with Android 7 or newer.
+**[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/NumberJourney.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
 ![Menu](docs/menu.png)
 
@@ -23,6 +23,16 @@ There are 72 levels in six painted worlds: Sunny Meadow, Coral Bay, Candy Land, 
 **To 100:** tens, tens and ones, skip counting, then coins.
 
 ![Coins](docs/coins.png)
+
+**Puzzles:** 24 physics puzzles. Balance a scale so both sides are equal, stack blocks up to a flag, and launch numbers from a cannon to fill a tank. Balloons and orange balls take away.
+
+![Balance puzzle](docs/balance.png)
+
+![Cannon puzzle](docs/launch.png)
+
+**Big Number:** start at 1 and grow to 999,999,999. Every stop offers one block that adds and one that multiplies. Picking the one that makes more wins in fewer blocks, and the game remembers your best.
+
+![Big Number](docs/big-number.png)
 
 **2 Players:** share one screen. Race to the gates, or add both numbers together to make one team number. Each player picks their own number range.
 
@@ -51,7 +61,7 @@ There are 72 levels in six painted worlds: Sunny Meadow, Coral Bay, Candy Land, 
 
 ![Easy to see mode](docs/easy-to-see.png)
 
-- One finger plays the whole game. With a keyboard, Space jumps, Enter grabs and 1 to 3 pick an answer.
+- One finger plays the whole game. With a keyboard, Space jumps, Enter grabs and 1 to 3 pick an answer. In puzzles, the number keys place blocks and the arrows aim the cannon.
 - Adding is a blue square and taking away is an orange circle, so color is never the only clue.
 - Easy to see mode clears the background, and Big words makes the math larger.
 - Calm mode takes away the confetti and most of the extra movement.
@@ -64,16 +74,18 @@ Open `project.godot` with Godot 4.8. To change the puzzles, edit the recipes at 
 
 ```sh
 godot --headless --import
-godot --headless --script tests/test.gd
+godot --headless --fixed-fps 60 --script tests/test.gd
 ```
 
-The tests solve every kind of puzzle, check that every spoken line exists and play all 72 levels at every speed, finish two-player games and check that nothing solid overlaps.
+The tests solve every kind of puzzle, check that every spoken line exists and play all 72 levels at every speed, finish two-player games, solve the physics puzzles, grow a Big Number to the cap and check that nothing solid overlaps.
 
 For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository.
 
 `tools/` has the scripts that make the art, sounds and voice lines. See [credits](CREDITS.md).
 
 ## What's new
+
+**0.4.0:** New name: Number Journey. Physics puzzles (balance, stack and launch) and Big Number mode with multiplication.
 
 **0.3.0:** Six painted worlds with a map, story, music and buddies. Real physics. Numbers to 100, skip counting and coins. Two-player race and team games.
 

@@ -9,20 +9,22 @@ func _ready() -> void:
 
 func build() -> void:
 	for c in get_children(): c.queue_free()
-	var w := minf(238.0, (size.x - 80) / 5 - 12)
-	var x := size.x / 2 - w * 2.5 - 24
-	var y := size.y - 134
+	var w := minf(286.0, (size.x - 70) / 4 - 14)
 	var go := func(m: String, line: String): return func():
 		main.open("map", {mode = m})
 		Sound.say([line])
 	var list := [["Numbers", Color("1f7bf2"), go.call("num", "numbers")], ["Clocks", Color("e8640f"), go.call("clock", "clocks")], ["To 100", Color("1f9e55"), go.call("big", "big")],
-		["2 Players", Color("d6336c"), func(): main.open("duo")],
+		["Big Number", Color("b3246b"), func(): main.open("mega")],
+		["Puzzles", Color("0f8f9c"), go.call("puz", "puzzles")],
+		["2 Players", Color("c2410c"), func(): main.open("duo")],
 		["Paint", Color("8a45d6"), func():
 			main.open("paint")
 			Sound.say(["paint"])]]
-	for i in 5:
-		var b := Btn.make(Rect2(x + i * (w + 12), y, w, 112), "", list[i][0], list[i][1], list[i][2])
-		b.size_px = 42
+	for i in 7:
+		var many := 4 if i < 4 else 3
+		var x := size.x / 2 - many * (w + 14) / 2 + 7 + (i % 4) * (w + 14)
+		var b := Btn.make(Rect2(x, size.y - (172 if i < 4 else 88), w, 80), "", list[i][0], list[i][1], list[i][2])
+		b.size_px = 38
 		add_child(b)
 	add_child(Btn.make(Rect2(48, 28, 88, 88), "gear", "", Color("6b74ff"), func():
 		main.open("settings")
@@ -47,9 +49,9 @@ func _process(d: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var g := size.y - 170
+	var g := size.y - 186
 	Art.scenery(self, size, t * 150, "meadow", g)
-	Art.text(self, "Number Run", Vector2(size.x / 2, 190), 122, Color("ffe14d"), 34)
+	Art.text(self, "Number Journey", Vector2(size.x / 2, 190), 122, Color("ffe14d"), 34)
 	var beat := fmod(t, 1.8)
 	var hop := sin(PI * clampf(beat / 0.6, 0, 1)) * 34
 	var n := int(t / 1.8) % 20 + 1

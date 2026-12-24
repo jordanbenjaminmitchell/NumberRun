@@ -364,3 +364,11 @@ for i, (w, c) in enumerate(BUD.items()):
     else: l.line([(70, 110), (76, 115), (84, 115), (90, 110)], 4, "5a2a3a")
     [l.ball(80 + s*34, 104, 7, "ff9db5", 5) for s in (-1, 1)]
     finish(l, f"buddy_{w}", 7)
+
+# --- Puzzle machines
+l = Layer(720, 60); l.rr(8, 16, 704, 28, 14, "c98a4b"); [l.line([(x, 24 + (x % 3) * 4), (x + 50, 25 + (x % 3) * 4)], 2, "8a5a2e", .5) for x in range(40, 660, 70)]; [l.ball(x, 30, 15, "ffd23f") for x in (24, 696)]; finish(l, "beam", 9)
+l = Layer(200, 420); l.poly([(84, 40), (116, 40), (134, 380), (66, 380)], "8a63d6"); l.rr(14, 372, 172, 34, 14, "6b45b8"); l.ball(100, 44, 30, "ffd23f"); finish(l, "post", 9)
+l = Layer(300, 80); l.c.new_path(); l.c.move_to(12, 14); l.c.curve_to(30, 78, 270, 78, 288, 14); l.c.close_path(); l.fill("ffc21f"); l.rr(6, 8, 288, 16, 8, "ffe07a"); finish(l, "pan", 9)
+l = Layer(260, 140); l.rr(20, 30, 210, 80, 34, "4a5f8f"); l.rr(196, 20, 40, 100, 14, "ffc21f"); l.rr(70, 26, 18, 88, 8, "ffc21f"); l.ball(34, 70, 36, "3d4f7a"); finish(l, "barrel", 9)
+l = Layer(140, 140); l.ball(70, 70, 58, "8a5a3c"); l.ball(70, 70, 42, "c98a4b"); [l.line([(70, 70), (70 + math.cos(a) * 46, 70 + math.sin(a) * 46)], 9, "8a5a3c") for a in [k * math.pi / 3 for k in range(6)]]; l.ball(70, 70, 15, "ffd23f"); finish(l, "wheel", 9)
+l = Layer(120, 150); l.ball(60, 62, 48, "ff7a2e", 54); l.poly([(50, 126), (70, 126), (60, 112)], "e8590c"); finish(l, "balloon", 9)

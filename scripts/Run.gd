@@ -458,25 +458,9 @@ func arrive() -> void:
 		miss()
 
 func finish(stars: int) -> void:
-	var c := size / 2
-	var box := Control.new()
-	box.size = Vector2(700, 380)
-	box.position = Vector2(maxf(c.x - 350, size.x * 0.24 + 130), c.y - 180)
-	box.draw.connect(func():
-		Art.panel(box, Rect2(Vector2.ZERO, box.size), Color("fff6df"), 44, 8)
-		for i in 3:
-			var p := Btn.star(Vector2(350 + (i - 1) * 150, 134 - (12 if i == 1 else 0)), 72 if i == 1 else 62)
-			box.draw_colored_polygon(p, Color("ffc21f") if i < stars else Color("d9d2bd"))
-			p.append(p[0])
-			box.draw_polyline(p, Art.INK, 6, true)
-		box.draw_colored_polygon(Btn.star(Vector2(590, 36), 17), Color("ffc21f"))
-		Art.text(box, str(Save.wallet()), Vector2(640, 36), 32, Art.INK))
-	add_child(box)
-	box.add_child(Btn.make(Rect2(50, 234, 130, 116), "grid", "", Color("18b8c4"), to_map))
-	box.add_child(Btn.make(Rect2(206, 234, 130, 116), "again", "", Color("ff9f1c"), func(): main.open("run", {mode = mode, level = level, salt = salt + 1})))
-	box.add_child(Btn.make(Rect2(362, 234, 288, 116), "next", "", Color("2ec46d"), func():
+	Result.open(self, Vector2(maxf(size.x / 2 - 350, size.x * 0.24 + 130), size.y / 2 - 190), stars, to_map, func(): main.open("run", {mode = mode, level = level, salt = salt + 1}), func():
 		if level % 6 != 0: main.open("run", {mode = mode, level = level + 1})
-		else: to_map()))
+		else: to_map())
 
 func _draw() -> void:
 	if duel: Art.outfit = {} if duel == 1 else {hat = "crown" if Save.wearing("hat") != "crown" else "cap", shoes = "blue" if Save.wearing("shoes") != "blue" else "gold", trail = ""}

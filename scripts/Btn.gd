@@ -131,3 +131,7 @@ func glyph(c: Vector2, k: float) -> void:
 			for q in [[-.5, 1.0], [.6, .75]]:
 				draw_circle(c + Vector2(q[0], .15 - q[1] * .55) * k, k * .45 * q[1], W, true, -1, true)
 				draw_circle(c + Vector2(q[0], .75) * k, k * .66 * q[1], W, true, -1, true)
+		"hint":
+			draw_circle(c + Vector2(0, -k * .25), k * .75, Color("ffe14d"), true, -1, true)
+			draw_arc(c + Vector2(0, -k * .25), k * .75, 0, TAU, 28, Art.INK, 4, true)
+			for y in [.65, .95]: draw_line(c + Vector2(-k * .32, k * y), c + Vector2(k * .32, k * y), W, k * .2, true)

@@ -40,7 +40,7 @@ func build() -> void:
 		sp.icon_name = Save.next_pace()
 		Sound.say(["pace_" + sp.icon_name])
 		sp.queue_redraw())
-	add_child(sp)
+	if mode != "puz": add_child(sp)
 	add_child(Btn.make(Rect2(40, size.y - 124, 100, 100), "back", "", Color("8a45d6"), turn.bind(-1)))
 	add_child(Btn.make(Rect2(size.x - 140, size.y - 124, 100, 100), "next", "", Color("8a45d6"), turn.bind(1)))
 	var wide := minf(size.x - 300, 1240)
@@ -48,7 +48,7 @@ func build() -> void:
 		var p := Vector2(size.x / 2 - wide / 2 + wide * i / 5.0, size.y * 0.645 + sin(i * 1.9 + 0.5) * size.y * 0.09)
 		spots.append(p)
 		var n := page * 6 + i + 1
-		var b := Btn.make(Rect2(p - Vector2(60, 58), Vector2(120, 122)), "", "", Color("e8334a") if i == 5 else (Color("1f9e55") if Save.stars(mode, n) > 0 else Color("1f6fe5")), func(): main.open("run", {mode = mode, level = n}))
+		var b := Btn.make(Rect2(p - Vector2(60, 58), Vector2(120, 122)), "", "", Color("e8334a") if i == 5 else (Color("1f9e55") if Save.stars(mode, n) > 0 else Color("1f6fe5")), func(): main.open("puzzle" if mode == "puz" else "run", {level = n} if mode == "puz" else {mode = mode, level = n}))
 		b.draw_more = func(q: Btn, c: Vector2):
 			Art.text(q, str(n), c - Vector2(0, 16), 56, Color.WHITE, 14)
 			for s in 3:
@@ -86,7 +86,7 @@ func _draw() -> void:
 	if here < 5 or not won:
 		var p: Vector2 = spots[here] + (Vector2(0, -60) if here < 5 else Vector2(-110, 30))
 		Art.shadow(self, p + Vector2(0, 2), 100)
-		Art.runner(self, "clock" if mode == "clock" else "num", 185.0 if mode == "clock" else (10.0 if mode == "big" else 1.0), p, 92, t * 6, false, false)
+		Art.runner(self, "clock" if mode == "clock" else "num", 185.0 if mode == "clock" else ({num = 1.0, big = 10.0, puz = 7.0, clock = 1.0}[mode]), p, 92, t * 6, false, false)
 	var title := Rect2(size.x / 2 - 260, 18, 520, 118)
 	Art.panel(self, title, Color("fff6df"), 34, 7)
 	Art.text(self, place()[1], title.position + Vector2(260, 42), 52, Art.INK)

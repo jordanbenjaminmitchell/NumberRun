@@ -23,7 +23,7 @@ for v in range(0, 720, 5):
 for d in (5, 10, 15, 20, 30, 60):
     w = "one hour" if d == 60 else num(d) + " minutes"
     L[f"t_p{d}"] = f"Plus {w}."; L[f"t_m{d}"] = f"Go back {w}."
-L |= dict(how="Run into a number to grab it. Tap to jump over it!", numbers="Number run!", clocks="Clock run!", paint="Paint your number!",
+L |= dict(how="Run into a number to grab it. Tap to jump over it!", numbers="Number journey!", clocks="Clock journey!", paint="Paint your number!",
   again="Keep running!", toobig="That's too many!", toosmall="You don't have enough to take away!", tfar="That's too far!",
   win0="You did it!", win1="Hooray! You got it!", win2="Amazing running!", win3="Great math!")
 L |= dict(asktime="What time will it be?", gate="Get to the time on the gate!", choose="Grab it, or jump over it?", yes0="Yes!", yes1="That's right!", yes2="You got it!",
@@ -40,9 +40,16 @@ for d, w in ((1, "a penny"), (5, "a nickel"), (10, "a dime"), (25, "a quarter"))
     L[f"cpl_{d}"] = f"plus {w}?"; L[f"cmi_{d}"] = f"take away {w}?"
 STORY = dict(num_1="Welcome to Sunny Meadow! A furry monster is hiding Bunny. Let's run!", num_2="Dive into Coral Bay! Little Octopus needs your help.", num_3="Mmm, Candy Land! Can you find Gummy Bear?", num_4="Blast off to Star Moon! Make a ten to reach the little alien.",
   clock_1="Welcome to Clock Town! Owl is stuck in the tower. Mind the time!", clock_2="Brr, Snowy Peaks! Penguin is waiting for you.", clock_3="Back to Sunny Meadow! Bunny got lost in time.", clock_4="Up to Star Moon! Read the clocks to find the alien.",
+  puz_1="Welcome to Balance Peak! Penguin's scale is stuck. Make both sides equal.", puz_2="Tower Town! Stack blocks to reach Owl.", puz_3="Cannon Moon! Launch the right numbers to help the little alien.", puz_4="Mix it up in Candy Land! Every machine is here.",
   big_1="Candy Land bakes by the ten! Jump by tens to find Gummy Bear.", big_2="Coral Bay is full of big numbers. Octopus needs you!", big_3="Snowy Peaks! Skip count up the hill to Penguin.", big_4="It's market day in Clock Town! Use your coins to help Owl.")
 for k, s in STORY.items(): L["story_" + k] = s
 L |= dict(big="Big numbers!", saved="You saved a friend!", duo="Two players!", race="Ready, set, go!", team="Work together! Add your numbers to make the team number.", both="You did it together!", p1="Blue player wins!", p2="Orange player wins!", hold="Almost! One more try together.")
+L |= dict(puzzles="Physics puzzles!", do_balance="Put blocks on the empty side. Make both sides equal!", do_stack="Stack the blocks up to the flag!", do_launch="Load a ball, aim, and launch it into the tank!",
+  equal="Both sides are equal!", tower="Your tower is just right!", tank="You filled the tank just right!", balloon="Balloons take weight away!", hint="Try the glowing one.", takeoff="Try taking one off.")
+for n in range(1, 100): L[f"w_{n}"] = num(n)
+L |= dict(w_hundred="hundred", w_thousand="thousand", w_million="million", w_morethan="More than", mega="Big Number! How high can you go?", which="Which one makes more?",
+  m_100="Wow! One hundred!", m_1000="Amazing! One thousand!", m_10000="Ten thousand! Wow!", m_100000="One hundred thousand!", m_million="One million! That is huge!",
+  m_10million="Ten million! Unbelievable!", m_100million="One hundred million! Almost there!", m_win="You did it! Nine hundred ninety nine million, nine hundred ninety nine thousand, nine hundred ninety nine! The biggest number!")
 if __name__ == "__main__":
     v = PiperVoice.load(sys.argv[1]); cfg = SynthesisConfig(length_scale=1.08)
     for k, s in L.items():

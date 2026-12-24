@@ -1,5 +1,5 @@
 extends SceneTree
-## Run: godot --headless --script tests/test.gd
+## Run: godot --headless --fixed-fps 60 --script tests/test.gd
 ## Solves every puzzle, checks every spoken line, then plays every level for real.
 var bad := 0
 func check(ok: bool, what: String) -> void:
@@ -102,6 +102,8 @@ func run() -> void:
 	check(solid == 0, "runner went through a block %d times" % solid)
 	await toys_test(main)
 	await duo_test(main, save)
+	await puzzle_test(main)
+	mega_test(main, save)
 	# Practice brings shaky facts back
 	save.note("8+5", false)
 	check(save.shaky().has("8+5"), "shaky")
@@ -123,12 +125,12 @@ func run() -> void:
 	for page in ["settings", "grown", "duo"]:
 		main.open(page)
 		await process_frame
-	for m in ["num", "clock", "big"]:
+	for m in ["num", "clock", "big", "puz"]:
 		for i in 4:
 			voice.call("story_%s_%d" % [m, i + 1])
 			main.open("map", {mode = m, page = i})
 			await process_frame
-	var spoken := ["big", "saved", "duo", "race", "team", "both", "p1", "p2", "hold", "choose", "asktime", "gate", "almost", "boss", "bosswin", "shop", "poor", "settings", "yes0", "yes1", "yes2"]
+	var spoken := ["puzzles", "do_balance", "do_stack", "do_launch", "equal", "tower", "tank", "balloon", "hint", "takeoff", "big", "saved", "duo", "race", "team", "both", "p1", "p2", "hold", "choose", "asktime", "gate", "almost", "boss", "bosswin", "shop", "poor", "settings", "yes0", "yes1", "yes2"]
 	for k in ["wait", "slow", "fast"]: spoken.append("pace_" + k)
 	for k in ["guess", "big", "contrast", "calm", "slowvoice"]: spoken.append("s_" + k)
 	for k in spoken: voice.call(k)
@@ -200,3 +202,102 @@ func duo_test(main, save) -> void:
 						g._process(1.0 / 60)
 				check(h.stage == "done", "two players finish %s team=%s %d" % [pace, together, r])
 				if together: check(h.runs[0].value + h.runs[1].value == h.goal, "team number reached")
+
+
+## Every puzzle is solved with real physics, by tapping blocks and firing the cannon. Run with --fixed-fps 60.
+func puzzle_test(main) -> void:
+	var P = load("res://scripts/Puzzles.gd")
+	var solved := 0
+	for level in range(1, 25):
+		var seen := {}
+		for salt in 40:
+			var p: Dictionary = P.make(level, salt)
+			check(not p.is_empty() and P.solve(p.tray, p.need) > 0, "puzzle %d/%d can be solved" % [level, salt])
+			seen[str(p)] = 1
+		check(seen.size() > 5, "puzzle variety %d" % level)
+		for salt in 3:
+			main.open("puzzle", {level = level, salt = salt})
+			var g = main.screen
+			await physics_frame
+			var tag := "puzzle %d/%d %s" % [level, salt, g.kind]
+			var goal: int = g.pz.goal
+			# A wrong total must never win
+			for i in g.pz.tray.size():
+				if g.pz.tray[i] > 0 and g.pz.tray[i] != g.pz.need:
+					await put(g, i)
+					for f in 120: await physics_frame
+					check(g.state == "play", "wrong answer does not win " + tag)
+					check(g.blocks[i].state == "out", "block stays where it was put %s n=%d" % [tag, g.pz.tray[i]])
+					if g.kind == "balance":
+						check(signf(g.tilt) == signf(g.weigh(1) - g.weigh(0)) and absf(g.tilt) > 0.04, "heavier side sinks " + tag)
+					g.take_back(g.blocks[i])
+					break
+			for f in 60: await physics_frame
+			var m: int = P.solve(g.pz.tray, g.pz.need)
+			for pass_n in 2:
+				for i in g.pz.tray.size():
+					if m & (1 << i) and (g.pz.tray[i] > 0) == (pass_n == 0):
+						await put(g, i)
+						for f in 100: await physics_frame
+			var left := 900
+			while g.state == "play" and left > 0:
+				left -= 1
+				await physics_frame
+			if g.state == "win": solved += 1
+			check(g.state == "win", "%s wins, has %d of %d, states %s" % [tag, g.total(), goal, g.blocks.map(func(b): return b.state)])
+
+	print(solved, " of 72 physics puzzles solved")
+	check(solved == 72, "every physics puzzle solved")
+
+func put(g, i: int) -> void:
+	# Tap the block in the tray, exactly like a finger would
+	g.down(g.blocks[i].home)
+	g.up(g.blocks[i].home)
+	if g.kind == "launch":
+		g.aim = g.good_aim()
+		check(g.lands(g.aim), "there is a good shot, level %d" % g.level)
+		g.fire()
+		for f in 60: await physics_frame
+
+
+## Big Number: always reachable, never past the cap, and better picks get there sooner.
+func mega_test(main, save) -> void:
+	var M = load("res://scripts/Mega.gd")
+	var saved: Dictionary = {}
+	for n in [1, 9, 20, 99, 100, 101, 350, 1000, 1001, 12000, 250000, 999999, 1000000, 4250000, 4250007, 87000000, 999000000]:
+		for k in M.say_number(n): saved[k] = true
+	for s in M.STEPS: saved[s[1]] = true
+	for k in ["mega", "which", "m_win"]: saved[k] = true
+	for n in range(1, 100): saved["w_%d" % n] = true
+	for k in saved: check(ResourceLoader.exists("res://voice/%s.mp3" % k), "voice " + k)
+	check(M.commas(999999999) == "999,999,999" and M.commas(1000) == "1,000" and M.commas(100) == "100", "commas")
+	check(M.words(4250007) == "4 million 250 thousand 7", "words")
+	var used := {}
+	for pace in ["wait", "slow", "fast"]:
+		save.cfg.set_value("settings", "pace", pace)
+		for smart in [true, false]:
+			save.cfg.set_value("mega", "value", 1)
+			save.cfg.set_value("mega", "picks", 0)
+			main.open("mega")
+			var g = main.screen
+			g.set_process(false)
+			g.rng.seed = 5
+			var before := 1
+			var steps := 0
+			while g.state != "win" and steps < 400000:
+				steps += 1
+				g._process(1.0 / 60)
+				if g.value != before:
+					check(g.value > before and g.value <= M.CAP, "grows but never past the cap: %d to %d" % [before, g.value])
+					before = g.value
+				var choosing: bool = g.state == "stop" or pace != "wait" and g.state == "run" and g.asked and not g.committed and g.jump < 0
+				if choosing:
+					var up: bool = M.does(g.value, g.pair[1]) > M.does(g.value, g.pair[0])
+					if up == smart: g.take(true)
+					elif pace == "wait": g.take(false)
+			check(g.state == "win" and g.value == M.CAP, "Big Number reaches the cap %s smart=%s value=%d" % [pace, smart, g.value])
+			used[[pace, smart]] = g.picks
+			print("Big Number %s smart=%s: %d blocks" % [pace, smart, g.picks])
+	check(used[["wait", true]] < used[["wait", false]], "better picks win sooner")
+	check(save.cfg.get_value("mega", "value") == 1, "starts over after a win")
+	main.open("menu")
