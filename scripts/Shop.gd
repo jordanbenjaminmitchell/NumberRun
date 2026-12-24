@@ -60,8 +60,9 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	var g := size.y - 150
-	Art.scenery(self, size, t * 90, "num", g)
+	Art.scenery(self, size, t * 90, "meadow", g)
 	var foot := Vector2(size.x / 2 - 330, g)
+	Art.shadow(self, foot + Vector2(0, 4), 240)
 	Art.trail(self, foot, 230, t * 8)
 	Art.runner(self, "num", 5, foot, 230, t * 8)
 	Art.panel(self, Rect2(size.x / 2 - 90, 24, 210, 84), Color("fff6df"), 28, 6)

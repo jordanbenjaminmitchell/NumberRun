@@ -52,5 +52,5 @@ func _process(d: float) -> void:
 		if held > 2: main.open("grown")
 
 func _draw() -> void:
-	Art.scenery(self, size, 700, "num", size.y - 40)
+	Art.scenery(self, size, 700, "meadow", size.y - 40)
 	Art.text(self, "Settings", Vector2(size.x / 2, 66), 66, Color.WHITE, 22)

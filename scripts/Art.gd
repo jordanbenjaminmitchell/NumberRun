@@ -12,6 +12,10 @@ const SHOES := {"": "e8334a", "blue": "2e6bff", "gold": "ffc21f", "green": "2ec4
 var font: Font = load("res://fonts/Fredoka-Bold.ttf")
 var boxes: Dictionary
 var masks := {}
+var gloss := {}
+var pics := {}
+## Player two borrows a different outfit in two-player games
+var outfit := {}
 var edges := {}
 var paint := {}
 var tex := {}
@@ -22,6 +26,7 @@ func _ready() -> void:
 	for n in NAMES:
 		masks[n] = _img("res://art/mask_%s.png" % n)
 		edges[n] = _img("res://art/edge_%s.png" % n)
+		gloss[n] = _img("res://art/gloss_%s.png" % n)
 		var path := "user://paint/%s.png" % n
 		var p: Image = null
 		if FileAccess.file_exists(path): p = Image.load_from_file(path)
@@ -29,6 +34,19 @@ func _ready() -> void:
 		p.convert(Image.FORMAT_RGBA8)
 		paint[n] = p
 		compose(n)
+
+func pic(n: String) -> Texture2D:
+	if not pics.has(n): pics[n] = load("res://art/%s.png" % n)
+	return pics[n]
+
+func wearing(slot: String) -> String:
+	return outfit.get(slot, Save.wearing(slot))
+
+func ball(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
+	ci.draw_texture_rect(pic("ball"), Rect2(p - Vector2(r, r) * 1.15, Vector2(r, r) * 2.3), false, c)
+
+func shadow(ci: CanvasItem, p: Vector2, w: float, a := 1.0) -> void:
+	ci.draw_texture_rect(pic("shadow"), Rect2(p.x - w / 2, p.y - w * 0.12, w, w * 0.24), false, Color(1, 1, 1, a))
 
 func _img(path: String) -> Image:
 	var i: Image = load(path).get_image()
@@ -44,6 +62,7 @@ func compose(n: String) -> void:
 	c.blend_rect(paint[n], FULL, Vector2i.ZERO)
 	var out := Image.create_empty(S, S, false, Image.FORMAT_RGBA8)
 	out.blit_rect_mask(c, masks[n], FULL, Vector2i.ZERO)
+	out.blend_rect(gloss[n], FULL, Vector2i.ZERO)
 	out.blend_rect(edges[n], FULL, Vector2i.ZERO)
 	out.generate_mipmaps()
 	if tex.has(n): tex[n].set_image(out)
@@ -63,10 +82,12 @@ func text(ci: CanvasItem, s: String, at: Vector2, size: int, color := Color.WHIT
 	ci.draw_string(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 ## Blue rounded squares add. Orange circles take away. Shape, color and sign all say the same thing.
-func piece(ci: CanvasItem, r: Rect2, plus: bool, faded := false, border := 6) -> void:
-	var c := PLUS if plus else LESS
-	if faded: c = Color("8a8799")
-	panel(ci, r, c, 26 if plus else int(r.size.y / 2), border)
+func piece(ci: CanvasItem, r: Rect2, plus: bool, faded := false, flat := 0) -> void:
+	if flat == 0:
+		ci.draw_texture_rect(pic(("plus" if plus else "minus") + ("_off" if faded else "")), r, false, Color(1, 1, 1, 0.55) if faded else Color.WHITE)
+		return
+	panel(ci, r, Color("8a8799") if faded else (PLUS if plus else LESS), 14 if plus else int(r.size.y / 2), flat)
+	ci.draw_rect(Rect2(r.position + Vector2(r.size.y * 0.35, 7), Vector2(r.size.x - r.size.y * 0.7, r.size.y * 0.2)), Color(1, 1, 1, 0.22))
 
 func big() -> float:
 	return 1.25 if Save.on("bigtext", false) else 1.0
@@ -139,16 +160,14 @@ func runner(ci: CanvasItem, mode: String, v: float, foot: Vector2, h: float, pha
 		var shoe := foot + Vector2(side * minf(w * 0.2, 26 * k) + lean + sw * 24 * k, -maxf(0, cos(phase + (PI if side > 0 else 0.0))) * 14 * k - 7 * k)
 		if air: shoe.y += -12 * k
 		ci.draw_line(hip, shoe, INK, 9 * k, true)
-		var kind := Save.wearing("shoes")
+		var kind := wearing("shoes")
 		var sc := Color(SHOES.get(kind, "e8334a"))
 		if kind == "rainbow": sc = Color.from_hsv(fposmod(phase * 0.08 + side * 0.2, 1), 0.7, 1)
-		ci.draw_circle(shoe + Vector2(5 * k, 0), 14 * k, INK, true, -1, true)
-		ci.draw_circle(shoe + Vector2(5 * k, 0), 11 * k, sc, true, -1, true)
+		ball(ci, shoe + Vector2(5 * k, 0), 14 * k, sc)
 		var sh := body + Vector2(lean if lean > 0 else side * w * 0.3, -h * 0.42)
 		var hand := body + Vector2(side * (w / 2 + 18 * k), -h * 0.42) + Vector2(0, (-34.0 if air or happy else 20.0 - sw * 16) * k)
 		ci.draw_line(sh, hand, INK, 8 * k, true)
-		ci.draw_circle(hand, 9 * k, Color.WHITE, true, -1, true)
-		ci.draw_arc(hand, 9 * k, 0, TAU, 20, INK, 3 * k, true)
+		ball(ci, hand, 11 * k, Color.WHITE)
 	var eye := body - Vector2(0, h * 0.72)
 	if mode == "clock":
 		clock(ci, body - Vector2(0, h * 0.45), h * 0.48, v, false, true, not digital)
@@ -158,14 +177,15 @@ func runner(ci: CanvasItem, mode: String, v: float, foot: Vector2, h: float, pha
 		number(ci, int(v), body, h)
 	for side in [-1, 1]:
 		var p := eye + Vector2(side * 17 * k, 0)
-		ci.draw_circle(p, 17 * k, INK, true, -1, true)
-		ci.draw_circle(p, 13.5 * k, Color.WHITE, true, -1, true)
+		ball(ci, p, 16.5 * k, Color.WHITE)
 		if happy: ci.draw_arc(p + Vector2(0, 4 * k), 8 * k, PI, TAU, 14, INK, 4 * k, true)
-		else: ci.draw_circle(p + Vector2(4 * k, 1 * k), 7 * k, INK, true, -1, true)
+		else:
+			ci.draw_circle(p + Vector2(4 * k, 1 * k), 7.5 * k, INK, true, -1, true)
+			ci.draw_circle(p + Vector2(1.5 * k, -2 * k), 2.6 * k, Color.WHITE, true, -1, true)
 
 	var top := body - Vector2(0, h * (1.1 if mode == "clock" else 0.97))
 	if mode == "num" and int(v) == 1: top.x += w * 0.12
-	hat(ci, Save.wearing("hat"), top, k)
+	hat(ci, wearing("hat"), top, k)
 
 ## Hats sit on the point p.
 func hat(ci: CanvasItem, kind: String, p: Vector2, k: float) -> void:
@@ -198,7 +218,7 @@ func _shape(ci: CanvasItem, p: Vector2, k: float, pts: Array, c: Color) -> void:
 
 ## Trails follow behind the runner. foot is the shoe point.
 func trail(ci: CanvasItem, foot: Vector2, h: float, phase: float) -> void:
-	var kind := Save.wearing("trail")
+	var kind := wearing("trail")
 	if kind == "": return
 	for i in range(1, 9):
 		var x := foot.x - h * 0.3 - i * 30.0
@@ -212,76 +232,64 @@ func trail(ci: CanvasItem, foot: Vector2, h: float, phase: float) -> void:
 				ci.draw_circle(Vector2(x, y + (i % 3 - 1) * 28), 18 - i, Color(1, 1, 1, a * 0.45), true, -1, true)
 				ci.draw_arc(Vector2(x, y + (i % 3 - 1) * 28), 18 - i, 0, TAU, 20, Color(0.1, 0.5, 0.9, a), 3, true)
 
-## The silly monster that holds every sixth gate.
-func monster(ci: CanvasItem, p: Vector2, level: int, dance: float) -> void:
-	var c := Color(["7bd13f", "ff8ac2", "4ecbe0", "ffa53d"][(level / 6 - 1) % 4])
-	var sway := sin(dance * 7) * 18
-	var up := absf(sin(dance * 7)) * 26
-	p += Vector2(sway, -up)
+## The silly monster that holds every sixth gate. p is on the ground. dance is 0 while it waits.
+func monster(ci: CanvasItem, p: Vector2, world: String, dance: float) -> void:
+	var sway := sin(dance * 7) * 16
+	var up := absf(sin(dance * 7)) * 30
+	shadow(ci, p, 190 - up)
 	for s in [-1, 1]:
-		ci.draw_line(p + Vector2(s * 26, -30), p + Vector2(s * 32 - sway, up - 6), INK, 16, true)
-		ci.draw_line(p + Vector2(s * 58, -84), p + Vector2(s * 92, -130 if dance > 0 else -58), INK, 16, true)
-		ci.draw_circle(p + Vector2(s * 92, -132 if dance > 0 else -56), 13, c, true, -1, true)
-		_shape(ci, p, 1.0, [[s * 24, -146], [s * 52, -190], [s * 52, -132]], Color("fff6df"))
-	var body := PackedVector2Array()
-	for i in 40:
-		var a := TAU * i / 40
-		body.append(p + Vector2(cos(a) * 72, -88 + sin(a) * 74 + sin(a * 10) * 4))
-	ci.draw_colored_polygon(body, c)
-	body.append(body[0])
-	ci.draw_polyline(body, INK, 6, true)
-	for q in [[-26, -112, 19], [26, -112, 19], [0, -138, 15]]:
-		ci.draw_circle(p + Vector2(q[0], q[1]), q[2], Color.WHITE, true, -1, true)
-		ci.draw_circle(p + Vector2(q[0] - 5, q[1] + 2), q[2] * 0.48, INK, true, -1, true)
-	ci.draw_arc(p + Vector2(0, -78), 32, 0.15, PI - 0.15, 20, INK, 7, true)
-	for x in [-14, 14]: _shape(ci, p, 1.0, [[x - 7, -50], [x + 7, -50], [x, -64]], Color.WHITE)
+		var foot := p + Vector2(s * 36, -8)
+		ci.draw_line(p + Vector2(s * 30 + sway, -44 - up), foot, INK, 18, true)
+		ball(ci, foot, 19, INK.lightened(0.25))
+	var sq := 1.0 - 0.1 * cos(dance * 14) if dance > 0 else 1.0 + 0.02 * sin(Time.get_ticks_msec() * 0.004)
+	ci.draw_set_transform(p + Vector2(sway, -28 - up), sin(dance * 7) * 0.12, Vector2(2.0 - sq, sq))
+	ci.draw_texture_rect(pic("monster_" + world), Rect2(-92, -184, 184, 184), false)
+	ci.draw_set_transform(Vector2.ZERO)
 
-func scenery(ci: CanvasItem, size: Vector2, cam: float, mode: String, ground: float) -> void:
+func buddy(ci: CanvasItem, foot: Vector2, world: String, h := 92.0, tilt := 0.0) -> void:
+	ci.draw_set_transform(foot, tilt)
+	ci.draw_texture_rect(pic("buddy_" + world), Rect2(-h * 0.47, -h, h * 0.94, h), false)
+	ci.draw_set_transform(Vector2.ZERO)
+
+## Painted layers slide at different speeds. The top of the track is at height ground.
+func scenery(ci: CanvasItem, size: Vector2, cam: float, world: String, ground: float) -> void:
 	if size.x < 50 or ground < 200: return
-	var day := mode != "clock"
 	if Save.on("contrast", false):
-		ci.draw_rect(Rect2(Vector2.ZERO, size), Color("fffbea") if day else Color("e4e0ff"))
+		ci.draw_rect(Rect2(Vector2.ZERO, size), Color("fffbea") if world != "town" else Color("e9e5ff"))
 		ci.draw_rect(Rect2(0, ground, size.x, size.y - ground), Color("15132f"))
 		return
-	var top := Color("4fbcff") if day else Color("6a4fc4")
-	var low := Color("d9f6ff") if day else Color("ffc08a")
-	ci.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, ground), Vector2(0, ground)]), PackedColorArray([top, top, low, low]))
-	var sun := Vector2(size.x * 0.8, ground * (0.5 if day else 0.78))
-	ci.draw_circle(sun, 92, Color(1, 1, 1, 0.22), true, -1, true)
-	ci.draw_circle(sun, 68, Color("fff0a0") if day else Color("ff7a5c"), true, -1, true)
-	for i in 5:
-		var x := fposmod(i * 430.0 - (0.0 if calm() else cam * 0.08), size.x + 500) - 200
-		var y := 200.0 + (i * 83) % 150
-		for q in [[0, 0, 34], [38, -16, 42], [84, -4, 34], [44, 12, 34]]:
-			ci.draw_circle(Vector2(x + q[0], y + q[1]), q[2], Color(1, 1, 1, 0.85 if day else 0.35), true, -1, true)
-	var cols := [Color("9fe08a"), Color("5cc46a")] if day else [Color("a55a9c"), Color("5d3f8c")]
-	for l in 2:
-		var pts := PackedVector2Array([Vector2(0, ground)])
-		var speed := 0.18 + l * 0.22
-		var x := 0.0
-		while x <= size.x + 24:
-			var wx := x + cam * speed
-			pts.append(Vector2(x, minf(ground - 6, ground - 95 + l * 45 - sin(wx * 0.0052 + l * 2) * 42 - sin(wx * 0.011) * 16)))
-			x += 24
-		pts.append(Vector2(x - 24, ground))
-		ci.draw_colored_polygon(pts, cols[l])
-	var first := int(floor(cam * 0.6 / 330.0))
-	for i in range(first - 1, first + int(size.x / 330) + 3):
-		var x := i * 330.0 - cam * 0.6 + posmod(i * 97, 120)
-		var th := 80.0 + posmod(i * 53, 50)
-		ci.draw_line(Vector2(x, ground), Vector2(x, ground - th), Color("8a5a3c") if day else Color("3a2560"), 14)
-		var leaf := Color("2f9e57") if day else Color("432f73")
-		ci.draw_circle(Vector2(x, ground - th - 20), 44, leaf, true, -1, true)
-		ci.draw_circle(Vector2(x - 12, ground - th - 32), 24, leaf.lightened(0.14), true, -1, true)
-	# The track: a giant ruler by day, a paved street for clocks
-	ci.draw_rect(Rect2(0, ground, size.x, size.y - ground), Color("ffcf4d") if day else Color("3b3a68"))
-	ci.draw_rect(Rect2(0, ground, size.x, 9), INK)
-	var step := 40.0
-	var n := int(floor(cam / step))
-	for i in range(n, n + int(size.x / step) + 2):
-		var x := i * step - cam
-		if day:
-			var tall := 46 if posmod(i, 10) == 0 else (34 if posmod(i, 5) == 0 else 22)
-			ci.draw_line(Vector2(x, ground + 8), Vector2(x, ground + 8 + tall), INK, 4)
-		elif posmod(i, 3) == 0:
-			ci.draw_line(Vector2(x, ground + 30), Vector2(x + 62, ground + 30), Color("ffd98a"), 8)
+	var k := maxf(size.x / 1600, ground / 800)
+	ci.draw_texture_rect(pic(world + "_sky"), Rect2(0, minf(0, (ground - 900 * k) * 0.3), 1600 * k, 900 * k), false)
+	var still := calm()
+	_strip(ci, world + "_far", cam * (0.0 if still else 0.1), ground + 6, size.x)
+	_strip(ci, world + "_mid", cam * 0.32, ground + 6, size.x)
+	_strip(ci, world + "_near", cam, ground + 4, size.x)
+	var t := pic(world + "_ground")
+	var h := maxf(300, size.y - ground)
+	var x := -fposmod(cam, 2048)
+	while x < size.x:
+		ci.draw_texture_rect(t, Rect2(x, ground, 2048, h), false)
+		x += 2048
+	if not still: _weather(ci, size, cam, world, ground)
+
+func _strip(ci: CanvasItem, n: String, off: float, bottom: float, w: float) -> void:
+	var x := -fposmod(off, 2048)
+	while x < w:
+		ci.draw_texture(pic(n), Vector2(x, bottom - 460))
+		x += 2048
+
+func _weather(ci: CanvasItem, size: Vector2, cam: float, world: String, ground: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	for i in 22:
+		var a := fposmod(i * 0.618, 1.0)
+		var b := fposmod(i * 0.377 + 0.2, 1.0)
+		var x := fposmod(a * size.x * 1.3 - cam * (0.3 + b * 0.4) + sin(t + i) * 26, size.x + 60) - 30
+		match world:
+			"snow": ci.draw_circle(Vector2(x, fposmod(b * ground + t * (40 + a * 40), ground)), 3 + a * 4, Color(1, 1, 1, 0.85), true, -1, true)
+			"ocean":
+				var q := Vector2(x, ground - fposmod(b * ground + t * (30 + a * 40), ground))
+				ci.draw_arc(q, 5 + a * 9, 0, TAU, 18, Color(1, 1, 1, 0.55), 2.5, true)
+			"meadow": if i < 10: ci.draw_circle(Vector2(x, 160 + b * (ground - 200) + sin(t * 1.3 + i) * 20), 4.5, [Color("ffd1e3"), Color("ffffff"), Color("fff0a0")][i % 3], true, -1, true)
+			"candy": if i < 14: ci.draw_rect(Rect2(x, fposmod(b * ground + t * (24 + a * 20), ground), 12, 5), Color.from_hsv(a, 0.45, 1, 0.8))
+			"space": if i < 12: ci.draw_circle(Vector2(a * size.x, b * ground * 0.6), 1.5 + 2.2 * absf(sin(t * 1.5 + i)), Color(1, 1, 1, 0.8), true, -1, true)
+			"town": if i < 12: ci.draw_circle(Vector2(x, ground - 60 - b * 240 + sin(t * 2 + i) * 14), 4, Color(1, 0.95, 0.5, 0.35 + 0.5 * absf(sin(t * 1.7 + i))), true, -1, true)

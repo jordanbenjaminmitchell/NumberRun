@@ -6,7 +6,9 @@ import lameenc
 from piper import PiperVoice, SynthesisConfig
 out = Path(__file__).resolve().parents[1] / "voice"
 W = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()
-def num(n): return W[n] if n <= 20 else {2:"twenty",3:"thirty",4:"forty",5:"fifty"}[n//10] + ("" if n % 10 == 0 else " " + W[n % 10])
+def num(n):
+    if n == 100: return "one hundred"
+    return W[n] if n <= 20 else {2:"twenty",3:"thirty",4:"forty",5:"fifty",6:"sixty",7:"seventy",8:"eighty",9:"ninety"}[n//10] + ("" if n % 10 == 0 else " " + W[n % 10])
 def clock(v):
     h, m = (v // 60) % 12 or 12, v % 60
     return W[h] + (" o'clock" if m == 0 else " oh " + W[m] if m < 10 else " " + num(m))
@@ -28,6 +30,19 @@ L |= dict(asktime="What time will it be?", gate="Get to the time on the gate!", 
   almost="Good try!", boss="Uh oh! A silly monster is holding the gate!", bosswin="You made the monster dance!", shop="Star shop! Pick something to wear.",
   poor="Run some more to get more stars!", settings="Settings.", pace_wait="Wait for me.", pace_slow="Turtle speed.", pace_fast="Rabbit speed.",
   s_guess="Guess first.", s_big="Big words.", s_contrast="Easy to see.", s_calm="Calm mode.", s_slowvoice="Slow talking.")
+for n in range(101):
+    L[f"get_{n}"] = f"Get to {num(n)}!"; L[f"have_{n}"] = f"You have {num(n)}."; L[f"wi_{n}"] = f"What is {num(n)}"
+    L[f"now_{n}"] = f"That makes {num(n)}!"; c = "cent" if n == 1 else "cents"
+    L[f"cget_{n}"] = f"Get to {num(n)} {c}!"; L[f"cnow_{n}"] = f"That makes {num(n)} {c}!"
+for d in (1, 2, 3, 4, 5, 10, 20, 25, 30, 40, 50):
+    L[f"pl_{d}"] = f"plus {num(d)}?"; L[f"mi_{d}"] = f"take away {num(d)}?"
+for d, w in ((1, "a penny"), (5, "a nickel"), (10, "a dime"), (25, "a quarter")):
+    L[f"cpl_{d}"] = f"plus {w}?"; L[f"cmi_{d}"] = f"take away {w}?"
+STORY = dict(num_1="Welcome to Sunny Meadow! A furry monster is hiding Bunny. Let's run!", num_2="Dive into Coral Bay! Little Octopus needs your help.", num_3="Mmm, Candy Land! Can you find Gummy Bear?", num_4="Blast off to Star Moon! Make a ten to reach the little alien.",
+  clock_1="Welcome to Clock Town! Owl is stuck in the tower. Mind the time!", clock_2="Brr, Snowy Peaks! Penguin is waiting for you.", clock_3="Back to Sunny Meadow! Bunny got lost in time.", clock_4="Up to Star Moon! Read the clocks to find the alien.",
+  big_1="Candy Land bakes by the ten! Jump by tens to find Gummy Bear.", big_2="Coral Bay is full of big numbers. Octopus needs you!", big_3="Snowy Peaks! Skip count up the hill to Penguin.", big_4="It's market day in Clock Town! Use your coins to help Owl.")
+for k, s in STORY.items(): L["story_" + k] = s
+L |= dict(big="Big numbers!", saved="You saved a friend!", duo="Two players!", race="Ready, set, go!", team="Work together! Add your numbers to make the team number.", both="You did it together!", p1="Blue player wins!", p2="Orange player wins!", hold="Almost! One more try together.")
 if __name__ == "__main__":
     v = PiperVoice.load(sys.argv[1]); cfg = SynthesisConfig(length_scale=1.08)
     for k, s in L.items():

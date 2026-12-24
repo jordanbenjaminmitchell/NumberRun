@@ -91,3 +91,18 @@ func shaky() -> Dictionary:
 	var all := facts()
 	for k in all: if grade(all[k]) == "shaky": out[k] = true
 	return out
+
+## A buddy is saved once any of its bosses is beaten.
+func saved(world: String) -> bool:
+	for mode in Levels.PLACES:
+		for i in 4:
+			if Levels.PLACES[mode][i][0] == world and stars(mode, i * 6 + 6) > 0: return true
+	return false
+
+func buddy() -> String:
+	var b: String = cfg.get_value("shop", "buddy", "")
+	return b if b != "" and saved(b) else ""
+
+func set_buddy(world: String) -> void:
+	cfg.set_value("shop", "buddy", world)
+	write()

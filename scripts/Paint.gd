@@ -15,6 +15,7 @@ var cache := {}
 var blank := Image.create_empty(S, S, false, Image.FORMAT_RGBA8)
 var pic := TextureRect.new()
 var edge := TextureRect.new()
+var shine := TextureRect.new()
 var live: ImageTexture
 var last := Vector2.INF
 var painting := false
@@ -26,7 +27,7 @@ func _ready() -> void:
 	sh.code = "shader_type canvas_item; uniform sampler2D mask; uniform vec4 base : source_color; void fragment(){vec4 p=texture(TEXTURE,UV); COLOR=vec4(mix(base.rgb,p.rgb,p.a),texture(mask,UV).a);}"
 	pic.material = ShaderMaterial.new()
 	pic.material.shader = sh
-	for n in [pic, edge]:
+	for n in [pic, shine, edge]:
 		n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -46,7 +47,7 @@ func build() -> void:
 	btns.clear()
 	var side := minf(size.y - 134, size.x - 640)
 	canvas = Rect2(size.x / 2 - side / 2, 118 + (size.y - 118 - side) / 2, side, side)
-	for n in [pic, edge]:
+	for n in [pic, shine, edge]:
 		n.position = canvas.position
 		n.size = canvas.size
 	add_child(Btn.make(Rect2(48, 16, 88, 88), "home", "", Color("18b8c4"), func(): main.open("menu")))
@@ -136,6 +137,7 @@ func choose(n: String) -> void:
 	pic.material.set_shader_parameter("mask", ImageTexture.create_from_image(Art.masks[n]))
 	pic.material.set_shader_parameter("base", Color(Art.BASE[n]))
 	edge.queue_redraw()
+	shine.texture = ImageTexture.create_from_image(Art.gloss[n])
 	edge.texture = ImageTexture.create_from_image(Art.edges[n])
 	marks()
 

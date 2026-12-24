@@ -3,6 +3,7 @@ extends Node
 var voice := AudioStreamPlayer.new()
 var music := AudioStreamPlayer.new()
 var queue: Array = []
+var song := ""
 var fx := {}
 var missing: Array = []
 var cheer := AudioStreamPlayer.new()
@@ -30,16 +31,24 @@ func _ready() -> void:
 	add_child(voice)
 	add_child(music)
 	voice.finished.connect(_next)
-	for n in ["jump", "plus", "minus", "tap", "bump", "win"]:
+	for n in ["jump", "plus", "minus", "tap", "bump", "win", "thud", "knock", "coin"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://sfx/%s.wav" % n)
 		p.volume_db = -5
 		add_child(p)
 		fx[n] = p
-	music.stream = load("res://sfx/music.wav")
-	music.volume_db = -17
-	music.finished.connect(func(): if Save.on("music"): music.play())
+	music.volume_db = -15
+	tune("meadow")
 	refresh()
+
+## Each world has its own music.
+func tune(world: String) -> void:
+	if song == world: return
+	song = world
+	var s: AudioStreamOggVorbis = load("res://sfx/music_%s.ogg" % world)
+	s.loop = true
+	music.stream = s
+	if Save.on("music"): music.play()
 
 func refresh() -> void:
 	if Save.on("music"):
@@ -77,7 +86,8 @@ func _next() -> void:
 		push_warning("Missing voice: " + path)
 		_next()
 
-func play(n: String) -> void:
+func play(n: String, pitch := 1.0) -> void:
+	fx[n].pitch_scale = pitch
 	fx[n].play()
 
 ## Family cheers: up to three short recordings, kept on this device.

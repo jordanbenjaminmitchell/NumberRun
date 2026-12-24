@@ -9,18 +9,21 @@ func _ready() -> void:
 
 func build() -> void:
 	for c in get_children(): c.queue_free()
-	var w := 330.0
-	var x := size.x / 2 - w * 1.5 - 24
-	var y := size.y - 146
-	var go := func(m: String): return func():
+	var w := minf(238.0, (size.x - 80) / 5 - 12)
+	var x := size.x / 2 - w * 2.5 - 24
+	var y := size.y - 134
+	var go := func(m: String, line: String): return func():
 		main.open("map", {mode = m})
-		Sound.say(["numbers" if m == "num" else "clocks"])
-	add_child(Btn.make(Rect2(x, y, w, 112), "", "Numbers", Color("2e86ff"), go.call("num")))
-	add_child(Btn.make(Rect2(x + w + 24, y, w, 112), "", "Clocks", Color("ff7a3d"), go.call("clock")))
-	add_child(Btn.make(Rect2(x + w * 2 + 48, y, w, 112), "brush", "Paint", Color("b05cff"), func():
-		main.open("paint")
-		Sound.say(["paint"])))
-	for c in get_children(): if c is Btn: c.size_px = 46
+		Sound.say([line])
+	var list := [["Numbers", Color("1f7bf2"), go.call("num", "numbers")], ["Clocks", Color("e8640f"), go.call("clock", "clocks")], ["To 100", Color("1f9e55"), go.call("big", "big")],
+		["2 Players", Color("d6336c"), func(): main.open("duo")],
+		["Paint", Color("8a45d6"), func():
+			main.open("paint")
+			Sound.say(["paint"])]]
+	for i in 5:
+		var b := Btn.make(Rect2(x + i * (w + 12), y, w, 112), "", list[i][0], list[i][1], list[i][2])
+		b.size_px = 42
+		add_child(b)
 	add_child(Btn.make(Rect2(48, 28, 88, 88), "gear", "", Color("6b74ff"), func():
 		main.open("settings")
 		Sound.say(["settings"])))
@@ -45,11 +48,14 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	var g := size.y - 170
-	Art.scenery(self, size, t * 150, "num", g)
+	Art.scenery(self, size, t * 150, "meadow", g)
 	Art.text(self, "Number Run", Vector2(size.x / 2, 190), 122, Color("ffe14d"), 34)
 	var beat := fmod(t, 1.8)
 	var hop := sin(PI * clampf(beat / 0.6, 0, 1)) * 34
 	var n := int(t / 1.8) % 20 + 1
+	Art.shadow(self, Vector2(size.x * 0.34, g + 4), 170 - hop)
+	Art.shadow(self, Vector2(size.x * 0.66, g + 4), 170)
+	if Save.buddy() != "": Art.buddy(self, Vector2(size.x * 0.5, g - absf(sin(t * 5)) * 22), Save.buddy(), 96)
 	Art.trail(self, Vector2(size.x * 0.34, g - hop), 190, t * 9)
 	Art.runner(self, "num", n, Vector2(size.x * 0.34, g - hop), 170, t * 9, hop > 4)
 	Art.runner(self, "clock", 180 + floorf(t) * 5, Vector2(size.x * 0.66, g), 160, t * 9 + 1)

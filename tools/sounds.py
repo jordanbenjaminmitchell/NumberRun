@@ -25,17 +25,33 @@ save("bump", sweep(240, 110, .3, .5))
 b = np.zeros(int(R*1.8))
 for i, m in enumerate((72, 76, 79, 84, 79, 84, 88)): put(b, i*.13, bell(hz(m), .9, .4))
 save("win", b)
-beat = .3; bars = 16; L = int(R * beat * 8 * bars); m = np.zeros(L + R)
-ch = [(48,(60,64,67)),(53,(60,65,69)),(55,(59,62,67)),(48,(60,64,67)),(57,(60,64,69)),(53,(60,65,69)),(55,(59,62,67)),(48,(60,64,67))]
-tune = [[72,0,76,0,79,0,76,0],[77,0,81,0,77,0,72,0],[74,0,79,0,74,71,74,0],[72,0,0,0,76,0,79,0],[81,0,76,0,72,0,76,0],[77,0,81,0,84,0,81,0],[79,0,77,0,74,0,71,0],[72,0,79,0,72,0,0,0]]
-for bar in range(bars):
-    root, tri = ch[bar % 8]
-    for k in range(8):
-        at = (bar*8+k)*beat
-        if k in (0, 4): x = t(.4); put(m, at, .22*np.exp(-x*6)*np.sin(2*np.pi*hz(root if k == 0 else root-5)*x)*np.minimum(1, x*200))
-        if k in (2, 6):
-            for n in tri: put(m, at, bell(hz(n), .2, .05))
-        n = tune[bar % 8][k]
-        if n: put(m, at, bell(hz(n + (12 if bar >= 8 and k == 4 else 0)), .5, .16))
-m[:R] += m[L:L+R]
-save("music", m[:L])
+save("thud", sweep(150, 55, .16, .6) )
+save("knock", bell(330, .12, .3) + .15 * np.random.default_rng(1).normal(size=int(R*.12)) * np.exp(-t(.12)*60))
+b = np.zeros(int(R*.35)); put(b, 0, bell(hz(91), .2, .3)); put(b, .06, bell(hz(98), .25, .3)); save("coin", b)
+
+# One tune per world. Needs ffmpeg for the final .ogg files.
+CH = {"maj": [(0,(0,4,7)),(5,(0,5,9)),(7,(-1,2,7)),(0,(0,4,7)),(9,(0,4,9)),(5,(0,5,9)),(7,(-1,2,7)),(0,(0,4,7))],
+      "min": [(0,(0,3,7)),(8,(0,3,8)),(3,(-2,3,7)),(10,(-2,2,5)),(0,(0,3,7)),(5,(0,5,8)),(7,(-1,2,7)),(0,(0,3,7))]}
+def soft(f, s, v): x = t(s); return v * np.sin(np.pi*np.minimum(1, x/s))**.7 * (np.sin(2*np.pi*f*x) + .3*np.sin(2*np.pi*f*2.003*x))
+def pluck(f, s, v): x = t(s); return v * np.exp(-x*9) * (2*np.abs(2*((f*x) % 1) - 1) - 1)
+def reed(f, s, v): x = t(s); return v * np.minimum(1, x*40) * np.minimum(1, (s-x)*20) * np.tanh(1.6*np.sin(2*np.pi*f*x + .15*np.sin(2*np.pi*5*x)))
+WORLDS = dict(meadow=(60, .30, "maj", bell, 1), ocean=(57, .36, "maj", soft, 2), candy=(65, .25, "maj", pluck, 3), space=(57, .38, "min", soft, 4), town=(58, .33, "maj", reed, 5), snow=(62, .34, "maj", bell, 6))
+import subprocess
+for name, (key, beat, kind, voice, seed) in WORLDS.items():
+    g = np.random.default_rng(seed); L = int(R * beat * 8 * 16); m = np.zeros(L + R)
+    scale = [0,2,4,7,9] if kind == "maj" else [0,3,5,7,10]
+    motif = [[(k, int(g.integers(0, 3))) for k in range(8) if g.random() < (.75 if k % 2 == 0 else .3)] for _ in range(3)]
+    for bar in range(16):
+        root, tri = CH[kind][bar % 8]
+        for k in range(8):
+            at = (bar*8+k)*beat
+            if k in (0, 4): x = t(beat*1.6); put(m, at, .2*np.exp(-x*5)*np.sin(2*np.pi*hz(key-24+root+(0 if k == 0 else -5))*x)*np.minimum(1, x*150))
+            if k in (2, 6):
+                for n in tri: put(m, at, bell(hz(key+n), .22, .045))
+            if k % 2: put(m, at, .025*g.normal(size=900)*np.exp(-np.arange(900)/180))
+        for k, q in motif[[0, 1, 0, 2][bar % 4]]:
+            note = key + 12 + (sorted(tri)[q] if k % 4 == 0 else scale[(q*2+bar) % 5])
+            put(m, (bar*8+k)*beat, voice(hz(note + (12 if bar >= 8 and k == 0 else 0)), beat*1.7, .13 if voice is not reed else .07))
+    m[:R] += m[L:]; save("tmp", m[:L])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out/"tmp.wav"), "-c:a", "libvorbis", "-q:a", "3", str(out/f"music_{name}.ogg")], check=True)
+(out/"tmp.wav").unlink()

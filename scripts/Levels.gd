@@ -57,10 +57,58 @@ const CLOCK := [
 	{s = [0, 5, 10, 20], d = [5, 10, 20, 30], c = 4, takes = 2, read = "face"},
 	{s = [5, 25, 40, 55], d = [5, 10, 20, -5, -10, 60], c = 5, takes = 2, read = "digits"},
 ]
+## Big numbers to 100: tens, tens and ones, skip counting, then coins.
+const BIG := [
+	{s = [10, 20], d = [10, 20], c = 3, hi = 100, takes = 1},
+	{s = [10, 20, 30], d = [10, 20, 30], c = 4, hi = 100, takes = 2},
+	{s = [20, 30], d = [10, 20, 40], c = 4, hi = 100, takes = 2},
+	{s = [80, 90, 100], d = [-10, -20, -30], c = 4, hi = 100, takes = 2, minus = true},
+	{s = [40, 50, 60], d = [10, 20, 30, -10, -20], c = 4, hi = 100, takes = 2, minus = true},
+	{s = [10, 20], d = [50, 30, 20, -10, -20], c = 5, hi = 100, takes = 3, minus = true},
+	{s = [12, 23, 34], d = [10, 20], c = 3, hi = 100, takes = 1},
+	{s = [11, 24, 35], d = [1, 2, 3, 10], c = 4, hi = 100, takes = 2},
+	{s = [21, 32, 43], d = [10, 20, 1, 2, 5], c = 4, hi = 100, takes = 2},
+	{s = [57, 68, 79], d = [-10, -20, -1, -2], c = 4, hi = 100, takes = 2, minus = true},
+	{s = [28, 39, 47], d = [1, 2, 3, 4, 10], c = 5, hi = 100, takes = 2},
+	{s = [36, 48, 55], d = [10, 20, 5, -1, -2, -10], c = 5, hi = 100, takes = 3, minus = true},
+	{s = [0, 10, 20], d = [10], c = 5, hi = 100, takes = 2},
+	{s = [0, 5, 10], d = [5], c = 5, hi = 100, takes = 2},
+	{s = [0, 2, 4, 6], d = [2], c = 5, hi = 100, takes = 2},
+	{s = [100, 90, 80], d = [-10, -5], c = 5, hi = 100, takes = 2, minus = true},
+	{s = [20, 25, 30], d = [5, 10], c = 5, hi = 100, takes = 3},
+	{s = [10, 20, 30], d = [2, 5, 10], c = 6, hi = 100, takes = 3},
+	{s = [1, 2, 5], d = [1, 5], c = 4, hi = 100, takes = 2, coin = true},
+	{s = [5, 10], d = [5, 10], c = 4, hi = 100, takes = 2, coin = true},
+	{s = [1, 5, 10], d = [1, 5, 10], c = 5, hi = 100, takes = 2, coin = true},
+	{s = [10, 25], d = [10, 25], c = 4, hi = 100, takes = 2, coin = true},
+	{s = [5, 25], d = [5, 10, 25], c = 5, hi = 100, takes = 3, coin = true},
+	{s = [30, 50], d = [25, 10, 5, -5, -10], c = 5, hi = 100, takes = 2, minus = true, coin = true},
+]
+## Every six levels is a place: world, name, what it teaches, story.
+const PLACES := {
+	num = [
+		["meadow", "Sunny Meadow", "Up to 10", "A furry monster is hiding Bunny. Let's run!"],
+		["ocean", "Coral Bay", "Up to 20", "Little Octopus needs your help."],
+		["candy", "Candy Land", "Mix it up", "Can you find Gummy Bear?"],
+		["space", "Star Moon", "Make a ten", "Make a ten to reach the little alien."]],
+	clock = [
+		["town", "Clock Town", "In the hour", "Owl is stuck in the tower. Mind the time!"],
+		["snow", "Snowy Peaks", "Over the hour", "Penguin is waiting for you."],
+		["meadow", "Sunny Meadow", "Back and forth", "Bunny got lost in time."],
+		["space", "Star Moon", "Read the clock", "Read the clocks to find the alien."]],
+	big = [
+		["candy", "Candy Land", "Tens", "Jump by tens to find Gummy Bear."],
+		["ocean", "Coral Bay", "Tens and ones", "Octopus needs you!"],
+		["snow", "Snowy Peaks", "Skip counting", "Skip count up the hill to Penguin."],
+		["town", "Clock Town", "Coins", "Market day! Use your coins to help Owl."]],
+}
 const COUNT := 24
 
+static func world(mode: String, level: int) -> String:
+	return PLACES[mode][(level - 1) / 6][0]
+
 static func recipe(mode: String, level: int) -> Dictionary:
-	return (NUM if mode == "num" else CLOCK)[level - 1]
+	return {num = NUM, clock = CLOCK, big = BIG}[mode][level - 1]
 
 ## Walk the track taking the pieces in mask. Returns the final value, or -1 if one would not fit.
 static func walk(value: int, items: Array, mask: int, lo: int, hi: int) -> int:
@@ -120,7 +168,7 @@ static func practice(mode: String, p: Dictionary, shaky: Dictionary) -> int:
 
 ## The name of a fact. Clock facts are grouped by the jump and whether it leaves the hour.
 static func fact(mode: String, v: int, d: int) -> String:
-	if mode == "num": return "%d%s%d" % [v, "+" if d > 0 else "-", absi(d)]
+	if mode != "clock": return "%d%s%d" % [v, "+" if d > 0 else "-", absi(d)]
 	var over := v / 60 != (v + d) / 60 and absi(d) != 60
 	return "clock%s%d%s" % ["+" if d > 0 else "-", absi(d), " over" if over else ""]
 
@@ -129,10 +177,12 @@ static func choices(mode: String, v: int, d: int, rng: RandomNumberGenerator) ->
 	var right := v + d
 	var near: Array = [right - 1, right + 1, right - 2, right + 2, v - d, right + 10, right - 10]
 	if mode == "clock": near = [right - 5, right + 5, right + 10, right - 10, right + 60, right - 60, v - d]
+	if mode == "big": near = [right - 1, right + 1, right - 10, right + 10, right + 5, right - 5, right + 2, v - d]
+	var top := {num = 20, clock = 839, big = 100}[mode] as int
 	var out: Array = [right]
 	for tries in 60:
 		var n := pick(rng, near)
-		if out.size() < 3 and not out.has(n) and n != v and n >= (60 if mode == "clock" else 0) and n <= (839 if mode == "clock" else 20): out.append(n)
+		if out.size() < 3 and not out.has(n) and n != v and n >= (60 if mode == "clock" else 0) and n <= top: out.append(n)
 	out.sort()
 	return out
 
@@ -177,7 +227,7 @@ static func one(mode: String, level: int, salt: int) -> Dictionary:
 			if ok: good.append(v)
 		if not good.is_empty():
 			good.sort()
-			return {start = start, items = items, target = pick(rng, good), lo = lo, hi = hi, read = r.get("read", "")}
+			return {start = start, items = items, target = pick(rng, good), lo = lo, hi = hi, read = r.get("read", ""), coin = r.has("coin")}
 	push_error("No puzzle for %s %d" % [mode, level])
 	return {}
 
@@ -195,7 +245,9 @@ static func fix(mode: String, level: int, value: int, target: int, lo: int, hi: 
 				return items
 	# Far away: walk toward the target in the biggest steps that fit
 	var out: Array = []
-	var steps := [60, 30, 20, 15, 10, 5] if mode == "clock" else [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+	var steps := [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
+	if mode == "clock": steps = [60, 30, 20, 15, 10, 5]
+	elif mode == "big": steps = [25, 10, 5, 1] if recipe(mode, level).has("coin") else [50, 40, 30, 20, 10, 5, 4, 3, 2, 1]
 	var left := absi(target - value)
 	for s in steps:
 		while left >= s:
@@ -204,6 +256,6 @@ static func fix(mode: String, level: int, value: int, target: int, lo: int, hi: 
 	return out
 
 static func show(mode: String, v: int) -> String:
-	if mode == "num": return str(v)
+	if mode != "clock": return str(v)
 	var h := (v / 60) % 12
 	return "%d:%02d" % [h if h else 12, v % 60]

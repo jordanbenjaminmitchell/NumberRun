@@ -13,8 +13,10 @@ func open(name: String, data := {}) -> void:
 		remove_child(screen)
 	Sound.hush()
 	where = name
+	Art.outfit = {}
+	if name in ["menu", "shop", "paint", "settings", "grown", "duo"]: Sound.tune("meadow")
 	mode = data.get("mode", mode)
-	screen = load("res://scripts/%s.gd" % {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown"}[name]).new()
+	screen = load("res://scripts/%s.gd" % {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown", duo = "Duo"}[name]).new()
 	screen.set("main", self)
 	for k in data: screen.set(k, data[k])
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -23,7 +25,7 @@ func open(name: String, data := {}) -> void:
 func back() -> void:
 	match where:
 		"menu": get_tree().quit()
-		"run": open("map")
+		"run": open("map", {page = (screen.level - 1) / 6})
 		"grown": open("settings")
 		_: open("menu")
 
