@@ -437,6 +437,7 @@ func draw_top() -> void:
 		Art.panel(self, Rect2(c.x - ww / 2, 20, ww, 226), Art.CREAM)
 		var pc := Vector2(c.x - ww / 2 + 124, 130)
 		if q.pic.show == "clock": Art.clock(self, pc, 94, q.pic.v, true, false)
+		elif q.pic.show != "model": Gauge.small(self, q.pic, pc)
 		else:
 			var list: Array = []
 			for i in int(q.pic.b): list.append(i < q.pic.a)
@@ -448,4 +449,5 @@ func draw_top() -> void:
 	if state == "look" or state == "ask" and not out.is_empty():
 		if q.pic.has("hint"): Quiz.hint(self, q.pic, Vector2(c.x, 200))
 		elif q.pic.get("show", "") == "model": Art.text(self, "%d equal parts" % q.pic.b, Vector2(c.x, 282), 34, Art.INK, 16)
+		elif q.pic.has("show") and q.pic.show != "clock": Art.text(self, "Look closely at the numbers.", Vector2(c.x, 282), 32, Art.INK, 16)
 		elif q.draw == "line": Art.text(self, "Both sides must match.", Vector2(c.x, 160), 34, Art.INK, 16)

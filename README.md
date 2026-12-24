@@ -10,7 +10,7 @@ A cut-paper math adventure for young kids. You are the number. Run into a piece 
 
 ## What's inside
 
-There are 144 levels across seven paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
+There are 168 levels across seven paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
 
 ![Beast battle](docs/battle.png)
 
@@ -23,6 +23,7 @@ There are 144 levels across seven paper worlds, each with its own music, weather
 | **To 100:** tens, tens and ones, skip counting, coins. | ![To 100](docs/to-100.png) |
 | **Times:** equal groups, rows and columns, same-size jumps, then the facts. | ![Times tables](docs/times.png) |
 | **Fractions:** share food fairly, find and fit shapes, fold paper, then name, color and compare fractions. | ![Fractions](docs/fractions.png) |
+| **Measure:** line up rulers, lay tiles, snip ribbon, balance a scale, read a dial, pour cups into pints, quarts and gallons, then thermometers and graphs. All in inches, feet, ounces, pounds, cups and °F. | ![Measure](docs/measure.png) |
 | **Shape Names:** 27 flat and solid shapes to know by grade 4. Look through the book, find the shape you hear, or name the one you see. Every name is spoken. | ![Shape Names](docs/shape-names.png) |
 | **Puzzles:** balance a scale, stack to a flag, launch numbers from a cannon. | ![Balance](docs/balance.png) |
 | **Big Number:** pick what makes more, all the way to 999,999,999. | ![Big Number](docs/big-number.png) |
@@ -30,6 +31,10 @@ There are 144 levels across seven paper worlds, each with its own music, weather
 | **Build:** make your own runs and puzzles. Only targets that can be reached are offered, so every level can be won. | ![Build your own](docs/build.png) |
 | **Today's Journey:** five short stops picked for the player, then a sticker for the sticker book. | ![Sticker book](docs/stickers.png) |
 | **Paint and Shop:** color every number, and spend stars on 58 things to wear. There is nothing to buy with money. | ![Shop](docs/shop.png) |
+
+**Up to four players** each have their own stars, paint, stickers and progress. Tap the name on the menu to switch.
+
+![Who is playing](docs/players.png)
 
 **2 Players** share one screen. Race to the gates, or add both numbers together to make one team number.
 
@@ -49,7 +54,7 @@ There are 144 levels across seven paper worlds, each with its own music, weather
 
 ## For grown-ups
 
-Hold the Grown-ups button in Settings for three pages: this week, which facts are solid or need practice, and family cheers you can record for when a level is won. The microphone is only used while recording. Everything stays on the device.
+Hold the Grown-ups button in Settings for four pages: this week, which facts are solid or need practice, family cheers you can record for when a level is won, and players. The players page can also copy a short code that brings one player's progress to a new phone. The microphone is only used while recording. Everything stays on the device unless you copy a code and send it yourself.
 
 ![This week](docs/week.png)
 
@@ -65,20 +70,22 @@ Hold the Grown-ups button in Settings for three pages: this week, which facts ar
 
 ## Build
 
-Open `project.godot` with Godot 4.8. Level recipes are at the top of `scripts/Levels.gd`, `scripts/Puzzles.gd`, `scripts/TimesKit.gd` and `scripts/FracKit.gd`. To run the tests:
+Open `project.godot` with Godot 4.8. Level recipes are at the top of `scripts/Levels.gd`, `scripts/Puzzles.gd`, `scripts/TimesKit.gd`, `scripts/FracKit.gd` and `scripts/MeasKit.gd`. To run the tests:
 
 ```sh
 godot --headless --import
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
 
-The tests solve every kind of puzzle, check that every spoken line exists, and play the game: all the run levels at every speed, two-player games, physics puzzles, beast bonks, Add It Up, times tables, shapes and fractions, beast battles, home-made levels, a full daily journey and a Big Number up to the cap. They also check that nothing solid overlaps and that no block on the scale is ever left floating.
+The tests solve every kind of puzzle, check that every spoken line exists, and play the game: all the run levels at every speed, two-player games, physics puzzles, beast bonks, Add It Up, times tables, shapes and fractions, measuring, player profiles, beast battles, home-made levels, a full daily journey and a Big Number up to the cap. They also check that nothing solid overlaps and that no block on the scale is ever left floating.
 
 For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository.
 
 All the art is cut and painted by `tools/art.py`, using the small paper studio in `tools/paper.py`. `tools/sounds.py` makes the music and effects, and `tools/voices.py` makes the spoken lines. See [credits](CREDITS.md).
 
 ## What's new
+
+**0.7.0:** The Measuring World: 24 levels with nineteen kinds of hands-on activities, all in imperial units. Up to four players, each with their own progress, and a code to move a player to a new phone. A roomier menu.
 
 **0.6.0:** Shapes and fractions: 24 levels with ten kinds of paper activities. Shape Names, with 27 flat and solid shapes. Beast battles after every boss level, and an arena with medals. Six new stickers.
 

@@ -116,6 +116,11 @@ const PLACES := {
 		["ocean", "Shape Bay", "Find and fit shapes", "Old Crab broke the pictures. Fix them!"],
 		["snow", "Paper Peaks", "Fold and match", "Fold and match to get past Shag."],
 		["candy", "Fraction Bakery", "Name, color, compare", "Cake Grump wants the whole cake!"]],
+	meas = [
+		["farm", "Ruler Ranch", "Inches", "Corvin mixed up the rulers. Help Chick measure!"],
+		["candy", "Sweet Scales", "Ounces and pounds", "Cake Grump says it's all heavy. Weigh it!"],
+		["ocean", "Pour Bay", "Cups, pints, quarts, gallons", "Old Crab spilled the cups. Fill them up!"],
+		["snow", "Weather Mountain", "Feet, weather and graphs", "Shag wants to know all about today."]],
 }
 const COUNT := 24
 

@@ -13,18 +13,18 @@ func build() -> void:
 		Sound.say([line])
 	var list := [
 		["Numbers", "2f5d8a", "sticker_star", go.call("num", "numbers")], ["Clocks", "d9692a", "sticker_clock", go.call("clock", "clocks")], ["To 100", "4e7f4b", "silver", go.call("big", "big")],
-		["Times", "7a3e5d", "basket", go.call("times", "times")], ["Fractions", "b0476a", "sticker_pizza", go.call("frac", "shapes")], ["Puzzles", "2a7f7a", "pan", go.call("puz", "puzzles")],
-		["Battle", "c4472d", "monster_space_dizzy", func(): main.open("arena")], ["Big Number", "4a4e8a", "sticker_rocket", func(): main.open("mega")], ["2 Players", "2f5d8a", "sticker_b_meadow", func(): main.open("duo")],
-		["Build", "8a5a3a", "box", func(): main.open("make")], ["Paint", "4e7f4b", "sticker_flower", func():
+		["Times", "7a3e5d", "basket", go.call("times", "times")], ["Fractions", "b0476a", "sticker_pizza", go.call("frac", "shapes")], ["Measure", "8a5a3a", "tool_ruler", go.call("meas", "measure")], ["Puzzles", "2a7f7a", "pan", go.call("puz", "puzzles")],
+		["Shapes", "57879a", "sticker_star", func(): main.open("shapes")], ["Battle", "c4472d", "monster_space_dizzy", func(): main.open("arena")], ["Big Number", "4a4e8a", "sticker_rocket", func(): main.open("mega")], ["2 Players", "2f5d8a", "sticker_b_meadow", func(): main.open("duo")],
+		["Build", "5d6b3a", "box", func(): main.open("make")], ["Paint", "4e7f4b", "sticker_flower", func():
 			main.open("paint")
 			Sound.say(["paint"])], ["Shop", "b98147", "hat_wizard", func():
 			main.open("shop")
 			Sound.say(["shop"])]]
-	var w := minf(242.0, (size.x - 60) / 6 - 10)
-	for i in 12:
-		var b := Btn.make(Rect2(size.x / 2 - 3 * (w + 10) + 5 + (i % 6) * (w + 10), size.y - (184 if i < 6 else 94), w, 82), "", list[i][0], Color(list[i][1]), list[i][3])
+	var w := minf(200.0, (size.x - 50) / 7 - 8)
+	for i in 14:
+		var b := Btn.make(Rect2(size.x / 2 - 3.5 * (w + 8) + 4 + (i % 7) * (w + 8), size.y - (226 if i < 7 else 114), w, 106), "", list[i][0], Color(list[i][1]), list[i][3])
 		b.picture = list[i][2]
-		b.size_px = 26
+		b.size_px = 25
 		add_child(b)
 	var d := Save.daily()
 	var day := Btn.make(Rect2(size.x - 48 - 300, 226, 300, 150), "", "", Color("e9b23b"), func(): main.open("daily"))
@@ -45,11 +45,15 @@ func build() -> void:
 			Art.ball(q, c + Vector2((i - 1) * 46, 40), 19, Color("2f5d8a"))
 			Art.text(q, "+1", c + Vector2((i - 1) * 46, 40), 19, Color.WHITE, 5)
 	add_child(up)
-	var names := Btn.make(Rect2(size.x - 48 - 300, 388, 300, 112), "", "", Color("2a7f7a"), func(): main.open("shapes"))
-	names.draw_more = func(q: Btn, c: Vector2):
-		Art.text(q, "Shape Names", c - Vector2(0, 24), 37, Color.WHITE, 10)
-		for i in 5: ShapeKit.draw(q, ["cube", "circle", "cone", "star", "cylinder"][i], c + Vector2((i - 2) * 50, 24), 20, 0.0, ["e9b23b", "fbf3e0", "e4848e", "e9b23b", "fbf3e0"][i])
-	add_child(names)
+	# Who is playing now. Tap to change.
+	var me := Btn.make(Rect2(size.x - 48 - 300, 386, 300, 84), "", "", Color("2a7f7a"), func(): main.open("players"))
+	me.draw_more = func(q: Btn, c: Vector2):
+		Art.number(q, Save.face(), Vector2(46, c.y + 27), 54)
+		var s := Save.name_of()
+		var sz := 32
+		while sz > 18 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > 190: sz -= 1
+		Art.text(q, s, Vector2(180, c.y), sz, Color.WHITE)
+	add_child(me)
 	add_child(Btn.make(Rect2(48, 28, 88, 88), "gear", "", Color("4a4e8a"), func():
 		main.open("settings")
 		Sound.say(["settings"])))
@@ -69,7 +73,7 @@ func _process(d: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var g := size.y - 200
+	var g := size.y - 240
 	Art.scenery(self, size, t * 90, "meadow", g)
 	var tx := Art.pic("title")
 	var w := minf(760, size.x - 590)

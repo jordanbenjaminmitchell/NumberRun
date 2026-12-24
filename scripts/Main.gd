@@ -1,8 +1,8 @@
 extends Control
 ## Switches between screens, and keeps track of today's journey.
 const SCREENS := {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown", duo = "Duo", puzzle = "Puzzle",
-	mega = "Mega", collect = "Collect", frac = "Frac", battle = "Battle", arena = "Arena", shapes = "Shapes", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers"}
-const PLAYING := ["run", "duo", "puzzle", "mega", "collect", "times", "frac", "battle", "shapes"]
+	mega = "Mega", collect = "Collect", frac = "Frac", meas = "Meas", players = "Players", battle = "Battle", arena = "Arena", shapes = "Shapes", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers"}
+const PLAYING := ["run", "duo", "puzzle", "mega", "collect", "times", "frac", "meas", "battle", "shapes"]
 var screen: Control
 var where := "menu"
 var mode := "num"
@@ -10,7 +10,8 @@ var tour := false        # true while playing a stop on today's journey
 var secs := 0.0
 
 func _ready() -> void:
-	open("menu")
+	# With more than one player, the first question is who is here
+	open("players" if Save.players().size() > 1 else "menu")
 
 func open(name: String, data := {}) -> void:
 	if screen:
@@ -22,7 +23,7 @@ func open(name: String, data := {}) -> void:
 	where = name
 	tour = data.get("tour", false)
 	Art.outfit = {}
-	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "make", "stickers", "arena"]: Sound.tune("meadow")
+	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "make", "stickers", "arena", "players"]: Sound.tune("meadow")
 	mode = data.get("mode", mode)
 	screen = load("res://scripts/%s.gd" % SCREENS[name]).new()
 	screen.set("main", self)
@@ -46,7 +47,7 @@ func back() -> void:
 		"menu":
 			bank_time()
 			get_tree().quit()
-		"run", "puzzle", "times", "frac": screen.to_map()
+		"run", "puzzle", "times", "frac", "meas": screen.to_map()
 		"battle": screen.home()
 		"grown": open("settings")
 		"stickers": open("daily")

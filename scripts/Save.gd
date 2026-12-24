@@ -1,19 +1,133 @@
 extends Node
 ## Stars, shop items, settings and practice notes. Everything stays on this device.
-const PATH := "user://save.cfg"
+## Player 1 keeps the first save file, so nothing is lost for anyone who was already playing.
+const LIST := "user://players.cfg"
+const MOST := 4
 const PACES := ["wait", "slow", "fast"]
 var cfg := ConfigFile.new()
 
+var people := ConfigFile.new()
+var who := 1
+
 func _ready() -> void:
-	cfg.load(PATH)
+	people.load(LIST)
+	if not people.has_section("1"): enlist(1, 1, "")
+	who = people.get_value("now", "id", 1)
+	if not people.has_section(str(who)): who = 1
+	open_save()
+
+func open_save() -> void:
+	cfg = ConfigFile.new()
+	cfg.load(save_path())
 	if not cfg.has_section_key("shop", "stars"):
 		var n := 0
 		if cfg.has_section("stars"):
 			for k in cfg.get_section_keys("stars"): n += int(cfg.get_value("stars", k))
 		cfg.set_value("shop", "stars", n)
 
+# ---------------------------------------------------------------- players
+func folder(id := who) -> String:
+	return "user://" if id == 1 else "user://player_%d/" % id
+
+func save_path(id := who) -> String:
+	return folder(id) + "save.cfg"
+
+func paint_path(n: String) -> String:
+	return folder() + "paint/%s.png" % n
+
+func enlist(id: int, face: int, name: String) -> void:
+	people.set_value(str(id), "face", clampi(face, 1, 9))
+	people.set_value(str(id), "name", name.strip_edges().left(10))
+	people.save(LIST)
+
+func players() -> Array:
+	var out: Array = []
+	for i in range(1, MOST + 1): if people.has_section(str(i)): out.append(i)
+	return out
+
+func face(id := who) -> int:
+	return clampi(people.get_value(str(id), "face", 1), 1, 9)
+
+func name_of(id := who) -> String:
+	var n: String = people.get_value(str(id), "name", "")
+	return n if n != "" else "Player %d" % id
+
+## Put away one player's things and take out another's.
+func switch_to(id: int) -> void:
+	if id == who or not people.has_section(str(id)): return
+	write()
+	who = id
+	people.set_value("now", "id", id)
+	people.save(LIST)
+	open_save()
+	Art.load_paint()
+	Sound.refresh()
+
+## Makes room for one more and returns its number, or 0 when all four are taken.
+func add_player(face_n: int, name: String) -> int:
+	for i in range(1, MOST + 1):
+		if people.has_section(str(i)): continue
+		clear_folder(i)
+		DirAccess.make_dir_recursive_absolute(folder(i) + "paint")
+		enlist(i, face_n, name)
+		return i
+	return 0
+
+## Player 1 can not be removed, and neither can the last one left.
+func remove_player(id: int) -> void:
+	if id == 1 or not people.has_section(str(id)): return
+	if id == who: switch_to(1)
+	people.erase_section(str(id))
+	people.save(LIST)
+	clear_folder(id)
+
+func clear_folder(id: int) -> void:
+	if id == 1: return
+	for sub in ["paint/", ""]:
+		var d := DirAccess.open(folder(id) + sub)
+		if d: for f in d.get_files(): d.remove(f)
+
+## Everything one player has earned, as text that can be sent to another phone. Paint stays behind, because pictures are too big.
+func to_code() -> String:
+	var all := {}
+	for s in cfg.get_sections():
+		all[s] = {}
+		for k in cfg.get_section_keys(s): all[s][k] = cfg.get_value(s, k)
+	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), all = all})
+	var small := raw.compress(FileAccess.COMPRESSION_DEFLATE)
+	var letters := Marshalls.raw_to_base64(small)
+	return "NJ1.%d.%s.%s" % [raw.size(), letters, ("%d" % raw.size() + letters).md5_text().left(6)]
+
+## Reads a code into a new player and returns its number. Bad codes give 0 and change nothing.
+func from_code(text: String) -> int:
+	# The code may sit in the middle of a message, and some apps break long lines
+	var joined := ""
+	for word in text.split("\n"): joined += word.strip_edges()
+	var found := RegEx.create_from_string("NJ1\\.(\\d{1,7})\\.([A-Za-z0-9+/]+={0,2})\\.([0-9a-f]{6})").search(joined)
+	if found == null: return 0
+	var p := found.strings
+	var size := int(p[1])
+	if size < 8 or size > 4000000 or p[2].length() % 4 or (p[1] + p[2]).md5_text().left(6) != p[3]: return 0
+	var small := Marshalls.base64_to_raw(p[2])
+	if small.is_empty(): return 0
+	var raw := small.decompress(size, FileAccess.COMPRESSION_DEFLATE)
+	if raw.size() != size: return 0
+	# Plain values only. Objects are never read.
+	var d: Variant = bytes_to_var(raw)
+	if not d is Dictionary or d.get("game", "") != "number journey" or not d.get("all") is Dictionary: return 0
+	var fresh := ConfigFile.new()
+	for s in d.all:
+		if not s is String or not d.all[s] is Dictionary: return 0
+		for k in d.all[s]:
+			if not k is String: return 0
+			fresh.set_value(s, k, d.all[s][k])
+	var id := add_player(int(d.get("face", 1)), str(d.get("name", "")))
+	if id == 0: return 0
+	fresh.save(save_path(id))
+	return id
+
 func write() -> void:
-	cfg.save(PATH)
+	cfg.save(save_path())
 
 func stars(mode: String, level: int) -> int:
 	return cfg.get_value("stars", "%s_%d" % [mode, level], 0)
@@ -158,10 +272,10 @@ func daily() -> Dictionary:
 		var top := frontier(mode)
 		return rng.randi_range(maxi(1, top - 2), top)
 	# The last stop takes turns: shapes and fractions one day, more numbers the next
-	var last: String = "frac" if rng.randf() < 0.5 else ("big" if frontier("num") > 12 else "num")
+	var last: String = [("big" if frontier("num") > 12 else "num"), "frac", "meas"][rng.randi() % 3]
 	d = {date = today(), done = 0, sticker = false, plan = [
 		{go = "run", mode = "num", level = pick.call("num")}, {go = "puzzle", mode = "puz", level = pick.call("puz")}, {go = "run", mode = "clock", level = pick.call("clock")},
-		{go = "times", mode = "times", level = pick.call("times")}, {go = "frac" if last == "frac" else "run", mode = last, level = pick.call(last)}]}
+		{go = "times", mode = "times", level = pick.call("times")}, {go = last if last in ["frac", "meas"] else "run", mode = last, level = pick.call(last)}]}
 	for s in d.plan: s.salt = rng.randi_range(100, 90000)
 	cfg.set_value("daily", "now", d)
 	write()

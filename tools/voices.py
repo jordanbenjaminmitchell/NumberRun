@@ -91,6 +91,32 @@ L |= dict(getup="Uh oh! The beast is getting back up. Battle time!", battle="Rig
 for k, s in dict(meadow="Bramble", ocean="Old Crab", candy="Cake Grump", space="Longshanks", town="Tick Tock", snow="Shag the yeti", farm="Corvin the crow").items(): L[f"vs_{k}"] = f"{s} wants a battle!"
 for n in range(1, 20): L[f"mw_{n}"] = f"{num(n)} plus what,".capitalize()
 for n in range(2, 21): L[f"mk_{n}"] = f"equals {num(n)}?"
+# Measuring, all in inches, feet, pounds, ounces, cups and degrees Fahrenheit
+def some(n, one, many): return f"{num(n)} {one if n == 1 else many}"
+for n in range(1, 13): L[f"in_{n}"] = some(n, "inch", "inches").capitalize() + "!"; L[f"cutr_{n}"] = f"Cut a ribbon {some(n, 'inch', 'inches')} long!"
+for n in range(1, 12): L[f"inh_{n}"] = f"{num(n)} and a half inches!".capitalize()
+for n in range(1, 11): L[f"ft_{n}"] = some(n, "foot", "feet").capitalize() + "!"
+for n in range(1, 21): L[f"lb_{n}"] = some(n, "pound", "pounds").capitalize() + "!"
+for n in range(1, 17): L[f"oz_{n}"] = some(n, "ounce", "ounces").capitalize() + "!"
+for n in range(1, 9): L[f"cup_{n}"] = some(n, "cup", "cups").capitalize() + "!"; L[f"pour_{n}"] = f"Pour in {some(n, 'cup', 'cups')}!"
+HALF = {1: "a half cup", 3: "one and a half cups", 5: "two and a half cups", 7: "three and a half cups"}
+for k, s in HALF.items(): L[f"cuph_{k}"] = s.capitalize() + "!"; L[f"pourh_{k}"] = f"Pour in {s}!"
+for n in range(0, 101, 5): L[f"deg_{n}"] = f"{num(n)} degrees!".capitalize()
+for n in range(10, 101, 10): L[f"set_{n}"] = f"Make it {num(n)} degrees!"
+GRAPH = dict(apple="apples", fish="fish", star="stars", flower="flowers", frog="frogs", kite="kites")
+for k, s in GRAPH.items(): L[f"gc_{k}"] = f"How many {s}?"; L[f"gm_{k}"] = f"How many more {s},"; L[f"gt_{k}"] = f"than {s}?"
+BEST = dict(pencil="How long is a pencil? Seven inches, or seven feet?", croc="How long is a crocodile? Twelve inches, or twelve feet?", crayon="How long is a crayon? Three inches, or three feet?", door="How tall is a door? Seven inches, or seven feet?", car="How long is a truck? Fifteen inches, or fifteen feet?",
+  berry="How heavy is a strawberry? One ounce, or one pound?", bread="How heavy is a loaf of bread? One ounce, or one pound?", cat="How heavy is a cat? Ten ounces, or ten pounds?", elephant="How heavy is an elephant? Five pounds, or five tons?", bowl="How heavy is a bowling ball? Twelve ounces, or twelve pounds?", mallow="How heavy is a marshmallow? Less than one ounce, or one pound?",
+  tub="How much water fills a bathtub? Forty cups, or forty gallons?", milk="How much is in a big milk jug? One cup, or one gallon?", mug="How much hot cocoa is in a mug? One cup, or one gallon?", snowday="How warm is it on a snowy day? Twenty five degrees, or eighty five degrees?", beach="How warm is it on a beach day? Twenty five degrees, or eighty five degrees?")
+for k, s in BEST.items(): L[f"best_{k}"] = s
+L |= dict(measure="Let's measure!", longest="Tap the longest one!", shortest="Tap the shortest one!", howlong="How many inches long is it?", tileq="Lay down inch tiles, end to end. How many inches long?", tilefew="Not all the way yet. Add more.", tilemany="That is too many. It goes past the end.", lineup="Slide the ruler, so zero lines up with the end!", offset="Careful! It does not start at zero. Count the inches in between.",
+  cutno="Check the ruler, and try again.", feetq="Lay down one foot rulers, end to end. How many feet long?", yard="Three feet make one yard!", foot="Twelve inches make one foot!", measno="Look again at the numbers.", heavierq="Which one is heavier?", lighterq="Which one is lighter?", heavyno="Look which side goes down. The heavy side goes down!", weighq="Add weights until both sides balance.", weighover="Too heavy! Take some off.",
+  dialq="How many pounds?", dialoz="How many ounces?", pound="Sixteen ounces make one pound!", bestno="Think about how big that really is.", bestyes="Yes! That makes sense!", holdmore="Which one holds the most?", holdless="Which one holds the least?", holdno="Think about which one takes more cups to fill.", pourno="Check the line on the side, and try again.", levelq="How many cups are in here?",
+  trade_cp="How many cups fill one pint? Pour and count!", trade_pq="How many pints fill one quart? Pour and count!", trade_qg="How many quarts fill one gallon? Pour and count!", trade_cq="How many cups fill one quart? Pour and count!", did_cp="Two cups make one pint!", did_pq="Two pints make one quart!", did_qg="Four quarts make one gallon!", did_cq="Four cups make one quart!",
+  tempq="What temperature is it?", wearq="Look at the temperature. What should you wear?", wearno="Is that hot, or cold? Look again.", brr="Brr! Bundle up!", hot="It's hot out! Get your shades!", gmost="Which one has the most?", gleast="Which one has the fewest?", graphno="Look at the graph again, and count.",
+  tool_long="Which tool tells how long it is?", tool_heavy="Which tool tells how heavy it is?", tool_hold="Which tool tells how much it holds?", tool_hot="Which tool tells how hot it is?", toolno="That tool measures something else.", rulertool="A ruler!", scaletool="A scale!", cuptool="A measuring cup!", thermotool="A thermometer!")
+L |= dict(story_meas_1="Welcome to Ruler Ranch! Corvin mixed up all the rulers. Help Chick measure!", story_meas_2="Sweet Scales! Cake Grump keeps saying everything is heavy. Let's weigh it!", story_meas_3="Pour Bay! Old Crab spilled all the cups. Fill them up for Octopus.", story_meas_4="Weather Mountain! Shag wants to know everything about today. Let's find out!")
+L |= dict(whoplays="Who is playing?", newplayer="A new player! Pick your number.", hello="Let's go!")
 def load(folder):
     import types; sys.modules.setdefault("spacy_curated_transformers", types.ModuleType("spacy_curated_transformers"))
     import onnxruntime as ort
@@ -102,7 +128,7 @@ def make(g, v, k, speed=None):
     import numpy as np, lameenc
     s = L[k]; ph = g(s)[0].replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
     # Very short lines need a little more time to be clear
-    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94}).get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
+    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94}).get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
     loud = np.flatnonzero(np.abs(a) > .012); a = a[max(0, loud[0] - int(sr * .03)):loud[-1] + int(sr * (.05 if s[-1] == "," else .12))]
     # Same loudness for every line, with soft ends
     e = np.sort(np.abs(a))[int(len(a) * .6):]; a = a * min(.11 / np.sqrt((e ** 2).mean()) * 1.35, .93 / np.abs(a).max()); f = int(sr * .012); a[:f] *= np.linspace(0, 1, f); a[-f * 2:] *= np.linspace(1, 0, f * 2)

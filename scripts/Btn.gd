@@ -34,7 +34,16 @@ func _draw() -> void:
 	var c := Vector2(size.x / 2, (size.y - 7) / 2 + down)
 	if draw_more.is_valid(): draw_more.call(self, c)
 	var ink := Art.INK if color.get_luminance() > 0.62 else Art.CREAM
-	if picture != "":
+	if picture != "" and size.y > 95:
+		# Picture on top, name below
+		var t2 := Art.pic(picture)
+		var k := minf((size.y - 48) / t2.get_height(), size.x * 0.6 / t2.get_width())
+		var s2 := t2.get_size() * k
+		draw_texture_rect(t2, Rect2(Vector2(size.x / 2, c.y - 15) - s2 / 2, s2), false)
+		var fit2 := size_px
+		while fit2 > 15 and (Art.font if Art.has_digit(label) else Art.read).get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fit2).x > size.x - 22: fit2 -= 1
+		Art.text(self, label, Vector2(size.x / 2, size.y - 24 + (c.y - (size.y - 7) / 2)), fit2, ink)
+	elif picture != "":
 		var t := Art.pic(picture)
 		var h := minf(size.y * 0.74, size.y * 0.8 * t.get_height() / t.get_width())
 		var w := h * t.get_width() / t.get_height()

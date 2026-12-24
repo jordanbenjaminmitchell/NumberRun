@@ -28,12 +28,17 @@ var tex := {}
 
 func _ready() -> void:
 	boxes = JSON.parse_string(FileAccess.get_file_as_string("res://art/boxes.json"))
-	DirAccess.make_dir_recursive_absolute("user://paint")
 	for n in NAMES:
 		masks[n] = _img("res://art/mask_%s.png" % n)
 		edges[n] = _img("res://art/edge_%s.png" % n)
 		gloss[n] = _img("res://art/gloss_%s.png" % n)
-		var path := "user://paint/%s.png" % n
+	load_paint()
+
+## Each player has painted their own numbers.
+func load_paint() -> void:
+	DirAccess.make_dir_recursive_absolute(Save.folder() + "paint")
+	for n in NAMES:
+		var path: String = Save.paint_path(n)
 		var p: Image = null
 		if FileAccess.file_exists(path): p = Image.load_from_file(path)
 		if p == null or p.get_size() != Vector2i(S, S): p = Image.create_empty(S, S, false, Image.FORMAT_RGBA8)
@@ -96,7 +101,7 @@ func compose(n: String) -> void:
 
 func keep(n: String) -> void:
 	compose(n)
-	paint[n].save_png("user://paint/%s.png" % n)
+	paint[n].save_png(Save.paint_path(n))
 
 ## Words sit on paper. A wide edge means the words float over scenery, so they get their own strip of paper.
 func text(ci: CanvasItem, s: String, at: Vector2, size: int, color := Color.WHITE, edge := 0, _edge_color := INK) -> void:

@@ -4,6 +4,8 @@ var main
 var tab := "week"
 var recording := -1
 var left := 0.0
+var note := ""
+var sure := 0
 
 func _ready() -> void:
 	main.bank_time()
@@ -13,10 +15,12 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("settings")))
-	for i in 3:
-		var id: String = ["week", "facts", "cheers"][i]
-		var b := Btn.make(Rect2(size.x / 2 - 330 + i * 224, 24, 212, 84), "", ["This week", "Facts", "Cheers"][i], Color("2f5d8a") if tab == id else Color("8d867b"), func():
+	for i in 4:
+		var id: String = ["week", "facts", "cheers", "players"][i]
+		var b := Btn.make(Rect2(size.x / 2 - 442 + i * 224, 24, 212, 84), "", ["This week", "Facts", "Cheers", "Players"][i], Color("2f5d8a") if tab == id else Color("8d867b"), func():
 			tab = id
+			note = ""
+			sure = 0
 			build.call_deferred())
 		b.size_px = 32
 		b.picked = tab == id
@@ -31,7 +35,52 @@ func build() -> void:
 				add_child(Btn.make(Rect2(x + 130, y + 112, 120, 90), "trash", "", Color("8d867b"), func():
 					Sound.erase_cheer(i)
 					build.call_deferred()))
+	if tab == "players": build_players()
 	queue_redraw()
+
+func build_players() -> void:
+	var list := Save.players()
+	for i in list.size():
+		var id: int = list[i]
+		var y := 150 + i * 84
+		if id != 1:
+			var b := Btn.make(Rect2(size.x / 2 - 130, y, 150, 72), "", "Sure?" if sure == id else "Remove", Color("c4472d") if sure == id else Color("8d867b"), func():
+				if sure == id:
+					Save.remove_player(id)
+					sure = 0
+					note = "Removed."
+				else:
+					sure = id
+					note = "This erases everything %s has earned. Tap again to do it." % Save.name_of(id)
+				build.call_deferred())
+			b.size_px = 26
+			add_child(b)
+	var copy := Btn.make(Rect2(size.x / 2 + 60, 330, 220, 90), "", "Copy code", Color("2f5d8a"), func():
+		DisplayServer.clipboard_set(Save.to_code())
+		note = "Copied! Send it to the other phone, then tap Paste code there."
+		queue_redraw())
+	var paste := Btn.make(Rect2(size.x / 2 + 300, 330, 220, 90), "", "Paste code", Color("4e7f4b"), func():
+		var full := Save.players().size() >= Save.MOST
+		var id := Save.from_code(DisplayServer.clipboard_get())
+		note = "%s is here now!" % Save.name_of(id) if id else ("All four places are taken. Remove a player first." if full else "That does not look like a whole code. Copy it again.")
+		build.call_deferred())
+	for b in [copy, paste]:
+		b.size_px = 30
+		add_child(b)
+
+func draw_players() -> void:
+	var list := Save.players()
+	Art.panel(self, Rect2(size.x / 2 - 560, 132, 600, 352), Art.CREAM)
+	for i in list.size():
+		var y := 186.0 + i * 84
+		Art.number(self, Save.face(list[i]), Vector2(size.x / 2 - 506, y + 28), 56)
+		Art.text(self, Save.name_of(list[i]) + ("  (now)" if list[i] == Save.who else ""), Vector2(size.x / 2 - 310, y), 28, Art.INK)
+	Art.panel(self, Rect2(size.x / 2 + 50, 132, 510, 352), Art.CREAM)
+	Art.text(self, "Move to a new phone", Vector2(size.x / 2 + 305, 172), 34, Color("7a3e5d"))
+	for i in 3: Art.text(self, ["Copy %s's code and text or email it." % Save.name_of(), "On the new phone, copy that message", "and tap Paste code. Paint is not included."][i], Vector2(size.x / 2 + 305, 218 + i * 34), 23, Art.INK)
+	if note != "":
+		Art.panel(self, Rect2(size.x / 2 - 560, 504, 1120, 78), Color("f6d68a"))
+		Art.text(self, note, Vector2(size.x / 2, 543), 28, Art.INK)
 
 func record(i: int) -> void:
 	if recording >= 0:

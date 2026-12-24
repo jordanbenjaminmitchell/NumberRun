@@ -47,20 +47,33 @@ var chosen := -1
 # color
 var on: Array = []
 
+## Other worlds made of short rounds build on this one and change these.
+func mode_id() -> String:
+	return "frac"
+
+func recipe() -> Array:
+	return FracKit.make(level, salt).rounds
+
+func pictured() -> bool:
+	return q.kind not in ["fair", "line", "compare"]
+
+func ask_lines() -> Array:
+	return [q.line if stage != "ask" else ask_line()]
+
 func _ready() -> void:
 	rng.randomize()
-	place = Levels.world("frac", level)
+	place = Levels.world(mode_id(), level)
 	boss = Levels.boss(level)
 	if boss: beast = Beast.make(place)
-	rounds = FracKit.make(level, salt).rounds
+	rounds = recipe()
 	Sound.tune(place)
 	resized.connect(build)
 	begin(0)
-	Sound.say((["boss"] if boss else []) + [q.line])
+	Sound.say((["boss"] if boss else []) + ask_lines())
 
 func to_map() -> void:
 	if main.tour: main.open("daily")
-	else: main.open("map", {mode = "frac", page = (level - 1) / 6})
+	else: main.open("map", {mode = mode_id(), page = (level - 1) / 6})
 
 func begin(i: int) -> void:
 	round_i = i
@@ -97,7 +110,7 @@ func build() -> void:
 	mid = Vector2(size.x / 2, (120 + ground) / 2)
 	beast_at = Vector2(size.x * 0.085, ground + 4)
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("2a7f7a"), to_map))
-	add_child(Btn.make(Rect2(152, 24, 88, 88), "voice", "", Color("7a3e5d"), func(): Sound.say([q.line if stage != "ask" else ask_line()])))
+	add_child(Btn.make(Rect2(152, 24, 88, 88), "voice", "", Color("7a3e5d"), func(): Sound.say(ask_lines())))
 	controls()
 
 func clear_box() -> void:
@@ -232,7 +245,7 @@ func fact() -> String:
 func next() -> void:
 	if round_i + 1 < rounds.size():
 		begin(round_i + 1)
-		Sound.say([q.line])
+		Sound.say(ask_lines())
 	else: win()
 
 func win() -> void:
@@ -241,7 +254,7 @@ func win() -> void:
 	anim = 0
 	clear_box()
 	var stars := 3 if slips == 0 else (2 if slips < 3 else 1)
-	Save.add_stars("frac", level, stars)
+	Save.add_stars(mode_id(), level, stars)
 	Sound.play("win")
 	Sound.say(["win%d" % (rng.randi() % 4)] + Battle.ending(self))
 	if not Art.calm():
@@ -249,9 +262,9 @@ func win() -> void:
 	get_tree().create_timer(3.0).timeout.connect(finish.bind(stars))
 
 func finish(stars: int) -> void:
-	if Battle.follows(self, "frac", stars): return
-	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open("frac", {level = level, salt = salt + 1}), func():
-		if level % 6: main.open("frac", {level = level + 1})
+	if Battle.follows(self, mode_id(), stars): return
+	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open(mode_id(), {level = level, salt = salt + 1}), func():
+		if level % 6: main.open(mode_id(), {level = level + 1})
 		else: to_map())
 
 # ---------------------------------------------------------------- share
@@ -566,7 +579,7 @@ func _draw() -> void:
 	Art.scenery(self, size, level * 260.0, place, ground)
 	var happy := stage == "win"
 	if beast: beast.paint(self, beast_at, 0.0, 200)
-	if q.kind not in ["fair", "line", "compare"]: call("draw_" + q.kind)
+	if pictured(): call("draw_" + q.kind)
 	for s in shots:
 		var top := Vector2(beast.area(beast_at, 200).get_center().x, beast.area(beast_at, 200).position.y)
 		var p: Vector2 = (s.from as Vector2).lerp(top, s.t) - Vector2(0, sin(s.t * PI) * 170) if not s.back else top + Vector2(-70 * (s.t - 1), -260 * (s.t - 1) + 900 * (s.t - 1) * (s.t - 1))

@@ -1,7 +1,7 @@
 class_name Quiz
 ## Questions for beast battles, taken from the same ideas as the levels just played.
 ## draw says how the choices look: num, cents, clock, face, frac, shape or line.
-const MODES := ["num", "clock", "big", "times", "puz", "frac"]
+const MODES := ["num", "clock", "big", "times", "puz", "frac", "meas"]
 
 static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {}) -> Dictionary:
 	match mode:
@@ -10,6 +10,7 @@ static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {})
 		"times": return times(page, r, shaky)
 		"puz": return missing(page, r)
 		"frac": return frac(page, r)
+		"meas": return measure(page, r)
 	return num(page, r, shaky)
 
 static func pack(text: String, lines: Array, choices: Array, right: Variant, draw: String, fact: String, why: String, why_lines: Array) -> Dictionary:
@@ -136,10 +137,26 @@ static func frac(page: int, r: RandomNumberGenerator) -> Dictionary:
 	q.pic = {show = "model", food = n.food, a = n.a, b = n.b}
 	return q
 
+## Reading a ruler, a scale, a jug or a thermometer, or trading one unit for another.
+static func measure(page: int, r: RandomNumberGenerator) -> Dictionary:
+	if page == 2 and r.randf() < 0.45:
+		var id: String = MeasKit.TRADE.keys()[r.randi() % 4]
+		var tr: Array = MeasKit.TRADE[id]
+		return pack("%ss in a %s?" % [tr[0].capitalize(), tr[1]], ["trade_" + id], MeasKit.near(tr[2], 1, 8, r, 1, 4 if tr[2] == 2 else 2), tr[2], "num", "cups to gallons", "%d %ss = 1 %s" % [tr[2], tr[0], tr[1]], ["did_" + id])
+	var kind: String = ["read", "dial", "level", "temp"][page]
+	var o := MeasKit.round_for(kind, [{top = 9}, {top = [10, 20][r.randi() % 2]}, {top = 8}, {step = 10}][page], r)
+	var n: int = o.h / 2 if kind in ["read", "level"] else o.n
+	var ans: Array = o.answers.map(func(v): return v / 2) if kind in ["read", "level"] else o.answers
+	var q := pack(["How many inches?", "How many pounds?", "How many cups?", "How warm is it?"][page], [o.line], ans, n, "degrees" if page == 3 else "num", ["inches", "pounds", "cups", "temperature"][page],
+		["%d %s" % [n, "inch" if n == 1 else "inches"], "%d %s" % [n, "pound" if n == 1 else "pounds"], "%d %s" % [n, "cup" if n == 1 else "cups"], "%d\u00b0F" % n][page], [["in_%d", "lb_%d", "cup_%d", "deg_%d"][page] % n])
+	q.pic = {show = ["ruler", "dial", "jug", "thermo"][page], n = n, pic = o.get("pic", ""), top = o.get("top", 10), unit = "lb"}
+	return q
+
 ## What a choice looks like. r is about half its height.
 static func paint(ci: CanvasItem, c: Vector2, draw: String, v: Variant, r: float) -> void:
 	match draw:
 		"num": Art.text(ci, str(v), c, int(r * 1.25), Color.WHITE, 8)
+		"degrees": Art.text(ci, "%d\u00b0" % v, c, int(r * 1.0), Color.WHITE, 8)
 		"cents": Art.text(ci, "%d\u00a2" % v, c, int(r * 1.0), Color.WHITE, 8)
 		"clock": Art.text(ci, Levels.show("clock", v), c, int(r * 0.9), Color.WHITE, 8)
 		"face": Art.clock(ci, c, r, v, true, false)

@@ -108,6 +108,8 @@ func run() -> void:
 	await float_test(main)
 	await beast_test(main, save)
 	await frac_test(main, save)
+	await meas_test(main, save)
+	players_test(main, save)
 	shape_test(main, save)
 	battle_test(main, save)
 	await times_test(main, save)
@@ -576,6 +578,184 @@ func frac_test(main, save) -> void:
 				if level % 6 == 0: check(main.where == "battle", "a battle follows level %d" % level)
 	print(done, " of 144 shape and fraction games finished, %d kinds of round" % kinds.size())
 	check(done == 144 and kinds.size() == 10, "all shape and fraction games")
+
+## The Measuring World: every recipe is right and in imperial units, then every level is played with the real tools.
+func meas_test(main, save) -> void:
+	var K = load("res://scripts/MeasKit.gd")
+	var has := func(k: String): check(ResourceLoader.exists("res://voice/%s.mp3" % k), "voice " + k)
+	var art := func(k: String): check(ResourceLoader.exists("res://art/%s.png" % k), "art " + k)
+	for k in K.LONG.keys() + K.FEET.keys(): art.call("long_" + k)
+	for k in K.POUNDS.keys() + K.SCALE.keys() + K.OUNCES.keys(): art.call("w_" + k)
+	for k in K.TOOLS.values(): art.call("tool_" + k)
+	for k in K.GRAPH: art.call("sticker_" + k)
+	# One gallon is 4 quarts, 8 pints, 16 cups
+	check(K.TRADE.cp[2] == 2 and K.TRADE.pq[2] == 2 and K.TRADE.qg[2] == 4 and K.TRADE.cq[2] == K.TRADE.cp[2] * K.TRADE.pq[2], "cups, pints, quarts, gallons")
+	check(K.halves(9) == "4 1/2" and K.halves(1) == "1/2" and K.halves(8) == "4", "halves")
+	var rounds := 0
+	for level in range(1, 25):
+		for salt in 80:
+			for q in K.make(level, salt).rounds:
+				rounds += 1
+				if q.kind == "graph": for l in q.lines: has.call(l)
+				else: has.call(q.line)
+				if not q.answers.is_empty():
+					check(q.right >= 0 and q.right < q.answers.size() and q.answers.size() in [3, 4], "measure answers %s" % [q])
+					for i in q.answers.size(): for j in i: check(str(q.answers[i]) != str(q.answers[j]), "different answers %s" % [q.answers])
+				match q.kind:
+					"longer":
+						var l: Array = q.cards.map(func(c): return c[1])
+						check(l[q.right] == (l.min() if q.small else l.max()) and l.max() - l.min() >= 4, "one clear length %s" % [q.cards])
+						for v in l: has.call("in_%d" % v)
+					"tile", "lineup", "cut":
+						check(q.n >= 1 and q.n <= 12, "fits a one foot ruler %s" % q.key)
+						has.call("in_%d" % q.n)
+					"read":
+						check(q.from + q.h / 2.0 <= 12 and q.h >= 1 and q.answers[q.right] == q.h, "fits the ruler %s" % q.key)
+						has.call("in_%d" % (q.h / 2) if q.h % 2 == 0 else "inh_%d" % (q.h / 2))
+					"feet":
+						check(q.n >= 2 and q.n <= 10, "feet %s" % q.key)
+						has.call("ft_%d" % q.n)
+					"heavier": check((K.POUNDS[q.cards[q.right]] < K.POUNDS[q.cards[1 - q.right]]) == q.light, "heavier is heavier %s" % [q.cards])
+					"weigh":
+						has.call("lb_%d" % q.n)
+						check(q.sizes.has(1) and q.n <= 20 and q.n >= 2, "can be balanced %s" % q.key)
+					"dial":
+						has.call("%s_%d" % [q.unit, q.n])
+						check(q.answers[q.right] == q.n and q.n <= q.top and q.unit in ["lb", "oz"], "dial %s" % q.key)
+					"best": check(q.cards[q.right] == K.BEST[q.of][1], "sensible answer %s" % q.key)
+					"more":
+						var z: Array = q.cards.map(func(c): return K.VESSELS.find(c))
+						check(z[q.right] == (z.min() if q.least else z.max()), "holds more %s" % q.key)
+					"pour", "level":
+						check(q.h >= 1 and q.h <= q.top * 2 and (q.half or q.h % 2 == 0), "cups %s" % q.key)
+						has.call("cup_%d" % (q.h / 2) if q.h % 2 == 0 else "cuph_%d" % q.h)
+					"trade":
+						check(q.answers[q.right] == K.TRADE[q.of][2], "trade")
+						has.call("did_" + q.of)
+					"tool": check(q.cards[q.right] == K.TOOLS[q.ask] and q.cards.size() == 3, "tool")
+					"temp", "set", "wear":
+						check(q.n >= 0 and q.n <= 100, "degrees")
+						if q.kind != "wear": has.call("deg_%d" % q.n)
+						else: check((q.n < 40) == (q.cards[q.right] == "hat_beanie") and (q.n < 40 or q.n > 80), "dress for the weather")
+					"graph":
+						check(q.counts.max() <= 8 and q.counts.min() >= 1, "graph fits")
+						for i in 4: for j in i: check(q.counts[i] != q.counts[j], "no ties in a graph")
+						if q.ask == "count": check(q.counts.has(q.answers[q.right]), "graph count")
+						if q.ask == "most": check(q.counts[q.right] == (q.counts.min() if q.least else q.counts.max()), "graph most")
+	for k in ["measure", "howmany", "offset", "tilefew", "tilemany", "yard", "measno", "heavyno", "weighover", "bestno", "bestyes", "holdno", "pourno", "wearno", "brr", "hot", "graphno", "toolno", "rulertool", "scaletool", "cuptool", "thermotool", "cutno", "whoplays", "newplayer", "hello"]: has.call(k)
+	print(rounds, " measuring rounds checked")
+	var done := 0
+	var kinds := {}
+	for level in range(1, 25):
+		for salt in 3:
+			for clean in [true, false]:
+				main.open("meas", {level = level, salt = salt})
+				var g = main.screen
+				g.set_process(false)
+				await process_frame
+				var steps := 0
+				var slipped := -1
+				var slips := 0
+				while g.stage != "win" and steps < 30000:
+					steps += 1
+					g._process(1.0 / 30)
+					if g.stage not in ["play", "ask"]: continue
+					var q: Dictionary = g.q
+					kinds[q.kind] = 1
+					var slip: bool = not clean and slipped != g.round_i and q.kind != "weigh" and not (q.kind in ["lineup", "trade"] and g.stage == "play")
+					var before: int = g.slips
+					if g.stage == "ask" or q.kind in g.ANSWERS: g.pick((q.right + 1) % q.answers.size() if slip else q.right)
+					elif q.kind in g.CARDS or q.kind == "heavier":
+						if g.anim < 0.4 or g.chosen >= 0 and g.anim < 1: continue
+						g.choose((q.right + 1) % q.cards.size() if slip else q.right)
+					elif q.kind == "lineup":
+						if absf(g.slide) > 0: g.nudge(-0.5 * signf(g.slide))
+						continue
+					elif q.kind == "weigh":
+						if g.total() < q.n:
+							var best := 1
+							for v in q.sizes: if v <= q.n - g.total(): best = v
+							if not clean and g.total() == 0 and slipped != g.round_i:
+								best = q.sizes[-1]
+								slipped = g.round_i
+							g.add_weight(best)
+						elif g.total() > q.n: g.take_weight()
+						continue
+					elif q.kind == "trade":
+						g.pour_one()
+						continue
+					else:
+						var goal: int = q.h if q.kind == "pour" else q.n
+						var by: int = 10 if q.kind == "set" else (2 if q.kind == "pour" and not q.half else 1)
+						if slip: goal += by if goal + by <= {tile = 12, cut = 12, feet = 10, set = 100}.get(q.kind, int(q.get("top", 0)) * 2) else -by
+						if g.n != goal:
+							g.change(by * signi(goal - g.n))
+							continue
+						g.done()
+					if slip:
+						slipped = g.round_i
+						slips += 1
+						check(g.slips == before + 1 and g.stage != "pause", "a slip is noticed %s" % q.key)
+				check(g.stage == "win", "measuring level %d/%d clean=%s stuck in %s %s" % [level, salt, clean, g.q.key, g.stage])
+				if g.stage == "win": done += 1
+				check(g.slips == slips, "slips counted %d of %d in level %d" % [g.slips, slips, level])
+				g.finish(3)
+				if level % 6 == 0: check(main.where == "battle", "a battle follows measuring %d" % level)
+	print(done, " of 144 measuring games finished, %d kinds of round" % kinds.size())
+	check(done == 144 and kinds.size() == 19, "all measuring games, %s" % [kinds.keys()])
+
+## Each player has their own things, and a code brings one player to a new phone without touching anyone else.
+func players_test(main, save) -> void:
+	check(save.players() == [1] and save.who == 1, "one player to begin with")
+	save.earn(41)
+	save.set_buddy("ocean")
+	save.note("6+7", true)
+	var rich: int = save.wallet()
+	var art = root.get_node("Art")
+	art.paint["4"].fill(Color.RED)
+	art.keep("4")
+	var two: int = save.add_player(5, "  Christopher J  ")
+	check(two == 2 and save.name_of(2) == "Christophe" and save.face(2) == 5, "player two %s" % save.name_of(2))
+	save.switch_to(2)
+	check(save.wallet() == 0 and save.stars("num", 1) == 0 and not save.facts().has("6+7"), "a new player starts fresh")
+	check(art.paint["4"].get_pixel(200, 200).a == 0, "a new player has clean numbers")
+	save.earn(7)
+	main.open("menu")
+	save.switch_to(1)
+	check(save.wallet() == rich and save.facts().has("6+7") and art.paint["4"].get_pixel(200, 200).r > 0.9, "player one kept everything")
+	var code: String = save.to_code()
+	check(code.length() < 40000, "code can be sent, %d letters" % code.length())
+	var three: int = save.from_code("Here you go!\n" + code.left(90) + "\n" + code.substr(90) + "\nLove, Dad")
+	check(three == 3, "code makes a new player")
+	save.switch_to(3)
+	check(save.wallet() == rich and save.facts().has("6+7"), "the code brought the stars and facts")
+	save.earn(5)
+	save.switch_to(1)
+	check(save.wallet() == rich, "the first player is not touched by a code")
+	var bad_codes: Array = ["", "hello", "NJ1.50.AAAA.000000", code.left(code.length() / 2), code.replace("NJ1.", "NJ2."), code.left(40) + "A" + code.substr(41), "NJ1.99999999.AAAA.123456"]
+	for c in bad_codes: check(save.from_code(c) == 0 or c == code, "bad code is refused")
+	check(save.players().size() == 3, "bad codes add nobody")
+	check(save.add_player(9, "") == 4 and save.name_of(4) == "Player 4" and save.add_player(8, "x") == 0, "room for four")
+	check(save.from_code(code) == 0, "no fifth player from a code")
+	for screen in ["players", "menu", "grown"]:
+		main.open(screen)
+		check(main.where == screen, "opens " + screen)
+	main.screen.tab = "players"
+	main.screen.build()
+	save.switch_to(2)
+	save.remove_player(2)
+	check(save.who == 1 and save.players() == [1, 3, 4], "removing the current player goes back to the first")
+	save.remove_player(1)
+	check(save.players().has(1), "player one stays")
+	check(save.add_player(2, "New") == 2, "the empty place is used again")
+	save.switch_to(2)
+	check(save.wallet() == 0, "nothing is left over from before")
+	save.switch_to(1)
+	for i in [2, 3, 4]: save.remove_player(i)
+	art.paint["4"].fill(Color(0, 0, 0, 0))
+	art.keep("4")
+	print("Players: code is %d letters" % code.length())
+	main.open("menu")
 
 ## Shape Names: 27 shapes, every name and fact is spoken, no choice is ever secretly right, and both games can be learned to the end.
 func shape_test(main, save) -> void:
