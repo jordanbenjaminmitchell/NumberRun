@@ -373,7 +373,11 @@ func answer(n: int) -> void:
 	if right:
 		if not duel: Save.earn(1)
 		bonus_t = 1.6
+	var was := value
 	apply(["yes%d" % (rng.randi() % 3)] if right else ["almost"], right)
+	if right or duel: return
+	var id: String = "clock" if mode == "clock" else ("tens" if mode == "big" else ("more" if pending.d > 0 else "less"))
+	Tip.after(self, id, 3.2, func(): return state in ["run", "stop"] and jump < 0, Tip.shows_answer(id, {a = was, d = pending.d, v = was}))
 
 func apply(first: Array, right := false) -> void:
 	var d: int = pending.d

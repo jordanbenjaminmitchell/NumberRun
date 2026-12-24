@@ -40,6 +40,7 @@ var puffs: Array = []
 var trail: Array = []
 var spot := 0             # where Longshanks pops up next
 var last_fact := ""
+var mode_now := "num"
 var rng := RandomNumberGenerator.new()
 var opened := false
 
@@ -103,6 +104,7 @@ func ask() -> void:
 	for attempt in 12:
 		q = Quiz.make(m, page, rng, Save.shaky())
 		if q.text + str(q.pic) + str(q.right) != last_fact: break
+	mode_now = m
 	last_fact = q.text + str(q.pic) + str(q.right)
 	show_choices()
 	Sound.add((["super"] if hits == need - 1 else []) + q.lines)
@@ -254,8 +256,11 @@ func _process(d: float) -> void:
 				state = "look"
 				st = 0
 				Sound.say(["fizzle"])
+				var id := Tip.for_quiz(q, mode_now)
+				var peek: Dictionary = q.pic
+				Tip.after(self, id, 2.0, func(): return state == "look", Tip.shows_answer(id, peek))
 		"look":
-			if st > 2.8:
+			if st > 2.8 and not Tip.coming(self):
 				state = "ask"
 				st = 0
 				show_choices()

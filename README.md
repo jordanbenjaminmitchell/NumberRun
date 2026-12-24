@@ -46,6 +46,7 @@ There are 174 levels across seven paper worlds, each with its own music, weather
 - Blocks are solid. Grab one and it bursts into the balls, tens rods or coins it is worth, which bounce around and then fly up to be counted.
 - Beasts can be bonked. Hit one with the cannon, or drop a block on its head, and it squashes, sees stars and wobbles around. Tap one to tickle it. The block always comes back, and none of it changes the math.
 - Missing the number is not a game over. The track keeps going with new pieces, and the ones that work glow.
+- The first miss in a level brings a small Remember card: one picture and one idea, such as part over whole. A tap puts it away.
 - Missed facts come back more often.
 - Everything is spoken and works offline. There are no ads, accounts or tracking.
 - Every level is open from the start. The replay button makes a new puzzle.
@@ -84,6 +85,8 @@ For Android, install the matching export templates, set the Android SDK and Java
 All the art is cut and painted by `tools/art.py`, using the small paper studio in `tools/paper.py`. `tools/sounds.py` makes the music and effects, and `tools/voices.py` makes the spoken lines. See [credits](CREDITS.md).
 
 ## What's new
+
+**0.7.3:** Light reminders after a miss, for fractions, measuring, times tables, clocks and more.
 
 **0.7.2:** Fraction Station: six advanced levels for adding, taking away and comparing fractions with pictures.
 

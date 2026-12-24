@@ -1,0 +1,323 @@
+class_name Tip
+extends Control
+## A small "Remember" card after a miss: one picture and one idea, then try again.
+## Each idea shows once in a level. The game waits while it is open, and a tap puts it away.
+const SAY := {
+	parts = "Part over whole", equal = "Fair parts are the same size", fold = "Each fold doubles the parts", bottoms = "Bigger bottom, smaller parts", whole = "Line them up and look", together = "The bottom stays the same",
+	sides = "Count the sides", halves = "Both halves must match", ruler = "Start at zero", tiles = "End to end, no gaps", heavy = "Heavy goes down", cups = "Read the top of the water", warm = "Higher is hotter", graph = "Read across from the top",
+	groups = "Times means equal groups", clock = "Short hand, long hand", tens = "Tens first, then ones", more = "Start big, count on", less = "Take away: count back", same = "Both sides are the same"}
+const WIDE := 680.0
+const TALL := 372.0
+var host: Control
+var key := ""
+var other := false       # use the second example, so the card never shows the answer
+var still := Callable()
+var delay := 1.0
+var t := 0.0
+var up := false
+var was_running := true
+var was_keys := true
+
+## Shows the card soon, unless this level has already had it. still says whether the moment is still right.
+static func after(from: Control, id: String, wait := 1.0, still_ok := Callable(), use_other := false) -> bool:
+	if not SAY.has(id): return false
+	var seen: Array = from.get_meta("tips", [])
+	if seen.has(id): return false
+	if coming(from): return false
+	from.set_meta("tips", seen + [id])
+	var tip := Tip.new()
+	tip.host = from
+	tip.key = id
+	tip.delay = wait
+	tip.still = still_ok
+	tip.other = use_other
+	tip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	from.add_child(tip)
+	return true
+
+## True while a card is on its way or open.
+static func coming(from: Control) -> bool:
+	for c in from.get_children(): if c is Tip and not c.is_queued_for_deletion(): return true
+	return false
+
+func open() -> void:
+	up = true
+	t = 0
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	move_to_front()
+	was_running = host.is_processing()
+	was_keys = host.is_processing_unhandled_key_input()
+	host.set_process(false)
+	host.set_process_unhandled_key_input(false)
+	Sound.say(["tip_" + key])
+
+func close() -> void:
+	if up:
+		host.set_process(was_running)
+		host.set_process_unhandled_key_input(was_keys)
+		Sound.hush()
+	up = false
+	queue_free()
+
+func _process(d: float) -> void:
+	t += d
+	if not up:
+		# Let the quick word finish first, so nothing is cut off and nothing is missed
+		if t < delay or t < delay + 2.5 and not (Sound.quiet() and (not still.is_valid() or still.call())): return
+		if still.is_valid() and not still.call():
+			# The moment has passed. Leave the idea for the next miss.
+			host.set_meta("tips", host.get_meta("tips", []).filter(func(k): return k != key))
+			close()
+		else: open()
+	elif t > 5.5 and Sound.quiet() or t > 14: close()
+	queue_redraw()
+
+func _gui_input(e: InputEvent) -> void:
+	if up and t > 0.35 and e is InputEventMouseButton and e.pressed:
+		accept_event()
+		Sound.play("tap")
+		close()
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if up and t > 0.35 and e.pressed and not e.is_echo():
+		get_viewport().set_input_as_handled()
+		close()
+
+func _draw() -> void:
+	if not up: return
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.13, 0.09, 0.12, 0.34 * minf(1, t * 5)))
+	var k := 1.0 if Art.calm() else minf(1, 0.86 + t * 0.9)
+	draw_set_transform(size / 2 * (1 - k), 0, Vector2(k, k))
+	var r := Rect2((size - Vector2(WIDE, TALL)) / 2, Vector2(WIDE, TALL))
+	Art.panel(self, r.grow(10), Color("e9b23b"))
+	Art.panel(self, r, Art.CREAM)
+	var c := r.get_center()
+	draw_circle(Vector2(c.x - 112, r.position.y + 33), 13, Color("e9b23b"), true, -1, true)
+	draw_line(Vector2(c.x - 117, r.position.y + 51), Vector2(c.x - 107, r.position.y + 51), Art.INK, 4)
+	Art.text(self, "Remember", Vector2(c.x + 8, r.position.y + 38), 30, Color("7a3e5d"))
+	Art.text(self, SAY[key], Vector2(c.x, r.position.y + 84), 42 if SAY[key].length() < 24 else 37, Art.INK)
+	picture(Vector2(c.x, r.position.y + 226))
+	Art.text(self, "Tap to go on", Vector2(c.x, r.end.y - 24), 22, Color("6b6257"))
+	draw_set_transform(Vector2.ZERO)
+
+const ONE := Color("e07a2f")
+const TWO := Color("2a7f7a")
+
+func arrow(a: Vector2, b: Vector2, col := Art.INK) -> void:
+	var d := (b - a).normalized()
+	var n := Vector2(-d.y, d.x)
+	draw_line(a, b - d * 12, col, 5, true)
+	draw_colored_polygon(PackedVector2Array([b, b - d * 18 + n * 10, b - d * 18 - n * 10]), col)
+
+func note(s: String, at: Vector2, col := Art.INK, sz := 28) -> void:
+	Art.text(self, s, at, sz, col)
+
+func picture(c: Vector2) -> void:
+	match key:
+		"parts":
+			var a := 2 if other else 3
+			var b := 3 if other else 4
+			var on: Array = []
+			for i in b: on.append(i < a)
+			Geo.model(self, "circle", c - Vector2(214, 0), 84, on)
+			Art.text(self, str(a), c + Vector2(-60, -40), 64, ONE)
+			draw_rect(Rect2(c.x - 92, c.y - 4, 64, 7), Art.INK)
+			Art.text(self, str(b), c + Vector2(-60, 46), 64, Art.INK)
+			note("colored parts", c + Vector2(158, -38), Color("b55a1c"), 28)
+			note("equal parts in all", c + Vector2(186, 46), Art.INK, 28)
+			for y: int in [-38, 46]: arrow(c + Vector2(50, y), c + Vector2(-14, y), Color("b55a1c") if y < 0 else Art.INK)
+		"equal":
+			for s in 2:
+				var m := c + Vector2(-150 + s * 300, -8)
+				var w: Array = [1.0, 1.0, 1.0] if s == 0 else [1.0, 2.4, 0.9]
+				for i in 3:
+					var p := Geo.part("circle", m + Geo.away("circle", w, i) * 3, 76, w, i)
+					Geo.cut(self, p, ONE if s == 0 else Color("d8cfbd"), 4)
+					Geo.edge(self, p, Color(Art.INK, 0.6), 2.5)
+				mark(m + Vector2(104, 44), s == 0)
+		"fold":
+			for k in 3:
+				var m := c + Vector2((k - 1) * 200, -4)
+				var n: int = [1, 2, 4][k]
+				for i in n:
+					var s := Vector2(120, 120) / Vector2(2 if n > 1 else 1, 2 if n > 2 else 1)
+					var at := m - Vector2(60, 60) + Vector2(i % 2, i / 2) * s
+					Geo.cut(self, PackedVector2Array([at, at + Vector2(s.x, 0), at + s, at + Vector2(0, s.y)]), ONE.lightened(0.28 if (i % 2 + i / 2) % 2 else 0.0), 3)
+				note(str(n), m + Vector2(0, 0), Art.INK, 44)
+				if k < 2: arrow(m + Vector2(72, 0), m + Vector2(128, 0))
+		"bottoms":
+			for k in 2:
+				var b: int = [3, 8][k]
+				var y := c.y - 58 + k * 84
+				Geo.fraction(self, 1, b, Vector2(c.x - 270, y + 30), 28, Art.INK)
+				Geo.strip(self, Rect2(c.x - 228, y, 500, 62), 1, b, ONE if k == 0 else TWO)
+		"whole":
+			for k in 2:
+				var f: Array = [[2, 3], [3, 8]][k]
+				var y := c.y - 58 + k * 84
+				Geo.fraction(self, f[0], f[1], Vector2(c.x - 270, y + 30), 28, Art.INK)
+				Geo.strip(self, Rect2(c.x - 228, y, 500, 62), f[0], f[1], ONE if k == 0 else TWO)
+				var x: float = c.x - 228 + 500.0 * f[0] / f[1]
+				draw_dashed_line(Vector2(x, c.y - 70), Vector2(x, c.y + 98), Color("c4472d"), 4, 9)
+		"together":
+			var b := 7 if not other else 9
+			var x := c.x - 210
+			for f in [[2, ONE], [3, TWO], [5, Color("4e7f4b")]]:
+				Geo.fraction(self, f[0], b, Vector2(x, c.y - 20), 56, f[1])
+				x += 210
+			Art.text(self, "+", c + Vector2(-105, -20), 60, Art.INK)
+			Art.text(self, "=", c + Vector2(105, -20), 60, Art.INK)
+			for k in 3: draw_arc(Vector2(c.x - 210 + k * 210, c.y + 18), 29, 0, TAU, 30, Color("c4472d"), 5, true)
+			note("same size parts", c + Vector2(0, 76), Color("c4472d"), 28)
+		"sides":
+			var p := Geo.shape("pentagon" if other else "triangle", c - Vector2(0, 14), Vector2(148, 128))
+			Geo.cut(self, p, ONE, 5)
+			for i in p.size():
+				var m := (p[i] + p[(i + 1) % p.size()]) / 2
+				Art.text(self, str(i + 1), m + (m - c + Vector2(0, 14)).normalized() * 28, 36, Color("7a3e5d"))
+		"halves":
+			for s in 2:
+				var m := c + Vector2(-150 + s * 300, 0)
+				var p := Geo.shape("heart" if s == 0 else "para", m, Vector2(150, 150) if s == 0 else Vector2(180, 110))
+				Geo.cut(self, p, Color("b0476a") if s == 0 else Color("d8cfbd"), 4)
+				Geo.dashes(self, m - Vector2(0, 88), m + Vector2(0, 88), Art.INK, 4)
+				mark(m + Vector2(106, 46), s == 0)
+		"ruler":
+			var px := 74.0
+			var x := c.x - px * 3
+			Gauge.lying(self, "pencil", x, c.y + 4, px * (4 if other else 5), 70)
+			Gauge.ruler(self, x, c.y + 8, px, 6, 74)
+			for v in [x, x + px * (4 if other else 5)]: draw_dashed_line(Vector2(v, c.y - 60), Vector2(v, c.y + 40), Color("c4472d"), 4, 8)
+		"tiles":
+			var px := 66.0
+			var x := c.x - px * 2
+			Gauge.lying(self, "worm", x, c.y - 8, px * 4, 74)
+			for i in 4: Gauge.tile(self, x + i * px, c.y, px, i)
+		"heavy":
+			var piv := c + Vector2(0, -56)
+			var tilt := 0.17
+			draw_line(piv, piv + Vector2(0, 150), Color("2a7f7a"), 16)
+			for s: int in [-1, 1]:
+				var e := piv + Vector2.from_angle(tilt) * 190 * s
+				for q: int in [-1, 1]: draw_line(e, e + Vector2(q * 52, 74), Art.INK, 3, true)
+				Gauge.thing(self, "brick" if s > 0 else "feather", e + Vector2(0, 74), 92)
+				Geo.cut(self, Geo.shape("rectangle", e + Vector2(0, 80), Vector2(124, 14)), Color("c4472d"), 3)
+			draw_line(piv - Vector2.from_angle(tilt) * 196, piv + Vector2.from_angle(tilt) * 196, Color("a8703f"), 14, true)
+		"cups":
+			Gauge.jug(self, Rect2(c.x - 74, c.y - 82, 128, 164), 2 if other else 3, 4)
+			var y: float = c.y + 74 - (2 if other else 3) * 32.5
+			arrow(Vector2(c.x - 190, y), Vector2(c.x - 82, y), Color("c4472d"))
+		"warm":
+			for s in 2:
+				Gauge.thermo(self, Rect2(c.x - 178 + s * 236, c.y - 88, 100, 178), 25 if s == 0 else 85)
+				draw_texture_rect(Art.pic("sticker_snowman" if s == 0 else "sticker_sun"), Rect2(c.x - 74 + s * 236, c.y - 46, 96, 96), false)
+		"graph":
+			for i in 5:
+				draw_line(Vector2(c.x - 120, c.y + 74 - i * 34), Vector2(c.x + 180, c.y + 74 - i * 34), Color(Art.INK, 0.8 if i == 0 else 0.2), 3)
+				note(str(i), Vector2(c.x - 146, c.y + 74 - i * 34), Art.INK, 24)
+			var h := 2 if other else 3
+			for k in 2: Geo.cut(self, PackedVector2Array([Vector2(c.x - 40 + k * 110, c.y + 74 - [h, 1][k] * 34), Vector2(c.x + 20 + k * 110, c.y + 74 - [h, 1][k] * 34), Vector2(c.x + 20 + k * 110, c.y + 74), Vector2(c.x - 40 + k * 110, c.y + 74)]), ONE if k == 0 else TWO, 3)
+			arrow(Vector2(c.x - 44, c.y + 74 - h * 34), Vector2(c.x - 124, c.y + 74 - h * 34), Color("c4472d"))
+		"groups":
+			var b := 4 if other else 2
+			for g in 3:
+				var m := c + Vector2((g - 1) * 176, -22)
+				Geo.cut(self, Geo.shape("oval", m, Vector2(158, 112)), Color("e8d9b5"), 4)
+				for i in b: Art.ball(self, m + Vector2((i % 2 - 0.5) * 54, 0 if b == 2 else (i / 2 - 0.5) * 48), 20, ONE)
+			note("3 groups of %d is 3 \u00d7 %d" % [b, b], c + Vector2(0, 74), Color("7a3e5d"), 34)
+		"clock":
+			Art.clock(self, c - Vector2(150, 0), 84, 240 if other else 180, true, false)
+			note("short: hours", c + Vector2(122, -30), Color("c4472d"), 36)
+			note("long: minutes", c + Vector2(130, 34), Color("2f5d8a"), 36)
+		"tens":
+			for i in 3:
+				draw_rect(Rect2(c.x - 214 + i * 26, c.y - 66, 19, 110), ONE)
+				for k in range(1, 10): draw_line(Vector2(c.x - 214 + i * 26, c.y - 66 + k * 11), Vector2(c.x - 195 + i * 26, c.y - 66 + k * 11), Color(Art.INK, 0.4), 1.5)
+			for i in 4: Art.ball(self, c + Vector2(60 + (i % 2) * 38, -28 + (i / 2) * 38), 16, TWO)
+			note("3 tens", c + Vector2(-178, 74), Color("b55a1c"), 32)
+			note("4 ones", c + Vector2(80, 74), Color("1f6b67"), 32)
+			Art.text(self, "34", c + Vector2(226, 0), 84, Color("7a3e5d"))
+		"more", "less":
+			var from: int = (6 if other else 8) if key == "more" else (7 if other else 9)
+			var lo := from if key == "more" else from - 3
+			var x := func(v: int) -> float: return c.x - 168 + (v - lo) * 112.0
+			draw_line(Vector2(c.x - 230, c.y + 26), Vector2(c.x + 230, c.y + 26), Art.INK, 5)
+			for v in range(lo, lo + 4):
+				draw_line(Vector2(x.call(v), c.y + 14), Vector2(x.call(v), c.y + 38), Art.INK, 4)
+				Art.text(self, str(v), Vector2(x.call(v), c.y + 66), 40, Color("c4472d") if v == from else Art.INK)
+			for i in 3:
+				var a := lo + i
+				var pts := PackedVector2Array()
+				for k in 15: pts.append(Vector2(lerpf(x.call(a) + 8, x.call(a + 1) - 8, k / 14.0), c.y + 8 - sin(PI * k / 14) * 54))
+				draw_polyline(pts, TWO if key == "more" else ONE, 7, true)
+				Art.text(self, ("+1" if key == "more" else "\u22121"), Vector2((x.call(a) + x.call(a + 1)) / 2, c.y - 66), 28, Color("1f6b67") if key == "more" else Color("b55a1c"))
+		"same":
+			for s in 2:
+				Geo.cut(self, Geo.shape("rectangle", c + Vector2(-160 + s * 320, 0), Vector2(210, 110)), Color("e8d9b5"), 4)
+				for i in 6: Art.ball(self, c + Vector2(-160 + s * 320 + (i % 3 - 1) * 54, -26 + (i / 3) * 52), 20, ONE if s == 0 or i < 4 else TWO)
+			Art.text(self, "=", c, 80, Art.INK)
+			note("6", c + Vector2(-160, 78), Art.INK, 34)
+			note("4 + 2", c + Vector2(160, 78), Art.INK, 34)
+
+func mark(p: Vector2, ok: bool) -> void:
+	if ok: draw_polyline(PackedVector2Array([p + Vector2(-16, 0), p + Vector2(-4, 14), p + Vector2(20, -16)]), Color("4e7f4b"), 10, true)
+	else: for d in [Vector2(14, 14), Vector2(14, -14)]: draw_line(p - d, p + d, Color("c4472d"), 9, true)
+
+# ---------------------------------------------------------------- which idea fits
+## For a round in Fractions or Measure. asking is true while a share is being named.
+static func for_round(q: Dictionary, asking := false) -> String:
+	match q.kind:
+		"name", "color": return "parts"
+		"share": return "parts" if asking else "equal"
+		"fair": return "equal"
+		"fold": return "fold"
+		"compare": return "whole" if q.get("same", false) else "bottoms"
+		"sizes": return "whole"
+		"add", "sub": return "together"
+		"find": return "" if q.want in ["circle", "oval", "half circle"] else "sides"
+		"fill": return "sides"
+		"line", "mirror": return "halves"
+		"read", "lineup", "cut": return "ruler"
+		"tile", "feet": return "tiles"
+		"heavier": return "heavy"
+		"pour", "level": return "cups"
+		"temp", "set", "wear": return "warm"
+		"graph": return "graph"
+	return ""
+
+## For a battle question.
+static func for_quiz(q: Dictionary, mode: String) -> String:
+	var show: String = q.pic.get("show", "")
+	match show:
+		"model": return "parts"
+		"fsum": return "together"
+		"fpair": return "whole"
+		"ruler": return "ruler"
+		"jug": return "cups"
+		"thermo": return "warm"
+		"clock": return "clock"
+	match q.draw:
+		"face": return "clock"
+		"line": return "halves"
+	match mode:
+		"times": return "groups"
+		"puz": return "same"
+		"big": return "tens"
+		"num": return "more" if q.pic.get("d", 1) > 0 else "less"
+	return ""
+
+## True when the first example on a card would give this answer away.
+static func shows_answer(id: String, q: Dictionary) -> bool:
+	match id:
+		"parts": return q.get("a", 0) == 3 and q.get("b", 0) == 4
+		"together": return false
+		"sides": return q.get("sides", 0) == 3 or q.get("want", "") == "triangle"
+		"ruler": return q.get("n", 0) == 5
+		"cups": return q.get("h", 0) == 6 or q.get("n", 0) == 3
+		"graph": return true
+		"groups": return q.get("a", 0) == 3 and q.get("b", q.get("d", 0)) == 2
+		"clock": return q.get("v", -1) == 180
+		"more": return q.get("a", 0) == 8 and q.get("d", 0) == 3
+		"less": return q.get("a", 0) == 9 and q.get("d", 0) == -3
+	return false

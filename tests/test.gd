@@ -109,6 +109,7 @@ func run() -> void:
 	await beast_test(main, save)
 	await frac_test(main, save)
 	await meas_test(main, save)
+	await tip_test(main, save)
 	players_test(main, save)
 	shape_test(main, save)
 	battle_test(main, save)
@@ -896,7 +897,7 @@ func battle_test(main, save) -> void:
 					var last_hits := 0
 					while g.state != "win" and steps < 30000:
 						steps += 1
-						g._process(1.0 / 30)
+						step(g)
 						check(g.hits >= last_hits and g.hits <= g.need, "hits only go up")
 						last_hits = g.hits
 						if g.state == "ask" and g.st > (0.2 if steps % 7 else 12.0):
@@ -905,7 +906,7 @@ func battle_test(main, save) -> void:
 					check(g.state == "win" and g.hits == g.need, "battle won %s %s %d clean=%s, %s after %d hits" % [pace, mode, part, clean, g.state, g.hits])
 					if g.state == "win": won += 1
 					check((g.misses == 0) == clean, "misses counted")
-					for i in 200: g._process(1.0 / 30)
+					for i in 200: step(g)
 					check(absf(g.beast.lean) < 0.01, "the beast gets up again")
 					g.finish()
 	save.cfg.set_value("settings", "pace", "wait")
@@ -1170,3 +1171,93 @@ func daily_test(main, save) -> void:
 	for tab in ["week", "facts", "cheers"]:
 		main.open("grown", {tab = tab})
 		await process_frame
+
+## One moment of a battle, with any Remember card tapped away as soon as it opens.
+func step(g) -> void:
+	g._process(1.0 / 30)
+	for c in g.get_children():
+		if c.has_method("shows_answer") and not c.is_queued_for_deletion():
+			c._process(1.0 / 30)
+			if c.up: c.close()
+
+## Runs the game until a Remember card opens, and gives it back.
+func card(main) -> Node:
+	for i in 700:
+		await process_frame
+		for c in main.screen.get_children(): if c.has_method("shows_answer") and c.up: return c
+	return null
+
+func open_cards(main) -> int:
+	return main.screen.get_children().filter(func(c): return c.has_method("shows_answer") and not c.is_queued_for_deletion()).size()
+
+## A miss is always heard: the quick word first, then the reminder. The game waits for it, and each idea comes once a level.
+func tip_test(main, save) -> void:
+	var T = load("res://scripts/Tip.gd")
+	var sound = root.get_node("Sound")
+	save.cfg.set_value("settings", "voice", true)
+	for k in T.SAY: check(ResourceLoader.exists("res://voice/tip_%s.mp3" % k), "reminder is spoken " + k)
+	var used := {}
+	for mode in ["frac", "meas"]:
+		var K = load("res://scripts/%s.gd" % ("FracKit" if mode == "frac" else "MeasKit"))
+		for level in range(1, K.LIST.size() + 1):
+			for q in K.make(level, 1).rounds:
+				var id: String = T.for_round(q)
+				check(id == "" or T.SAY.has(id), "reminder exists %s %s" % [q.kind, id])
+				if id == "" or used.has(id): continue
+				used[id] = 1
+				main.open(mode, {level = level, salt = 1})
+				var g = main.screen
+				g.begin(K.make(level, 1).rounds.find(q))
+				for i in 400:
+					await process_frame
+					if g.stage == "play": break
+				g.wrong("nameno", "test")
+				check(sound.voice.stream.resource_path.contains("nameno"), "the quick word comes at once " + id)
+				var c = await card(main)
+				check(c != null and c.key == id, "a reminder opens for %s %d %s" % [mode, level, id])
+				if c == null: continue
+				check(sound.voice.stream.resource_path.contains("tip_" + id), "the reminder talks " + id)
+				check(not g.is_processing(), "the game waits " + id)
+				c.close()
+				await process_frame
+				check(g.is_processing() and g.stage == "play", "the game goes on " + id)
+				g.wrong("nameno", "test")
+				check(open_cards(main) == 0 and sound.voice.stream.resource_path.contains("nameno"), "once a level, and still spoken " + id)
+	print("Reminders seen in levels: ", used.keys())
+	check(used.size() >= 13, "many ideas have reminders, %d" % used.size())
+	# Runs, times tables and battles, played at normal speed
+	for m in [["run", {mode = "num", level = 3}], ["run", {mode = "clock", level = 3}], ["run", {mode = "big", level = 3}], ["times", {level = 1}], ["battle", {mode = "num", level = 6}], ["battle", {mode = "clock", level = 6}], ["battle", {mode = "big", level = 6}], ["battle", {mode = "times", level = 6}], ["battle", {mode = "puz", level = 6}], ["battle", {mode = "frac", level = 30}], ["battle", {mode = "meas", level = 6}]]:
+		save.cfg.set_value("settings", "guess", true)
+		main.open(m[0], m[1])
+		var g = main.screen
+		var found = null
+		var missed := 0
+		for i in 9000:
+			await process_frame
+			if main.screen != g: break
+			for c in g.get_children(): if c.has_method("shows_answer") and c.up: found = c
+			if found: break
+			if m[0] == "run" and g.state == "stop": g.take()
+			elif m[0] == "run" and g.state == "guess":
+				g.answer(g.value + g.pending.d + 1)
+				missed += 1
+			elif m[0] == "times" and g.state == "ask":
+				g.answer(999)
+				missed += 1
+			elif m[0] == "times" and g.state == "build":
+				for k in g.a: if g.state == "build" and g.eggs[k] < g.b: g.change(k, 1)
+			elif m[0] == "battle" and g.state == "ask" and g.st > 0.3 and Tip_ok(T, g):
+				for k in g.q.choices.size(): if k != g.q.right: g.pick(k)
+				missed += 1
+			elif m[0] == "battle" and g.state == "ask" and g.st > 0.3: g.ask()
+		check(found != null, "a reminder opens in %s, %d misses" % [m, missed])
+		if found:
+			check(sound.voice.stream.resource_path.contains("tip_"), "and talks in %s" % [m])
+			found.close()
+			await process_frame
+			check(g.is_processing(), "and the game goes on in %s" % [m])
+	save.cfg.erase_section_key("settings", "guess")
+	save.cfg.erase_section_key("settings", "voice")
+
+func Tip_ok(T, g) -> bool:
+	return T.for_quiz(g.q, g.mode_now) != ""

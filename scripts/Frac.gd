@@ -234,6 +234,11 @@ func wrong(line: String, text: String) -> void:
 	Sound.say([line])
 	tell(text)
 	note(false)
+	# The first miss brings a short reminder of the idea. After that, just the quick word.
+	var id := Tip.for_round(q, stage == "ask")
+	var now := round_i
+	var slow: float = {share = 0.8 if stage == "ask" else 2.0, fold = 2.6, line = 2.4, heavier = 1.8}.get(q.kind, 1.1)
+	Tip.after(self, id, slow, func(): return stage in ["play", "ask"] and round_i == now, Tip.shows_answer(id, {a = asked, b = cuts} if q.kind == "share" else q))
 
 ## Each round counts once in the practice notes: right only when the first try was right.
 func note(ok: bool) -> void:

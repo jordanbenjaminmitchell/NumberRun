@@ -246,6 +246,7 @@ func answer(v: int) -> void:
 		Sound.play("bump")
 		tell("%d is not it. Count again!" % v)
 		Sound.say(["countagain"])
+		Tip.after(self, "groups", 0.6, func(): return state in ["count", "ask"], Tip.shows_answer("groups", {a = x, b = y}))
 		peek = true
 		count()
 		return
