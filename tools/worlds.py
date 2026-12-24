@@ -372,3 +372,62 @@ l = Layer(300, 80); l.c.new_path(); l.c.move_to(12, 14); l.c.curve_to(30, 78, 27
 l = Layer(260, 140); l.rr(20, 30, 210, 80, 34, "4a5f8f"); l.rr(196, 20, 40, 100, 14, "ffc21f"); l.rr(70, 26, 18, 88, 8, "ffc21f"); l.ball(34, 70, 36, "3d4f7a"); finish(l, "barrel", 9)
 l = Layer(140, 140); l.ball(70, 70, 58, "8a5a3c"); l.ball(70, 70, 42, "c98a4b"); [l.line([(70, 70), (70 + math.cos(a) * 46, 70 + math.sin(a) * 46)], 9, "8a5a3c") for a in [k * math.pi / 3 for k in range(6)]]; l.ball(70, 70, 15, "ffd23f"); finish(l, "wheel", 9)
 l = Layer(120, 150); l.ball(60, 62, 48, "ff7a2e", 54); l.poly([(50, 126), (70, 126), (60, 112)], "e8590c"); finish(l, "balloon", 9)
+
+# --- App logo: the number 1 with a backpack, heading down a winding road
+from PIL import ImageDraw, ImageFont
+N = 1024
+def backdrop():
+    l = Layer(N, N, 4); g = cairo.LinearGradient(0, 0, 0, 640); g.add_color_stop_rgb(0, *rgb("1e8df0")); g.add_color_stop_rgb(1, *rgb("bdeeff")); l.c.set_source(g); l.c.paint()
+    for i in range(12):
+        a = math.tau * i / 12 + .1; l.c.new_path(); l.c.move_to(700, 330); l.c.line_to(700 + math.cos(a) * 900, 330 + math.sin(a) * 900); l.c.line_to(700 + math.cos(a + .2) * 900, 330 + math.sin(a + .2) * 900); l.c.close_path(); l.c.set_source_rgba(1, .97, .7, .2); l.c.fill()
+    glow(l, 700, 330, 330, "fff3b0", .9); l.ball(700, 330, 112, "ffd83d")
+    for x, h, w in ((180, 330, 250), (430, 250, 210), (900, 300, 240)):
+        l.poly([(x - w, 640), (x, 640 - h), (x + w, 640)], "6aa5dd"); l.poly([(x - w * .3, 640 - h * .7), (x, 640 - h), (x + w * .3, 640 - h * .7), (x + w * .1, 640 - h * .77), (x - w * .08, 640 - h * .66)], "ffffff")
+    for y, c, k in ((560, "8fdc72", 60), (640, "5cc452", 40)):
+        l.c.new_path(); l.c.move_to(0, N); [l.c.line_to(x, y - math.sin(x / 190 + y) * k) for x in range(0, N + 9, 8)]; l.c.line_to(N, N); l.c.close_path(); l.fill(c, (0, y - k, N, N))
+    # The road winds from the front to the hills
+    left, right = [], []
+    for i in range(121):
+        t = i / 120; y = 1040 - 455 * t ** .8; w = 300 * (1 - t) ** 1.7 + 12; x = 512 + math.sin(t * 7.2) * 190 * (1 - t) ** .5 * t ** .4 + 150 * t; left.append((x - w, y)); right.append((x + w, y))
+    for grow, c in ((14, "b9802f"), (0, "ffcf57")):
+        l.c.new_path(); [l.c.line_to(x - grow * (1 - i / 125), y) for i, (x, y) in enumerate(left)]; [l.c.line_to(x + grow * (1 - (120 - i) / 125), y) for i, (x, y) in enumerate(reversed(right))]; l.c.close_path(); l.c.set_source_rgb(*rgb(c)); l.c.fill()
+    for i in range(3, 112, 10):
+        a, b = i, i + 5; p, q = ((left[a][0] + right[a][0]) / 2, left[a][1]), ((left[b][0] + right[b][0]) / 2, left[b][1]); l.line([p, q], max(3, (right[a][0] - left[a][0]) * .035), "ffffff", .95)
+    return l.img()
+def hero():
+    im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); font = ImageFont.truetype(str(root / "fonts/Fredoka-SemiBold.ttf"), 800)
+    def glyph(extra):
+        m = Image.new("L", (N, N), 0); ImageDraw.Draw(m).text((520, 470), "1", fill=255, font=font, anchor="mm", stroke_width=14 + extra); return m
+    m = glyph(0); box = m.getbbox(); x0, y0, x1, y1 = box; stem = x1 - 62
+    back = Layer(N, N, 3)
+    back.line([(stem - 34, y1 - 30), (stem - 112, y1 + 62), (stem - 134, y1 + 88)], 34, "23204a"); back.line([(stem + 6, y1 - 30), (stem + 62, y1 + 48), (stem + 78, y1 + 92)], 34, "23204a")
+    back.ball(stem - 118, y1 + 92, 52, "2e6bff", 36); back.ball(stem + 100, y1 + 92, 52, "2e6bff", 36)
+    back.line([(stem - 20, 520), (x0 - 70, 560)], 30, "23204a"); back.ball(x0 - 78, 562, 40, "ffffff")
+    back.line([(stem, 520), (x1 + 118, 420)], 30, "23204a"); back.ball(x1 + 126, 410, 40, "ffffff")
+    pack = Layer(N, N, 3); pack.rr(x0 - 66, 392, 200, 270, 66, "12a594"); pack.rr(x0 - 90, 520, 130, 118, 34, "0d8f80"); pack.rr(x0 - 40, 356, 120, 60, 28, "ff9f1c"); pack.ball(x0 - 26, 578, 13, "ffd23f")
+    def ring(layer, r):
+        k = layer.split()[3].point(lambda v: 255 if v > 110 else 0).resize((N // 2, N // 2)).filter(ImageFilter.MaxFilter(r)).resize((N, N), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5)); o = Image.new("RGBA", (N, N), INK + (0,)); o.putalpha(k); return o
+    for part in (pack.img(), back.img()): im = Image.alpha_composite(Image.alpha_composite(im, ring(part, 9)), part)
+    e = Image.new("RGBA", (N, N), INK + (0,)); e.putalpha(glyph(20)); im = Image.alpha_composite(im, e)
+    f = Image.new("RGBA", (N, N), (255, 74, 84, 255)); f.putalpha(m); im = Image.alpha_composite(im, f); im = Image.alpha_composite(im, bevel(m, 84))
+    front = Layer(N, N, 2); front.c.new_path()
+    for s in (-1, 1):
+        cx, cy = stem - 34 + s * 66, 312; front.ball(cx, cy, 72, "23204a"); front.ball(cx, cy, 62, "ffffff"); front.ball(cx + 16, cy + 4, 33, "231c4a"); front.c.set_source_rgb(1, 1, 1); front.c.arc(cx + 4, cy - 10, 12, 0, 7); front.c.fill()
+    front.c.new_path(); front.c.move_to(stem - 72, 398); front.c.curve_to(stem - 52, 446, stem - 6, 446, stem + 14, 398); front.c.close_path(); front.c.set_source_rgb(*rgb("5a1230")); front.c.fill(); front.ball(stem - 29, 424, 18, "ff8fa3", 8)
+    im = Image.alpha_composite(im, front.img()); b = im.getbbox(); return im.crop(b)
+def place(h, base=None, cx=512, bottom=905):
+    H1 = hero(); w = int(H1.width * h / H1.height); c = base or Image.new("RGBA", (N, N), (0, 0, 0, 0)); at = (cx - w // 2, bottom - h)
+    if base is not None:
+        s = Image.open(out / "shadow.png").resize((int(w * 1.25), 130)); c.alpha_composite(s, (cx - int(w * .625), bottom - 78))
+    c.alpha_composite(H1.resize((w, h), Image.LANCZOS), at); return c
+bd = backdrop(); full = place(800, bd.copy(), 500, 930)
+rm = Image.new("L", (N, N), 0); ImageDraw.Draw(rm).rounded_rectangle((0, 0, N - 1, N - 1), 228, fill=255)
+rounded = full.copy(); rounded.putalpha(rm)
+rounded.resize((512, 512), Image.LANCZOS).save(out / "icon.png"); rounded.save(root / "docs/logo.png")
+# Android trims icons to different shapes, so the character stays inside the middle two thirds
+place(600, None, 505, 815).resize((432, 432), Image.LANCZOS).save(out / "icon_fg.png"); bd.convert("RGB").resize((432, 432), Image.LANCZOS).save(out / "icon_bg.png")
+sil = Image.new("RGBA", (N, N), (255, 255, 255, 0)); h1 = place(600, None, 505, 815).split()[3]; eyes = Image.new("L", (N, N), 0)
+from PIL import ImageChops
+hb = h1.getbbox(); hw, hh = hb[2] - hb[0], hb[3] - hb[1]
+for fx in (.435, .66): ImageDraw.Draw(eyes).ellipse((hb[0] + hw * fx - 40, hb[1] + hh * .18 - 40, hb[0] + hw * fx + 40, hb[1] + hh * .18 + 40), fill=255)
+sil.putalpha(ImageChops.subtract(h1, eyes)); sil.resize((432, 432), Image.LANCZOS).save(out / "icon_mono.png")

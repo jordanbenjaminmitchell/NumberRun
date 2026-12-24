@@ -1,3 +1,5 @@
+<img src="docs/logo.png" alt="Number Journey logo" width="160">
+
 # Number Journey
 
 A one-tap running game for learning to add, subtract and tell time. You are the number. Run into a piece to grab it, tap to jump over it, and reach the gate as exactly the right number.
@@ -84,6 +86,8 @@ For Android, install the matching export templates, set the Android SDK and Java
 `tools/` has the scripts that make the art, sounds and voice lines. See [credits](CREDITS.md).
 
 ## What's new
+
+**0.4.1:** New app logo.
 
 **0.4.0:** New name: Number Journey. Physics puzzles (balance, stack and launch) and Big Number mode with multiplication.
 
