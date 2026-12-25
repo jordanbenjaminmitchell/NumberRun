@@ -7,6 +7,10 @@ Pick one of 25 vehicles and head out into town. Kids can answer a call, work on 
 
 Tap **Math Rescues** on the title. Pick a job, drive to the yellow circle, and do the number job there. In Find the House there is no arrow, because the number is the job: three houses show where they are, and one is right.
 
+![Picking a math rescue](fam-math-rescues.png)
+
+![Filling the tank](fam-math-tank.png)
+
 | Job | What it practices |
 | --- | --- |
 | Find the House | Reading numbers to 100, also look-alikes such as 27 and 72 |
