@@ -1,5 +1,5 @@
-# Number Journey for Android
+# Android downloads
 
-The latest signed build, version 0.7.3. [Download NumberJourney.apk](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/NumberJourney.apk)
+**Mitchell Fam Games 1.0.0** (Number Journey, Blocky Blaster and Siren City in one app): [MitchellFamGames.apk](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)
 
-NumberRun.apk is the same file, kept so older links still work.
+**Number Journey 0.7.3** (on its own): [NumberJourney.apk](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/NumberJourney.apk). NumberRun.apk is the same file, kept so older links still work.
