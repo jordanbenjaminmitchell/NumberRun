@@ -1,6 +1,7 @@
 extends Control
 var main
 var t := 0.0
+static var tab := 0     # the game comes back to the tab that was open
 
 func _ready() -> void:
 	resized.connect(build)
@@ -11,21 +12,30 @@ func build() -> void:
 	var go := func(m: String, line: String): return func():
 		main.open("map", {mode = m})
 		Sound.say([line])
-	var list := [
-		["Numbers", "2f5d8a", "sticker_star", go.call("num", "numbers")], ["Clocks", "d9692a", "sticker_clock", go.call("clock", "clocks")], ["To 100", "4e7f4b", "silver", go.call("big", "big")],
-		["Times", "7a3e5d", "basket", go.call("times", "times")], ["Fractions", "b0476a", "sticker_pizza", go.call("frac", "shapes")], ["Measure", "8a5a3a", "tool_ruler", go.call("meas", "measure")], ["Puzzles", "2a7f7a", "pan", go.call("puz", "puzzles")],
-		["Shapes", "57879a", "sticker_star", func(): main.open("shapes")], ["Battle", "c4472d", "monster_space_dizzy", func(): main.open("arena")], ["Big Number", "4a4e8a", "sticker_rocket", func(): main.open("mega")], ["2 Players", "2f5d8a", "sticker_b_meadow", func(): main.open("duo")],
-		["Build", "5d6b3a", "box", func(): main.open("make")], ["Paint", "4e7f4b", "sticker_flower", func():
-			main.open("paint")
-			Sound.say(["paint"])], ["Shop", "b98147", "hat_wizard", func():
-			if main.app: main.app.open("shop")
-			else: main.open("shop")
-			Sound.say(["shop"])]]
-	var w := minf(200.0, (size.x - 50) / 7 - 8)
-	for i in 14:
-		var b := Btn.make(Rect2(size.x / 2 - 3.5 * (w + 8) + 4 + (i % 7) * (w + 8), size.y - (226 if i < 7 else 114), w, 106), "", list[i][0], Color(list[i][1]), list[i][3])
+	var tabs := [
+		["Numbers", "2f5d8a", [["Numbers", "2f5d8a", "sticker_star", go.call("num", "numbers")], ["To 100", "4e7f4b", "silver", go.call("big", "big")], ["To 1,000", "8a5a3a", "k_ship", go.call("thou", "thou")], ["Compare", "2a7f7a", "k_croc_top", go.call("count", "count")],
+			["Partners", "b0476a", "e_mirrorball", go.call("lab", "lab")], ["Stories", "c4472d", "e_book", go.call("story", "stories")], ["Times", "7a3e5d", "basket", go.call("times", "times")], ["Puzzles", "57879a", "pan", go.call("puz", "puzzles")]]],
+		["Shapes and Measure", "d9692a", [["Clocks", "d9692a", "sticker_clock", go.call("clock", "clocks")], ["Fractions", "b0476a", "sticker_pizza", go.call("frac", "shapes")], ["Measure", "8a5a3a", "tool_ruler", go.call("meas", "measure")], ["Shapes", "57879a", "sticker_star", func(): main.open("shapes")]]],
+		["Play", "4e7f4b", [["Battle", "c4472d", "monster_space_dizzy", func(): main.open("arena")], ["Big Number", "4a4e8a", "sticker_rocket", func(): main.open("mega")], ["2 Players", "2f5d8a", "sticker_b_meadow", func(): main.open("duo")],
+			["Build", "5d6b3a", "box", func(): main.open("make")], ["Paint", "4e7f4b", "sticker_flower", func():
+				main.open("paint")
+				Sound.say(["paint"])], ["Shop", "b98147", "hat_wizard", func():
+				if main.app: main.app.open("shop")
+				else: main.open("shop")
+				Sound.say(["shop"])]]]]
+	for i in 3:
+		var b := Btn.make(Rect2(size.x / 2 - 480 + [0, 300, 700][i], size.y - 232, [290, 390, 260][i], 76), "", tabs[i][0], Color(tabs[i][1]) if tab == i else Color("8d867b"), func():
+			tab = i
+			build.call_deferred())
+		b.size_px = 32
+		b.picked = tab == i
+		add_child(b)
+	var list: Array = tabs[tab][2]
+	var w := minf(196.0, (size.x - 40) / list.size() - 10)
+	for i in list.size():
+		var b := Btn.make(Rect2(size.x / 2 - list.size() / 2.0 * (w + 10) + 5 + i * (w + 10), size.y - 146, w, 134), "", list[i][0], Color(list[i][1]), list[i][3])
 		b.picture = list[i][2]
-		b.size_px = 25
+		b.size_px = 28
 		add_child(b)
 	var d := Save.daily()
 	var day := Btn.make(Rect2(size.x - 48 - 300, 226, 300, 150), "", "", Color("e9b23b"), func(): main.open("daily"))

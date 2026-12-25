@@ -6,6 +6,7 @@ A Mitchell Fam Game. Made by Jordan Mitchell, with Liam and Ezra.
 
 - Fonts: Grandstander and Andika, both under the SIL Open Font License 1.1. See `fonts/OFL-Grandstander.txt` and `fonts/OFL-Andika.txt`. Andika is designed for people learning to read.
 - Voice: Kokoro-82M with the Heart voice, under the Apache License 2.0. Only rendered speech is included. [Voice model](https://huggingface.co/hexgrad/Kokoro-82M).
+- Things to count, sort and act out stories: [Twemoji 15](https://github.com/jdecked/twemoji), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), recut as layered paper by `tools/k2icons.py`.
 - Art, music and sound effects are made by the scripts in `scripts/` and `tools/`.
 
 ## Siren City

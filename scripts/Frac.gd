@@ -1,31 +1,7 @@
-extends Control
+extends "res://scripts/Act.gd"
 ## Shapes and Fractions. A level is a few short rounds of different paper activities:
 ## share, fair, find, fill, fold, line, mirror, name, color and compare.
 ## stage: play, deal, ask, pause, win.
-var main
-var level := 1
-var salt := 0
-var place := ""
-var boss := false
-var rounds: Array = []
-var round_i := 0
-var q: Dictionary
-var stage := "play"
-var slips := 0
-var t := 0.0
-var wait := 0.0
-var anim := 0.0            # seconds since the last thing happened
-var msg := ""
-var msg_t := 0.0
-var box: Control
-var bits: Array = []
-var ground := 0.0
-var mid := Vector2.ZERO
-var rng := RandomNumberGenerator.new()
-var beast: Beast
-var beast_at := Vector2.ZERO
-var shots: Array = []
-var fresh := true         # no slip yet in this round
 # share
 var cuts := 1
 var dealt := 0
@@ -44,8 +20,6 @@ var folds := 0
 var fold_t := -1.0
 var open_t := -1.0
 var counting := 0
-# line, mirror, fair, compare
-var chosen := -1
 # color
 var on: Array = []
 
@@ -63,28 +37,8 @@ func ask_lines() -> Array:
 	if q.has("lines"): return q.lines
 	return [q.line if stage != "ask" else ask_line()]
 
-func _ready() -> void:
-	rng.randomize()
-	place = Levels.world(mode_id(), level)
-	boss = Levels.boss(level)
-	if boss: beast = Beast.make(place)
-	rounds = recipe()
-	Sound.tune(place)
-	resized.connect(build)
-	begin(0)
-	Sound.say((["boss"] if boss else []) + ask_lines())
-
-func to_map() -> void:
-	if main.tour: main.open("daily")
-	else: main.open("map", {mode = mode_id(), page = (level - 1) / 6})
-
 func begin(i: int) -> void:
-	round_i = i
-	q = rounds[i]
-	stage = "play"
-	fresh = true
-	anim = 0
-	msg_t = 0
+	setup(i)
 	cuts = 1
 	dealt = 0
 	got = []
@@ -96,7 +50,6 @@ func begin(i: int) -> void:
 	fold_t = -1
 	open_t = -1
 	counting = 0
-	chosen = -1
 	on = []
 	if q.kind == "find": got = q.items.map(func(_x): return 0.0)
 	if q.kind == "fill": used = q.tray.map(func(_x): return false)
@@ -104,24 +57,6 @@ func begin(i: int) -> void:
 		on.resize(q.parts)
 		on.fill(false)
 	build()
-
-func build() -> void:
-	if stage == "win": return
-	for c in get_children(): c.queue_free()
-	box = null
-	ground = size.y - 150
-	mid = Vector2(size.x / 2, (120 + ground) / 2)
-	beast_at = Vector2(size.x * 0.085, ground + 4)
-	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("2a7f7a"), to_map))
-	add_child(Btn.make(Rect2(152, 24, 88, 88), "voice", "", Color("7a3e5d"), func(): Sound.say(ask_lines())))
-	controls()
-
-func clear_box() -> void:
-	if box: box.queue_free()
-	box = Control.new()
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(box)
 
 func ask_line() -> String:
 	return "foldask" if q.kind == "fold" else ("whatpart" if asked == 1 else "parts_%d" % asked)
@@ -178,11 +113,6 @@ func controls() -> void:
 					b.size_px = 60
 					box.add_child(b)
 
-func big_button(r: Rect2, icon: String, label: String, act: Callable) -> Btn:
-	var b := Btn.make(r, icon, label, Color("4e7f4b"), act)
-	b.size_px = 44
-	return b
-
 var offered: Array = []
 
 func fraction_buttons(list: Array) -> void:
@@ -213,21 +143,6 @@ func cards() -> void:
 		box.add_child(b)
 
 # ---------------------------------------------------------------- right and wrong
-func tell(s: String, secs := 3.0) -> void:
-	msg = s
-	msg_t = secs
-
-func right(line: String, text: String, secs := 2.4) -> void:
-	stage = "pause"
-	anim = 0
-	wait = secs
-	tell(text, 9.0)
-	Sound.play("plus")
-	Sound.say([line])
-	Save.earn(1)
-	if beast: shots.append({t = 0.0, from = Vector2(size.x / 2, ground - 160), back = false})
-	note(true)
-
 func wrong(line: String, text: String) -> void:
 	slips += 1
 	Sound.play("bump")
@@ -240,12 +155,6 @@ func wrong(line: String, text: String) -> void:
 	var slow: float = {share = 0.8 if stage == "ask" else 2.0, fold = 2.6, line = 2.4, heavier = 1.8}.get(q.kind, 1.1)
 	Tip.after(self, id, slow, func(): return stage in ["play", "ask"] and round_i == now, Tip.shows_answer(id, {a = asked, b = cuts} if q.kind == "share" else q))
 
-## Each round counts once in the practice notes: right only when the first try was right.
-func note(ok: bool) -> void:
-	if not fresh: return
-	fresh = false
-	Save.note(fact(), ok)
-
 func fact() -> String:
 	match q.kind:
 		"share", "fair": return "equal parts"
@@ -257,31 +166,6 @@ func fact() -> String:
 		"add": return "adding fractions"
 		"sub": return "taking away fractions"
 	return "%d/%d" % [q.a, q.b]
-
-func next() -> void:
-	if round_i + 1 < rounds.size():
-		begin(round_i + 1)
-		Sound.say(ask_lines())
-	else: win()
-
-func win() -> void:
-	stage = "win"
-	wait = 0
-	anim = 0
-	clear_box()
-	var stars := 3 if slips == 0 else (2 if slips < 3 else 1)
-	Save.add_stars(mode_id(), level, stars)
-	Sound.play("win")
-	Sound.say(["win%d" % (rng.randi() % 4)] + Battle.ending(self))
-	if not Art.calm():
-		for i in 90: bits.append({p = Vector2(rng.randf() * size.x, -rng.randf() * 300), v = Vector2(rng.randf_range(-60, 60), rng.randf_range(0, 200)), c = Color(Art.SCRAPS[rng.randi() % 6]), r = rng.randf_range(6, 13)})
-	get_tree().create_timer(3.0).timeout.connect(finish.bind(stars))
-
-func finish(stars: int) -> void:
-	if Battle.follows(self, mode_id(), stars): return
-	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open(mode_id(), {level = level, salt = salt + 1}), func():
-		if level % 6: main.open(mode_id(), {level = level + 1})
-		else: to_map())
 
 # ---------------------------------------------------------------- share
 func cut_more(by: int) -> void:
@@ -535,18 +419,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 # ---------------------------------------------------------------- time
 func _process(d: float) -> void:
-	t += d
-	anim += d
-	msg_t = maxf(0, msg_t - d)
-	if beast:
-		beast.tick(d)
-		for i in range(shots.size() - 1, -1, -1):
-			var s: Dictionary = shots[i]
-			s.t += d * 1.7
-			if s.t >= 1 and not s.back:
-				s.back = true
-				beast.bonk(1.1, 1, false)
-			if s.t > 1.9: shots.remove_at(i)
+	pass_time(d)
 	match stage:
 		"deal":
 			if anim > 0.34 * (dealt + 1) and dealt < cuts:
@@ -581,10 +454,6 @@ func _process(d: float) -> void:
 				counting = 0
 				chosen = -1
 				controls()
-		"pause":
-			wait -= d
-			if wait <= 0: next()
-		"win": wait += d
 	if fold_t >= 0:
 		fold_t += d / 0.6
 		if fold_t >= 1:
@@ -606,41 +475,8 @@ func _process(d: float) -> void:
 		for i in got.size():
 			if got[i] > 0: got[i] = minf(1, got[i] + d * 3)
 			if q.items[i].get("shake", 0.0) > 0: q.items[i].shake = maxf(0, q.items[i].shake - d * 1.8)
-	for x in bits:
-		x.v.y += 900 * d
-		x.p += x.v * d
-	if box: for b in box.get_children(): b.queue_redraw()
-	queue_redraw()
 
 # ---------------------------------------------------------------- drawing
-func _draw() -> void:
-	Art.scenery(self, size, level * 260.0, place, ground)
-	var happy := stage == "win"
-	if beast: beast.paint(self, beast_at, 0.0, 200)
-	if pictured(): call("draw_" + q.kind)
-	for s in shots:
-		var top := Vector2(beast.area(beast_at, 200).get_center().x, beast.area(beast_at, 200).position.y)
-		var p: Vector2 = (s.from as Vector2).lerp(top, s.t) - Vector2(0, sin(s.t * PI) * 170) if not s.back else top + Vector2(-70 * (s.t - 1), -260 * (s.t - 1) + 900 * (s.t - 1) * (s.t - 1))
-		Geo.cut(self, Geo.shape("star", p, Vector2(62, 62), s.t * 9), Color("e9b23b"))
-	if happy:
-		var hop := 0.0 if Art.calm() else absf(sin(wait * 6)) * 40
-		Art.shadow(self, Vector2(size.x / 2, ground + 4), 140 - hop)
-		Art.runner(self, "num", rounds.size(), Vector2(size.x / 2, ground - hop), 150, t * 5, hop > 6, true)
-	head()
-	for x in bits: Art._scrap(self, x.p, x.p.y * 0.02 + x.r, x.r * 0.8, x.c)
-
-func head() -> void:
-	var s := words()
-	var sz := int(46 * minf(Art.big(), 1.12))
-	var room := size.x - 270 - 64 - rounds.size() * 44
-	while sz > 24 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > room - 64: sz -= 2
-	var w := Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x + 64
-	var c := Vector2(clampf(size.x / 2, 262 + w / 2, size.x - 60 - rounds.size() * 44 - w / 2), 67)
-	Art.panel(self, Rect2(c.x - w / 2, 26, w, 82), Art.CREAM)
-	Art.text(self, s, c, sz, Art.INK)
-	for i in rounds.size(): Art.star(self, Vector2(size.x - 60 - (rounds.size() - 1 - i) * 44, 62), 18, i < round_i or i == round_i and stage in ["pause", "win"])
-	if msg_t > 0: Art.text(self, msg, Vector2(size.x / 2, 146), 36, Art.INK, 16)
-
 func draw_share() -> void:
 	var c := food_at()
 	var r := food_r()

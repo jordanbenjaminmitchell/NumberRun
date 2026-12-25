@@ -10,7 +10,7 @@ A cut-paper math adventure for young kids. You are the number. Run into a piece 
 
 ## What's inside
 
-There are 174 levels across seven paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
+There are 210 levels across eleven paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
 
 ![Beast battle](battle.png)
 
@@ -25,6 +25,11 @@ There are 174 levels across seven paper worlds, each with its own music, weather
 | **Fractions:** share food fairly, find and fit shapes, fold paper, then name, color and compare fractions. The last place, Fraction Station, adds and takes away fractions with the same bottom number and compares fractions of any size, always with pictures. | ![Fractions](fractions.png) |
 | **Measure:** line up rulers, lay tiles, snip ribbon, balance a scale, read a dial, pour cups into pints, quarts and gallons, then thermometers and graphs. All in inches, feet, ounces, pounds, cups and °F. | ![Measure](measure.png) |
 | **Shape Names:** 27 flat and solid shapes to know by grade 4. Look through the book, find the shape you hear, or name the one you see. Every name is spoken. | ![Shape Names](shape-names.png) |
+| **To 1,000:** Hundreds Harbor loads crates, boxes and fish. Trading Post adds and takes away with blocks that trade ten for one. | ![Trading Post](trading-post.png) |
+| **Compare:** the crocodile eats the bigger number, and his mouth turns into the sign. | ![Crocodile River](crocodile.png) |
+| **Partners:** odd and even on the dance floor. | ![Dance Floor](dance-floor.png) |
+| **Stories:** 144 number stories, acted out on a paper stage. | ![Story Theater](story-theater.png) |
+| **Graph Garden**, the fifth place in Measure: picture graphs, bar graphs and line plots. | ![Graph Garden](graph-garden.png) |
 | **Puzzles:** balance a scale, stack to a flag, launch numbers from a cannon. | ![Balance](balance.png) |
 | **Big Number:** pick what makes more, all the way to 999,999,999. | ![Big Number](big-number.png) |
 | **Add It Up:** only adding. Scoop up loose pieces, pick the bigger of two blocks at every stop, and see how big a number you can make. Then keep going and beat your best. | ![Add It Up](add-it-up.png) |
@@ -55,9 +60,11 @@ There are 174 levels across seven paper worlds, each with its own music, weather
 
 ## For grown-ups
 
-Hold the Grown-ups button in Settings for four pages: this week, which facts are solid or need practice, family cheers you can record for when a level is won, and players. The players page can also copy a short code that brings one player's progress to a new phone. The microphone is only used while recording. Everything stays on the device unless you copy a code and send it yourself.
+Hold the Grown-ups button in Settings for five pages: this week, which facts are solid or need practice, every K to 2 math standard, family cheers you can record for when a level is won, and players. The players page can also copy a short code that brings one player's progress to a new phone. The microphone is only used while recording. Everything stays on the device unless you copy a code and send it yourself.
 
 ![This week](week.png)
+
+![Standards](standards.png)
 
 ## Made for more kids
 

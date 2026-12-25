@@ -74,6 +74,8 @@ static func counted(words: String) -> Array:
 		var bare := w.trim_suffix(".").to_lower()
 		if w == "+": out.append("ui_plus")
 		elif w == "-": out.append("ui_minus")
+		elif w == "\u2212": out.append("ui_minus")
+		elif w.is_valid_int() and int(w) > 100: out.append_array(Kit.say_num(int(w)))
 		elif w.is_valid_int(): out.append("n_" + w)
 		elif not out.is_empty():
 			var u: String = UNITS.get(bare, bare)

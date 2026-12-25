@@ -48,7 +48,17 @@ func read_all() -> void:
 		m.open("settings")
 		await look("settings")
 		save.next_call()
-	for mode in ["num", "clock", "big", "times", "frac", "meas", "puz"]:
+	for i in 3:
+		m.open("menu")
+		m.screen.tab = i
+		m.screen.build()
+		await look("menu tab")
+	for mode in load("res://scripts/Levels.gd").ACTS:
+		for l in load("res://scripts/Levels.gd").count(mode):
+			if load("res://scripts/Levels.gd").act(mode, l + 1) == "": continue
+			m.open("act", {mode = mode, level = l + 1})
+			await look(mode)
+	for mode in load("res://scripts/Levels.gd").PLACES:
 		m.open("map", {mode = mode})
 		await look("map " + mode)
 	for l in range(1, 25, 2):

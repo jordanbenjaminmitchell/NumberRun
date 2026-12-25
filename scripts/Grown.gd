@@ -6,6 +6,16 @@ var recording := -1
 var left := 0.0
 var note := ""
 var sure := 0
+var grade := 0
+## Every math standard for K, 1 and 2, in a few plain words.
+const STANDARDS := [
+	{"K.CC.1": "Count to 100", "K.CC.2": "Count on from any number", "K.CC.3": "Write 0 to 20", "K.CC.4": "Counting tells how many", "K.CC.5": "How many, up to 20", "K.CC.6": "More, fewer, the same", "K.CC.7": "Compare two numbers", "K.OA.1": "Show adding and taking away", "K.OA.2": "Stories within 10", "K.OA.3": "Split numbers to 10", "K.OA.4": "What makes ten",
+	"K.OA.5": "Facts within 5", "K.NBT.1": "11 to 19 is ten and more", "K.MD.1": "Long, heavy, tall", "K.MD.2": "Compare two things", "K.MD.3": "Sort and count", "K.G.1": "Above, below, behind", "K.G.2": "Name shapes", "K.G.3": "Flat or solid", "K.G.4": "Compare shapes", "K.G.5": "Build and draw shapes", "K.G.6": "Make bigger shapes"},
+	{"1.OA.1": "Stories within 20", "1.OA.2": "Add three numbers", "1.OA.3": "Flip and group", "1.OA.4": "Take away as a missing part", "1.OA.5": "Count on to add", "1.OA.6": "Add within 20", "1.OA.7": "What = means", "1.OA.8": "Find the missing number", "1.NBT.1": "Count to 120", "1.NBT.2": "Tens and ones", "1.NBT.3": "Compare two-digit numbers",
+	"1.NBT.4": "Add within 100", "1.NBT.5": "10 more, 10 less", "1.NBT.6": "Take away tens", "1.MD.1": "Order three lengths", "1.MD.2": "Measure with tiles", "1.MD.3": "Hours and half hours", "1.MD.4": "Three kinds of data", "1.G.1": "What makes a shape", "1.G.2": "Put shapes together", "1.G.3": "Halves and fourths"},
+	{"2.OA.1": "Two-step stories", "2.OA.2": "Facts within 20 by heart", "2.OA.3": "Odd and even", "2.OA.4": "Equal rows", "2.NBT.1": "Hundreds, tens and ones", "2.NBT.2": "Count by 5s, 10s, 100s", "2.NBT.3": "Read numbers to 1,000", "2.NBT.4": "Compare three-digit numbers", "2.NBT.5": "Add and subtract to 100", "2.NBT.6": "Add four numbers", "2.NBT.7": "Add and subtract to 1,000",
+	"2.NBT.8": "10 or 100 more or less", "2.NBT.9": "Say why it works", "2.MD.1": "Use a ruler", "2.MD.2": "Two units, same thing", "2.MD.3": "Estimate length", "2.MD.4": "How much longer", "2.MD.5": "Length stories", "2.MD.6": "Number line", "2.MD.7": "Time to five minutes", "2.MD.8": "Money", "2.MD.9": "Line plots", "2.MD.10": "Picture and bar graphs",
+	"2.G.1": "Shapes from clues", "2.G.2": "Rows of squares", "2.G.3": "Halves, thirds, fourths"}]
 
 func _ready() -> void:
 	main.bank_time()
@@ -15,14 +25,14 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("settings")))
-	for i in 4:
-		var id: String = ["week", "facts", "cheers", "players"][i]
-		var b := Btn.make(Rect2(size.x / 2 - 442 + i * 224, 24, 212, 84), "", ["This week", "Facts", "Cheers", "Players"][i], Color("2f5d8a") if tab == id else Color("8d867b"), func():
+	for i in 5:
+		var id: String = ["week", "facts", "standards", "cheers", "players"][i]
+		var b := Btn.make(Rect2(size.x / 2 - 488 + i * 214, 24, 204, 84), "", ["This week", "Facts", "Standards", "Cheers", "Players"][i], Color("2f5d8a") if tab == id else Color("8d867b"), func():
 			tab = id
 			note = ""
 			sure = 0
 			build.call_deferred())
-		b.size_px = 32
+		b.size_px = 30
 		b.picked = tab == id
 		add_child(b)
 	if tab == "cheers":
@@ -36,6 +46,14 @@ func build() -> void:
 					Sound.erase_cheer(i)
 					build.call_deferred()))
 	if tab == "players": build_players()
+	if tab == "standards":
+		for i in 3:
+			var b := Btn.make(Rect2(size.x / 2 - 570, 132 + i * 96, 150, 84), "", ["Grade K", "Grade 1", "Grade 2"][i], Color("7a3e5d") if grade == i else Color("8d867b"), func():
+				grade = i
+				build.call_deferred())
+			b.size_px = 30
+			b.picked = grade == i
+			add_child(b)
 	queue_redraw()
 
 func build_players() -> void:
@@ -173,6 +191,31 @@ func fact_box(r: Rect2, title: String, list: Array, c: Color, empty: String) -> 
 		if y > r.end.y - 18: break
 		Art.text(self, s, Vector2(x + w / 2, y), 24, Art.INK)
 		x += w + 26
+
+func draw_standards() -> void:
+	var r := Rect2(size.x / 2 - 408, 132, 978, size.y - 168)
+	Art.panel(self, r, Art.CREAM)
+	var list: Dictionary = STANDARDS[grade]
+	var rows := int(ceil(list.size() / 2.0))
+	var h := (r.size.y - 74) / rows
+	var i := 0
+	var tally := {solid = 0, shaky = 0, new = 0}
+	for code in list:
+		var a: Array = Save.std(code)
+		var g := Save.grade(a) if a.size() else ""
+		var p := r.position + Vector2(20 + (i / rows) * 484, 60 + (i % rows + 0.5) * h)
+		var c: Color = {solid = Color("4e7f4b"), shaky = Color("b55a1c"), new = Color("2f5d8a")}.get(g, Color("cbbfa9"))
+		if g != "": tally[g] += 1
+		draw_colored_polygon(Art.snipped(p + Vector2(12, 0), 11, 12), c)
+		if g == "solid": draw_polyline(PackedVector2Array([p + Vector2(6, 0), p + Vector2(11, 5), p + Vector2(18, -6)]), Art.CREAM, 3, true)
+		words_at(code, p + Vector2(32, 0), 21, Color("7a3e5d"))
+		words_at(list[code], p + Vector2(124, 0), 21, Art.INK if g != "" else Color("6b6257"))
+		if g != "": words_at({solid = "solid", shaky = "practice", new = "started"}[g], p + Vector2(390, 0), 19, c)
+		i += 1
+	Art.text(self, "%d solid,  %d to practice,  %d started" % [tally.solid, tally.shaky, tally.new], r.position + Vector2(r.size.x / 2, 32), 28, Art.INK)
+
+func words_at(s: String, p: Vector2, sz: int, c: Color) -> void:
+	draw_string(Art.read, p + Vector2(0, sz * 0.35), s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c)
 
 func draw_facts() -> void:
 	var all: Dictionary = Save.facts()

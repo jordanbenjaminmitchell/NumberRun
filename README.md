@@ -10,7 +10,7 @@ Three games for young kids in one app: Number Journey, Blocky Blaster and Siren 
 
 | | |
 |---|---|
-| **[Number Journey](docs/number-journey.md):** you are the number. Add, take away, tell time, multiply, measure and share pizzas across seven paper worlds. | ![Number Journey](docs/menu.png) |
+| **[Number Journey](docs/number-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories and share pizzas across eleven paper worlds. | ![Number Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
 
@@ -34,6 +34,7 @@ godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
 godot --headless --fixed-fps 60 --script tests/read.gd
+godot --headless --fixed-fps 60 --script tests/k2.gd
 godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
@@ -41,6 +42,20 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**1.4.0:** Six new math activities for grades K to 2, with 36 new levels.
+
+- **Story Theater:** 144 number stories on a paper stage, some about Liam and Ezra. The actors can be counted by touch, and big numbers are drawn as bars.
+- **Crocodile River:** he eats the bigger number, and his open mouth turns into the sign.
+- **Dance Floor:** find everybody a partner. One left over is odd, and the beast dances with that one.
+- **Hundreds Harbor:** load crates of a hundred, boxes of ten and single fish. Ten boxes jump together into a crate.
+- **Trading Post:** add and take away up to 1,000 by sliding blocks together, trading ten ones for a ten, and breaking a ten open.
+- **Graph Garden:** picture graphs, bars to pull up, and line plots with a ruler.
+- **The menu has three tabs** with bigger buttons: Numbers, Shapes and Measure, and Play. Everything that was there is still there.
+- **Standards page** for grown-ups: all 69 math standards for K, 1 and 2, and which ones are solid.
+- Beast battles and Today's Journey use the new activities too.
+
+![Story Theater](docs/story-theater.png)
 
 **1.3.0:** Reading Rescues, and the whole app can read itself out loud.
 

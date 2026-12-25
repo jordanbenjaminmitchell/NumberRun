@@ -169,8 +169,8 @@ func run() -> void:
 	m = app.screen
 	for k in m.SCREENS:
 		if k in ["menu", "players"]: continue
-		var mode: String = {puzzle = "puz", times = "times", frac = "frac", meas = "meas"}.get(k, "num")
-		m.open(k, {mode = mode, level = 1} if k in ["run", "puzzle", "times", "frac", "meas", "battle"] else {})
+		var mode: String = {puzzle = "puz", times = "times", frac = "frac", meas = "meas", act = "lab"}.get(k, "num")
+		m.open(k, {mode = mode, level = 1} if k in ["run", "puzzle", "times", "frac", "meas", "battle", "act"] else {})
 		await frames(4)
 		await swipe()
 		check(m.screen.is_inside_tree() and m.where != k and m.screen.get_parent() == m, "swiping back from %s, now %s" % [k, m.where])

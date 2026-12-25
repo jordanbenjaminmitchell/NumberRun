@@ -181,14 +181,16 @@ func write() -> void:
 	write_file(cfg, save_path())
 
 func stars(mode: String, level: int) -> int:
-	return cfg.get_value("stars", "%s_%d" % [mode, level], 0)
+	return cfg.get_value("stars", Levels.star_key(mode, level), 0)
 
 func add_stars(mode: String, level: int, n: int) -> void:
 	var before := stars(mode, level)
 	# A replay always earns one star, so playing again is never for nothing
 	earn(maxi(1, n - before))
-	if n > before: cfg.set_value("stars", "%s_%d" % [mode, level], n)
+	if n > before: cfg.set_value("stars", Levels.star_key(mode, level), n)
 	log_day("levels")
+	# The activities count every question. The older worlds count a level at a time.
+	if Levels.act(mode, level) == "": note_std(Levels.standards(mode, level), n > 1)
 	write()
 
 func wallet() -> int:
@@ -264,6 +266,17 @@ static func grade(a: Array) -> String:
 	if tail.has(0): return "shaky"
 	return "solid" if a.size() >= 3 else "new"
 
+## Every question also counts for the standards it practices, such as "2.NBT.4".
+func note_std(codes: Array, right: bool) -> void:
+	for c in codes:
+		var a: Array = cfg.get_value("std", c, []).duplicate()
+		a.append(int(right))
+		if a.size() > 6: a.pop_front()
+		cfg.set_value("std", c, a)
+
+func std(c: String) -> Array:
+	return cfg.get_value("std", c, [])
+
 func shaky() -> Dictionary:
 	var out := {}
 	var all := facts()
@@ -331,10 +344,14 @@ func daily() -> Dictionary:
 		var top := frontier(mode)
 		return rng.randi_range(maxi(1, top - 2), top)
 	# The last stop takes turns: shapes and fractions one day, more numbers the next
-	var last: String = [("big" if frontier("num") > 12 else "num"), "frac", "meas"][rng.randi() % 3]
+	var last: String = [("big" if frontier("num") > 12 else "num"), "frac", "meas", "story", "lab"][rng.randi() % 5]
+	# Two stops take turns, so every world comes by. Hundreds wait until tens are well known.
+	var third: String = ["clock", "count", "story" if last != "story" else "clock"][rng.randi() % 3]
+	var fourth: String = ["times", "times", "thou" if frontier("big") > 6 else "count" if third != "count" else "times"][rng.randi() % 3]
 	d = {date = today(), done = 0, sticker = false, plan = [
-		{go = "run", mode = "num", level = pick.call("num")}, {go = "puzzle", mode = "puz", level = pick.call("puz")}, {go = "run", mode = "clock", level = pick.call("clock")},
-		{go = "times", mode = "times", level = pick.call("times")}, {go = last if last in ["frac", "meas"] else "run", mode = last, level = pick.call(last)}]}
+		{go = "run", mode = "num", level = pick.call("num")}, {go = "puzzle", mode = "puz", level = pick.call("puz")}, {mode = third, level = pick.call(third)},
+		{mode = fourth, level = pick.call(fourth)}, {mode = last, level = pick.call(last)}]}
+	for s in d.plan: s.go = Levels.screen(s.mode, s.level)
 	for s in d.plan: s.salt = rng.randi_range(100, 90000)
 	cfg.set_value("daily", "now", d)
 	write()

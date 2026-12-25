@@ -77,7 +77,10 @@ func run() -> void:
 			var names: Array = app.screen.SCREENS.keys()
 			var go: String = names[rng.randi() % names.size()]
 			var mode: String = {puzzle = "puz", times = "times", frac = "frac", meas = "meas"}.get(go, ["num", "clock", "big"][rng.randi() % 3])
-			app.screen.open(go, {mode = mode, level = rng.randi_range(1, 24)} if go in ["run", "puzzle", "times", "frac", "meas", "battle"] else {mode = mode} if go == "map" else {})
+			if go == "act":
+				var one: Array = [["count", 1], ["lab", 1], ["story", 1], ["thou", 1], ["thou", 7], ["meas", 25]][rng.randi() % 6]
+				app.screen.open("act", {mode = one[0], level = one[1] + rng.randi() % 6})
+			else: app.screen.open(go, {mode = mode, level = rng.randi_range(1, 24)} if go in ["run", "puzzle", "times", "frac", "meas", "battle"] else {mode = mode} if go == "map" else {})
 		else: await frames(rng.randi_range(1, 40))
 		check(app.where in ["intro", "hub", "shop", "book", "prize", "players", "loading", "numbers", "blocky", "siren"], "somewhere unknown: " + app.where)
 	for i in 600:

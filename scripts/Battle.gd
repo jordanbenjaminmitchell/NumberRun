@@ -437,11 +437,14 @@ func draw_top() -> void:
 	var sz := 56 if not pic else 40
 	while sz > 24 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > room - (60 if not pic else 270): sz -= 2
 	var tw := Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-	if pic and q.pic.show in ["fsum", "fpair"]:
+	if pic and q.pic.show in ["fsum", "fpair", "bars"]:
 		# Fractions to add, take away or compare are always shown as pictures too
 		var r := Rect2(c.x - 300, 20, 600, 240)
 		Art.panel(self, r, Art.CREAM)
 		if q.pic.show == "fsum": Geo.sum_scene(self, q.pic, c.x, 78, 34, 194, 46.0 if q.pic.food == "circle" else 62.0, 0, false)
+		elif q.pic.show == "bars":
+			Art.text(self, s, Vector2(c.x, 50), 32, Art.INK)
+			Quiz.two_bars(self, q.pic, Vector2(c.x - 30, 168))
 		else:
 			Art.text(self, s, Vector2(c.x, 50), 34, Art.INK)
 			for i in 2:

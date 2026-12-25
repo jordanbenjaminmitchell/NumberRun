@@ -121,8 +121,45 @@ const PLACES := {
 		["farm", "Ruler Ranch", "Inches", "Corvin mixed up the rulers. Help Chick measure!"],
 		["candy", "Sweet Scales", "Ounces and pounds", "Cake Grump says it's all heavy. Weigh it!"],
 		["ocean", "Pour Bay", "Cups, pints, quarts, gallons", "Old Crab spilled the cups. Fill them up!"],
-		["snow", "Weather Mountain", "Feet, weather and graphs", "Shag wants to know all about today."]],
+		["snow", "Weather Mountain", "Feet, weather and graphs", "Shag wants to know all about today."],
+		["meadow", "Graph Garden", "Grow a graph", "Bramble wants a garden he can count."]],
+	count = [
+		["ocean", "Crocodile River", "Which is bigger?", "The crocodile is hungry. He only eats the bigger one!"]],
+	lab = [
+		["meadow", "Dance Floor", "Odd and even", "Everybody needs a partner. Bramble wants to dance too!"]],
+	story = [
+		["town", "Story Theater", "Math stories", "The curtain is going up. Every story hides a number."]],
+	thou = [
+		["ocean", "Hundreds Harbor", "Numbers to 1,000", "Load the ship and let it sail."],
+		["farm", "Trading Post", "Trade to add and take away", "Corvin trades ten of these for one of those."]],
 }
+## Places with an activity of their own: scripts/k2/<name>.gd. Stars are saved under that name, so places can change order.
+const ACTS := {meas = ["", "", "", "", "Garden"], count = ["Croc"], lab = ["Dance"], story = ["Story"], thou = ["Harbor", "Trade"]}
+
+## The activity at a level, or nothing for the worlds that share one screen.
+static func act(mode: String, level: int) -> String:
+	var list: Array = ACTS.get(mode, [])
+	var page := (level - 1) / 6
+	return list[page] if page >= 0 and page < list.size() else ""
+
+## Which screen plays a level.
+static func screen(mode: String, level: int) -> String:
+	if act(mode, level) != "": return "act"
+	return {puz = "puzzle", times = "times", frac = "frac", meas = "meas"}.get(mode, "run")
+
+static func star_key(mode: String, level: int) -> String:
+	var a := act(mode, level)
+	return "%s_%d" % [mode, level] if a == "" else "%s_%d" % [a.to_lower(), (level - 1) % 6 + 1]
+
+## What each place practices, by place. Activities say it question by question.
+const STD := {num = [["K.OA.1", "K.OA.5", "1.OA.5"], ["1.OA.5", "1.OA.6"], ["1.OA.6"], ["1.OA.6", "2.OA.2"]], clock = [["1.MD.3"], ["1.MD.3", "2.MD.7"], ["2.MD.7"], ["2.MD.7"]], big = [["1.NBT.4", "1.NBT.6", "K.CC.1"], ["1.NBT.4", "1.NBT.5"], ["2.NBT.2"], ["2.MD.8"]],
+	puz = [["1.OA.7", "1.OA.8"], ["1.OA.8", "1.OA.6"], ["1.OA.8"], ["1.OA.7", "1.OA.8"]], times = [["2.OA.4"], ["2.OA.4"], ["2.NBT.2"], ["2.OA.4"]], frac = [["1.G.3", "2.G.3"], ["K.G.2", "K.G.6", "1.G.2"], ["1.G.3", "K.G.4"], ["2.G.3"], ["2.G.3"]],
+	meas = [["1.MD.2", "2.MD.1", "K.MD.1"], ["K.MD.2", "K.MD.1"], ["K.MD.2"], ["1.MD.4", "2.MD.1"]]}
+static func standards(mode: String, level: int) -> Array:
+	var list: Array = STD.get(mode, [])
+	var page := (level - 1) / 6
+	return list[page] if page < list.size() else []
+
 ## How many places a world has. Each place is six levels.
 static func pages(mode: String) -> int:
 	return PLACES[mode].size()

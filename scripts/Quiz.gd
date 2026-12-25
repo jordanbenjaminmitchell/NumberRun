@@ -1,7 +1,7 @@
 class_name Quiz
 ## Questions for beast battles, taken from the same ideas as the levels just played.
 ## draw says how the choices look: num, cents, clock, face, frac, shape or line.
-const MODES := ["num", "clock", "big", "times", "puz", "frac", "meas"]
+const MODES := ["num", "clock", "big", "times", "puz", "frac", "meas", "count", "lab", "story", "thou"]
 
 static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {}) -> Dictionary:
 	match mode:
@@ -10,7 +10,11 @@ static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {})
 		"times": return times(page, r, shaky)
 		"puz": return missing(page, r)
 		"frac": return frac(page, r)
-		"meas": return measure(page, r)
+		"meas": return measure(page, r) if page < 4 else graphs(r)
+		"count": return bigger(page, r)
+		"lab": return pairs(r)
+		"story": return missing(r.randi_range(0, 2), r)
+		"thou": return harbor(r) if page == 0 else trade(r)
 	return num(page, r, shaky)
 
 static func pack(text: String, lines: Array, choices: Array, right: Variant, draw: String, fact: String, why: String, why_lines: Array) -> Dictionary:
@@ -93,6 +97,60 @@ static func missing(page: int, r: RandomNumberGenerator) -> Dictionary:
 	var q := pack("%d + ? = %d" % [a, n], ["mw_%d" % a, "mk_%d" % n], out, b, "num", Levels.fact("num", a, b), "%d + %d = %d" % [a, b, n], ["eq_%d_p%d" % [a, b]])
 	q.pic = {hint = "frames", a = a, d = b}
 	return q
+
+## Which of three numbers is the biggest?
+static func bigger(_page: int, r: RandomNumberGenerator) -> Dictionary:
+	var top := 99 if r.randf() < 0.6 else 999
+	var a := r.randi_range(top / 9, top)
+	var out: Array = [a]
+	# The same digits in another order, and the same first digit
+	for v in [int(str(a).reverse()), a / 10 * 10 + (a + r.randi_range(1, 8)) % 10, r.randi_range(top / 9, top), r.randi_range(top / 9, top)]:
+		if out.size() < 3 and not out.has(v) and v >= top / 9: out.append(v)
+	var best: int = out.max()
+	return pack("Which is the biggest?", ["cr_which"], FracKit.mix(r, out), best, "num", "comparing numbers", "%d is the biggest" % best, Kit.say_num(best))
+
+static func pairs(r: RandomNumberGenerator) -> Dictionary:
+	var odd := r.randf() < 0.5
+	var out: Array = []
+	while out.size() < 3:
+		var v := r.randi_range(1, 10) * 2 - (1 if (out.size() == 0) == odd else 0)
+		if not out.has(v): out.append(v)
+	var n: int = out[0]
+	return pack("Which one is %s?" % ("odd" if odd else "even"), ["da_whichodd" if odd else "da_whicheven"], FracKit.mix(r, out), n, "num", "odd and even", "%d is %s" % [n, "odd" if odd else "even"], ["n_%d" % n, "da_odd" if odd else "da_even"])
+
+static func harbor(r: RandomNumberGenerator) -> Dictionary:
+	var h := r.randi_range(1, 9)
+	var tn := r.randi_range(0, 9)
+	var o := r.randi_range(1, 9)
+	var n := h * 100 + tn * 10 + o
+	var out: Array = [n]
+	for v in [h * 100 + o * 10 + tn, o * 100 + tn * 10 + h, h * 100 + (tn + 1) % 10 * 10 + o, h * 100 + tn * 10 + o % 9 + 1]:
+		if out.size() < 3 and not out.has(v): out.append(v)
+	return pack(Kit.parts(n) + " = ?", ["hb_put"] + Kit.say_num(h * 100) + (["ui_plus", "n_%d" % (tn * 10)] if tn else []) + ["ui_plus", "n_%d" % o], FracKit.mix(r, out), n, "num", "hundreds, tens and ones", "%s = %d" % [Kit.parts(n), n], Kit.say_num(n))
+
+static func trade(r: RandomNumberGenerator) -> Dictionary:
+	var o: Dictionary = Kit.trade(2, r.randi() % 100000)[0]
+	var q := pack("%d + %d = ?" % o.nums, o.lines, o.answers, o.n, "num", "trading tens", "%d + %d = %d" % [o.nums[0], o.nums[1], o.n], ["now_%d" % o.n])
+	q.pic = {hint = "rods", a = o.nums[0], d = o.nums[1]}
+	return q
+
+## Reading a bar graph.
+static func graphs(r: RandomNumberGenerator) -> Dictionary:
+	var o := Kit.garden(4, r.randi() % 100000)[0] as Dictionary
+	var a: int = o.counts[o.ask.on[0]]
+	var b: int = o.counts[o.ask.on[1]]
+	var out: Array = o.ask.answers
+	var q := pack("%s and %s: how many more?" % [Kit.PLURAL[o.things[o.ask.on[0]]].capitalize(), Kit.PLURAL[o.things[o.ask.on[1]]]], ["gg_more"], out, a - b, "num", "bar graphs", "%d \u2212 %d = %d" % [a, b, a - b], ["n_%d" % (a - b)])
+	q.pic = {show = "bars", a = a, b = b, things = [o.things[o.ask.on[0]], o.things[o.ask.on[1]]]}
+	return q
+
+static func two_bars(ci: CanvasItem, p: Dictionary, c: Vector2) -> void:
+	for i in 2:
+		var n: int = [p.a, p.b][i]
+		var y := c.y - 44 + i * 74
+		load("res://scripts/Act.gd").pin(ci, "e_" + p.things[i], Vector2(c.x - 190, y), 58)
+		for k in n: ci.draw_rect(Rect2(c.x - 148 + k * 52, y - 25, 49, 50), Color(["c4472d", "2f5d8a"][i]))
+	for k in 9: ci.draw_line(Vector2(c.x - 149 + k * 52, c.y - 76), Vector2(c.x - 149 + k * 52, c.y + 62), Color(Art.INK, 0.2), 2)
 
 static func clock(page: int, r: RandomNumberGenerator) -> Dictionary:
 	var step: int = [30, 15, 5, 5][page] if page < 3 else [30, 15, 5][r.randi() % 3]
