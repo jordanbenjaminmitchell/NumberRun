@@ -1138,7 +1138,7 @@ func daily_test(main, save) -> void:
 	b.up(from)
 	await process_frame
 	await process_frame
-	check(b.placed.size() == 1 and b.tray.is_empty(), "sticker placed")
+	check(b.placed.size() == 1 and b.placed[0].id == offer[1] and not b.tray.has(offer[1]), "sticker placed")
 	var p: Vector2 = b.at(b.placed[0])
 	b.down(p)
 	b.held.p = Vector2(300, 300)
@@ -1158,7 +1158,7 @@ func daily_test(main, save) -> void:
 	b.up(Vector2(300, b.size.y - 60))
 	await process_frame
 	await process_frame
-	check(b.placed.is_empty() and b.tray.size() == 1, "sticker back in the tray")
+	check(b.placed.is_empty() and b.tray.has(offer[1]), "sticker back in the tray")
 	# The weekly page
 	var w: Array = save.week()
 	check(w.size() == 7 and w[6].date == save.today(), "the week ends today, %s" % w[6].date)

@@ -70,6 +70,13 @@ func poly(c: Vector2, k: float, pts: Array, col := Color("fbf3e0")) -> void:
 	for q in pts: p.append(c + Vector2(q[0], q[1]) * k)
 	draw_colored_polygon(p, col)
 
+## Draws one of the icons on top of a button that draws itself.
+func glyph_named(what: String, c: Vector2, k: float) -> void:
+	var was := icon_name
+	icon_name = what
+	glyph(c, k)
+	icon_name = was
+
 static func star(c: Vector2, r: float, inner := 0.5, n := 5) -> PackedVector2Array:
 	var p := PackedVector2Array()
 	for i in n * 2:

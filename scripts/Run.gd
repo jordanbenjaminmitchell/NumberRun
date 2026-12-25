@@ -7,6 +7,7 @@ const STOP := 120.0      # in Wait for me mode it stops this far from touching
 const BODY := 160.0      # runner height
 const GAP := 760.0
 const MINUS := "\u2212"
+const Fam := preload("res://scripts/Fam.gd")
 var main
 var mode := "num"
 var level := 1
@@ -501,6 +502,8 @@ func _draw() -> void:
 		var bx := home - half() - 62
 		Art.shadow(self, Vector2(bx, g + 5), 84 - hop * 0.1, 0.8)
 		Art.buddy(self, Vector2(bx, g - hop), pal, 78, sin(phase * 0.8) * 0.1)
+	# A rescue truck drives by to celebrate
+	if state == "win" and not duel: Fam.parade(self, clock_t, g + 4, size.x, 104)
 	Art.shadow(self, Vector2(home, g + 5), half() * 2 + 60 - y * 0.25, clampf(1 - y / 420, 0.3, 1))
 	Art.trail(self, Vector2(home, g - y), BODY, phase)
 	var look := "digital" if read == "face" else mode

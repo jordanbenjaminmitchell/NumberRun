@@ -1,4 +1,5 @@
 extends Control
+const Fam := preload("res://scripts/Fam.gd")
 ## The home screen: three paper windows, one for each game.
 const GAMES := [["numbers", "Number Journey", "4e7f4b"], ["blocky", "Blocky Blaster", "2f5d8a"], ["siren", "Siren City", "c4472d"]]
 var main
@@ -17,22 +18,37 @@ func build() -> void:
 	cards.clear()
 	var gap := 26.0
 	var w := minf(440, (size.x - 96 - gap * 2) / 3)
-	var h := size.y - 316
+	var low := size.y - 116      # the bottom row
+	var mid := low - 128         # the big journey, the shop and the stickers
+	var h := mid - 16 - 136
 	var left := size.x / 2 - (w * 3 + gap * 2) / 2
 	for i in 3:
 		var g: Array = GAMES[i]
-		var b := Btn.make(Rect2(left + i * (w + gap), 176, w, h), "", "", Color(g[2]), func(): choose(g[0]))
-		b.draw_more = func(q: Btn, c: Vector2): Art.text(q, g[1], Vector2(c.x, q.size.y - 44 + (c.y - (q.size.y - 7) / 2)), fit(g[1], w - 30, 44), Art.CREAM)
+		var b := Btn.make(Rect2(left + i * (w + gap), 136, w, h), "", "", Color(g[2]), func(): choose(g[0]))
+		b.draw_more = func(q: Btn, c: Vector2): Art.text(q, g[1], Vector2(c.x, q.size.y - 38 + (c.y - (q.size.y - 7) / 2)), fit(g[1], w - 30, 42), Art.CREAM)
 		add_child(b)
 		# The picture sits in a cut-out window, so nothing spills over the frame
 		var win := Control.new()
-		win.position = Vector2(20, 20)
-		win.size = Vector2(w - 40, h - 104)
+		win.position = Vector2(18, 18)
+		win.size = Vector2(w - 36, h - 90)
 		win.clip_contents = true
 		win.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		win.draw.connect(scene.bind(g[0], win))
 		b.add_child(win)
 		cards.append(win)
+	var full := w * 3 + gap * 2
+	var jw := full * 0.54
+	var trip := Btn.make(Rect2(left, mid, jw, 112), "", "", Color("e9b23b"), next_stop)
+	trip.draw_more = func(q: Btn, c: Vector2): journey(q, c)
+	add_child(trip)
+	var sw := (full - jw - 32) / 2
+	for i in 2:
+		var b := Btn.make(Rect2(left + jw + 16 + i * (sw + 16), mid, sw, 112), "", "", Color(["b98147", "7a3e5d"][i]), func(): main.open(["shop", "book"][i]))
+		b.draw_more = func(q: Btn, c: Vector2):
+			var many := 3
+			for k in many: Fam.fit(q, [[Art.pic("hat_wizard"), Fam.pic("res://siren/art/helicopter.png"), Fam.pic("res://blocky/assets/art/block_3.png")], [Art.pic("sticker_b_town"), Art.pic("sticker_fam_trio"), Art.pic("sticker_rocket")]][i][k], Vector2(c.x + (k - 1) * sw * 0.29, c.y - 18), Vector2(sw * 0.3, 58))
+			Art.text(q, ["Shop", "Stickers"][i], Vector2(c.x, c.y + 32), 36, Art.CREAM)
+		add_child(b)
 	var me := Btn.make(Rect2(left, size.y - 116, 300, 88), "", "", Color("2a7f7a"), func(): main.open("players"))
 	me.draw_more = func(q: Btn, c: Vector2):
 		Art.number(q, Save.face(), Vector2(46, c.y + 28), 56)
@@ -74,6 +90,53 @@ func face_row(q: Btn, c: Vector2) -> void:
 	var x := 16.0 + kids.size() * 56 + (14 if kids.size() else 0)
 	Art.text(q, words, Vector2((x + q.size.x - 12) / 2, c.y), fit(words, q.size.x - x - 24, 34), Art.CREAM)
 
+## Three stops on a paper road, one in each game, and a prize at the end.
+func journey(q: Btn, c: Vector2) -> void:
+	var d := Save.fam_day()
+	var w := q.size.x
+	Art.text(q, "Big Journey", Vector2(w * 0.19, c.y - 14), fit("Big Journey", w * 0.32, 40), Art.INK)
+	var words: String = "See you tomorrow!" if d.prize else ("Open your prize!" if d.done.size() >= 3 else "%d of 3 today" % d.done.size())
+	Art.text(q, words, Vector2(w * 0.19, c.y + 24), fit(words, w * 0.32, 26), Art.INK)
+	var from := Vector2(w * 0.43, c.y)
+	var gap := (w * 0.92 - from.x) / 3
+	q.draw_line(from, from + Vector2(gap * 3, 0), Color("fbf3e0"), 16)
+	for i in 3:
+		var p := from + Vector2(i * gap, 0)
+		var on: bool = Save.STOPS[i] in d.done
+		q.draw_colored_polygon(Art.snipped(p, 40, 18), Color("4e7f4b") if on else Color("fbf3e0"))
+		match i:
+			0: Art.number(q, Save.face(), p + Vector2(0, 23), 46)
+			1: Fam.fit(q, Fam.pic("res://siren/art/fire_truck.png"), p, Vector2(58, 58))
+			2: Fam.fit(q, Fam.pic("res://blocky/assets/art/block_1.png"), p, Vector2(40, 46))
+		if on: q.draw_polyline(PackedVector2Array([p + Vector2(8, -24), p + Vector2(18, -13), p + Vector2(38, -38)]), Color("c4472d"), 8, true)
+	var end := from + Vector2(gap * 3, 0)
+	var ready: bool = d.done.size() >= 3 and not d.prize
+	if ready: Art.halo(q, end, 52)
+	Art.star(q, end, 34 + (sin(t * 5) * 4 if ready and not Art.calm() else 0.0), d.done.size() >= 3)
+
+## Goes straight to the next thing to do.
+func next_stop() -> void:
+	var d := Save.fam_day()
+	if d.done.size() >= 3:
+		main.open("prize")
+		return
+	wait_for(["fam_day"] if d.done.is_empty() else ["dailynext"], 1.9 if d.done.is_empty() else 0.8)
+	await done_waiting
+	if not is_inside_tree() or main == null: return
+	if not "numbers" in d.done:
+		var plan: Array = Save.daily().plan
+		var s: Dictionary = plan[hash(Save.today()) % plan.size()]
+		main.play("numbers", s.go, {mode = s.mode, level = s.level, salt = s.salt})
+	elif not "siren" in d.done: main.play("siren", "open_math")
+	else: main.play("blocky", "begin")
+
+signal done_waiting
+func wait_for(lines: Array, secs: float) -> void:
+	Sound.say(lines)
+	for b in get_children(): if b is Btn: b.disabled = true
+	await get_tree().create_timer(secs if Save.on("voice") else 0.1).timeout
+	done_waiting.emit()
+
 func choose(game: String) -> void:
 	Sound.say(["fam_" + game])
 	# Long enough to hear the name
@@ -90,6 +153,7 @@ func _process(d: float) -> void:
 	t += d * (0.4 if Art.calm() else 1.0)
 	queue_redraw()
 	for c in cards: c.queue_redraw()
+	if Save.fam_day().done.size() == 3: for b in get_children(): if b is Btn: b.queue_redraw()
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("9fc9c0"))
@@ -99,14 +163,17 @@ func _draw() -> void:
 		for i in 13: p.append(Vector2(size.x * i / 12.0, size.y * q[0] - sin(i * 1.1 + q[3]) * q[2]))
 		p.append(size)
 		draw_colored_polygon(p, Color(q[1]))
-	var total := Art.cut_title(self, "Mitchell Fam Games", Vector2(size.x / 2 - 70, 92), 78, t)
-	var star_at := Vector2(minf(size.x - 220, size.x / 2 + total / 2 - 40), 54)
+	var total := Art.cut_title(self, "Mitchell Fam Games", Vector2(size.x / 2 - 70, 70), 72, t)
+	var star_at := Vector2(minf(size.x - 220, size.x / 2 + total / 2 - 40), 30)
 	Art.panel(self, Rect2(star_at, Vector2(170, 80)), Art.CREAM)
 	Art.star(self, star_at + Vector2(40, 40), 24)
 	Art.text(self, str(Save.wallet()), star_at + Vector2(110, 40), fit(str(Save.wallet()), 100, 38), Art.INK)
 
 func scene(game: String, win: Control) -> void:
-	var s := win.size
+	# The worlds are drawn for a whole screen, so a small window shows them at a smaller scale
+	var small := minf(1.0, win.size.y / 310.0)
+	win.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * small)
+	var s := win.size / small
 	match game:
 		"numbers":
 			var g := s.y - 62

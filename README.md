@@ -32,6 +32,7 @@ godot --headless --import
 godot --headless --fixed-fps 60 --script tests/app.gd
 godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
+godot --headless --fixed-fps 60 --script tests/world.gd
 godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
@@ -39,6 +40,14 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**1.2.0:** One big world, and math rescues.
+
+- **Math Rescues in Siren City:** six number jobs with the same trucks and town: find the house, fill the tank, load the truck, give a ride, climb to the cat, and mail on time. Every question is spoken, shown big, and drawn as something to count. A miss shows what happened and lets the child try again. Six levels move up and down by themselves, and Easier and Harder change them by hand.
+- **One shop:** 96 things for all three games. New are 14 friends who ride on the truck, 9 kinds of puffs behind it, 8 block designs and 7 places for Blocky Blaster.
+- **One sticker book:** 187 stickers from every game, all of which can go on the picture pages, with 8 family stickers that need all three games.
+- **Big Journey:** one stop in every game each day, with a sticker and five stars at the end.
+- **Visits:** beasts and the Blocky crew live in Siren City, the player's own painted number drives, a rescue truck drives by when a board or a run is won, and the crew cheers on the star card.
 
 **1.1.2:** The voice talks to Liam, Ezra, or both. The app asks who is playing the first time, and the "Talk to" button on the home screen and in every game's settings changes it. 60 lines know each name in Number Journey and Blocky Blaster, on top of the ones Siren City already had, and Blocky Blaster now cheers out loud. Fixed: the back swipe could leave an empty screen, the paint eraser did not erase, a name typed in small letters made Siren City go quiet, Doctor Liam was called Doctor Ezra, saves survive a dead battery, and two slow memory leaks are gone. `tests/names.gd` and `tests/monkey.gd` are new.
 

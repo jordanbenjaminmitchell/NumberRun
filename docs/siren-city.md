@@ -2,6 +2,22 @@
 
 Pick one of 25 vehicles and head out into town. Kids can answer a call, work on a construction site, or spend the afternoon delivering mail. Turn on the siren and watch traffic pull over as people wave from the sidewalk.
 
+
+## Math Rescues
+
+Tap **Math Rescues** on the title. Pick a job, drive to the yellow circle, and do the number job there. In Find the House there is no arrow, because the number is the job: three houses show where they are, and one is right.
+
+| Job | What it practices |
+| --- | --- |
+| Find the House | Reading numbers to 100, also look-alikes such as 27 and 72 |
+| Fill the Tank | Adding on to reach a number, with a measuring line |
+| Load the Truck | Counting to 18 in boxes of ten, then equal groups |
+| Give a Ride | Taking away within 20 |
+| Climb to the Cat | How many more, on a number line of steps |
+| Mail on Time | Setting a clock, from whole hours to five minutes |
+
+The answers count in the Grown-ups page of Number Journey.
+
 ## First trip
 
 Choose **Rescue** or **Build**, tap a vehicle, and follow the arrow to the yellow circle. Hold a finger on the road and slide to steer. Tap the speaker to hear the directions again.

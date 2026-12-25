@@ -2,6 +2,7 @@ extends Control
 ## Mitchell Fam Games: one home screen, one set of players and one star wallet for three games.
 ## Only one game is in memory at a time. Each keeps its own folder: scripts, siren and blocky.
 const GAMES := {numbers = "res://scenes/Main.tscn", blocky = "res://blocky/scenes/Main.tscn", siren = "res://siren/scenes/Main.tscn"}
+const Fam := preload("res://scripts/Fam.gd")
 const WIDE := Vector2i(1280, 720)
 const TALL := Vector2i(540, 1170)
 var screen: Node          # what is showing now
@@ -26,6 +27,8 @@ func _ready() -> void:
 	add_child(top)
 	top.add_child(veil)
 	get_window().size_changed.connect(fit_town)
+	Save.stop_done.connect(func(n: int): tell("stop", str(n)))
+	Save.fam_sticker.connect(func(id: String): tell("sticker", id))
 	show_screen("intro", preload("res://scripts/Intro.gd").new())
 
 ## The shared screens call this, the same way they do inside Number Journey.
@@ -39,6 +42,9 @@ func open(name: String, data := {}) -> void:
 			else:
 				leave_game()
 				show_screen("hub", preload("res://scripts/Hub.gd").new())
+		"shop", "book", "prize":
+			leave_game()
+			show_screen(name, load("res://scripts/%s.gd" % {shop = "Shop", book = "Book", prize = "Prize"}[name]).new())
 		"players":
 			after = data.get("back", "")
 			leave_game()
@@ -58,6 +64,8 @@ func show_screen(name: String, s: Node) -> void:
 	drop()
 	where = name
 	Sound.names = true
+	# News that slid in over the last screen does not belong on this one
+	if note: close_note()
 	screen = s
 	s.set("main", self)
 	s.set("app", self)
@@ -77,7 +85,7 @@ func fade() -> void:
 	create_tween().tween_property(veil, "modulate:a", 0.0, 0.3)
 
 ## Opens one of the three games. first is the screen to start on, for Number Journey only.
-func play(game: String, first := "") -> void:
+func play(game: String, first := "", data := {}) -> void:
 	if where == "loading": return
 	leave_game()
 	Sound.hush()
@@ -105,7 +113,70 @@ func play(game: String, first := "") -> void:
 		VoiceManager.muted = not Save.on("voice")
 		MusicManager.arrive()
 	show_screen(game, scene.instantiate())
-	if first != "": screen.open(first)
+	if first != "":
+		if game == "siren": screen.call(first)
+		elif game == "blocky": screen.begin(first)
+		else: screen.open(first, data)
+
+# ---------------------------------------------------------------- good news, shown over whichever game is open
+var news: Array = []
+var note: Control
+
+func tell(kind: String, what: String) -> void:
+	news.append([kind, what])
+	if note == null: next_note()
+
+## A strip of paper slides in from the top. Tapping it goes where it says, and it leaves by itself.
+func next_note() -> void:
+	note = null
+	if news.is_empty(): return
+	var n: Array = news.pop_front()
+	var stop: bool = n[0] == "stop"
+	var all := stop and int(n[1]) >= 3
+	var wide := get_viewport().get_visible_rect().size.x
+	var w := minf(500, wide - 150)
+	# Among shop shelves and menus it only tells the news, down where nothing is in the way
+	var low := not where in GAMES
+	var tall := get_viewport().get_visible_rect().size.y
+	var b := Btn.make(Rect2((wide - w) / 2, tall + 20 if low else -130.0, w, 92), "", "", Color("4e7f4b") if stop else Color("7a3e5d"), func():
+		if where == "loading": return
+		news.clear()
+		close_note()
+		open("prize" if all else "menu"))
+	b.draw_more = func(q: Btn, c: Vector2):
+		if stop:
+			for i in 3: Art.star(q, Vector2(50 + i * 46, c.y), 21, i < int(n[1]))
+		else: Fam.fit(q, Fam.sticker(n[1]), Vector2(60, c.y), Vector2(76, 76))
+		var x := 178.0 if stop else 124.0
+		var words := "Open your prize!" if all else "Next stop" if stop else "Family sticker!"
+		var sz := 40
+		while sz > 20 and Art.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w - x - 84: sz -= 1
+		Art.text(q, words, Vector2((x + w - 72) / 2, c.y), sz, Art.CREAM)
+		if stop: q.glyph_named("next", Vector2(w - 46, c.y), 20)
+	note = b
+	# A finger that is already on its way to something else must not land on this
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var id := b.get_instance_id()
+	# A sticker can come in the middle of a level, and a tap must never throw the child out of it
+	if stop and not low: get_tree().create_timer(0.9).timeout.connect(func(): if note and note.get_instance_id() == id: note.mouse_filter = Control.MOUSE_FILTER_STOP)
+	veil.get_parent().add_child(b)
+	var tw := b.create_tween()
+	tw.tween_property(b, "position:y", tall - 100 if low else 8.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(5.5)
+	tw.tween_callback(close_note)
+	# Let the game finish its own cheer first
+	await get_tree().create_timer(2.2).timeout
+	if is_instance_valid(b) and note == b: Sound.add([("fam_stop" + n[1]) if stop else "fs_new"])
+
+func close_note() -> void:
+	if note == null: return
+	var b := note
+	note = null
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tw := b.create_tween()
+	tw.tween_property(b, "position:y", -150.0 if b.position.y < 200 else b.position.y + 160, 0.25)
+	tw.tween_callback(b.queue_free)
+	tw.finished.connect(next_note)
 
 ## Every game was drawn for its own kind of screen.
 func set_up(game: String) -> void:
@@ -141,4 +212,4 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree(): return
 	match where:
 		"hub": get_tree().quit()
-		"players": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe
+		"shop", "book", "prize", "players": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

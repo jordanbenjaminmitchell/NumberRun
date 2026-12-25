@@ -111,6 +111,13 @@ func with_name(line: String) -> String:
 	named_at = Time.get_ticks_msec()
 	return line + "_" + c
 
+## A line that belongs to one of the other games.
+func say_file(path: String) -> void:
+	hush()
+	if Save.on("voice") and ResourceLoader.exists(path):
+		voice.stream = load(path)
+		voice.play()
+
 ## Says hi with the new setting, so it is clear what changed.
 func greet() -> void:
 	names = true

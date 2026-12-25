@@ -128,6 +128,21 @@ L |= dict(measure="Let's measure!", longest="Tap the longest one!", shortest="Ta
 L |= dict(story_meas_1="Welcome to Ruler Ranch! Corvin mixed up all the rulers. Help Chick measure!", story_meas_2="Sweet Scales! Cake Grump keeps saying everything is heavy. Let's weigh it!", story_meas_3="Pour Bay! Old Crab spilled all the cups. Fill them up for Octopus.", story_meas_4="Weather Mountain! Shag wants to know everything about today. Let's find out!")
 L |= dict(fam_intro="A Mitchell Fam Game!", fam_pick="Pick a game!", fam_numbers="Number Journey!", fam_blocky="Blocky Blaster!", fam_siren="Siren City!")
 L |= dict(whoplays="Who is playing?", newplayer="A new player! Pick your number.", hello="Let's go!")
+# One big world: the shared shop, sticker book, big journey and friends in town
+L |= dict(sh_wear="Pick something to wear!", sh_rider="Who gets to ride on the truck?", sh_puff="What comes out behind the truck?", sh_block="Pick new blocks for Blocky Blaster!", sh_sky="Pick a place for Blocky Blaster!",
+  book="Here are all of your stickers!", bk_none="You do not have this one yet.", fs_new="Wow! You earned a family sticker!", bk_decorate="Make a sticker picture!",
+  fs_fam_trio="Play all three games in one day.", fs_fam_trips="Finish the big journey five times.", fs_fam_math="Finish five math rescues.", fs_fam_mathpro="Finish twenty math rescues.", fs_fam_shop="Buy something for all three games.", fs_fam_stars="Earn one hundred stars.", fs_fam_book="Get five stickers from every game.", fs_fam_crew="Say hello to seven friends in Siren City.",
+  fam_day="Today's big journey! One stop in every game.", fam_stop1="You finished a stop! Two more to go.", fam_stop2="Two stops done! One more to go.", fam_stop3="You finished the big journey! Open your prize!", fam_prize="Pick a sticker to keep!", fam_done="The big journey is done for today. See you tomorrow!")
+for k, s in dict(m_meadow="Bramble", m_ocean="Old Crab", m_candy="Cake Grump", m_space="Longshanks", m_town="Tick Tock", m_snow="Shag the yeti", m_farm="Corvin the crow", c_mako="Mako", c_omi="Omi", c_opi="Opi", c_lizzy="Lizzy", c_nova="Nova the space cat").items(): L["fr_" + k] = f"{s} says hi!"
+# Math rescues
+L |= dict(mr_pick="Math rescues! Pick a job to do.", mr_call_tank="The fire truck is out of water! Drive to the yellow circle.", mr_call_load="Somebody needs rocks! Drive to the yellow circle.", mr_call_crew="People need a ride! Drive to the yellow circle.", mr_call_ladder="A cat is stuck up high! Drive to the yellow circle.", mr_call_clock="The mail has to go out on time! Drive to the yellow circle.",
+  mr_tank="Fill up the water tank!", mr_spill="Too much! Some water spilled out. Try again.", mr_trucks="Put the same number of rocks in every truck.", mr_count="Let's count them together.", mr_left="How many are left?", mr_climb="How many more steps up?", mr_over="Too far! Let's climb again.", mr_short="Not high enough. Let's climb again!",
+  mr_clock="Set the clock, so the mail goes out on time!", mr_early="Not that time yet. Look at both hands.", mr_not="Not that one! Look at the number.", mr_done="You used math to save the day!")
+for n in range(3, 21): L[f"mr_load_{n}"] = f"Load {num(n)} rocks into the truck!"
+for n in range(2, 21): L[f"mr_people_{n}"] = f"{num(n)} people are waiting.".capitalize()
+for n in range(1, 11): L[f"mr_ride_{n}"] = f"{num(n)} {'gets a ride' if n == 1 else 'get a ride'}.".capitalize()
+for n in range(2, 31): L[f"mr_step_{n}"] = f"The cat is on step {num(n)}!"
+for n in range(1, 101): L[f"mr_house_{n}"] = f"Drive to house number {num(n)}!"
 # Lines that say who is playing. Each one also has a plain version with no name, above or in BLAST.
 BLAST = dict(bb_go="Ready to blast? Drag a piece onto the board!", bb_two="Two at once! Nice!", bb_three="So many at once! Wow!", bb_combo="What a streak! Keep it going!", bb_clear="You cleared the board! Pick a new sticker.", bb_win="You finished every board! Amazing!", bb_over="Good try! Want to go again?")
 L |= BLAST
@@ -145,6 +160,8 @@ NAMED = dict(hey="Hi, {k}!", fam_pick="Hi, {k}! Pick a game!", hello="Let's go, 
   found="You found them all, {k}!", filldone="Look, {k}! It came to life!", lineyes="They match perfectly, {k}!", shapestar="You know that one, {k}! Here is a gold star.", shapeall="Wow, {k}! You know every shape!", shaperound="Great work, {k}! Look at all the shapes you know.",
   bestyes="Yes, {k}! That makes sense!", countagain="Let's count again, {k}.", notyet="Not quite yet, {k}. Look at the rows.", toofar="Oops, too far, {k}! Try another jump size.", build="Build your own, {k}!", canwin="Ready to play, {k}!",
   bb_go="Ready to blast, {k}? Drag a piece onto the board!", bb_two="Two at once! Nice, {k}!", bb_three="So many at once! Wow, {k}!", bb_combo="What a streak, {k}! Keep it going!", bb_clear="You cleared the board, {k}! Pick a new sticker.", bb_win="You finished every board, {k}! Amazing!", bb_over="Good try, {k}! Want to go again?")
+NAMED |= dict(fam_day="Today's big journey, {k}! One stop in every game.", fam_stop1="You finished a stop, {k}! Two more to go.", fam_stop2="Two stops done, {k}! One more to go.", fam_stop3="You finished the big journey, {k}! Open your prize!", fam_done="The big journey is done for today. See you tomorrow, {k}!",
+  fs_new="Wow, {k}! You earned a family sticker!", book="Here are all of your stickers, {k}!", mr_pick="Math rescues! Pick a job to do, {k}.", mr_done="You used math to save the day, {k}!")
 for k, s in NAMED.items():
     assert k == "hey" or k in L, k
     for i, n in KIDS.items(): L[f"{k}_{i}"] = s.replace("{k}", n)

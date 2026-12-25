@@ -18,7 +18,8 @@ func build() -> void:
 		["Build", "5d6b3a", "box", func(): main.open("make")], ["Paint", "4e7f4b", "sticker_flower", func():
 			main.open("paint")
 			Sound.say(["paint"])], ["Shop", "b98147", "hat_wizard", func():
-			main.open("shop")
+			if main.app: main.app.open("shop")
+			else: main.open("shop")
 			Sound.say(["shop"])]]
 	var w := minf(200.0, (size.x - 50) / 7 - 8)
 	for i in 14:

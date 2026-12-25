@@ -1,6 +1,11 @@
 extends Control
-## Spend stars on things to wear. Tap to buy, tap again to take off. Nothing here costs real money.
-const TABS := [["hat", "Hats", "hat_wizard"], ["face", "Faces", "face_stars"], ["back", "Backs", "back_pack"], ["shoes", "Shoes", "shoe_boots"], ["trail", "Trails", "sticker_star"]]
+## One shop for all three games. Tap to buy, tap again to take off. Nothing here costs real money.
+const Fam := preload("res://scripts/Fam.gd")
+const TABS := [["hat", "Hats", "hat_wizard"], ["face", "Faces", "face_stars"], ["back", "Backs", "back_pack"], ["shoes", "Shoes", "shoe_boots"], ["trail", "Trails", "sticker_star"],
+	["rider", "Riders", "buddy_town"], ["puff", "Puffs", "sticker_rainbow"], ["block", "Blocks", "plus"], ["sky", "Places", "sticker_barn"]]
+## What the voice says, and which game a tab belongs to: one color for each game, the same as on the home screen.
+const TOLD := {rider = "sh_rider", puff = "sh_puff", block = "sh_block", sky = "sh_sky"}
+const GAME := {rider = "c4472d", puff = "c4472d", block = "2f5d8a", sky = "2f5d8a"}
 const ITEMS := [
 	["hat", "cap", 5], ["hat", "bow", 8], ["hat", "beanie", 8], ["hat", "straw", 10], ["hat", "party", 12], ["hat", "ears", 14], ["hat", "chef", 15], ["hat", "flowers", 16], ["hat", "cowboy", 18],
 	["hat", "wizard", 20], ["hat", "grad", 22], ["hat", "fire", 24], ["hat", "tophat", 26], ["hat", "pirate", 28], ["hat", "crown", 30], ["hat", "propeller", 34], ["hat", "viking", 38], ["hat", "astro", 45],
@@ -13,6 +18,9 @@ var main
 var tab := "hat"
 var t := 0.0
 
+static func all_items() -> Array:
+	return ITEMS + Fam.ITEMS
+
 func _ready() -> void:
 	resized.connect(build)
 	build()
@@ -22,17 +30,18 @@ func build() -> void:
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
 	var left := maxf(330, size.x * 0.3)
 	var room := size.x - left - 40
-	var tw := room / 5 - 10
-	for i in 5:
+	var tw := room / TABS.size() - 8
+	for i in TABS.size():
 		var q: Array = TABS[i]
-		var b := Btn.make(Rect2(left + i * (tw + 10), 24, tw, 88), "", q[1], Color("2f5d8a") if tab == q[0] else Color("8d867b"), func():
+		var b := Btn.make(Rect2(left + i * (tw + 8), 18, tw, 100), "", q[1], Color(GAME.get(q[0], "4e7f4b")), func():
 			tab = q[0]
+			Sound.say([TOLD.get(tab, "sh_wear")])
 			build.call_deferred())
 		b.picture = q[2]
 		b.size_px = 25
 		b.picked = tab == q[0]
 		add_child(b)
-	var list: Array = ITEMS.filter(func(it): return it[0] == tab)
+	var list: Array = all_items().filter(func(it): return it[0] == tab)
 	var across := 5 if list.size() <= 10 else 6
 	var down := int(ceil(list.size() / float(across)))
 	var cw := room / across - 12
@@ -56,6 +65,7 @@ func build() -> void:
 
 static func show_item(q: CanvasItem, it: Array, c: Vector2, s: float) -> void:
 	match it[0]:
+		"rider", "puff", "block", "sky": Fam.show_item(q, it, c, s)
 		"trail":
 			Art.panel(q, Rect2(c - Vector2(s * 0.62, s * 0.4), Vector2(s * 1.24, s * 0.8)), Color("35506b"), 0, 0, false)
 			for k in 3: Art.bit(q, it[1], c + Vector2((k - 1) * s * 0.36, (k % 2) * 14 - 7), 2 + k, 1.0, 1.0)
@@ -82,6 +92,30 @@ func choose(it: Array) -> void:
 	if not had: Sound.play("win")
 	build.call_deferred()
 
+## The truck with the friend and the puffs picked so far.
+func show_truck(foot: Vector2, w: float) -> void:
+	var up := 0.0 if Art.calm() else absf(sin(t * 9)) * 4
+	Art.shadow(self, foot + Vector2(0, 4), w)
+	var p := Save.wearing("puff")
+	if p != "":
+		for i in 4:
+			var f := fposmod(t * 0.7 + i * 0.25, 1.0)
+			Fam.fit(self, Fam.puff(p), foot + Vector2(w * 0.36 + f * 70, -w * 0.12 - f * 90), Vector2.ONE * (26 + f * 26), Color(1, 1, 1, 1 - f))
+	var r := Save.wearing("rider")
+	if r != "": Fam.fit(self, Fam.rider(r), foot - Vector2(-w * 0.06, w * 0.86 + up), Vector2(w, w) * 0.44)
+	Fam.fit(self, Fam.pic("res://siren/art/fire_truck.png"), foot - Vector2(0, w * 0.355 + up), Vector2(w, w))
+
+## A small board with the blocks and the place picked so far.
+func show_board(r: Rect2) -> void:
+	Art.panel(self, r.grow(14), Art.CREAM)
+	var sky := Save.wearing("sky")
+	if sky != "": Fam.night(self, sky, r)
+	else: draw_texture_rect(Fam.pic("res://blocky/assets/art/bg_navy_paper.png"), r, false)
+	var z := r.size.x / 6
+	for y in 4:
+		for x in 6:
+			if (x * 7 + y * 3) % 5 < 4 - (3 - y): Fam.cube(self, Save.wearing("block"), (x + y * 2) % 4, Rect2(r.position + Vector2(x * z, r.size.y - z * 1.24 - (3 - y) * z), Vector2(z, z)))
+
 func _process(d: float) -> void:
 	t += d
 	queue_redraw()
@@ -92,11 +126,14 @@ func _draw() -> void:
 	var left := maxf(330, size.x * 0.3)
 	var foot := Vector2(left * 0.52, g)
 	var h := minf(230, left * 0.6)
-	Art.shadow(self, foot + Vector2(0, 4), h * 1.05)
-	Art.trail(self, foot, h, t * 8)
-	Art.runner(self, "num", 5, foot, h, t * 8)
+	if tab in ["rider", "puff"]: show_truck(foot, minf(left * 0.8, 330))
+	elif tab in ["block", "sky"]: show_board(Rect2(foot.x - minf(left * 0.4, 170), g - 330, minf(left * 0.8, 340), 336))
+	else:
+		Art.shadow(self, foot + Vector2(0, 4), h * 1.05)
+		Art.trail(self, foot, h, t * 8)
+		Art.runner(self, "num", Save.face(), foot, h, t * 8)
 	Art.panel(self, Rect2(152, 34, minf(150, left - 170), 72), Art.CREAM)
 	Art.star(self, Vector2(182, 70), 20)
 	Art.text(self, str(Save.wallet()), Vector2(152 + minf(150, left - 170) * 0.62, 70), 34, Art.INK)
-	var mine := ITEMS.filter(func(it): return Save.owns(it[0] + "_" + it[1])).size()
-	Art.text(self, "%d of %d" % [mine, ITEMS.size()], Vector2(left * 0.5, size.y - 44), 30, Art.INK, 16)
+	var mine := all_items().filter(func(it): return Save.owns(it[0] + "_" + it[1])).size()
+	Art.text(self, "%d of %d" % [mine, all_items().size()], Vector2(left * 0.5, size.y - 44), 30, Art.INK, 16)

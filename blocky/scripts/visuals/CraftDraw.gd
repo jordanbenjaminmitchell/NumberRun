@@ -562,6 +562,7 @@ static func draw_icon_button(ci: CanvasItem, rect: Rect2, tex: Texture2D, alpha:
 		draw_cardboard_panel(ci, rect, 5.0, Color(1.0, 1.0, 1.0, alpha))
 
 ## Full 2.5D Paper-Craft Space Backdrop - used across Gameplay AND Home/Menus so the world stays 100% cohesive!
+static var place := ""      # the world picked in the shop, or nothing for the usual sky
 static func draw_cosmos_backdrop(ci: CanvasItem, vp: Vector2, show_sky_props: bool, anim_time: float, compact_gameplay_sky: bool = false, show_planets: bool = true) -> void:
 	CraftTextures.ensure_loaded()
 	# Base full-bleed matte dark slate-navy construction paper
@@ -570,6 +571,10 @@ static func draw_cosmos_backdrop(ci: CanvasItem, vp: Vector2, show_sky_props: bo
 	else:
 		ci.draw_texture_rect(CraftTextures.navy_paper, Rect2(Vector2.ZERO, vp), true)
 
+	if place != "":
+		# A world from Number Journey, after dark
+		load("res://scripts/Fam.gd").night(ci, place, Rect2(Vector2.ZERO, vp))
+		show_sky_props = false
 	if show_sky_props and CraftTextures.art_bg_hills != null:
 		# Scale the top torn-paper sky & purple/peach hills cleanly into the top ~26% (gameplay) or ~35% (home)
 		var sky_h := vp.y * (0.72 if compact_gameplay_sky else 1.0)

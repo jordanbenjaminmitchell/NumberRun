@@ -195,8 +195,14 @@ func wallet() -> int:
 	return cfg.get_value("shop", "stars", 0)
 
 func earn(n: int) -> void:
+	cfg.set_value("fam", "earned", earned() + n)
 	cfg.set_value("shop", "stars", wallet() + n)
 	write()
+	fam_check()
+
+## Every star ever earned, also the ones already spent.
+func earned() -> int:
+	return cfg.get_value("fam", "earned", wallet())
 
 func owns(item: String) -> bool:
 	return cfg.get_value("shop", "own_" + item, false)
@@ -207,6 +213,7 @@ func buy(item: String, price: int) -> bool:
 	cfg.set_value("shop", "stars", wallet() - price)
 	cfg.set_value("shop", "own_" + item, true)
 	write()
+	fam_check()
 	return true
 
 func wearing(slot: String) -> String:
@@ -347,9 +354,9 @@ func stickers() -> Array:
 	return cfg.get_value("stickers", "have", [])
 
 ## Three to choose from. New ones first.
-func sticker_offer() -> Array:
+func sticker_offer(kind := "sticker-") -> Array:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("sticker-" + today())
+	rng.seed = hash(kind + today())
 	var fresh: Array = STICKERS.filter(func(s): return not stickers().has(s))
 	var out: Array = []
 	while out.size() < 3:
@@ -367,6 +374,90 @@ func take_sticker(id: String) -> void:
 	cfg.set_value("daily", "now", d)
 	cfg.set_value("stickers", "have", have)
 	write()
+
+# ---------------------------------------------------------------- the big journey: one stop in every game, every day
+signal stop_done(done: int)
+signal fam_sticker(id: String)
+const STOPS := ["numbers", "siren", "blocky"]
+
+func fam_day() -> Dictionary:
+	var d: Dictionary = cfg.get_value("fam", "day", {})
+	return d.duplicate(true) if d.get("date", "") == today() else {date = today(), done = [], prize = false}
+
+## Finishing something in a game ticks off its stop, however the child got there.
+func fam_tick(game: String) -> void:
+	var d := fam_day()
+	if game in d.done: return
+	d.done.append(game)
+	cfg.set_value("fam", "day", d)
+	if d.done.size() == STOPS.size(): cfg.set_value("fam", "trips", fam_count("trips") + 1)
+	write()
+	stop_done.emit(d.done.size())
+	fam_check()
+
+func fam_count(what: String) -> int:
+	return cfg.get_value("fam", what, 0)
+
+func fam_add(what: String) -> void:
+	cfg.set_value("fam", what, fam_count(what) + 1)
+	write()
+	fam_check()
+
+func take_prize(id: String) -> void:
+	var d := fam_day()
+	if d.done.size() < STOPS.size() or d.prize: return
+	d.prize = true
+	cfg.set_value("fam", "day", d)
+	give_sticker(id)
+	earn(5)
+
+func give_sticker(id: String) -> void:
+	cfg.set_value("stickers", "have", stickers() + [id])
+	write()
+
+## Friends in town who have been greeted.
+func friends() -> Array:
+	return cfg.get_value("fam", "friends", [])
+
+func greet_friend(id: String) -> void:
+	if id in friends(): return
+	cfg.set_value("fam", "friends", friends() + [id])
+	write()
+	fam_check()
+
+## Stickers that need the whole family of games. Any that are due are handed out here.
+const FAM := ["fam_trio", "fam_trips", "fam_math", "fam_mathpro", "fam_shop", "fam_stars", "fam_book", "fam_crew"]
+var town_have := 0         # stickers in the other two books, filled in by the sticker book
+var blocky_have := 0
+
+## How far along: [now, needed].
+func fam_progress(id: String) -> Array:
+	match id:
+		"fam_trio": return [mini(1, fam_count("trips")), 1]
+		"fam_trips": return [mini(5, fam_count("trips")), 5]
+		"fam_math": return [mini(5, fam_count("math")), 5]
+		"fam_mathpro": return [mini(20, fam_count("math")), 20]
+		"fam_shop":
+			var got := {}
+			if cfg.has_section("shop"):
+				for k in cfg.get_section_keys("shop"):
+					if not k.begins_with("own_"): continue
+					var slot: String = k.split("_")[1]
+					got["siren" if slot in ["rider", "puff"] else "blocky" if slot in ["block", "sky"] else "numbers"] = true
+			return [got.size(), 3]
+		"fam_stars": return [mini(100, earned()), 100]
+		"fam_book":
+			var mine := STICKERS.filter(func(s): return s in stickers()).size()
+			return [mini(5, mine) + mini(5, town_have) + mini(5, blocky_have), 15]
+		"fam_crew": return [mini(7, friends().size()), 7]
+	return [0, 1]
+
+func fam_check() -> void:
+	for id in FAM:
+		var p := fam_progress(id)
+		if p[0] < p[1] or id in stickers(): continue
+		give_sticker(id)
+		fam_sticker.emit(id)
 
 # ---------------------------------------------------------------- levels made by the player
 func made() -> Array:

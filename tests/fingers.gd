@@ -741,6 +741,9 @@ func run() -> void:
 		else: parts = [a]
 	root.size = sizes[0]
 	save.enlist(1, 1, "Liam")
+	# News that slides in is tested in world.gd. Here it would only get in the way of the finger.
+	for q in save.FAM: save.give_sticker(q)
+	for q in save.STOPS: save.fam_tick(q)
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await process_frame

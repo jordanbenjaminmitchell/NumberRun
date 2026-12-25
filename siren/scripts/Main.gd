@@ -452,6 +452,7 @@ func clear():
 	steer_release_t=0.0
 	retract_nodes.clear()
 	stage="idle"
+	clear_houses()
 	job_voice.clear()
 	job_wait=0.0
 	_set_town_hazards(true)
@@ -501,8 +502,8 @@ func _build_overlay():
 	overlay.draw.connect(_paint_overlay)
 func _scene_group()->String:
 	if stage in ["drive","swap"]:return "drive"+str(mode)
-	if stage in ["action","win"]:return "action"
-	if stage in ["settings","album","missions","stickers","garage","title"]:return "menu"
+	if stage in ["action","win","math"]:return "action"
+	if stage in ["mathpick","settings","album","missions","stickers","garage","title"]:return "menu"
 	return stage
 func _overlay_tick(dt:float):
 	var now:=_scene_group()
@@ -556,6 +557,7 @@ func give_sticker(world:String,id:String)->bool:
 var book_done:String=""
 # Every mini-game ends here: praise, plus a sticker the first time
 func finish_minigame(world:String,id:String):
+	Save.fam_tick("siren")
 	if give_sticker(world,id):
 		VoiceManager.speak(str(QuestKit.info("stickers","page" if book_done==world else "new")["say"]))
 		if book_done==world:car.sound("07_party_kazoo.wav")
@@ -641,8 +643,8 @@ func swipe_back():
 	match stage:
 		"title":
 			go_home()
-		"drive","swap","action","train","handoff":pass
-		"garage","stickers","builder":open_title()
+		"drive","swap","action","train","handoff","math":pass
+		"garage","stickers","builder","mathpick":open_title()
 		"shop":leave_shop()
 		"album":garage(3)
 		_:garage(mode)
@@ -654,7 +656,99 @@ var app
 func who_plays():
 	gm.save_profile()
 	if app:app.open("players",{"back":"siren"})
+# Math rescues: the same trucks and the same town, with a number job at the end
+const MathJob=preload("res://siren/scripts/MathJob.gd")
+var math:={}
+var math_sites:Array=[]     # the numbered houses, when the job is to find one
+func open_math():
+	MusicManager.set_carnival_proximity(0.0,1.0)
+	harbor_world.deactivate()
+	soundscape.set_silent()
+	apply_power()
+	zones.restore_stars()
+	clear()
+	math={}
+	stage="mathpick"
+	mode=0
+	town.show()
+	cam.size=22.0
+	cam.rotation_degrees.x=-40
+	btn(26,18,96,76,"🏡","",open_title,yellow)
+	btn(132,18,212,76,"👥",gm.kid,who_plays,mint)
+	voice_control()
+	btn(1158,18,86,76,"⚙","",settings)
+	var next:String=MathJob.up_next()
+	for i in MathJob.KINDS.size():
+		var k:String=MathJob.KINDS[i]
+		var about:Array=MathJob.ABOUT[k]
+		var b:Button=btn(66+(i%3)*388,196+(i/3)*220,372,206,"","",start_math.bind(k),mint if k==next else cream)
+		b.draw.connect(func():
+			b.draw_texture_rect(art(about[0]),Rect2(18,24,164,121),false)
+			MathJob.sample(b,k,Vector2(278,84))
+			write(b,about[1],186,182,340,30,Art.INK))
+	for i in 2:btn(300+i*476,632,204,74,"","Easier" if i==0 else "Harder",func():MathJob.shift(i*2-1);open_math(),"ffdfef")
+	VoiceManager.stop()
+	Sound.say(["mr_pick"])
+func start_math(kind:String):
+	var pool:Array=gm.all_scenarios.filter(func(q):return q.vehicle_type==MathJob.ABOUT[kind][0])
+	s=pool[randi()%pool.size()]
+	gm.current_scenario=s
+	clear()
+	math=MathJob.make(kind)
+	mode=1 if s.mode=="construction" else 0
+	stage="garage"
+	pick(s.vehicle_type)
+	VoiceManager.stop()
+	if kind=="house":
+		place_houses()
+		Sound.say(["mr_house_%d"%math.answer])
+	else:Sound.say(["mr_call_"+kind])
+func place_houses():
+	beacon.hide()
+	# Three spots in three different directions, each a short drive away
+	var turn_by:=randf()*TAU
+	var spots:Array=[]
+	for i in 3:
+		var best:=Vector3.ZERO
+		for r in [19.0,16.0,22.0,13.0]:
+			var q:Vector3=district.safe(Vector3(cos(turn_by+i*TAU/3)*r,0.14,sin(turn_by+i*TAU/3)*r),2.6)
+			if q.length()>9 and spots.all(func(o):return o.distance_to(q)>10):
+				best=q
+				break
+		if best==Vector3.ZERO:best=district.safe(Vector3([18.0,-18.0,0.0][i],0.14,[4.0,-4.0,18.0][i]),2.6)
+		spots.append(best)
+		var post:=Node3D.new()
+		post.position=Vector3(best.x,zones.get_ground_height(best.x,best.z),best.z)
+		town.add_child(post)
+		var ring=toys.part(post,Vector3(0,0.12,0),Vector3(6,0.08,6),["ffd440","72e1ff","ffbd9a"][i],2)
+		ring.set_meta("glb_model",true)
+		math_sites.append({at=best,n=math.choices[i],node=post,tried=false})
+	target=spots[math.choices.find(math.answer)]
+func clear_houses():
+	for q in math_sites:q.node.queue_free()
+	math_sites.clear()
+func check_houses():
+	for q in math_sites:
+		var d:float=Vector2(q.at.x-car.position.x,q.at.z-car.position.z).length()
+		if d>6.5:q.tried=false
+		if d>4.2 or q.tried:continue
+		q.tried=true
+		if q.n==math.answer:
+			math.right=true
+			MathJob.done(math)
+			target=q.at
+			arrive()
+			return
+		math.slips+=1
+		gm.haptic(20)
+		VoiceManager.stop()
+		Sound.play("bump")
+		Sound.say(["mr_not","mr_house_%d"%math.answer])
+func math_solved():
+	if stage!="math":return
+	win()
 func open_title():
+	math={}
 	MusicManager.set_carnival_proximity(0.0,1.0)
 	harbor_world.deactivate()
 	soundscape.set_silent()
@@ -669,9 +763,11 @@ func open_title():
 	btn(132,18,232,76,"👥",gm.kid,who_plays,mint)
 	voice_control()
 	btn(1158,18,86,76,"⚙","",settings)
-	btn(390,468,500,118,"⭐","PLAY SIREN CITY!",garage.bind(0),yellow)
-	btn(140,478,226,98,"🌟","Stickers",open_stickers.bind(""),"ffdfef")
-	btn(914,478,226,98,"🎨","Paint",garage.bind(3),"ffdfef")
+	btn(214,468,420,118,"⭐","RESCUES!",garage.bind(0),yellow)
+	var add:Button=btn(646,468,420,118,"","",open_math,"72e1ff")
+	add.draw.connect(func():MathJob.badge(add,Vector2(76,56),0.92);write(add,"MATH RESCUES!",272,70,250,40,Art.INK))
+	btn(26,478,176,98,"🌟","Stickers",open_stickers.bind(""),"ffdfef")
+	btn(1078,478,176,98,"🎨","Paint",garage.bind(3),"ffdfef")
 	var row:=[["🛞","Free Drive",garage.bind(2),mint],["🦖","Dinos",garage.bind(8),"a6df95"],["🚀","Moon",garage.bind(7),"c9a7ff"],["⛵","Boats",garage.bind(4),"72e1ff"],["🚂","Drive Train",start_train_mode,"ff832a"],["🛠","Build Truck",open_truck_builder.bind(0),"ffd440"]].map(func(r):return r)
 	for i in row.size():btn(26+i*206,596,198,100,row[i][0],row[i][1],row[i][2],row[i][3])
 	VoiceManager.named("Welcome, {kid}!")
@@ -744,6 +840,7 @@ func _update_train_button():
 	train_action_btn.modulate=Color("fff2a1") if face[2] else Color("cfe3f8")
 
 func garage(m):
+	math={}
 	if m==5:
 		start_train_mode()
 		return
@@ -978,7 +1075,7 @@ func start_drive(t):
 	steer_hold_t=0.0
 	steer_release_t=0.0
 	retract_nodes.clear()
-	_register_retract(btn(22,20,88,82,"🏡","",garage.bind(mode)),Vector2(-150,-110))
+	_register_retract(btn(22,20,88,82,"🏡","",garage.bind(mode) if math.is_empty() else open_math),Vector2(-150,-110))
 	btn(28,580,136,106,"🚨","",car.toggle_siren,"ffccbf")
 	btn(1116,580,136,106,"📣","",car.play_horn,yellow)
 	weather_button()
@@ -1014,6 +1111,7 @@ func _register_retract(b:Button,offset:Vector2)->Button:
 	return b
 func _on_vehicle_horn():
 	if stage!="drive":return
+	if mode<3:friends.honked(car.position)
 	if mode==4:
 		harbor_world.on_horn_honked(car.position)
 		return
@@ -1870,8 +1968,14 @@ func reward(line="Great work, {kid}!"):
 	gm.total_stars+=1
 	gm.save_profile()
 	VoiceManager.named(line)
+var friends=preload("res://siren/scripts/Friends.gd").new()
+var puffs=preload("res://siren/scripts/Puffs.gd").new()
 func build_walkers():
 	town.add_child(walker_root)
+	town.add_child(friends)
+	friends.setup(self)
+	add_child(puffs)
+	puffs.setup(car)
 	for i in 30:
 		var axis=i%2
 		var lane=[-26.2,-17.7,-4.3,4.3,17.7,26.2][(i/2)%6]
@@ -2005,6 +2109,7 @@ func drive_tick(dt):
 	soundscape.tick(dt,car.position,mode,train.position,6.0)
 	toybox.tick_fx(dt)
 	walk_tick(dt)
+	friends.tick(dt,car)
 	for roll in rollers:roll.rotation.y+=dt*5
 	if is_instance_valid(ball_node):
 		if ball_delay<=0 and not car.flight and car.position.distance_to(ball_pos)<2.8:
@@ -2471,6 +2576,18 @@ func arrive():
 	cam.rotation=Vector3(deg_to_rad(action_tilt),action_yaw,0)
 	cam.position=stage_center+stage_basis*_action_eye()
 	props.refresh_mission(s.vehicle_type,stage_center,car.position+Vector3(0,ty,0),clock,0.0)
+	if not math.is_empty():
+		stage="math"
+		if math.get("right",false):
+			math_solved.call_deferred()
+			return
+		var job:=MathJob.new()
+		job.game=self
+		job.job=math
+		job.position=-off
+		job.size=Vector2(1280+off.x*2,720)
+		ui.add_child(job)
+		return
 	prepare_task()
 	action_ui()
 var action_yaw:float=0.0
@@ -3021,19 +3138,23 @@ func win():
 	toybox.spawn_confetti_3d(Vector3(target.x,ty+1.8,target.z))
 	gm.complete_current_mission()
 	give_sticker("town",s.vehicle_type)
-	VoiceManager.named("You did it, {kid}! "+s.celebration_line)
+	if math.is_empty():VoiceManager.named("You did it, {kid}! "+s.celebration_line)
+	else:
+		VoiceManager.stop()
+		Sound.add(["mr_done"])
+	Save.fam_tick("siren")
 	cheer=0
 	if gm.turn_taking:
 		btn(410,563,460,100,"🔁","Pass to "+gm.next_turn_name()+"!",open_turn_handoff.bind(false),yellow)
 	else:
-		btn(460,563,360,100,"⭐","Next call",garage.bind(mode),mint)
-	btn(28,24,106,98,"🏡","",garage.bind(mode))
+		btn(460,563,360,100,"⭐","Next call",garage.bind(mode) if math.is_empty() else open_math,mint)
+	btn(28,24,106,98,"🏡","",garage.bind(mode) if math.is_empty() else open_math)
 func _process(delta):
 	clock+=delta
 	_overlay_tick(delta)
-	if stage in ["title","garage"]:_warm_tick()
+	if stage in ["title","garage","mathpick"]:_warm_tick()
 	photo_note=maxf(0,photo_note-delta)
-	if stage=="title" or stage=="garage":
+	if stage in ["title","garage","mathpick"]:
 		# Live 3D Orbital Flyover over Rescue Downtown & Harbor!
 		var ang:float=clock*0.14
 		cam.position=Vector3(sin(ang)*22.0,22.0,cos(ang)*22.0+16.0)
@@ -3073,7 +3194,8 @@ func _process(delta):
 		follow(delta)
 		drive_tick(delta)
 		_update_hud_retract(delta)
-		if mode<2 and car.position.distance_to(target)<4.8:arrive()
+		if not math_sites.is_empty():check_houses()
+		elif mode<2 and car.position.distance_to(target)<4.8:arrive()
 	elif stage=="shop" or stage=="builder":
 		shop_bounce=maxf(0.0,shop_bounce-delta*2.4)
 		builder_test_t=maxf(0.0,builder_test_t-delta)
@@ -3195,6 +3317,12 @@ func paint():
 		pic("⭐",884,52,32)
 		label(str(train_rescues),904,62,48,25,mint)
 		return
+	if stage=="mathpick":
+		panel()
+		MathJob.badge(ui,Vector2(470,140),0.8)
+		label("Math Rescues",440,156,500,50,yellow)
+		MathJob.stars(ui,Vector2(640,668))
+		return
 	if stage=="garage":
 		panel()
 		Art.cut_title(ui,"Siren City",Vector2(522,58),52,clock)
@@ -3298,7 +3426,8 @@ func paint():
 					if weather==1:ui.draw_line(a,a+Vector2(-3,18),paper("b2e6ffee"),3)
 					elif weather==4:ui.draw_circle(a,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][i%3]))
 					else:ui.draw_circle(a,4,Color.WHITE)
-			label(gm.kid+" to the rescue!",390,74,500,30)
+			if math.is_empty():label(gm.kid+" to the rescue!",390,74,500,30)
+			else:MathJob.banner(self)
 		if zones.banner_timer>0.0:
 			var slide:=clampf(minf((3.2-zones.banner_timer)*4.5,zones.banner_timer*2.2),0.0,1.0)
 			var by:=lerpf(-70.0,112.0,slide)
@@ -3308,6 +3437,9 @@ func paint():
 			label(zones.banner_text,492,by+42,350,25,ink)
 		if car.siren_active:ui.draw_circle(Vector2(94,552),12,paper("ff5353" if sin(clock*13)>0 else "3b80ff"))
 		_draw_twin_sticks()
+		if not math_sites.is_empty():
+			MathJob.paint_houses(self)
+			return
 		paint_drive_hint()
 		if mode==2 and not active:return
 		var pt=on_ui(target)

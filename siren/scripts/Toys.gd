@@ -988,10 +988,10 @@ func _build_boat(p, t: String, skin: Dictionary = {}) -> void:
 func decorate(p,t):
 	var drv=Sprite3D.new()
 	drv.name="Driver"
-	var drv_emoji="👦" if GameManager.slot=="Ezra" else ("🧒" if GameManager.slot=="Liam" else "⭐")
-	drv.texture=load("res://siren/art/"+str(drv_emoji.unicode_at(0))+".png")
+	# The player's own number drives, in the player's own paint
+	drv.texture=Art.tex[str(Save.face())]
 	drv.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	drv.pixel_size=0.0036
+	drv.pixel_size=0.0023
 	drv.render_priority=3
 	p.add_child(drv)
 	if t.ends_with("helicopter"):
@@ -1022,6 +1022,17 @@ func decorate(p,t):
 			else:
 				dec.position=Vector3(side*1.04,1.02 if t=="police_car" else 1.28,-0.85)
 
+	# A friend from the shop rides on the roof, behind anything else up there
+	var friend:=Save.wearing("rider")
+	if friend!="":
+		var r=Sprite3D.new()
+		r.name="Rider"
+		r.texture=preload("res://scripts/Fam.gd").rider(friend)
+		r.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		r.pixel_size=1.55/r.texture.get_height()
+		r.render_priority=4
+		r.position=Vector3(0,3.0,-0.7) if t.ends_with("helicopter") else (Vector3(0,2.75,-0.95) if is_boat_type(t) else Vector3(0,2.72 if t!="police_car" else 2.2,-0.75))
+		p.add_child(r)
 	var i=int(GameManager.item(t).topper)
 	if i<=0 or not GameManager.unlocked(GameManager.toppers[i]):return
 	var icon=GameManager.toppers[i].icon

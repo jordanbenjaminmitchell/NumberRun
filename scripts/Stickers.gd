@@ -1,9 +1,12 @@
 extends Control
+const Fam := preload("res://scripts/Fam.gd")
 ## The sticker book: seven scenes to decorate. Drag a sticker, or tap one to place it. Tap it on the page to change its size.
 const WORLDS := ["meadow", "ocean", "candy", "space", "town", "snow", "farm"]
 const SIZES := [0.8, 1.15, 1.6]
 const SIDE := 150.0
 var main
+var from := "daily"        # the screen to go back to
+var others: Array = []     # stickers earned in the other two games
 var page := 0
 var placed: Array = []     # {id, x, y, s} for this page, as parts of the scene
 var tray: Array = []
@@ -14,6 +17,8 @@ var press := Vector2.ZERO
 var grip := Vector2.ZERO
 
 func _ready() -> void:
+	var b := Fam.book()
+	others = b.siren.have + b.blocky.have
 	page = Save.cfg.get_value("stickers", "page", 0)
 	resized.connect(build)
 	load_page()
@@ -31,11 +36,15 @@ func store() -> void:
 
 ## Stickers that are not on any page yet.
 func loose() -> Array:
-	var have := Save.stickers().duplicate()
+	var have := Save.stickers() + others
 	for p in 7:
 		for s in (placed if p == page else Save.cfg.get_value("stickers", "page_%d" % p, [])): have.erase(s.id)
 	if not held.is_empty(): have.erase(held.id)
 	return have
+
+func go_back() -> void:
+	if from == "book" and main.app: main.app.open("book")
+	else: main.open("daily")
 
 func scene() -> Rect2:
 	return Rect2(0, 0, size.x, size.y - 150)
@@ -43,7 +52,7 @@ func scene() -> Rect2:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	tray = loose()
-	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("daily")))
+	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), go_back))
 	for s in 2: add_child(Btn.make(Rect2(size.x - 244 + s * 104, 24, 92, 88), ["back", "next"][s], "", Color("7a3e5d"), func():
 		store()
 		page = posmod(page + s * 2 - 1, 7)
@@ -107,18 +116,13 @@ func up(p: Vector2) -> void:
 
 func put(id: String, p: Vector2, k: float, lift := 0.0) -> void:
 	var s := SIDE * k
-	draw_texture_rect(Art.pic("sticker_" + id), Rect2(p - Vector2(s, s) / 2 - Vector2(0, lift), Vector2(s, s)), false)
+	Fam.fit(self, Fam.sticker(id), p - Vector2(0, lift), Vector2(s, s))
 
 func _draw() -> void:
 	Art.scenery(self, size, page * 430.0 + 160, WORLDS[page], size.y - 150)
 	for s in placed: put(s.id, at(s), s.s)
 	Art.panel(self, Rect2(14, size.y - 136, size.x - 28, 124), Color("e8d9b5"))
-	if tray.is_empty() and held.is_empty(): Art.text(self, "Finish today's journey to get a sticker." if Save.stickers().is_empty() else "All your stickers are in the book!", Vector2(size.x / 2, size.y - 74), 30, Art.INK)
+	if tray.is_empty() and held.is_empty(): Art.text(self, "Finish today's journey to get a sticker." if (Save.stickers() + others).is_empty() else "All your stickers are in the book!", Vector2(size.x / 2, size.y - 74), 30, Art.INK)
 	for i in mini(shown(), tray.size() - first): put(tray[first + i], slot(i), 0.76)
-	Art.text(self, "%d of %d" % [unique(), Save.STICKERS.size()], Vector2(size.x / 2, 62), 44, Art.INK, 16)
+	Art.text(self, "%d of %d" % [placed.size(), placed.size() + tray.size()], Vector2(size.x / 2, 62), 44, Art.INK, 16)
 	if not held.is_empty(): put(held.id, held.p, held.s, 10)
-
-func unique() -> int:
-	var seen := {}
-	for s in Save.stickers(): seen[s] = true
-	return seen.size()

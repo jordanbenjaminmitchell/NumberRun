@@ -126,6 +126,38 @@ static func ensure_loaded() -> void:
 		wood_variants.append(vars)
 		wood_textures.append(vars[0])
 
+## Paints the player's own design onto the four block colors. Only does work when the design has changed.
+static var dressed := ""
+static func dress(design: String) -> void:
+	ensure_loaded()
+	if design == dressed: return
+	dressed = design
+	var faces: GDScript = load("res://scripts/Fam.gd")
+	for c in range(4):
+		art_blocks[c] = _load_png("res://blocky/assets/art/block_%d.png" % c)
+		art_wood[c] = _load_png("res://blocky/assets/art/wood/wood_%d.png" % c)
+		if design == "": continue
+		var face: Texture2D = faces.block_face(design, c)
+		art_blocks[c] = _painted(art_blocks[c], face)
+		art_wood[c] = _painted(art_wood[c], face)
+
+static func _painted(base: Texture2D, face: Texture2D) -> Texture2D:
+	if base == null or face == null: return base
+	var im := _plain(base)
+	var on := _plain(face)
+	# The top of a block is square. What is left below it is the side, which stays plain.
+	on.resize(im.get_width(), im.get_width(), Image.INTERPOLATE_LANCZOS)
+	im.blend_rect(on, Rect2i(0, 0, im.get_width(), im.get_width()), Vector2i.ZERO)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+static func _plain(t: Texture2D) -> Image:
+	var im := t.get_image()
+	if im.is_compressed(): im.decompress()
+	im.clear_mipmaps()
+	im.convert(Image.FORMAT_RGBA8)
+	return im
+
 static func get_wood_variant(color_idx: int, cell_seed: int) -> ImageTexture:
 	ensure_loaded()
 	var c := posmod(color_idx, WOOD_BASE.size())

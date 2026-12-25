@@ -58,7 +58,7 @@ func back() -> void:
 		"run", "puzzle", "times", "frac", "meas": screen.to_map()
 		"battle": screen.home()
 		"grown": open("settings")
-		"stickers": open("daily")
+		"stickers": screen.go_back()
 		"make": screen.leave()
 		_: open("menu")
 

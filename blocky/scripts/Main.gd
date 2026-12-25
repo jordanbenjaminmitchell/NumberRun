@@ -87,7 +87,8 @@ var hover_clear_cells: Dictionary = {}
 
 func _ready() -> void:
 	CraftFonts.ensure_loaded()
-	CraftTextures.ensure_loaded()
+	CraftTextures.dress(Save.wearing("block"))
+	CraftDraw.place = Save.wearing("sky")
 	CardCatalog.get_cards()
 	BoardGeo.get_all()
 	Pieces.get_shapes()
@@ -166,6 +167,9 @@ func _process(delta: float) -> void:
 	else:
 		anim_time += delta
 
+	if parade_t < 4.0:
+		parade_t += delta
+		needs_redraw = true
 	if toast_timer > 0.0:
 		toast_timer = maxf(0.0, toast_timer - delta)
 		needs_redraw = true
@@ -411,6 +415,17 @@ func _trigger_pilot_quip(force: bool = false) -> void:
 	pilot_quip_timer = 2.6
 	pilot_react_timer = 1.4
 
+# A rescue truck from Siren City drives by when a board is cleared
+var parade_t := 99.0
+func _draw_parade(ci: CanvasItem) -> void:
+	var vp := get_viewport_rect().size
+	preload("res://scripts/Fam.gd").parade(ci, parade_t, vp.y - 10, vp.x, 118)
+
+## Straight onto a board from the home screen. A board already under way goes on where it stopped.
+func begin(_how: String) -> void:
+	if has_saved_run(): _run_action("continue_run", null)
+	else: start_run(0, preload("res://scripts/Fam.gd").kid_pilot())
+
 func start_run(mode: int, pilot_idx: int) -> void:
 	chosen_mode = mode
 	var pilot: Dictionary = CardCatalog.PILOTS[clampi(pilot_idx, 0, CardCatalog.PILOTS.size() - 1)]
@@ -508,6 +523,8 @@ func _check_stage_end() -> void:
 		last_stars = 3 if (mode == 3 or int(run["level"]) >= max_lvl) else 2
 		Save.earn(last_stars)
 		Save.log_day("levels")
+		Save.fam_tick("blocky")
+		parade_t = 0.0
 		run["total"] = int(run["total"]) + score
 		run["cash"] = int(g["cash"])
 		run["best_combo"] = maxi(int(run.get("best_combo", 0)), int(g.get("best_combo", 0)))
@@ -1966,6 +1983,7 @@ func _draw_board_overlay() -> void:
 	var ci := board_overlay
 	var vp := get_viewport_rect().size
 	var is_board_visible := (view == "play" or view == "pause" or view == "fail") and not g.is_empty()
+	if parade_t < 4.0 and view in ["reward", "victory", "play"]: _draw_parade(ci)
 
 	if is_board_visible:
 		var geo := BoardGeo.get_board(int(g["board"]))
