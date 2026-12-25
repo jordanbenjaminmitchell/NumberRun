@@ -1,0 +1,3512 @@
+[
+  {
+    "id": 0,
+    "name": "Sapphire Moon",
+    "desc": "Clear an all-Sapphire line to queue a Moon in your next tray.",
+    "event": "line",
+    "icon": 1,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 1,
+    "name": "Quad Factory",
+    "desc": "Clear a Quad Spectrum line (all 4 Gems) to queue a Star and Rainbow.",
+    "event": "line",
+    "icon": 4,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 2,
+    "name": "Perfect Harmony",
+    "desc": "Clear a single-Gem Monochrome line to triple your move score (x3).",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 3,
+    "name": "Color Echo",
+    "desc": "Add your previous line's color bonus onto this line.",
+    "event": "line",
+    "icon": 24,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 4,
+    "name": "Almost Pure",
+    "desc": "A line missing just 1 matching Gem still gets the full x10 Monochrome bonus.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 5,
+    "name": "Ruby Burst",
+    "desc": "Clear a line with 5+ Ruby gems to blast a 3x3 ring in the middle.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 3
+  },
+  {
+    "id": 6,
+    "name": "Sapphire Tide",
+    "desc": "Every Sapphire gem in a cleared line adds +35 bonus points.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 7,
+    "name": "Topaz Jackpot",
+    "desc": "Clear a line with 4+ Topaz gems for a random +100 to +999 bonus.",
+    "event": "line",
+    "icon": 5,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 8,
+    "name": "Emerald Surge",
+    "desc": "Each Emerald gem in a cleared line boosts your score by x1.15.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 9,
+    "name": "Emerald Mint",
+    "desc": "Clear a line with 5+ Emerald gems to earn +1 Reroll.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 4
+  },
+  {
+    "id": 10,
+    "name": "Ruby Shield",
+    "desc": "Clear a line with 5+ Ruby gems to protect your combo streak on your next miss.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 11,
+    "name": "Topaz Rim",
+    "desc": "Clear a line with Topaz at both ends to blast the entire outer rim.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 12,
+    "name": "Two-Tone",
+    "desc": "Clear a line with exactly 2 Gem colors to double its line score.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 13,
+    "name": "Neon Bridge",
+    "desc": "Clear a line with the same Gem at both ends to queue a Lightning.",
+    "event": "line",
+    "icon": 3,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 14,
+    "name": "Quad Crown",
+    "desc": "Clear a Quad Spectrum line (all 4 Gems) to multiply your move by x4.",
+    "event": "line",
+    "icon": 4,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 15,
+    "name": "Twin Topaz",
+    "desc": "Two Topaz gems side by side in the middle of a cleared line queue a Sun.",
+    "event": "line",
+    "icon": 20,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 3
+  },
+  {
+    "id": 16,
+    "name": "Gem Relay",
+    "desc": "Clear two lines in a row led by the same Gem color for x2 score.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 17,
+    "name": "Sapphire Twins",
+    "desc": "Clear a line with 5+ Sapphire gems to queue two Clones.",
+    "event": "line",
+    "icon": 11,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 18,
+    "name": "Emerald Cut",
+    "desc": "Clear a line with exactly 1 Emerald gem to queue a Diamond.",
+    "event": "line",
+    "icon": 6,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 19,
+    "name": "Prism Weave",
+    "desc": "Clear a line where no two adjacent gems share a color for x4 score.",
+    "event": "line",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 4
+  },
+  {
+    "id": 20,
+    "name": "Spotlight Star",
+    "desc": "Clear a line led by the Stage Spotlight Gem to double its line score.",
+    "event": "line",
+    "icon": 2,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 21,
+    "name": "Ruby Furnace",
+    "desc": "Every Ruby gem in a cleared line adds +35 bonus points.",
+    "event": "line",
+    "icon": 7,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 22,
+    "name": "Topaz Shine",
+    "desc": "Every Topaz gem in a cleared line adds +35 bonus points.",
+    "event": "line",
+    "icon": 5,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 23,
+    "name": "Emerald Gleam",
+    "desc": "Every Emerald gem in a cleared line adds +35 bonus points.",
+    "event": "line",
+    "icon": 16,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 24,
+    "name": "Balanced Four",
+    "desc": "Clear a line with at least 2 of every single Gem color for x6 score!",
+    "event": "line",
+    "icon": 4,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 25,
+    "name": "Chameleon",
+    "desc": "33% chance a placed piece copies its neighbor's Gem color to build Monochrome lines.",
+    "event": "before",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 3
+  },
+  {
+    "id": 26,
+    "name": "Ruby Shift",
+    "desc": "Every 3rd piece you place turns solid Ruby.",
+    "event": "before",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 27,
+    "name": "Sapphire Halves",
+    "desc": "Triangle half pieces automatically turn Sapphire when placed.",
+    "event": "before",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 28,
+    "name": "Topaz Rush",
+    "desc": "Big pieces (5+ gems) automatically turn Topaz.",
+    "event": "before",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 29,
+    "name": "Emerald Streak",
+    "desc": "While on a combo streak, every piece you place turns Emerald.",
+    "event": "before",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 4
+  },
+  {
+    "id": 30,
+    "name": "Quad Brush",
+    "desc": "Every 4th piece is painted in all 4 Gem colors to set up Quad Spectrum lines.",
+    "event": "before",
+    "icon": 4,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 31,
+    "name": "Spotlight Tint",
+    "desc": "Every 3rd piece automatically turns into the Stage Spotlight Gem.",
+    "event": "before",
+    "icon": 2,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 32,
+    "name": "Sapphire Edge",
+    "desc": "Pieces placed along the left edge turn Sapphire.",
+    "event": "before",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 33,
+    "name": "Ruby Floor",
+    "desc": "Pieces touching the bottom edge turn Ruby.",
+    "event": "before",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 34,
+    "name": "Ruby Rush",
+    "desc": "Earn double placement points for every Ruby gem you drop.",
+    "event": "place",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 35,
+    "name": "Golden Touch",
+    "desc": "Every Topaz gem you place has a 1-in-3 chance to become Gold.",
+    "event": "place",
+    "icon": 5,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 3
+  },
+  {
+    "id": 36,
+    "name": "Contrast Spark",
+    "desc": "Earn +15 bonus points for every different-colored neighbor touching your piece.",
+    "event": "place",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 37,
+    "name": "Topaz Splash",
+    "desc": "Topaz gems paint all 4 adjacent neighbors Topaz when placed.",
+    "event": "place",
+    "icon": 28,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 38,
+    "name": "Gem Choir",
+    "desc": "Earn +25 bonus points for each distinct Gem color currently on the board.",
+    "event": "place",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 39,
+    "name": "Ruby Rocket",
+    "desc": "Place a piece with 4+ Ruby gems to queue a Rocket.",
+    "event": "place",
+    "icon": 15,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 4
+  },
+  {
+    "id": 40,
+    "name": "Sapphire Jet",
+    "desc": "Fuse a Sapphire triangle half to blast all 4 adjacent neighbors.",
+    "event": "place",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 41,
+    "name": "Mix Tape",
+    "desc": "Multi-colored pieces boost your move score by x1.6.",
+    "event": "place",
+    "icon": 0,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 42,
+    "name": "Emerald Column",
+    "desc": "Emerald pieces paint their entire column Emerald.",
+    "event": "place",
+    "icon": 28,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 43,
+    "name": "Lucky Emerald",
+    "desc": "Having 8+ Emerald gems on the board queues a Lucky.",
+    "event": "place",
+    "icon": 25,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 44,
+    "name": "Solar Wind",
+    "desc": "Place Topaz next to Ruby to queue a Comet.",
+    "event": "place",
+    "icon": 21,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 1
+  },
+  {
+    "id": 45,
+    "name": "Color Crush",
+    "desc": "Touch 5+ matching-color neighbors in one drop to queue a Paint gem.",
+    "event": "place",
+    "icon": 28,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 3
+  },
+  {
+    "id": 46,
+    "name": "Sapphire Wave",
+    "desc": "Sapphire pieces paint their entire row Sapphire.",
+    "event": "place",
+    "icon": 28,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 0
+  },
+  {
+    "id": 47,
+    "name": "Ruby Chain",
+    "desc": "Placing a Ruby piece next to 3+ Ruby gems immediately queues a Fire.",
+    "event": "place",
+    "icon": 7,
+    "group": 0,
+    "role": "COLOR PAYOFF",
+    "rank": 2
+  },
+  {
+    "id": 48,
+    "name": "Boom Buddy",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Bomb.",
+    "event": "deal",
+    "icon": 0,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 49,
+    "name": "Moon Garden",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Moon.",
+    "event": "deal",
+    "icon": 1,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 4
+  },
+  {
+    "id": 50,
+    "name": "Star Nursery",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Star.",
+    "event": "deal",
+    "icon": 2,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 51,
+    "name": "Storm Chaser",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Lightning.",
+    "event": "deal",
+    "icon": 3,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 52,
+    "name": "Rainbow Party",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Rainbow.",
+    "event": "deal",
+    "icon": 4,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 53,
+    "name": "Mint Press",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Gold.",
+    "event": "deal",
+    "icon": 5,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 2
+  },
+  {
+    "id": 54,
+    "name": "Diamond Mine",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Diamond.",
+    "event": "deal",
+    "icon": 6,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 55,
+    "name": "Firestarter",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Fire.",
+    "event": "deal",
+    "icon": 7,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 3
+  },
+  {
+    "id": 56,
+    "name": "Frostbite",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Ice.",
+    "event": "deal",
+    "icon": 8,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 57,
+    "name": "Dark Matter",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Black Hole.",
+    "event": "deal",
+    "icon": 9,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 2
+  },
+  {
+    "id": 58,
+    "name": "Big Times",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Multiplier.",
+    "event": "deal",
+    "icon": 10,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 59,
+    "name": "Copy Shop",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Clone.",
+    "event": "deal",
+    "icon": 11,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 4
+  },
+  {
+    "id": 60,
+    "name": "Pole Star",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Magnet.",
+    "event": "deal",
+    "icon": 12,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 61,
+    "name": "Gift Wrap",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Mystery.",
+    "event": "deal",
+    "icon": 13,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 62,
+    "name": "Wormhole",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Portal.",
+    "event": "deal",
+    "icon": 14,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 63,
+    "name": "Rocket Rally",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Rocket.",
+    "event": "deal",
+    "icon": 15,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 2
+  },
+  {
+    "id": 64,
+    "name": "Crystal Cave",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Crystal.",
+    "event": "deal",
+    "icon": 16,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 65,
+    "name": "Rock Rain",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Meteor.",
+    "event": "deal",
+    "icon": 17,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 3
+  },
+  {
+    "id": 66,
+    "name": "Joker Club",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Wildcard.",
+    "event": "deal",
+    "icon": 18,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 67,
+    "name": "Treasure Map",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Treasure.",
+    "event": "deal",
+    "icon": 19,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 2
+  },
+  {
+    "id": 68,
+    "name": "Sunrise",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Sun.",
+    "event": "deal",
+    "icon": 20,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 69,
+    "name": "Comet Tail",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Comet.",
+    "event": "deal",
+    "icon": 21,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 4
+  },
+  {
+    "id": 70,
+    "name": "Laser Tag",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Laser.",
+    "event": "deal",
+    "icon": 22,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 71,
+    "name": "Phantom",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Ghost.",
+    "event": "deal",
+    "icon": 23,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 72,
+    "name": "Echo Bay",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Echo.",
+    "event": "deal",
+    "icon": 24,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 73,
+    "name": "Lucky Pebble",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Lucky.",
+    "event": "deal",
+    "icon": 25,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 2
+  },
+  {
+    "id": 74,
+    "name": "Jelly Jam",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Jelly.",
+    "event": "deal",
+    "icon": 26,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 75,
+    "name": "Nova Bloom",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Supernova.",
+    "event": "deal",
+    "icon": 27,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 3
+  },
+  {
+    "id": 76,
+    "name": "Paint Pot",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Paint.",
+    "event": "deal",
+    "icon": 28,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 77,
+    "name": "Milky Way",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Galaxy.",
+    "event": "deal",
+    "icon": 29,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 2
+  },
+  {
+    "id": 78,
+    "name": "UFO Patrol",
+    "desc": "About 1 in 6 plain gems dealt to your tray becomes a UFO.",
+    "event": "deal",
+    "icon": 32,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 79,
+    "name": "Launch Pad",
+    "desc": "Always put a Rocket on the 3rd piece of every tray.",
+    "event": "deal",
+    "icon": 15,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 4
+  },
+  {
+    "id": 80,
+    "name": "Alien Visit",
+    "desc": "Always put a UFO on the smallest piece of every tray.",
+    "event": "deal",
+    "icon": 32,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 81,
+    "name": "Twin Engines",
+    "desc": "Both ends of every 4+ gem piece become Bombs.",
+    "event": "deal",
+    "icon": 0,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 82,
+    "name": "Star Split",
+    "desc": "When triangle halves appear in your tray, load them with a Moon and Star.",
+    "event": "deal",
+    "icon": 1,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 83,
+    "name": "Spotlight Forge",
+    "desc": "Every Spotlight Gem piece in your tray gets a Star on its first gem.",
+    "event": "deal",
+    "icon": 2,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 2
+  },
+  {
+    "id": 84,
+    "name": "Comet Dock",
+    "desc": "Every 3rd tray loads a Comet onto the middle piece.",
+    "event": "deal",
+    "icon": 21,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 1
+  },
+  {
+    "id": 85,
+    "name": "Prism Dock",
+    "desc": "Every 3rd tray loads a Rainbow onto the 1st piece.",
+    "event": "deal",
+    "icon": 4,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 3
+  },
+  {
+    "id": 86,
+    "name": "Diamond Dock",
+    "desc": "Every 4th tray loads a Diamond onto the largest piece.",
+    "event": "deal",
+    "icon": 6,
+    "group": 1,
+    "role": "SPECIAL FORGE",
+    "rank": 0
+  },
+  {
+    "id": 87,
+    "name": "Horizon",
+    "desc": "Every cleared row adds +100 bonus points before color bonuses.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 2
+  },
+  {
+    "id": 88,
+    "name": "Sky High",
+    "desc": "Cleared columns gain +20 bonus points per step from left to right.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 89,
+    "name": "Top Shelf",
+    "desc": "Clearing the top row queues a Treasure.",
+    "event": "line",
+    "icon": 19,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 4
+  },
+  {
+    "id": 90,
+    "name": "Rock Bottom",
+    "desc": "Clearing the bottom row also blasts the row directly above it.",
+    "event": "line",
+    "icon": 0,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 91,
+    "name": "Outer Ring",
+    "desc": "Clearing any outer edge row or column triples your move (x3).",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 92,
+    "name": "Core Drill",
+    "desc": "Clearing a center row or column blasts the middle 4 squares.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 93,
+    "name": "Domino Effect",
+    "desc": "Clearing a row also blasts the entire row below it.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 2
+  },
+  {
+    "id": 94,
+    "name": "Side Swipe",
+    "desc": "Clearing a column also blasts the column to its left.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 95,
+    "name": "Mirror Lake",
+    "desc": "Every cleared line also blasts its opposite reflection across the board.",
+    "event": "line",
+    "icon": 14,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 3
+  },
+  {
+    "id": 96,
+    "name": "Zipper",
+    "desc": "Clearing a row also blasts its matching column (and vice versa).",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 97,
+    "name": "Cross Stitch",
+    "desc": "Switch between clearing a row and a column to double your move (x2).",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 2
+  },
+  {
+    "id": 98,
+    "name": "Parallel",
+    "desc": "Clear two rows in a row to queue a Laser.",
+    "event": "line",
+    "icon": 22,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 99,
+    "name": "Repeat Lane",
+    "desc": "Clear the exact same row or column twice in a row for x5 score.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 4
+  },
+  {
+    "id": 100,
+    "name": "Staircase",
+    "desc": "Clear a row or column directly beside the previous one for +500 bonus points.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 101,
+    "name": "Lunar Eclipse",
+    "desc": "Every 7th cleared line pays +50 bonus points for every gem on the board.",
+    "event": "line",
+    "icon": 1,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 102,
+    "name": "First Light",
+    "desc": "Your first cleared line each stage queues a Sun.",
+    "event": "line",
+    "icon": 20,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 103,
+    "name": "Line Cook",
+    "desc": "Each line cleared this stage permanently adds +15 extra points to future lines.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 2
+  },
+  {
+    "id": 104,
+    "name": "Clean Cut",
+    "desc": "Clear a line with zero special blocks to triple its line score.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 105,
+    "name": "Moon Landing",
+    "desc": "Lines containing a Moon triple their color bonus (x3).",
+    "event": "line",
+    "icon": 1,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 3
+  },
+  {
+    "id": 106,
+    "name": "Stargazer",
+    "desc": "Clearing a line with a Star queues a Supernova.",
+    "event": "line",
+    "icon": 27,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 107,
+    "name": "Patchwork",
+    "desc": "Every fused triangle square in a cleared line adds +200 bonus points.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 2
+  },
+  {
+    "id": 108,
+    "name": "Full House",
+    "desc": "Clear a line with 3+ special blocks to queue a Galaxy.",
+    "event": "line",
+    "icon": 29,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 109,
+    "name": "Twin Peaks",
+    "desc": "A line tied for most common Gem color gains +2 to its color bonus.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 4
+  },
+  {
+    "id": 110,
+    "name": "Odd Jobs",
+    "desc": "Every odd-numbered line clear queues a Mystery.",
+    "event": "line",
+    "icon": 13,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 111,
+    "name": "Even Steven",
+    "desc": "Every even-numbered line repeats your previous line's points.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 112,
+    "name": "Bookends",
+    "desc": "A special block at either end of a cleared line explodes both ends.",
+    "event": "line",
+    "icon": 0,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 113,
+    "name": "Striped Socks",
+    "desc": "Clear an alternating 2-Gem line to earn +1 Reroll.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 2
+  },
+  {
+    "id": 114,
+    "name": "Middle Out",
+    "desc": "Two matching Gems in the middle of a cleared line blast both center crossing lanes.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 115,
+    "name": "Heavy Traffic",
+    "desc": "Clearing lines while the board is over half full triples your move (x3).",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 3
+  },
+  {
+    "id": 116,
+    "name": "Short Circuit",
+    "desc": "Clearing a line with Lightning also blasts the main diagonal.",
+    "event": "line",
+    "icon": 3,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 117,
+    "name": "Long Shot",
+    "desc": "Clearing any 11+ square line on a shaped board triples its line score.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 2
+  },
+  {
+    "id": 118,
+    "name": "Compact Cut",
+    "desc": "Clearing a short 4-to-7 square line on a shaped board adds +250 bonus points.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 119,
+    "name": "Column King",
+    "desc": "Every cleared column adds +100 bonus points before color bonuses.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 4
+  },
+  {
+    "id": 120,
+    "name": "Dual Harmony",
+    "desc": "Clearing a line with a Dual-Color fused triangle adds +300 bonus points.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 0
+  },
+  {
+    "id": 121,
+    "name": "Triple Gem",
+    "desc": "Clear a line containing at least 3 of every color present for x2.5 score.",
+    "event": "line",
+    "icon": 2,
+    "group": 2,
+    "role": "LINE BONUS",
+    "rank": 1
+  },
+  {
+    "id": 122,
+    "name": "Double Trouble",
+    "desc": "Clear 2 lines in one move to triple your score (x3).",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 123,
+    "name": "Combo Fever",
+    "desc": "Each consecutive combo streak step adds +50% to your score boost.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 2
+  },
+  {
+    "id": 124,
+    "name": "Echo Chamber",
+    "desc": "25% chance any line clear scores double (x2).",
+    "event": "end",
+    "icon": 24,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 125,
+    "name": "Small but Mighty",
+    "desc": "Placing a single 1-gem piece adds +120 bonus points.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 3
+  },
+  {
+    "id": 126,
+    "name": "Giant Slayer",
+    "desc": "Big pieces (5+ gems) add 2^(piece size) bonus points.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 127,
+    "name": "Corner King",
+    "desc": "Placing any gem on a board corner doubles your move (x2).",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 2
+  },
+  {
+    "id": 128,
+    "name": "Jackpot",
+    "desc": "5% chance any line clear hits a massive x25 jackpot!",
+    "event": "end",
+    "icon": 25,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 129,
+    "name": "Hat Trick",
+    "desc": "Clear 3+ lines in one move to queue a Multiplier.",
+    "event": "end",
+    "icon": 10,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 4
+  },
+  {
+    "id": 130,
+    "name": "Fresh Start",
+    "desc": "Your very first move of every stage gains +200 bonus points.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 131,
+    "name": "Finale",
+    "desc": "Placing the final piece of a tray doubles your move (x2).",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 132,
+    "name": "Comeback",
+    "desc": "After 3 moves without a clear, gain +60 bonus points per dry move.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 133,
+    "name": "Diamond Hands",
+    "desc": "Each unused Reroll in your bank adds +25 bonus points every move.",
+    "event": "end",
+    "icon": 6,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 2
+  },
+  {
+    "id": 134,
+    "name": "Lucky Seven",
+    "desc": "Every 7th piece you place scores x7 points.",
+    "event": "end",
+    "icon": 25,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 135,
+    "name": "Square Deal",
+    "desc": "Square-shaped pieces (1x1, 2x2, 3x3) add +90 bonus points per side length.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 3
+  },
+  {
+    "id": 136,
+    "name": "Sharp Turn",
+    "desc": "Fusing two triangle halves pays 60 x (color matches + 1)^2 bonus points.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 137,
+    "name": "Vacuum",
+    "desc": "Clearing the entire board completely empty pays +2,500 bonus points.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 2
+  },
+  {
+    "id": 138,
+    "name": "Big Bang",
+    "desc": "Destroying 20+ gems in a single move multiplies your score by x5.",
+    "event": "end",
+    "icon": 27,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 139,
+    "name": "Solo Flight",
+    "desc": "Clearing exactly 1 line with no special triggers adds +350 bonus points.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 4
+  },
+  {
+    "id": 140,
+    "name": "Spark Plug",
+    "desc": "Gain +40 bonus points for every special block still sitting on the board.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 141,
+    "name": "Crowd Pleaser",
+    "desc": "Gain +3 bonus points for every filled square on the board.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 142,
+    "name": "Chain Mail",
+    "desc": "Each special block triggered in a move boosts score by x1.1 (stacks!).",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 143,
+    "name": "Triple Crown",
+    "desc": "Every 3rd combo step pays your last cleared line's points a second time.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 2
+  },
+  {
+    "id": 144,
+    "name": "Orbit",
+    "desc": "Every 10 moves, permanently double your stage score scale (x2, x4...).",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 145,
+    "name": "Photo Finish",
+    "desc": "Fusing triangles during an active combo adds +4 to your score boost.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 3
+  },
+  {
+    "id": 146,
+    "name": "Rising Star",
+    "desc": "Add +6 bonus points multiplied by your current move count.",
+    "event": "end",
+    "icon": 2,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 147,
+    "name": "Pair Up",
+    "desc": "Touch exactly 2 matching-color neighbors to queue a Diamond.",
+    "event": "end",
+    "icon": 6,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 2
+  },
+  {
+    "id": 148,
+    "name": "High Five",
+    "desc": "Touch 5+ matching-color neighbors to earn +55 bonus points per match.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 149,
+    "name": "Zero Gravity",
+    "desc": "Placing a piece with zero matching neighbors boosts the move by x1.8.",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 4
+  },
+  {
+    "id": 150,
+    "name": "Rainbow Road",
+    "desc": "Each distinct type of special triggered in one move adds +50% score boost.",
+    "event": "end",
+    "icon": 4,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 151,
+    "name": "Boss Bounty",
+    "desc": "Every move during a Boss stage scores triple (x3).",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 152,
+    "name": "Star Tile Surge",
+    "desc": "Landing a piece on a golden Star Floor Tile triples that move (x3)!",
+    "event": "end",
+    "icon": 2,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 153,
+    "name": "Pure Fusion Crown",
+    "desc": "Triggering a Pure Fusion (same-color triangles) doubles your move (x2).",
+    "event": "end",
+    "icon": 6,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 2
+  },
+  {
+    "id": 154,
+    "name": "Quad Finisher",
+    "desc": "Clearing 3+ lines in one move multiplies your score by x4.",
+    "event": "end",
+    "icon": 10,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 1
+  },
+  {
+    "id": 155,
+    "name": "Spotlight Streak",
+    "desc": "Each Spotlight Gem clear this stage adds +100 bonus points to every clear.",
+    "event": "end",
+    "icon": 2,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 3
+  },
+  {
+    "id": 156,
+    "name": "Overdrive",
+    "desc": "Reaching a 5x combo streak multiplies your move by x4.",
+    "event": "end",
+    "icon": 15,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 0
+  },
+  {
+    "id": 157,
+    "name": "Clean Sweep",
+    "desc": "Having fewer than 15 gems left on the board doubles your move (x2).",
+    "event": "end",
+    "icon": 3,
+    "group": 3,
+    "role": "SCORE BOOST",
+    "rank": 2
+  },
+  {
+    "id": 158,
+    "name": "Slim Deck",
+    "desc": "Ban giant 5+ gem shapes from being dealt into your tray all stage.",
+    "event": "start",
+    "icon": 16,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 159,
+    "name": "Ruby Deck",
+    "desc": "Strongly bias your dealt trays toward Ruby gems for easy Monochrome lines.",
+    "event": "start",
+    "icon": 0,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 4
+  },
+  {
+    "id": 160,
+    "name": "Topaz Deck",
+    "desc": "Strongly bias your dealt trays toward Topaz gems for easy Monochrome lines.",
+    "event": "start",
+    "icon": 5,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 161,
+    "name": "Emerald Deck",
+    "desc": "Strongly bias your dealt trays toward Emerald gems for easy Monochrome lines.",
+    "event": "start",
+    "icon": 16,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 162,
+    "name": "Sapphire Deck",
+    "desc": "Strongly bias your dealt trays toward Sapphire gems for easy Monochrome lines.",
+    "event": "start",
+    "icon": 1,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 163,
+    "name": "Spotlight Deck",
+    "desc": "Bias your dealt trays toward the Stage Spotlight Gem automatically.",
+    "event": "start",
+    "icon": 2,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 2
+  },
+  {
+    "id": 164,
+    "name": "Pure Trays",
+    "desc": "Every dealt piece is guaranteed to be a solid single Gem color.",
+    "event": "start",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 165,
+    "name": "Triangle Foundry",
+    "desc": "Every single tray guarantees a matching pair of Triangle Halves.",
+    "event": "start",
+    "icon": 6,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 3
+  },
+  {
+    "id": 166,
+    "name": "Tiny Trouble",
+    "desc": "Shrink huge 6+ gem pieces into a nimble single Bomb.",
+    "event": "deal",
+    "icon": 0,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 167,
+    "name": "Clone Army",
+    "desc": "Replace the 3rd tray slot with a copy of your smallest piece.",
+    "event": "deal",
+    "icon": 11,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 2
+  },
+  {
+    "id": 168,
+    "name": "Stretch",
+    "desc": "Single 1-gem pieces expand into 2-gem dominoes.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 169,
+    "name": "Flat Pack",
+    "desc": "Flatten tall pieces sideways and arm the front with a Rocket.",
+    "event": "deal",
+    "icon": 15,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 4
+  },
+  {
+    "id": 170,
+    "name": "High Rise",
+    "desc": "Stand wide pieces upright and arm the top with a Lightning.",
+    "event": "deal",
+    "icon": 3,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 171,
+    "name": "Mirror",
+    "desc": "Mirror the middle piece and load a Portal onto its corner.",
+    "event": "deal",
+    "icon": 14,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 172,
+    "name": "Puzzle Pair",
+    "desc": "Every 2nd tray deals a matching pair of triangle halves.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 173,
+    "name": "Brick Oven",
+    "desc": "Turn the 3rd tray piece into a solid 2x2 square.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 2
+  },
+  {
+    "id": 174,
+    "name": "Fence",
+    "desc": "Turn the 3rd tray piece into a straight 3-gem bar.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 175,
+    "name": "Elbow Room",
+    "desc": "Reshape awkward 4-gem pieces into neat L-elbows.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 3
+  },
+  {
+    "id": 176,
+    "name": "Trim",
+    "desc": "Snip 1 gem off pieces larger than 4 gems so they fit tighter gaps.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 177,
+    "name": "Outline",
+    "desc": "Hollow out giant 3x3 blocks into an 8-gem ring.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 2
+  },
+  {
+    "id": 178,
+    "name": "Complete Me",
+    "desc": "Upgrade triangle halves into full gems carrying a Star.",
+    "event": "deal",
+    "icon": 2,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 179,
+    "name": "Slinky",
+    "desc": "Straighten bent 3-5 gem pieces into straight bars with a Laser.",
+    "event": "deal",
+    "icon": 22,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 4
+  },
+  {
+    "id": 180,
+    "name": "Pinwheel",
+    "desc": "Turn the 3rd piece into a 2x2 pinwheel loaded with a Star and Comet.",
+    "event": "deal",
+    "icon": 21,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 181,
+    "name": "Baby Boom",
+    "desc": "Turn the 1st tray piece into a nimble single Bomb.",
+    "event": "deal",
+    "icon": 0,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 182,
+    "name": "Rocket Ship",
+    "desc": "Every vertical bar in your tray starts with a Rocket.",
+    "event": "deal",
+    "icon": 15,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 183,
+    "name": "Star Point",
+    "desc": "Every bent piece gets a Star at its tip.",
+    "event": "deal",
+    "icon": 2,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 2
+  },
+  {
+    "id": 184,
+    "name": "Heavy Metal",
+    "desc": "Every big 5+ gem piece turns completely into Gold.",
+    "event": "deal",
+    "icon": 5,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 185,
+    "name": "Square Dance",
+    "desc": "Every 2x2 square starts with a Moon in one corner.",
+    "event": "deal",
+    "icon": 1,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 3
+  },
+  {
+    "id": 186,
+    "name": "Balance",
+    "desc": "If all 3 tray pieces are big (3+ gems), shrink the middle one to 1 gem.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 187,
+    "name": "Little Dipper",
+    "desc": "Dominoes gain two contrasting Gem colors and a Rainbow gem.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 2
+  },
+  {
+    "id": 188,
+    "name": "Fuse",
+    "desc": "Every 3-gem piece becomes solid Ruby Fire.",
+    "event": "deal",
+    "icon": 7,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 189,
+    "name": "Constellation",
+    "desc": "Reshape 5-gem pieces into symmetrical + crosses.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 4
+  },
+  {
+    "id": 190,
+    "name": "Shape Shifter",
+    "desc": "Unlock the Mirror button (once per tray) to flip any piece horizontally.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 191,
+    "name": "Color Sync",
+    "desc": "Paint all 3 pieces in every dealt tray the exact same Gem color!",
+    "event": "deal",
+    "icon": 28,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 192,
+    "name": "Quad Deal",
+    "desc": "Paint the 3 tray pieces in distinct Gem colors to fuel Quad Spectrum lines.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 193,
+    "name": "Domino Press",
+    "desc": "Turn the 1st piece of every tray into a clean 2-gem domino.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 2
+  },
+  {
+    "id": 194,
+    "name": "Long Bar",
+    "desc": "Turn the 2nd piece of every tray into a sleek 4-gem straight bar.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 195,
+    "name": "Twin Halves",
+    "desc": "Whenever your tray has a 1-gem piece, convert Slots 1 & 2 into matching same-color Triangle Halves.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 3
+  },
+  {
+    "id": 196,
+    "name": "Wild Tip",
+    "desc": "The last gem of every 3+ gem piece becomes a Wildcard.",
+    "event": "deal",
+    "icon": 18,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 197,
+    "name": "Spot Paint",
+    "desc": "Slot 1 of every tray is automatically painted the Stage Spotlight Gem.",
+    "event": "deal",
+    "icon": 2,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 2
+  },
+  {
+    "id": 198,
+    "name": "Compact Kit",
+    "desc": "If any piece is wider than 3 squares, reshape it into a neat 2x2 square.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 199,
+    "name": "Precision Dot",
+    "desc": "Every 2nd tray turns Slot 1 into a 1x1 Precision Gem with a Diamond.",
+    "event": "deal",
+    "icon": 6,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 4
+  },
+  {
+    "id": 200,
+    "name": "Double Rocket",
+    "desc": "Straight bars of length 4+ carry Rockets on both ends.",
+    "event": "deal",
+    "icon": 15,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 201,
+    "name": "Magnet Tip",
+    "desc": "Bent L-pieces start with a Magnet on the corner.",
+    "event": "deal",
+    "icon": 12,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 1
+  },
+  {
+    "id": 202,
+    "name": "Tri-Color",
+    "desc": "3-gem pieces carry 3 distinct Gem colors to help finish Quad Spectrums.",
+    "event": "deal",
+    "icon": 4,
+    "group": 4,
+    "role": "TRAY CONTROL",
+    "rank": 0
+  },
+  {
+    "id": 203,
+    "name": "Aftershock",
+    "desc": "Bomb upgrade: Also blast a huge 5x5 outer ring around the Bomb.",
+    "event": "special",
+    "icon": 0,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 2
+  },
+  {
+    "id": 204,
+    "name": "Moon Dust",
+    "desc": "Moon upgrade: Queue 3 Stars into your next tray.",
+    "event": "special",
+    "icon": 1,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 205,
+    "name": "Star Link",
+    "desc": "Star upgrade: Trigger every other Star currently on the board.",
+    "event": "special",
+    "icon": 2,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 3
+  },
+  {
+    "id": 206,
+    "name": "Thunder",
+    "desc": "Lightning upgrade: Also strike both columns next to the Lightning.",
+    "event": "special",
+    "icon": 3,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 207,
+    "name": "Prism Break",
+    "desc": "Rainbow upgrade: Clear every gem of one random Gem color across the board.",
+    "event": "special",
+    "icon": 4,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 2
+  },
+  {
+    "id": 208,
+    "name": "Gold Mine",
+    "desc": "Gold upgrade: Earn +1 Reroll whenever Gold triggers.",
+    "event": "special",
+    "icon": 5,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 209,
+    "name": "Diamond Cutter",
+    "desc": "Diamond upgrade: Slice both X-diagonals passing through the Diamond.",
+    "event": "special",
+    "icon": 6,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 4
+  },
+  {
+    "id": 210,
+    "name": "Heat Wave",
+    "desc": "Fire upgrade: Ignite and clear every Ruby gem on the board.",
+    "event": "special",
+    "icon": 7,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 211,
+    "name": "Hailstorm",
+    "desc": "Ice upgrade: Queue 2 Ice gems into your next tray.",
+    "event": "special",
+    "icon": 8,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 212,
+    "name": "Event Horizon",
+    "desc": "Black Hole upgrade: Also consume all 4 outer corners of the board.",
+    "event": "special",
+    "icon": 9,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 213,
+    "name": "Compound Interest",
+    "desc": "Multiplier upgrade: Add +100% to your score boost for every special hit this turn.",
+    "event": "special",
+    "icon": 10,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 2
+  },
+  {
+    "id": 214,
+    "name": "Copy Cat",
+    "desc": "Clone upgrade: Queue a copy of the last different special you triggered.",
+    "event": "special",
+    "icon": 11,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 215,
+    "name": "Iron Core",
+    "desc": "Magnet upgrade: Pull in and trigger every Gold gem on the board.",
+    "event": "special",
+    "icon": 12,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 3
+  },
+  {
+    "id": 216,
+    "name": "Surprise Party",
+    "desc": "Mystery upgrade: Queue a random special block into your next tray.",
+    "event": "special",
+    "icon": 13,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 217,
+    "name": "Warp Drive",
+    "desc": "Portal upgrade: Blast the opposite row and column across the board.",
+    "event": "special",
+    "icon": 14,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 2
+  },
+  {
+    "id": 218,
+    "name": "Booster",
+    "desc": "Rocket upgrade: Rocket blasts its entire column as well as its row!",
+    "event": "special",
+    "icon": 15,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 219,
+    "name": "Crystal Ball",
+    "desc": "Crystal upgrade: Transform adjacent gems into Diamonds.",
+    "event": "special",
+    "icon": 16,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 4
+  },
+  {
+    "id": 220,
+    "name": "Extinction",
+    "desc": "Meteor upgrade: Crash shockwaves into all 4 corners of the board.",
+    "event": "special",
+    "icon": 17,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 221,
+    "name": "Pirate Ship",
+    "desc": "Treasure upgrade: Queue a Rocket and a Gold into your next tray.",
+    "event": "special",
+    "icon": 19,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 222,
+    "name": "Solar Flare",
+    "desc": "Sun upgrade: Absorb every Topaz and Ruby gem on the board.",
+    "event": "special",
+    "icon": 20,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 223,
+    "name": "Comet Cross",
+    "desc": "Comet upgrade: Comet slices BOTH diagonals in a giant X!",
+    "event": "special",
+    "icon": 21,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 2
+  },
+  {
+    "id": 224,
+    "name": "Laser Sweep",
+    "desc": "Laser upgrade: Laser also blasts its entire row!",
+    "event": "special",
+    "icon": 22,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 225,
+    "name": "Sound Wave",
+    "desc": "Echo upgrade: Repeat your last special payout twice.",
+    "event": "special",
+    "icon": 24,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 3
+  },
+  {
+    "id": 226,
+    "name": "Sticky",
+    "desc": "Jelly upgrade: Turn the next piece in your tray into Jelly.",
+    "event": "special",
+    "icon": 26,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 227,
+    "name": "Color Storm",
+    "desc": "Paint upgrade: Paint triggers also convert every corner gem to that Gem color.",
+    "event": "special",
+    "icon": 28,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 2
+  },
+  {
+    "id": 228,
+    "name": "Galaxy Nova",
+    "desc": "Galaxy upgrade: Galaxy triggers also queue a Supernova into your next tray.",
+    "event": "special",
+    "icon": 29,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 229,
+    "name": "Mothership",
+    "desc": "UFO upgrade: Also beam up every gem on the board matching the UFO's Gem color.",
+    "event": "special",
+    "icon": 32,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 4
+  },
+  {
+    "id": 230,
+    "name": "Supernova",
+    "desc": "Triggering 2+ Stars in one move queues a Supernova and pays x5.",
+    "event": "end",
+    "icon": 27,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 231,
+    "name": "Chain Lightning",
+    "desc": "Triggering 3+ specials in one move queues 3 Lightnings.",
+    "event": "end",
+    "icon": 3,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 1
+  },
+  {
+    "id": 232,
+    "name": "UFO Fleet",
+    "desc": "Triggering 2+ Rockets in one move calls a UFO into your next tray.",
+    "event": "end",
+    "icon": 32,
+    "group": 5,
+    "role": "SPECIAL CHAIN",
+    "rank": 0
+  },
+  {
+    "id": 233,
+    "name": "Corner Purge",
+    "desc": "After a line clear, automatically sweep any stray gems sitting in the 4 corners.",
+    "event": "end",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 2
+  },
+  {
+    "id": 234,
+    "name": "Sky Lift",
+    "desc": "After a double line clear, queue two Stars into your next tray.",
+    "event": "end",
+    "icon": 2,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 1
+  },
+  {
+    "id": 235,
+    "name": "Gem Surge",
+    "desc": "Every 6th move awards +300 bonus points.",
+    "event": "end",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 3
+  },
+  {
+    "id": 236,
+    "name": "Fusion Pulse",
+    "desc": "After fusing two triangle halves, blast all 4 corners for bonus points.",
+    "event": "end",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 0
+  },
+  {
+    "id": 237,
+    "name": "Orbital Sweep",
+    "desc": "Triggering 3+ specials in one move sweeps the entire outer rim of the board!",
+    "event": "end",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 2
+  },
+  {
+    "id": 238,
+    "name": "Star Sight",
+    "desc": "Every 5th move paints the remaining tray pieces to match the Stage Spotlight Gem.",
+    "event": "end",
+    "icon": 2,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 1
+  },
+  {
+    "id": 239,
+    "name": "Corner Shop",
+    "desc": "Any plain gem sitting in a board corner automatically upgrades to Treasure.",
+    "event": "end",
+    "icon": 19,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 4
+  },
+  {
+    "id": 240,
+    "name": "City Lights",
+    "desc": "After any line clear, paint all outer-rim gems Topaz to line up Monochrome clears.",
+    "event": "end",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 0
+  },
+  {
+    "id": 241,
+    "name": "Core Reactor",
+    "desc": "Any gem in the center 4 squares automatically becomes a Bomb.",
+    "event": "end",
+    "icon": 0,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 1
+  },
+  {
+    "id": 242,
+    "name": "Mosaic",
+    "desc": "Every 4th move, any unjoined triangle halves fill into solid squares.",
+    "event": "end",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 0
+  },
+  {
+    "id": 243,
+    "name": "Rim Guard",
+    "desc": "Every cleared line with a gem on the outer edge adds +120 bonus points.",
+    "event": "end",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 2
+  },
+  {
+    "id": 244,
+    "name": "Star Harvester",
+    "desc": "Landing on a golden Star Floor Tile queues a Star into your next tray.",
+    "event": "end",
+    "icon": 2,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 1
+  },
+  {
+    "id": 245,
+    "name": "Meteor Deflector",
+    "desc": "Deflecting a Meteor Shower rock also queues a Supernova!",
+    "event": "end",
+    "icon": 27,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 3
+  },
+  {
+    "id": 246,
+    "name": "Center Stage",
+    "desc": "Placing a gem on the center square blasts a 3x3 patch around it.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 0
+  },
+  {
+    "id": 247,
+    "name": "Gutter",
+    "desc": "Placing a gem on any corner blasts all 4 corners.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 2
+  },
+  {
+    "id": 248,
+    "name": "Lawn Mower",
+    "desc": "Every 8th move, automatically sweep the entire bottom row.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 1
+  },
+  {
+    "id": 249,
+    "name": "Spark Trail",
+    "desc": "Blast the square directly above every gem you place.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 4
+  },
+  {
+    "id": 250,
+    "name": "Trapdoor",
+    "desc": "Placing a single full 1x1 gem blasts its entire column.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 0
+  },
+  {
+    "id": 251,
+    "name": "Checkers",
+    "desc": "Every 10th move, sweep every alternating checkerboard square.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 1
+  },
+  {
+    "id": 252,
+    "name": "Diagonal Dash",
+    "desc": "Fusing two triangle halves blasts both long X-diagonals.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 0
+  },
+  {
+    "id": 253,
+    "name": "Breathing Room",
+    "desc": "Whenever 60+ gems fill the board, automatically clear the fullest row.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 2
+  },
+  {
+    "id": 254,
+    "name": "Solitude",
+    "desc": "Every 3rd move, collect all isolated gems with no neighbors.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 1
+  },
+  {
+    "id": 255,
+    "name": "Twilight",
+    "desc": "Every 9th move, sweep the entire top half of the board.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 3
+  },
+  {
+    "id": 256,
+    "name": "Edge Cutter",
+    "desc": "Placing a piece touching 2+ outer edges blasts the center 4 squares.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 0
+  },
+  {
+    "id": 257,
+    "name": "Twin Corners",
+    "desc": "Placing a piece in a corner paints all other corners the same Gem color.",
+    "event": "place",
+    "icon": 6,
+    "group": 6,
+    "role": "BOARD BONUS",
+    "rank": 2
+  },
+  {
+    "id": 258,
+    "name": "Allowance",
+    "desc": "Start every stage with +1 extra Reroll.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 1
+  },
+  {
+    "id": 259,
+    "name": "Boss Chest",
+    "desc": "Boss stages grant +4 bonus Rerolls at the start.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 4
+  },
+  {
+    "id": 260,
+    "name": "Interest",
+    "desc": "Start every stage by doubling your saved Rerolls (up to +10).",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 0
+  },
+  {
+    "id": 261,
+    "name": "Safety Net",
+    "desc": "If you enter a stage with 0 Rerolls, start with 2 Rerolls.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 1
+  },
+  {
+    "id": 262,
+    "name": "Shooting Gallery",
+    "desc": "Spend 1 Reroll at stage start to queue 3 Rockets.",
+    "event": "start",
+    "icon": 15,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 0
+  },
+  {
+    "id": 263,
+    "name": "Collector",
+    "desc": "Start every stage with +1 Reroll for every 5 distinct boosts you own.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 2
+  },
+  {
+    "id": 264,
+    "name": "Tip Jar",
+    "desc": "Every 5th line cleared earns +1 Reroll.",
+    "event": "end",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 1
+  },
+  {
+    "id": 265,
+    "name": "Double Pay",
+    "desc": "Clearing 2+ lines in one move earns +2 Rerolls.",
+    "event": "end",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 3
+  },
+  {
+    "id": 266,
+    "name": "Bingo",
+    "desc": "Triggering 5+ specials in one move lets you pick 2 rewards after the stage!",
+    "event": "end",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 0
+  },
+  {
+    "id": 267,
+    "name": "Merge Bonus",
+    "desc": "Every 3rd triangle fusion earns +1 Reroll.",
+    "event": "end",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 2
+  },
+  {
+    "id": 268,
+    "name": "Stunt Pay",
+    "desc": "Reach a 3x combo streak to guarantee an Epic card in your next reward.",
+    "event": "end",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 1
+  },
+  {
+    "id": 269,
+    "name": "Quad Dividend",
+    "desc": "Every Quad Spectrum line (all 4 Gems) earns +1 Reroll.",
+    "event": "end",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 4
+  },
+  {
+    "id": 270,
+    "name": "Black Card",
+    "desc": "Beating a Boss stage guarantees a Legendary reward offer.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 0
+  },
+  {
+    "id": 271,
+    "name": "Two Scoops",
+    "desc": "Every 4th stage grants 2 reward picks instead of 1.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 1
+  },
+  {
+    "id": 272,
+    "name": "Family Album",
+    "desc": "Your first reward slot repeats a boost you already own so you can stack it.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 0
+  },
+  {
+    "id": 273,
+    "name": "Trade Winds",
+    "desc": "Unlock a once-per-stage button on the reward screen to swap your oldest boost.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 2
+  },
+  {
+    "id": 274,
+    "name": "VIP Pass",
+    "desc": "Every 3rd stage guarantees an Epic or Legendary reward offer.",
+    "event": "start",
+    "icon": 7,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 1
+  },
+  {
+    "id": 275,
+    "name": "UFO Charter",
+    "desc": "Spend 1 Reroll at stage start to queue 2 UFOs.",
+    "event": "start",
+    "icon": 32,
+    "group": 7,
+    "role": "MARKET",
+    "rank": 3
+  },
+  {
+    "id": 276,
+    "name": "Gem Painter",
+    "desc": "ACTIVE TOOL: Start every stage with 2 Paint charges (tap 🎨 then a tray piece to recolor it to the Spotlight Gem).",
+    "event": "start",
+    "icon": 28,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 0
+  },
+  {
+    "id": 277,
+    "name": "Block Splitter",
+    "desc": "ACTIVE TOOL: Start every stage with 2 Split charges (tap ✂️ then a tray piece to cut it into a nimble 2-gem domino).",
+    "event": "start",
+    "icon": 22,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 2
+  },
+  {
+    "id": 278,
+    "name": "Gem Magnet",
+    "desc": "ACTIVE TOOL: Start every stage with 1 Magnet Pulse (tap 🧲 to group your most common Gem color together).",
+    "event": "start",
+    "icon": 12,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 279,
+    "name": "Wild Spark",
+    "desc": "ACTIVE TOOL: Start every stage with 2 Wild Sparks (tap ✨ to turn 20% of regular board blocks into random Special Blocks).",
+    "event": "start",
+    "icon": 27,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 3
+  },
+  {
+    "id": 280,
+    "name": "Spark Battery",
+    "desc": "ACTIVE TOOL: Start every stage with +1 ✨ Wild Spark charge.",
+    "event": "start",
+    "icon": 27,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 281,
+    "name": "Master Toolkit",
+    "desc": "ACTIVE TOOL: Start every stage with +1 Paint, +1 Split, and +1 Tray Swap charge.",
+    "event": "start",
+    "icon": 28,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 282,
+    "name": "Second Chance",
+    "desc": "Gain 1 free board rescue per stage if you run out of space or moves.",
+    "event": "start",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 0
+  },
+  {
+    "id": 283,
+    "name": "Undo Star",
+    "desc": "Start every stage with 2 Undo charges.",
+    "event": "start",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 2
+  },
+  {
+    "id": 284,
+    "name": "Lifeboat",
+    "desc": "Start every stage with 1 free Tray Swap button.",
+    "event": "start",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 285,
+    "name": "Meteor Shield",
+    "desc": "Start every stage with 1 free Corner Sweep button.",
+    "event": "start",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 3
+  },
+  {
+    "id": 286,
+    "name": "Parachute",
+    "desc": "Start every stage with a Ghost placement that can overlap existing gems.",
+    "event": "start",
+    "icon": 23,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 0
+  },
+  {
+    "id": 287,
+    "name": "Emergency Kit",
+    "desc": "Boss stages grant +1 Rescue, +1 Tray Swap, and +1 Paint charge.",
+    "event": "start",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 2
+  },
+  {
+    "id": 288,
+    "name": "Full Charge",
+    "desc": "Start every stage with your Rocket/UFO Power Bar already full (3/3)!",
+    "event": "start",
+    "icon": 15,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 289,
+    "name": "Paint Refill",
+    "desc": "Every 4th line clear grants +1 active Paint charge (🎨).",
+    "event": "end",
+    "icon": 28,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 4
+  },
+  {
+    "id": 290,
+    "name": "Split Refill",
+    "desc": "Clearing 2+ lines in one move grants +1 active Split charge (✂️).",
+    "event": "end",
+    "icon": 22,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 0
+  },
+  {
+    "id": 291,
+    "name": "Magnet Recharge",
+    "desc": "Triggering 3+ specials in one move grants +1 active Magnet Pulse (🧲).",
+    "event": "end",
+    "icon": 12,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 292,
+    "name": "Power Surge",
+    "desc": "Pure Fusion (same-color triangles) instantly fills +1 Rocket/UFO Power pip.",
+    "event": "end",
+    "icon": 15,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 0
+  },
+  {
+    "id": 293,
+    "name": "Time Machine",
+    "desc": "Reach a 3x combo streak to earn +1 Undo.",
+    "event": "end",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 2
+  },
+  {
+    "id": 294,
+    "name": "Salvage",
+    "desc": "Every 12 moves, earn +1 free Tray Swap.",
+    "event": "end",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 295,
+    "name": "Phoenix",
+    "desc": "Clear the board completely empty to earn +1 Rescue.",
+    "event": "end",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 3
+  },
+  {
+    "id": 296,
+    "name": "Soft Landing",
+    "desc": "After 2 moves without a clear, your next piece becomes a Ghost (can overlap).",
+    "event": "end",
+    "icon": 23,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 0
+  },
+  {
+    "id": 297,
+    "name": "Guardian",
+    "desc": "Triggering a Moon shields your combo streak on your next miss.",
+    "event": "end",
+    "icon": 1,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 2
+  },
+  {
+    "id": 298,
+    "name": "Emergency Exit",
+    "desc": "If 55+ gems crowd the board, earn a free Corner Sweep.",
+    "event": "end",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 299,
+    "name": "Spare Parts",
+    "desc": "Your first triangle fusion each stage earns +1 Tray Swap.",
+    "event": "end",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 4
+  },
+  {
+    "id": 300,
+    "name": "Gold Insurance",
+    "desc": "Trigger 3+ Gold gems in one move to earn +1 Rescue.",
+    "event": "end",
+    "icon": 5,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 0
+  },
+  {
+    "id": 301,
+    "name": "Last Stand",
+    "desc": "On move 10, spend 1 Reroll to gain +1 Rescue.",
+    "event": "end",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 302,
+    "name": "Battery Pack",
+    "desc": "Every 5th move adds +1 pip to your Rocket/UFO Power Bar.",
+    "event": "end",
+    "icon": 3,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 0
+  },
+  {
+    "id": 303,
+    "name": "Boss Battery",
+    "desc": "Boss stages give +2 active Paint charges and +1 Corner Sweep.",
+    "event": "end",
+    "icon": 28,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 2
+  },
+  {
+    "id": 304,
+    "name": "Sweep Refill",
+    "desc": "Fusing 2 triangles in a stage grants +1 Corner Sweep.",
+    "event": "end",
+    "icon": 8,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 1
+  },
+  {
+    "id": 305,
+    "name": "Ghost Refill",
+    "desc": "Every 6th cleared line arms a Ghost placement for your next turn.",
+    "event": "end",
+    "icon": 23,
+    "group": 8,
+    "role": "ACTIVE TOOL",
+    "rank": 3
+  },
+  {
+    "id": 306,
+    "name": "Pocket Universe",
+    "desc": "ACTIVE TOOL: Unlock a Pocket slot (📦) to stash 1 tray piece and swap it back anytime.",
+    "event": "start",
+    "icon": 9,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 0
+  },
+  {
+    "id": 307,
+    "name": "Mirror World",
+    "desc": "Start every stage with two Sapphire Moons pre-placed in opposite corners.",
+    "event": "start",
+    "icon": 1,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 2
+  },
+  {
+    "id": 308,
+    "name": "Solar System",
+    "desc": "Start every stage with a Sun ringed by 8 Stars in the center.",
+    "event": "start",
+    "icon": 20,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 1
+  },
+  {
+    "id": 309,
+    "name": "Double Deck",
+    "desc": "Double the natural spawn rate of all special blocks.",
+    "event": "start",
+    "icon": 9,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 4
+  },
+  {
+    "id": 310,
+    "name": "Royal Court",
+    "desc": "Start every stage with half the bottom row pre-filled in Ruby.",
+    "event": "start",
+    "icon": 9,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 0
+  },
+  {
+    "id": 311,
+    "name": "Star Field",
+    "desc": "Add 3 extra golden Star Floor Tiles (★ x2) onto every shaped board!",
+    "event": "start",
+    "icon": 2,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 1
+  },
+  {
+    "id": 312,
+    "name": "Ghost Piece",
+    "desc": "Every 4th move arms a Ghost placement (can overlap gems) for your next turn.",
+    "event": "place",
+    "icon": 23,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 0
+  },
+  {
+    "id": 313,
+    "name": "Four Corners",
+    "desc": "Filling all 4 board corners detonates the entire board!",
+    "event": "place",
+    "icon": 9,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 2
+  },
+  {
+    "id": 314,
+    "name": "Tic Tac Toe",
+    "desc": "Filling the center 3x3 patch transforms the center into a Supernova and blasts it.",
+    "event": "place",
+    "icon": 27,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 1
+  },
+  {
+    "id": 315,
+    "name": "Triplets",
+    "desc": "Placing a gem next to 3+ same-color neighbors immediately blasts it.",
+    "event": "place",
+    "icon": 9,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 3
+  },
+  {
+    "id": 316,
+    "name": "Lucky Dip",
+    "desc": "Every 5th move automatically triggers one special block on the board.",
+    "event": "place",
+    "icon": 9,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 0
+  },
+  {
+    "id": 317,
+    "name": "Alien Tax",
+    "desc": "Every 6th piece immediately calls a UFO to beam up the fullest column.",
+    "event": "place",
+    "icon": 32,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 2
+  },
+  {
+    "id": 318,
+    "name": "Rocket Fuel",
+    "desc": "Fusing two triangle halves immediately fires a Rocket across that row.",
+    "event": "place",
+    "icon": 15,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 1
+  },
+  {
+    "id": 319,
+    "name": "Magic Number",
+    "desc": "Having exactly 13 gems on the board turns all 13 into Gold.",
+    "event": "place",
+    "icon": 5,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 4
+  },
+  {
+    "id": 320,
+    "name": "Snake Eyes",
+    "desc": "Place two 1-gem pieces in a row to detonate the second one.",
+    "event": "place",
+    "icon": 9,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 0
+  },
+  {
+    "id": 321,
+    "name": "Blackout",
+    "desc": "Every 20th placement clears the entire board in one giant wave.",
+    "event": "place",
+    "icon": 9,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 1
+  },
+  {
+    "id": 322,
+    "name": "Comet Fusion",
+    "desc": "Fusing two same-color triangles fires a Comet down the diagonal!",
+    "event": "place",
+    "icon": 21,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 0
+  },
+  {
+    "id": 323,
+    "name": "Laser Corner",
+    "desc": "Placing a gem in any corner fires a Laser across the diagonal.",
+    "event": "place",
+    "icon": 22,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 2
+  },
+  {
+    "id": 324,
+    "name": "Star Cascade",
+    "desc": "Placing a piece on a golden Star Tile also blasts its 4 neighbors.",
+    "event": "place",
+    "icon": 2,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 1
+  },
+  {
+    "id": 325,
+    "name": "Chain Reaction",
+    "desc": "Placing a piece that touches 2+ existing specials immediately triggers them!",
+    "event": "place",
+    "icon": 27,
+    "group": 9,
+    "role": "WILD RULE",
+    "rank": 3
+  },
+  {
+    "id": 326,
+    "name": "Ice Age",
+    "desc": "Each Ice triggered freezes the Cosmic Rush clock for 3 seconds.",
+    "event": "end",
+    "icon": 8,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 0
+  },
+  {
+    "id": 327,
+    "name": "Frost Giant",
+    "desc": "Each Ice triggered adds +2 frozen seconds to the clock.",
+    "event": "end",
+    "icon": 8,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 2
+  },
+  {
+    "id": 328,
+    "name": "Blizzard",
+    "desc": "Triggering 2+ Ice in one move freezes 4 seconds and queues 3 Ice.",
+    "event": "end",
+    "icon": 8,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 1
+  },
+  {
+    "id": 329,
+    "name": "Frozen Moon",
+    "desc": "Moon triggers have a 50% chance to freeze the clock for 4 seconds.",
+    "event": "end",
+    "icon": 1,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 4
+  },
+  {
+    "id": 330,
+    "name": "Clockwork",
+    "desc": "Every 5th piece placed adds +1 second to the clock.",
+    "event": "end",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 0
+  },
+  {
+    "id": 331,
+    "name": "Time Thief",
+    "desc": "Gain +2 seconds on the clock for every line cleared.",
+    "event": "end",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 1
+  },
+  {
+    "id": 332,
+    "name": "Golden Hour",
+    "desc": "Gold triggers have a 50% chance to add +3 seconds.",
+    "event": "end",
+    "icon": 5,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 0
+  },
+  {
+    "id": 333,
+    "name": "Time Bomb",
+    "desc": "Triggering a Bomb adds +0.5 seconds per gem destroyed.",
+    "event": "end",
+    "icon": 0,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 2
+  },
+  {
+    "id": 334,
+    "name": "Black Hole Clock",
+    "desc": "Triggering a Black Hole freezes the clock for 6 seconds.",
+    "event": "end",
+    "icon": 9,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 1
+  },
+  {
+    "id": 335,
+    "name": "Adrenaline Rush",
+    "desc": "Double all points (x2) during the final 5 seconds.",
+    "event": "end",
+    "icon": 7,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 3
+  },
+  {
+    "id": 336,
+    "name": "Frozen Fortune",
+    "desc": "Triple all points (x3) while the clock is frozen.",
+    "event": "end",
+    "icon": 6,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 0
+  },
+  {
+    "id": 337,
+    "name": "Speed Demon",
+    "desc": "Moves under 2 seconds build a stacking +25% speed bonus.",
+    "event": "end",
+    "icon": 15,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 2
+  },
+  {
+    "id": 338,
+    "name": "Perfect Timing",
+    "desc": "Clear another line within 2 seconds to gain +3 seconds.",
+    "event": "end",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 1
+  },
+  {
+    "id": 339,
+    "name": "Lunar Clock",
+    "desc": "Every 7th cleared line freezes the clock for 7 seconds.",
+    "event": "end",
+    "icon": 1,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 4
+  },
+  {
+    "id": 340,
+    "name": "Absolute Zero",
+    "desc": "Triggering 2+ Ice in one move freezes 3 x (Ice count)^2 seconds!",
+    "event": "end",
+    "icon": 8,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 4
+  },
+  {
+    "id": 341,
+    "name": "Brain Freeze",
+    "desc": "Clear an all-Sapphire line to freeze the clock for 5 seconds.",
+    "event": "line",
+    "icon": 8,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 1
+  },
+  {
+    "id": 342,
+    "name": "Quad Hourglass",
+    "desc": "Clear a Quad Spectrum line (all 4 Gems) to gain +6 seconds on the clock.",
+    "event": "line",
+    "icon": 4,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 0
+  },
+  {
+    "id": 343,
+    "name": "Monochrome Moment",
+    "desc": "Clear a single-Gem line to restore +5 seconds.",
+    "event": "line",
+    "icon": 28,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 2
+  },
+  {
+    "id": 344,
+    "name": "Borrowed Time",
+    "desc": "Start every Cosmic Rush stage with +10 extra seconds.",
+    "event": "start",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 1
+  },
+  {
+    "id": 345,
+    "name": "Chrono Crystal",
+    "desc": "About 1 in 10 dealt gems becomes a Chrono Crystal (+4s when cleared).",
+    "event": "deal",
+    "icon": 31,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 3
+  },
+  {
+    "id": 346,
+    "name": "Snowball Effect",
+    "desc": "Each freeze makes your next freeze +0.25s longer.",
+    "event": "clock",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 0
+  },
+  {
+    "id": 347,
+    "name": "Déjà Vu",
+    "desc": "25% chance to repeat your last time bonus.",
+    "event": "clock",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 2
+  },
+  {
+    "id": 348,
+    "name": "Last Second",
+    "desc": "When the clock hits zero, automatically gain +5 seconds (once per stage).",
+    "event": "clock",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 1
+  },
+  {
+    "id": 349,
+    "name": "Time Dilation",
+    "desc": "Slow the Cosmic Rush clock down by 20%.",
+    "event": "clock",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 4
+  },
+  {
+    "id": 350,
+    "name": "Temporal Echo",
+    "desc": "25% chance a freeze repeats itself when it thaws.",
+    "event": "clock",
+    "icon": 30,
+    "group": 10,
+    "role": "CLOCK",
+    "rank": 0
+  }
+]

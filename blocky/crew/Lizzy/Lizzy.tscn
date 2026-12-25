@@ -1,0 +1,235 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://blocky/crew/Pilot.gd" id="script"]
+[ext_resource type="AnimationLibrary" path="res://blocky/crew/Lizzy/Motion.tres" id="lib"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/Tail.png" id="Tail"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/Pack.png" id="Pack"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/BootL.png" id="BootL"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/BootR.png" id="BootR"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/Suit.png" id="Suit"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/WingL.png" id="WingL"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/WingR.png" id="WingR"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/Head.png" id="Head"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/EyeL.png" id="EyeL"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/BrowL.png" id="BrowL"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/EyeR.png" id="EyeR"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/BrowR.png" id="BrowR"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_neutral.png" id="M_neutral"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_happy.png" id="M_happy"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_excited.png" id="M_excited"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_laughing.png" id="M_laughing"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_concentrating.png" id="M_concentrating"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_surprised.png" id="M_surprised"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_worried.png" id="M_worried"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_sad.png" id="M_sad"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_determined.png" id="M_determined"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_sleeping.png" id="M_sleeping"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_blinking.png" id="M_blinking"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/M_celebrating.png" id="M_celebrating"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Lizzy/Specs.png" id="Specs"]
+[node name="Lizzy" type="Node2D"]
+script = ExtResource("script")
+[node name="Rig" type="Node2D" parent="."]
+[node name="Body" type="Node2D" parent="Rig"]
+position = Vector2(0,-215)
+[node name="Tail" type="Sprite2D" parent="Rig/Body"]
+texture = ExtResource("Tail")
+position = Vector2(138, 40)
+offset = Vector2(52.800000000000004, -138)
+rotation = 0.5759586531581288
+z_as_relative = false
+z_index = 0
+visible = true
+[node name="Pack" type="Sprite2D" parent="Rig/Body"]
+texture = ExtResource("Pack")
+position = Vector2(-92, -100)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 1
+visible = true
+[node name="BootL" type="Sprite2D" parent="Rig"]
+texture = ExtResource("BootL")
+position = Vector2(-77, -170)
+offset = Vector2(0, 70.92)
+rotation = 0
+z_as_relative = false
+z_index = 2
+visible = true
+[node name="BootR" type="Sprite2D" parent="Rig"]
+texture = ExtResource("BootR")
+position = Vector2(77, -170)
+offset = Vector2(0, 70.92)
+rotation = 0
+z_as_relative = false
+z_index = 3
+visible = true
+[node name="Suit" type="Sprite2D" parent="Rig/Body"]
+texture = ExtResource("Suit")
+position = Vector2(0, -60)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 4
+visible = true
+[node name="WingL" type="Sprite2D" parent="Rig/Body"]
+texture = ExtResource("WingL")
+position = Vector2(-126.5, -155)
+offset = Vector2(-66.3, 79.19999999999999)
+rotation = 0
+z_as_relative = false
+z_index = 5
+visible = true
+[node name="WingR" type="Sprite2D" parent="Rig/Body"]
+texture = ExtResource("WingR")
+position = Vector2(126.5, -155)
+offset = Vector2(66.3, 79.52999999999999)
+rotation = 0
+z_as_relative = false
+z_index = 6
+visible = true
+[node name="Head" type="Sprite2D" parent="Rig/Body"]
+texture = ExtResource("Head")
+position = Vector2(0, -170)
+offset = Vector2(0, -194.75000000000003)
+rotation = 0
+z_as_relative = false
+z_index = 7
+visible = true
+[node name="EyeL" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("EyeL")
+position = Vector2(-87.5, -143)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 8
+visible = true
+[node name="BrowL" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("BrowL")
+position = Vector2(-87.5, -193)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 9
+visible = true
+[node name="EyeR" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("EyeR")
+position = Vector2(87.5, -143)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 10
+visible = true
+[node name="BrowR" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("BrowR")
+position = Vector2(87.5, -193)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 11
+visible = true
+[node name="M_neutral" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_neutral")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 12
+visible = true
+[node name="M_happy" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_happy")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 13
+visible = false
+[node name="M_excited" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_excited")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 14
+visible = false
+[node name="M_laughing" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_laughing")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 15
+visible = false
+[node name="M_concentrating" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_concentrating")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 16
+visible = false
+[node name="M_surprised" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_surprised")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 17
+visible = false
+[node name="M_worried" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_worried")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 18
+visible = false
+[node name="M_sad" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_sad")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 19
+visible = false
+[node name="M_determined" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_determined")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 20
+visible = false
+[node name="M_sleeping" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_sleeping")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 21
+visible = false
+[node name="M_blinking" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_blinking")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 22
+visible = false
+[node name="M_celebrating" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("M_celebrating")
+position = Vector2(0, -59)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 23
+visible = false
+[node name="Specs" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("Specs")
+position = Vector2(0, -143)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 24
+visible = true
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {&"": ExtResource("lib")}

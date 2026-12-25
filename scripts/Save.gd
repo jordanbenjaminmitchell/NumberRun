@@ -3,6 +3,7 @@ extends Node
 ## Player 1 keeps the first save file, so nothing is lost for anyone who was already playing.
 const LIST := "user://players.cfg"
 const MOST := 4
+const OTHERS := ["siren.json", "blocky.json"]
 const PACES := ["wait", "slow", "fast"]
 var cfg := ConfigFile.new()
 
@@ -83,7 +84,7 @@ func remove_player(id: int) -> void:
 
 func clear_folder(id: int) -> void:
 	if id == 1: return
-	for sub in ["paint/", ""]:
+	for sub in ["paint/", "photos/", ""]:
 		var d := DirAccess.open(folder(id) + sub)
 		if d: for f in d.get_files(): d.remove(f)
 
@@ -93,7 +94,10 @@ func to_code() -> String:
 	for s in cfg.get_sections():
 		all[s] = {}
 		for k in cfg.get_section_keys(s): all[s][k] = cfg.get_value(s, k)
-	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), all = all})
+	# The other two games keep one small file each
+	var more := {}
+	for f in OTHERS: if FileAccess.file_exists(folder() + f): more[f] = FileAccess.get_file_as_string(folder() + f)
+	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), all = all, more = more})
 	var small := raw.compress(FileAccess.COMPRESSION_DEFLATE)
 	var letters := Marshalls.raw_to_base64(small)
 	return "NJ1.%d.%s.%s" % [raw.size(), letters, ("%d" % raw.size() + letters).md5_text().left(6)]
@@ -124,6 +128,12 @@ func from_code(text: String) -> int:
 	var id := add_player(int(d.get("face", 1)), str(d.get("name", "")))
 	if id == 0: return 0
 	fresh.save(save_path(id))
+	var more: Variant = d.get("more", {})
+	if more is Dictionary:
+		for f in OTHERS:
+			if not more.get(f) is String or not JSON.parse_string(more[f]) is Dictionary: continue
+			var out := FileAccess.open(folder(id) + f, FileAccess.WRITE)
+			if out: out.store_string(more[f])
 	return id
 
 func write() -> void:

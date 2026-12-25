@@ -126,6 +126,7 @@ L |= dict(measure="Let's measure!", longest="Tap the longest one!", shortest="Ta
   tempq="What temperature is it?", wearq="Look at the temperature. What should you wear?", wearno="Is that hot, or cold? Look again.", brr="Brr! Bundle up!", hot="It's hot out! Get your shades!", gmost="Which one has the most?", gleast="Which one has the fewest?", graphno="Look at the graph again, and count.",
   tool_long="Which tool tells how long it is?", tool_heavy="Which tool tells how heavy it is?", tool_hold="Which tool tells how much it holds?", tool_hot="Which tool tells how hot it is?", toolno="That tool measures something else.", rulertool="A ruler!", scaletool="A scale!", cuptool="A measuring cup!", thermotool="A thermometer!")
 L |= dict(story_meas_1="Welcome to Ruler Ranch! Corvin mixed up all the rulers. Help Chick measure!", story_meas_2="Sweet Scales! Cake Grump keeps saying everything is heavy. Let's weigh it!", story_meas_3="Pour Bay! Old Crab spilled all the cups. Fill them up for Octopus.", story_meas_4="Weather Mountain! Shag wants to know everything about today. Let's find out!")
+L |= dict(fam_intro="A Mitchell Fam Game!", fam_pick="Pick a game!", fam_numbers="Number Journey!", fam_blocky="Blocky Blaster!", fam_siren="Siren City!")
 L |= dict(whoplays="Who is playing?", newplayer="A new player! Pick your number.", hello="Let's go!")
 def load(folder):
     import types; sys.modules.setdefault("spacy_curated_transformers", types.ModuleType("spacy_curated_transformers"))
@@ -142,7 +143,7 @@ def make(g, v, k, speed=None):
     loud = np.flatnonzero(np.abs(a) > .012); a = a[max(0, loud[0] - int(sr * .03)):loud[-1] + int(sr * (.05 if s[-1] == "," else .12))]
     # Same loudness for every line, with soft ends
     e = np.sort(np.abs(a))[int(len(a) * .6):]; a = a * min(.11 / np.sqrt((e ** 2).mean()) * 1.35, .93 / np.abs(a).max()); f = int(sr * .012); a[:f] *= np.linspace(0, 1, f); a[-f * 2:] *= np.linspace(1, 0, f * 2)
-    m = lameenc.Encoder(); m.set_bit_rate(56); m.set_in_sample_rate(sr); m.set_channels(1); m.set_quality(2); m.silence()
+    m = lameenc.Encoder(); m.set_bit_rate(32); m.set_in_sample_rate(sr); m.set_channels(1); m.set_quality(2); m.silence()
     (out / f"{k}.mp3").write_bytes(bytes(m.encode((a * 32000).astype("<i2").tobytes()) + m.flush()))
 if __name__ == "__main__":
     only = [x for x in sys.argv[2:] if not x.startswith("--")]; g, v = load(sys.argv[1])

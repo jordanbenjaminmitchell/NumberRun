@@ -3,6 +3,7 @@ extends Control
 const SCREENS := {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown", duo = "Duo", puzzle = "Puzzle",
 	mega = "Mega", collect = "Collect", frac = "Frac", meas = "Meas", players = "Players", battle = "Battle", arena = "Arena", shapes = "Shapes", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers"}
 const PLAYING := ["run", "duo", "puzzle", "mega", "collect", "times", "frac", "meas", "battle", "shapes"]
+var app: Node = null     # the home screen for all three games, when opened from there
 var screen: Control
 var where := "menu"
 var mode := "num"
@@ -11,7 +12,7 @@ var secs := 0.0
 
 func _ready() -> void:
 	# With more than one player, the first question is who is here
-	open("players" if Save.players().size() > 1 else "menu")
+	open("players" if Save.players().size() > 1 and app == null else "menu")
 
 func open(name: String, data := {}) -> void:
 	if screen:
@@ -42,11 +43,16 @@ func bank_time() -> void:
 	secs = 0
 	Save.write()
 
+func leave() -> void:
+	bank_time()
+	Sound.hush()
+	if app: app.open("menu")
+	else: get_tree().quit()
+
 func back() -> void:
 	match where:
 		"menu":
-			bank_time()
-			get_tree().quit()
+			leave()
 		"run", "puzzle", "times", "frac", "meas": screen.to_map()
 		"battle": screen.home()
 		"grown": open("settings")

@@ -54,7 +54,11 @@ func build() -> void:
 		while sz > 18 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > 190: sz -= 1
 		Art.text(q, s, Vector2(180, c.y), sz, Color.WHITE)
 	add_child(me)
-	add_child(Btn.make(Rect2(48, 28, 88, 88), "gear", "", Color("4a4e8a"), func():
+	var home := 0
+	if main.app:
+		home = 100
+		add_child(Btn.make(Rect2(48, 28, 88, 88), "home", "", Color("c4472d"), func(): main.leave()))
+	add_child(Btn.make(Rect2(48 + home, 28, 88, 88), "gear", "", Color("4a4e8a"), func():
 		main.open("settings")
 		Sound.say(["settings"])))
 	var i := 0
@@ -76,11 +80,13 @@ func _draw() -> void:
 	var g := size.y - 240
 	Art.scenery(self, size, t * 90, "meadow", g)
 	var tx := Art.pic("title")
-	var w := minf(760, size.x - 590)
-	draw_texture_rect(tx, Rect2((300 + size.x - 250) / 2 - w / 2, 22, w, w * tx.get_height() / tx.get_width()), false)
-	Art.panel(self, Rect2(152, 34, 130, 76), Art.CREAM)
-	Art.star(self, Vector2(186, 72), 22)
-	Art.text(self, str(Save.wallet()), Vector2(240, 72), 34, Art.INK)
+	var more := 100 if main.app else 0
+	var w := minf(760, size.x - 590 - more)
+	draw_texture_rect(tx, Rect2((300 + more + size.x - 250) / 2 - w / 2, 22, w, w * tx.get_height() / tx.get_width()), false)
+	var o := 100 if main.app else 0
+	Art.panel(self, Rect2(152 + o, 34, 130, 76), Art.CREAM)
+	Art.star(self, Vector2(186 + o, 72), 22)
+	Art.text(self, str(Save.wallet()), Vector2(240 + o, 72), 34, Art.INK)
 	var beat := fmod(t, 1.8)
 	var hop := sin(PI * clampf(beat / 0.6, 0, 1)) * 34
 	var n := int(t / 1.8) % 20 + 1

@@ -4,6 +4,7 @@ var voice := AudioStreamPlayer.new()
 var music := AudioStreamPlayer.new()
 var queue: Array = []
 var song := ""
+var away := false
 var fx := {}
 var missing: Array = []
 var cheer := AudioStreamPlayer.new()
@@ -48,10 +49,10 @@ func tune(world: String) -> void:
 	var s: AudioStreamOggVorbis = load("res://sfx/music_%s.ogg" % world)
 	s.loop = true
 	music.stream = s
-	if Save.on("music"): music.play()
+	if Save.on("music") and not away: music.play()
 
 func refresh() -> void:
-	if Save.on("music"):
+	if Save.on("music") and not away:
 		if not music.playing: music.play()
 	else:
 		music.stop()
@@ -59,6 +60,18 @@ func refresh() -> void:
 	var slow := Save.on("slowvoice", false)
 	voice.pitch_scale = 0.78 if slow else 1.0
 	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Voice"), 0, slow)
+
+## The other two games bring their own music.
+func send_away() -> void:
+	away = true
+	music.stop()
+
+func come_back() -> void:
+	away = false
+	refresh_music()
+
+func refresh_music() -> void:
+	if Save.on("music") and not music.playing: music.play()
 
 func hush() -> void:
 	queue.clear()

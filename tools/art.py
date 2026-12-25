@@ -577,6 +577,21 @@ def logo_hero():
     b = m.getbbox(); cx = b[2] - 128
     for q in (-1, 1): s.cut(oval(cx + q * 62, 300, 50, 56, n=30), CREAM, step=24, wob=1.2, shadow=(3, 5, 4, .36)); s.cut(oval(cx + q * 62 + 10, 306, 23, 28, n=20), INK, step=14, wob=.6, shadow=None, edge=0); dot(s, cx + q * 62 + 2, 294, 8, CREAM)
     s.crayon([(cx - 44 + i * 8.8, 388 + 28 * math.sin(math.pi * i / 10)) for i in range(11)], 13, INK, 1, 0); return s.img()
+# ------------------------------------------------------------------ Mitchell Fam Games: a number, some blocks and a fire truck
+def fam_blocks(s, x, y, k):
+    for gx, gy, c in ((0, 2, YELLOW), (1, 2, BLUE), (2, 2, GREEN), (0, 1, GREEN), (1, 1, "e07a2f"), (0, 0, BLUE)):
+        X, Y = x + gx * k, y + gy * k; s.cut(box(X, Y, k - 3, k + 2), c, step=60, wob=1.4, shadow=(5, 8, 7, .34))
+def fam_truck(s, x, y):
+    R = lambda a, b, w, h, r, c, sh=(5, 8, 7, .36): s.cut(rbox(x + a, y + b, w, h, r), c, step=40, wob=2.2, shadow=sh)
+    R(0, 70, 420, 170, 24, RED); R(290, 10, 150, 230, 30, RED); R(322, 44, 98, 84, 16, "bfe0ea", SOFT); R(14, 128, 262, 26, 8, CREAM, SOFT)
+    R(338, -26, 62, 40, 14, BLUE); R(404, 196, 48, 26, 8, YELLOW, SOFT)
+    for cx in (96, 344): s.cut(oval(x + cx, y + 246, 56, n=26), INK, step=24, wob=1.6, shadow=(4, 7, 6, .36)); s.cut(oval(x + cx, y + 246, 25, n=16), CREAM, step=14, wob=1, shadow=SOFT)
+if doing("fam"):
+    N = 1024; bg = logo_ground().img(); h = logo_hero(); h = h.crop(h.getbbox()); f = Sheet(N, N, 31); fam_truck(f, 500, 590); fam_blocks(f, 506, 386, 92); g = f.img()
+    w = int(h.width * 660 / h.height); g.alpha_composite(h.resize((w, 660), Image.LANCZOS), (292 - w // 2, 236)); full = bg.copy(); full.alpha_composite(g)
+    m = Image.new("L", (N, N), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, N - 1, N - 1), 220, fill=255); full.putalpha(m); full.save(ROOT / "docs/fam-logo.png"); full.resize((512, 512), Image.LANCZOS).save(OUT / "icon.png")
+    b = g.getbbox(); g = g.crop(b); k = 700 / max(g.size); g = g.resize((int(g.width * k), int(g.height * k)), Image.LANCZOS); fg = Image.new("RGBA", (N, N)); fg.alpha_composite(g, ((N - g.width) // 2, (N - g.height) // 2)); fg.resize((432, 432), Image.LANCZOS).save(OUT / "icon_fg.png"); bg.convert("RGB").resize((432, 432), Image.LANCZOS).save(OUT / "icon_bg.png")
+    w = Image.new("RGBA", (N, N), (255, 255, 255, 0)); w.putalpha(fg.split()[3].point(lambda v: 255 if v > 200 else 0).filter(ImageFilter.GaussianBlur(2))); w.resize((432, 432), Image.LANCZOS).save(OUT / "icon_mono.png")
 if doing("logo"):
     N = 1024; bg = logo_ground().img(); h = logo_hero(); bb = h.getbbox(); h = h.crop(bb)
     def put(base, height, cx, bottom): w = int(h.width * height / h.height); base.alpha_composite(h.resize((w, height), Image.LANCZOS), (cx - w // 2, bottom - height)); return base

@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/back_jet.png-8f9f0bfb588478aa99f2d89d7c1e38ec
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -1,10 +1,10 @@
 config_version=5
 
 [application]
-config/name="Number Journey"
-config/description="A one-tap running game for learning to add, subtract and tell time."
-config/version="0.7.3"
-run/main_scene="res://scenes/Main.tscn"
+config/name="Mitchell Fam Games"
+config/description="Number Journey, Blocky Blaster and Siren City in one app. A Mitchell Fam Game."
+config/version="1.0.0"
+run/main_scene="res://scenes/App.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://art/icon.png"
 config/quit_on_go_back=false
@@ -16,6 +16,9 @@ boot_splash/fullsize=false
 Save="*res://scripts/Save.gd"
 Sound="*res://scripts/Sound.gd"
 Art="*res://scripts/Art.gd"
+GameManager="*res://siren/scripts/GameManager.gd"
+VoiceManager="*res://siren/scripts/VoiceManager.gd"
+MusicManager="*res://siren/scripts/MusicManager.gd"
 
 [display]
 window/size/viewport_width=1280
@@ -26,6 +29,7 @@ window/handheld/orientation=4
 
 [audio]
 driver/enable_input=true
+general/text_to_speech=true
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
@@ -33,3 +37,32 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 textures/canvas_textures/default_texture_filter=3
 anti_aliasing/quality/msaa_2d=1
+
+[input]
+
+toggle_siren={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":32,"key_label":0,"unicode":32,"location":0,"echo":false,"script":null)
+]
+}
+honk_horn={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":72,"key_label":0,"unicode":104,"location":0,"echo":false,"script":null)
+]
+}
+action_trigger={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":69,"key_label":0,"unicode":101,"location":0,"echo":false,"script":null)
+]
+}
+
+[physics]
+common/physics_ticks_per_second=60
+
+[layer_names]
+
+3d_physics/layer_1="WorldSolids"
+3d_physics/layer_2="PlayerGround"
+3d_physics/layer_3="TrafficAndTrain"
+3d_physics/layer_4="WaterBarrier"
+3d_physics/layer_5="WorldBounds"
