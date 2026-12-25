@@ -15,7 +15,10 @@ const STANDARDS := [
 	"1.NBT.4": "Add within 100", "1.NBT.5": "10 more, 10 less", "1.NBT.6": "Take away tens", "1.MD.1": "Order three lengths", "1.MD.2": "Measure with tiles", "1.MD.3": "Hours and half hours", "1.MD.4": "Three kinds of data", "1.G.1": "What makes a shape", "1.G.2": "Put shapes together", "1.G.3": "Halves and fourths"},
 	{"2.OA.1": "Two-step stories", "2.OA.2": "Facts within 20 by heart", "2.OA.3": "Odd and even", "2.OA.4": "Equal rows", "2.NBT.1": "Hundreds, tens and ones", "2.NBT.2": "Count by 5s, 10s, 100s", "2.NBT.3": "Read numbers to 1,000", "2.NBT.4": "Compare three-digit numbers", "2.NBT.5": "Add and subtract to 100", "2.NBT.6": "Add four numbers", "2.NBT.7": "Add and subtract to 1,000",
 	"2.NBT.8": "10 or 100 more or less", "2.NBT.9": "Say why it works", "2.MD.1": "Use a ruler", "2.MD.2": "Two units, same thing", "2.MD.3": "Estimate length", "2.MD.4": "How much longer", "2.MD.5": "Length stories", "2.MD.6": "Number line", "2.MD.7": "Time to five minutes", "2.MD.8": "Money", "2.MD.9": "Line plots", "2.MD.10": "Picture and bar graphs",
-	"2.G.1": "Shapes from clues", "2.G.2": "Rows of squares", "2.G.3": "Halves, thirds, fourths"}]
+	"2.G.1": "Shapes from clues", "2.G.2": "Rows of squares", "2.G.3": "Halves, thirds, fourths"},
+	{"RF.K.1d": "Know every letter", "RF.K.2a": "Rhymes", "RF.K.2b": "Beats in a word", "RF.K.2c": "Word families", "RF.K.2d": "First and last sounds", "RF.K.2e": "Change one sound", "RF.K.3a": "A sound for each letter", "RF.K.3b": "Short vowels", "RF.K.3c": "First sight words", "RF.K.4": "First sentences", "L.K.1e": "In, on, under", "L.K.2d": "Spell simple words", "L.K.5a": "Sort into groups", "L.K.5b": "Opposites",
+	"RF.1.2a": "Short or long vowel", "RF.1.2b": "Blend sounds", "RF.1.3a": "Letter teams: sh, ch", "RF.1.3b": "Sound out a word", "RF.1.3c": "Quiet e, vowel teams", "RF.1.3e": "Two-part words", "RF.1.3f": "Words with -ed, -ing", "RF.1.3g": "Grade 1 sight words", "RF.1.4a": "Read and understand", "RL.1.1": "Who and what", "L.1.5b": "Words from clues",
+	"RF.2.3f": "Grade 2 sight words", "RL.2.1": "Why it happened", "RL.2.5": "First, next, last", "L.2.1b": "Feet, mice, children", "L.2.4b": "Word beginnings", "L.2.4d": "Two words in one"}]
 
 func _ready() -> void:
 	main.bank_time()
@@ -47,8 +50,8 @@ func build() -> void:
 					build.call_deferred()))
 	if tab == "players": build_players()
 	if tab == "standards":
-		for i in 3:
-			var b := Btn.make(Rect2(size.x / 2 - 570, 132 + i * 96, 150, 84), "", ["Grade K", "Grade 1", "Grade 2"][i], Color("7a3e5d") if grade == i else Color("8d867b"), func():
+		for i in 4:
+			var b := Btn.make(Rect2(size.x / 2 - 570, 132 + i * 96, 150, 84), "", ["Grade K", "Grade 1", "Grade 2", "Reading"][i], Color("7a3e5d") if grade == i else Color("8d867b"), func():
 				grade = i
 				build.call_deferred())
 			b.size_px = 30

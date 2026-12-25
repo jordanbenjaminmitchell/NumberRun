@@ -1,7 +1,6 @@
 extends "res://tests/world.gd"
 ## Reading rescues, the 250 words, and the app reading itself out loud.
 ## Run with: godot --headless --fixed-fps 60 --script tests/read.gd [-- WxH]
-const WORK := ["sound", "house", "load", "spell", "ride", "read"]
 var RJ: GDScript
 var quiet_words := {}
 var heard := 0
@@ -139,156 +138,20 @@ func words_test() -> void:
 	for w in all: keys[RJ.key(w)] = true
 	check(all.size() == 250 and keys.size() == 250, "250 words, all different, %d" % keys.size())
 	for w in all: check(has_line("wd_" + RJ.key(w)), "recording of " + w)
-	for w in RJ.data().nouns.keys() + RJ.data().more.keys(): check(RJ.picture(w) != null and has_line("ls_" + w) and has_line("le_" + w) and has_line("wd_" + w), "picture and letters of " + w)
+	for w in RJ.data().nouns.keys() + RJ.data().more.keys(): check(RJ.noun(w) != null and has_line("ls_" + w) and has_line("le_" + w) and has_line("wd_" + w), "picture and letters of " + w)
 	for i in 26: check(has_line("lt_" + char(97 + i)), "letter " + char(97 + i))
 	for s in RJ.data().sentences: for w in RJ.pieces(s.text): check(has_line("wd_" + RJ.key(w)), "word %s in a sentence" % w)
-	var used := {}
-	var made := 0
-	for l in 6:
-		for k in WORK:
-			for i in 300:
-				var j: Dictionary = RJ.make(k, l)
-				made += 1
-				used[RJ.key(j.word)] = true
-				var name := "%s %d %s" % [k, l, j]
-				var say: Array = RJ.call_out(j)
-				if k != "house":
-					var n = RJ.new()
-					n.job = j
-					say += n.ask()
-					n.free()
-				for q in say: check(has_line(q), "no recording of " + q)
-				match k:
-					"sound":
-						check(j.choices.count(j.answer) == 1 and j.choices.size() in [3, 4] and (j.word.to_upper().ends_with(j.answer) if j.last else j.word.to_upper().begins_with(j.answer)), name)
-					"house", "ride":
-						check(j.choices.count(j.word) == 1 and j.choices.size() == (3 if k == "house" or l < 2 else 4), name)
-						for a in j.choices: for b2 in j.choices: check(a == b2 or not RJ.same_sound(a, b2), "sound the same: " + name)
-					"load":
-						check(j.crates.size() == [3, 4, 5, 6, 6, 6][l] and j.asks.all(func(w): return w in j.crates), name)
-						for a in j.crates: for b2 in j.crates: check(a == b2 or not RJ.same_sound(a, b2), "sound the same: " + name)
-					"spell":
-						var left: Array = j.tray.duplicate()
-						for c in j.word: 
-							check(c in left, name)
-							left.erase(c)
-						check(j.tray.size() <= 8 and j.word.length() <= 6, name)
-						if l >= 2: check(not RJ.SAME.any(func(q): return j.word in q), "can not be told by ear: " + name)
-					"read":
-						check(j.choices.size() == 3 and j.choices.count(j.answer) == 1 and has_line("rs_%d" % j.line), name)
-						for a in 3: for b2 in range(a + 1, 3): check(str(j.choices[a]) != str(j.choices[b2]), "two pictures are the same: " + name)
-	print(made, " reading rescues made and checked, with ", used.size(), " different words")
-	check(used.size() >= 245, "nearly every word comes up, %d" % used.size())
-
-## Does one job with a finger, first wrong if asked, then right.
-func read_job(j, wrong_first: bool) -> void:
-	var q: Dictionary = j.job
-	var name := "%s at level %d" % [q.kind, q.level]
-	var right := func() -> int:
-		match q.kind:
-			"sound": return q.choices.find(q.answer)
-			"ride", "read": return q.choices.find(q.answer)
-			"load": return q.crates.find(q.word)
-			"spell":
-				for i in q.tray.size(): if not i in q.used and q.tray[i] == q.word[q.done]: return i
-		return -1
-	if wrong_first:
-		var many: int = (q.tray if q.kind == "spell" else q.crates if q.kind == "load" else q.choices).size()
-		for i in many:
-			var ok: bool = q.tray[i] == q.word[q.done] if q.kind == "spell" else i == right.call()
-			if ok: continue
-			await push(j, "pick%d" % i)
-			check(q.slips == 1 and j.state != "won" and snd.queue.size() + int(snd.voice.playing) > 0, "%s: a miss is not the end, and the voice helps" % name)
-			await settle(j)
-			break
-	for i in 40:
-		if not is_instance_valid(j) or j.state == "won" or g.stage != "math": break
-		await push(j, "pick%d" % right.call())
-		await settle(j)
 
 func jobs_test() -> void:
 	await enter_town()
-	g.open_title()
-	await frames(3)
-	await press_town("open_read")
-	check(g.stage == "mathpick" and g.Kit == RJ, "Reading Rescues opens")
-	save.cfg.set_value("read", "level", 0)
-	await tap(Vector2(300 + 476 + 100, 668) + g.off)
-	check(RJ.level() == 1, "Harder works")
-	await tap(Vector2(300 + 100, 668) + g.off)
-	check(RJ.level() == 0, "Easier works")
-	var solved := 0
-	for l in 6:
-		for k in WORK:
-			if k == "house": continue
-			for miss in [true, false]:
-				save.cfg.set_value("read", "level", l)
-				g.open_read()
-				await frames(2)
-				await press_town("start_math", [k])
-				if not check(g.stage == "drive" and not g.math.is_empty(), k + " starts driving"): continue
-				g.car.position = g.target
-				for i in 200:
-					if g.stage == "math": break
-					await process_frame
-				var j = the_job()
-				if not check(g.stage == "math" and j != null, k + " job opens"): continue
-				# Tapping a word or the picture reads it
-				if j.btns.has("hear"):
-					await tap(middle(j.btns.hear))
-					check(said() == "wd_" + RJ.key(j.job.word), "%s: a tap says %s, not %s" % [k, j.job.word, said()])
-				if k == "read":
-					var bare: Array = RJ.pieces(j.job.text)
-					for i in bare.size():
-						await tap(middle(j.btns["word%d" % i]))
-						check(said() == "wd_" + RJ.key(bare[i]) and j.reading() == i, "tapping %s says it, not %s" % [bare[i], said()])
-				for b2 in j.btns.values():
-					var r: Rect2 = Rect2(b2.position, b2.size)
-					check(Rect2(Vector2.ZERO, j.size).encloses(r), "%s %d: a button hangs off the screen %s" % [k, l, r])
-				var count: int = save.fam_count("read")
-				await read_job(j, miss)
-				for i in 900:
-					if g.stage == "win": break
-					await process_frame
-				if check(g.stage == "win" and save.fam_count("read") == count + 1, "%s at level %d, miss %s, is won, %s" % [k, l, miss, g.stage]): solved += 1
-	print(solved, " reading rescues solved by finger")
-	await frames(20)
-	await tap(Vector2(640, 613) + g.off)
-	check(g.stage == "mathpick" and g.Kit == RJ, "Next call goes back to the reading jobs")
-	var found := 0
-	for l in [0, 2, 5]:
-		save.cfg.set_value("read", "level", l)
-		g.open_read()
-		await frames(2)
-		await press_town("start_math", ["house"])
-		check(g.math_sites.size() == 3 and not g.beacon.visible, "three houses with words")
-		check(RJ.shows(g.math) == (l < 2), "the word shows only when it is easy")
-		var bad_one = g.math_sites.filter(func(x): return x.n != g.math.answer)[0]
-		g.car.position = bad_one.at
-		await frames(6)
-		check(g.stage == "drive" and g.math.slips == 1 and RJ.shows(g.math), "the wrong house reads its word, and now the right word shows")
-		await drive_to(g.target)
-		for i in 60:
-			if g.stage == "win": break
-			await process_frame
-		if check(g.stage == "win", "word house found by steering there, %s" % g.stage): found += 1
-	print(found, " word houses found by finger")
-
-	# Learning a word, the level, and the book
-	for k in save.cfg.get_section_keys("words"): save.cfg.set_value("words", k, 0)
+	for k in (save.cfg.get_section_keys("words") if save.cfg.has_section("words") else []): save.cfg.set_value("words", k, 0)
 	check(RJ.learned() == 0, "no words yet")
-	for i in 2: RJ.done({kind = "spell", slips = 0, word = "cat"})
+	for i in 2: RJ.learn({toy = "spell", slips = 0, word = "cat"})
 	check(RJ.knows("cat") and RJ.learned() == 1, "right twice is learned")
-	RJ.done({kind = "spell", slips = 1, word = "dog"})
+	RJ.learn({toy = "spell", slips = 1, word = "dog"})
 	check(RJ.times_read("dog") == 0, "a miss does not count")
-	RJ.done({kind = "load", slips = 1, loaded = ["we", "go"], missed = ["go"], word = "go"})
-	check(RJ.times_read("we") == 1 and RJ.times_read("go") == 0, "only the words that went right")
-	save.cfg.set_value("read", "level", 2)
-	save.cfg.set_value("read", "run", 0)
-	for i in 2: RJ.done({kind = "ride", slips = 0, word = "sun"})
-	check(RJ.level() == 3, "two clean jobs make it harder")
-	RJ.done({kind = "ride", slips = 3, word = "sun"})
-	check(RJ.level() == 2, "a hard time makes it easier")
+	RJ.learn({toy = "read", slips = 0, lines = ["We go up.", "I see!"]})
+	check(["we", "go", "up", "I", "see"].all(func(w): return RJ.times_read(w) == 1), "every word of a sentence counts")
 	g.open_read()
 	await frames(2)
 	await press_town("open_words")

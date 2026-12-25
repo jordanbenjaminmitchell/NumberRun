@@ -35,6 +35,7 @@ godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
 godot --headless --fixed-fps 60 --script tests/read.gd
 godot --headless --fixed-fps 60 --script tests/k2.gd
+godot --headless --fixed-fps 60 --script tests/jobs.gd
 godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
@@ -42,6 +43,17 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**1.5.0:** The math and reading rescues in Siren City are new from top to bottom.
+
+- **Every level teaches one standard.** Six math jobs and six reading jobs have six levels each, from kindergarten to grade 2. See [the whole list](docs/rescue-standards.md).
+- **Three rounds each, and something to do with your hands:** put out burning windows, drop rocks into a truck, move people on and off a bus, pull the hands of a clock, pop letter balloons, sort words into trucks, and build words with a crane.
+- **Real reading skills:** rhymes, beats, first, last and middle sounds, letter teams, the quiet *e*, opposites, riddles, compound words, word beginnings, and 36 little stories with questions.
+- **Find the House and Word Mail** are three houses in a row now.
+- **Each job has its own level and stars,** so being good at counting no longer makes the clocks too hard.
+- **Standards page:** reading has a page too.
+
+![Put Out the Fire](docs/fam-math-tank.png)
 
 **1.4.0:** Six new math activities for grades K to 2, with 36 new levels.
 

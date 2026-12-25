@@ -509,7 +509,7 @@ func _build_overlay():
 func _scene_group()->String:
 	if stage in ["drive","swap"]:return "drive"+str(mode)
 	if stage in ["action","win","math"]:return "action"
-	if stage in ["mathpick","settings","album","missions","stickers","garage","title"]:return "menu"
+	if stage in ["mathpick","mathlevels","settings","album","missions","stickers","garage","title"]:return "menu"
 	return stage
 func _overlay_tick(dt:float):
 	var now:=_scene_group()
@@ -652,7 +652,7 @@ func swipe_back():
 			go_home()
 		"drive","swap","action","train","handoff","math":pass
 		"garage","stickers","builder","mathpick":open_title()
-		"words":open_jobs()
+		"words","mathlevels":open_jobs()
 		"shop":leave_shop()
 		"album":garage(3)
 		_:garage(mode)
@@ -711,22 +711,51 @@ func open_jobs():
 	for i in Kit.KINDS.size():
 		var k:String=Kit.KINDS[i]
 		var about:Array=Kit.ABOUT[k]
-		var b:Button=btn(66+(i%3)*388,196+(i/3)*220,372,206,"","",start_math.bind(k),mint if k==next else cream)
+		var b:Button=btn(66+(i%3)*388,190+(i/3)*226,372,212,"","",open_levels.bind(k),mint if k==next else cream)
 		b.set_meta("read",about[1])
 		b.draw.connect(func():
-			b.draw_texture_rect(art(about[0]),Rect2(18,24,164,121),false)
-			Kit.sample(b,k,Vector2(278,84))
-			write(b,about[1],186,182,340,30,Art.INK))
-	for i in 2:btn(300+i*476,632,204,74,"","Easier" if i==0 else "Harder",func():Kit.shift(i*2-1);open_jobs(),"ffdfef")
-	if Kit==ReadJob:btn(1000,632,204,74,"","My Words",open_words,mint)
+			b.draw_texture_rect(art(about[0]),Rect2(18,22,158,118),false)
+			Kit.sample(b,k,Vector2(278,80))
+			write(b,about[1],186,170,340,30,Art.INK)
+			for l in 6:
+				var won:int=Kit.stars_for(Kit.PACK,k,l)
+				b.draw_colored_polygon(Art.snipped(Vector2(186+(l-2.5)*34,189),9,10),[Color("cbbfa9"),Color("d9a441"),Color("d9a441"),Color("4e7f4b")][won]))
+	if Kit==ReadJob:btn(1000,640,204,70,"","My Words",open_words,mint)
 	VoiceManager.stop()
 	Sound.say([Kit.PICK])
-func start_math(kind:String):
+var levels_kind:=""
+# Six levels for each job. Every one teaches one thing, and says which.
+func open_levels(kind:String):
+	clear()
+	math={}
+	stage="mathlevels"
+	levels_kind=kind
+	town.show()
+	btn(26,18,96,76,"⬅","",open_jobs,yellow)
+	read_button(Rect2(136,18,96,76))
+	var now:int=Kit.level(kind)
+	for i in 6:
+		var about:Array=Kit.LEVELS[kind][i]
+		var won:int=Kit.stars_for(Kit.PACK,kind,i)
+		var b:Button=btn(66+(i%3)*388,190+(i/3)*250,372,232,"","",start_math.bind(kind,i),mint if i==now else cream)
+		b.set_meta("read",about[0])
+		b.draw.connect(func():
+			b.draw_colored_polygon(Art.snipped(Vector2(62,70),40,16),paper("ffbd9a") if won<3 else Color("4e7f4b"))
+			Art.text(b,str(i+1),Vector2(62,70),52,Art.INK if won<3 else Art.CREAM)
+			for k in 3:Art.star(b,Vector2(164+k*66,70),26,k<won)
+			var two:Array=[about[0]]
+			if wide(about[0],34)>330:two=[about[0].left(about[0].rfind(" ",about[0].length()/2+4)),""];
+			if two.size()==2:two[1]=about[0].substr(two[0].length()+1)
+			for k in two.size():write(b,two[k],186,(158 if two.size()==1 else 140)+k*36,344,34,Art.INK)
+			write(b,about[1],186,212,300,17,Color(Art.INK,0.6)))
+	VoiceManager.stop()
+	Sound.say(["mk_level"])
+func start_math(kind:String,l:=-1):
 	var pool:Array=gm.all_scenarios.filter(func(q):return q.vehicle_type==Kit.ABOUT[kind][0])
 	s=pool[randi()%pool.size()]
 	gm.current_scenario=s
 	clear()
-	math=Kit.make(kind)
+	math=Kit.make(kind,l)
 	mode=1 if s.mode=="construction" else 0
 	stage="garage"
 	pick(s.vehicle_type)
@@ -742,7 +771,7 @@ func place_houses():
 		var best:=Vector3.ZERO
 		for r in [19.0,16.0,22.0,13.0]:
 			var q:Vector3=district.safe(Vector3(cos(turn_by+i*TAU/3)*r,0.14,sin(turn_by+i*TAU/3)*r),2.6)
-			if q.length()>9 and spots.all(func(o):return o.distance_to(q)>10):
+			if q.length()>9 and q.distance_to(car.position)>9 and spots.all(func(o):return o.distance_to(q)>10):
 				best=q
 				break
 		if best==Vector3.ZERO:best=district.safe(Vector3([18.0,-18.0,0.0][i],0.14,[4.0,-4.0,18.0][i]),2.6)
@@ -764,12 +793,25 @@ func check_houses():
 		if d>4.2 or q.tried:continue
 		q.tried=true
 		if q.n==math.answer:
+			Kit.round_done(math)
+			if math.at+1<math.rounds.size():
+				# On to the next house, from right here
+				math.at+=1
+				Kit.enter(math)
+				toybox.spawn_confetti_3d(Vector3(q.at.x,1.8+zones.get_ground_height(q.at.x,q.at.z),q.at.z))
+				gm.haptic(26)
+				Sound.play("win")
+				clear_houses()
+				place_houses()
+				Sound.say(["yes%d"%(math.at%3)]+Kit.call_out(math))
+				return
 			math.right=true
 			Kit.done(math)
 			target=q.at
 			arrive()
 			return
 		math.slips+=1
+		math.rounds[math.at].slips+=1
 		gm.haptic(20)
 		VoiceManager.stop()
 		Sound.play("bump")
@@ -1231,8 +1273,8 @@ func update_unified_action_button(force:bool=false):
 	var title=""
 	var col=mint
 	if job:
-		icon=EVENTS[car.vehicle_type][1]
-		title="Rescue!" if car.vehicle_type=="ambulance" else EVENTS[car.vehicle_type][2]
+		icon=event_of(car.vehicle_type)[1]
+		title="Rescue!" if car.vehicle_type=="ambulance" else event_of(car.vehicle_type)[2]
 		col=yellow
 	elif in_hq:
 		var hq_lbl=stations.current_station_label()
@@ -1722,6 +1764,9 @@ func select_extra(idx):
 		car.configure_vehicle(selected)
 		car.play_horn()
 
+# Vehicles that belong to another world can still be driven in town. They help the way an ambulance does.
+func event_of(t:String)->Array:
+	return EVENTS.get(t,EVENTS.ambulance)
 const EVENTS={
 	"fire_truck":["🔥","💧","Spray!"],
 	"ambulance":["🩹","❤","Help!"],
@@ -2530,7 +2575,7 @@ func paint_free():
 		var p=1-fx/1.65
 		var a=on_ui(target)
 		var t=car.vehicle_type
-		var icon=EVENTS[t][0]
+		var icon=event_of(t)[0]
 		var dest=a
 		if t in ["crane","skycrane_helicopter","helicopter","sar_helicopter"]:dest.y-=p*160
 		if t=="tow_truck":dest=dest.lerp(Vector2(640,396),p)
@@ -2549,7 +2594,7 @@ func paint_free():
 		for j in 8:
 			var f=clampf(p*2-j*0.09,0,1)
 			var b=Vector2(640,307).lerp(dest,f)+Vector2((j-4)*9,-sin(f*PI)*86)
-			if f>0 and f<1:pic(EVENTS[t][1],b.x,b.y,38)
+			if f>0 and f<1:pic(event_of(t)[1],b.x,b.y,38)
 		confetti(a,p)
 	if gm.profile.get("minimap",true):
 		var mx=1086.0+hud_retract*220.0
@@ -2627,7 +2672,7 @@ func arrive():
 		job.game=self
 		job.job=math
 		job.position=-off
-		job.size=Vector2(1280+off.x*2,720)
+		job.size=Vector2(1280+off.x*2,720+off.y*2)
 		ui.add_child(job)
 		return
 	prepare_task()
@@ -2970,7 +3015,7 @@ func advance(index):
 	else:
 		toybox.spawn_confetti_3d(fx_pos+Vector3(0,0.8,0))
 	var pop_pt:Vector2=cursor if cursor.length()>10.0 else Vector2(640,340)
-	action_pops.append([pop_pt,EVENTS[s.vehicle_type][1],0.75])
+	action_pops.append([pop_pt,event_of(s.vehicle_type)[1],0.75])
 	if total<10 or step%7==0:pop_sound(s.vehicle_type)
 	progress=maxf(progress,float(step)/total)
 	if step>=total:win()
@@ -3049,7 +3094,7 @@ func task_draw():
 	elif task=="pump":
 		var r=92.0+step*7.0+pulse
 		ui.draw_circle(Vector2(640,350),r+18,paper("ffcf4466"))
-		disc(Vector2(640,350),r,EVENTS[s.vehicle_type][1],mint if flash>0 else yellow)
+		disc(Vector2(640,350),r,event_of(s.vehicle_type)[1],mint if flash>0 else yellow)
 		for i in total:
 			ui.draw_circle(Vector2(460+i*72,585),20,paper(mint if i<step else "3b5377"))
 		label("Tap the big button! (%d / %d)"%[step,total],0,645,1280,29)
@@ -3125,7 +3170,7 @@ func task_draw():
 		for i in total:
 			ui.draw_circle(path_points[i],9,paper(mint if i<step else cream))
 		disc(path_points.back(),44,"🏁",yellow)
-		disc(path_points[step],54+pulse,EVENTS[s.vehicle_type][1],mint)
+		disc(path_points[step],54+pulse,event_of(s.vehicle_type)[1],mint)
 		for i in 3:
 			var idx=mini(total-1,step+2+i)
 			ui.draw_circle(path_points[idx],6,paper(yellow))
@@ -3190,14 +3235,14 @@ func win():
 	if gm.turn_taking:
 		btn(410,563,460,100,"🔁","Pass to "+gm.next_turn_name()+"!",open_turn_handoff.bind(false),yellow)
 	else:
-		btn(460,563,360,100,"⭐","Next call",garage.bind(mode) if math.is_empty() else open_jobs,mint)
+		btn(460,563,360,100,"⭐","Next call",garage.bind(mode) if math.is_empty() else open_levels.bind(math.kind),mint)
 	btn(28,24,106,98,"🏡","",garage.bind(mode) if math.is_empty() else open_jobs)
 func _process(delta):
 	clock+=delta
 	_overlay_tick(delta)
-	if stage in ["title","garage","mathpick"]:_warm_tick()
+	if stage in ["title","garage","mathpick","mathlevels"]:_warm_tick()
 	photo_note=maxf(0,photo_note-delta)
-	if stage in ["title","garage","mathpick"]:
+	if stage in ["title","garage","mathpick","mathlevels"]:
 		# Live 3D Orbital Flyover over Rescue Downtown & Harbor!
 		var ang:float=clock*0.14
 		cam.position=Vector3(sin(ang)*22.0,22.0,cos(ang)*22.0+16.0)
@@ -3363,11 +3408,15 @@ func paint():
 	if stage=="words":
 		panel()
 		return
+	if stage=="mathlevels":
+		panel()
+		Kit.badge(ui,Vector2(420,120),0.8)
+		label(Kit.ABOUT[levels_kind][1],440,136,500,46,yellow)
+		return
 	if stage=="mathpick":
 		panel()
 		Kit.badge(ui,Vector2(450 if Kit==MathJob else 420,140),0.8)
 		label("Math Rescues" if Kit==MathJob else "Reading Rescues",440,156,500,50,yellow)
-		Kit.stars(ui,Vector2(640,668))
 		return
 	if stage=="garage":
 		panel()
@@ -3519,7 +3568,7 @@ func paint():
 			box(a.x-54,a.y-48,108,96,"eaf8ff")
 			pic("🏥",a.x,a.y-6,62)
 			label("HOSPITAL",a.x-52,a.y+40,104,18,"e63946")
-		else:pic(s.pic if mode<2 else EVENTS[car.vehicle_type][0],a.x,a.y+sin(clock*4)*6,85)
+		else:pic(s.pic if mode<2 else event_of(car.vehicle_type)[0],a.x,a.y+sin(clock*4)*6,85)
 	elif stage in ["action","win"]:rescue()
 func _tick_live_rescue_3d(delta:float)->void:
 	if not is_instance_valid(car) or not is_instance_valid(car.model):

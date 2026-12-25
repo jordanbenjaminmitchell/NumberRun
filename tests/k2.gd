@@ -379,7 +379,7 @@ func run() -> void:
 	for g2 in load("res://scripts/Grown.gd").STANDARDS: for c in g2: known[c] = true
 	for c in save.cfg.get_section_keys("std"): check(known.has(c), "the Standards page knows " + c)
 	for m in Lv.STD: for p in Lv.STD[m]: for c in p: check(known.has(c), "the Standards page knows " + c)
-	check(known.size() == 69, "%d standards" % known.size())
+	check(known.size() == 69 + 31, "%d standards" % known.size())
 	check(snd.missing.is_empty(), "silent lines %s" % [snd.missing])
 	finish()
 

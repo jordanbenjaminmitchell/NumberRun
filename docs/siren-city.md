@@ -5,39 +5,39 @@ Pick one of 25 vehicles and head out into town. Kids can answer a call, work on 
 
 ## Math Rescues
 
-Tap **Math Rescues** on the title. Pick a job, drive to the yellow circle, and do the number job there. In Find the House there is no arrow, because the number is the job: three houses show where they are, and one is right.
+Tap **Math Rescues** on the title. There are six jobs with six levels each, and every level teaches one math standard for kindergarten, grade 1 or grade 2. Pick any level, drive to the yellow circle, and do three rounds of the job there. All levels are open, and each one can earn three stars.
 
-![Picking a math rescue](fam-math-rescues.png)
+![Math rescues](fam-math-rescues.png)
 
-![Filling the tank](fam-math-tank.png)
+![Put Out the Fire](fam-math-tank.png)
 
-| Job | What it practices |
+| Job | What the child does |
 | --- | --- |
-| Find the House | Reading numbers to 100, also look-alikes such as 27 and 72 |
-| Fill the Tank | Adding on to reach a number, with a measuring line |
-| Load the Truck | Counting to 18 in boxes of ten, then equal groups |
-| Give a Ride | Taking away within 20 |
-| Climb to the Cat | How many more, on a number line of steps |
-| Mail on Time | Setting a clock, from whole hours to five minutes |
-
-The answers count in the Grown-ups page of Number Journey.
+| Find the House | Drive to three houses in a row. There is no arrow, because reading the number is the job |
+| Put Out the Fire | Pour water until the tank has just enough, and the hose puts out a window |
+| Load the Truck | Drop rocks into boxes of ten, load bags of ten, share fairly, and fill equal groups |
+| Give a Ride | People get on and off a bus. The youngest move them by hand |
+| Climb to the Cat | Plan a climb on a long ladder, in tens and ones, and see where it lands |
+| Mail on Time | Pull the hands of a clock, read the tower, and tell morning from night |
 
 ## Reading Rescues
 
-Tap **Reading Rescues** on the title. The jobs work like the math ones: pick one, drive to the yellow circle, and help out.
+Tap **Reading Rescues** on the title. They work the same way: six jobs, six levels each, and every level teaches one reading or language standard.
 
-![Picking a reading rescue](fam-reading-rescues.png)
+![Reading rescues](fam-reading-rescues.png)
 
-![A reading rescue](fam-reading.png)
+![A little story](fam-reading.png)
 
-| Job | What it practices |
+| Job | What the child does |
 | --- | --- |
-| Letter Rescue | First letters, then last letters |
-| Word Mail | Finding a word on a house. Easy levels show the word, later ones only say it |
-| Load the Words | Hearing a word and picking it out of up to six |
-| Build a Word | Spelling, first over faint letters, then from the sound alone |
-| Picture Match | A word and its picture, both ways round |
-| Read and Find | Reading a sentence and picking the picture that fits |
+| Letter Balloons | Pop the letter that is missing: first, last and middle sounds, then teams such as *sh* and *oa* |
+| Word Mail | Drive to the house with the word on it, three in a row |
+| Sort the Words | Load what rhymes, then sort by word family, beats, vowel sound, ending, and one or many |
+| Build a Word | Lift letters with a crane, change one letter to make a new word, and build with letter teams |
+| Word Bus | Groups, opposites, riddles, two words in one, and beginnings such as *un* and *re* |
+| Story Time | Sentences with pictures, then 36 little stories with a question |
+
+The whole list is in [rescues, standard by standard](rescue-standards.md). A miss never ends a round: the voice says why, and the child tries again. Any word or picture can be tapped to hear it.
 
 There are 250 words: 220 Dolch sight words in five steps, and 30 nouns with a picture. Words that sound the same, such as *two* and *too*, never stand side by side, because nobody could tell them apart by ear. A miss reads the word that was tapped and lets the child try again.
 
