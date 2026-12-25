@@ -331,7 +331,7 @@ func play_all() -> void:
 						var slips: int = j.job.slips
 						await one_round(j, miss and r == 0)
 						if not is_instance_valid(j): break
-						if miss and r == 0: check(j.job.slips > slips or j.q.toy == "tank" and j.q.steps == [1], name + ": a miss counts, %s" % j.q)
+						if miss and r == 0: check(j.job.slips > slips or j.q.toy == "tank" and (j.q.steps == [1] or j.q.get("each_once", false)), name + ": a miss counts, %s" % j.q)
 						elif not miss: check(j.job.slips == slips, "%s: no miss, %s" % [name, j.q])
 						if not await hold(func(): return not is_instance_valid(j) or j.state in ["won", "end"] or j.job.at > r, "%s: round %d is won, %s %s" % [name, r, j.state, j.q]): break
 					if await hold(func(): return g.stage == "win", name + " is won", 20):

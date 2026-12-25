@@ -234,7 +234,7 @@ def load(folder):
     return en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False)), Kokoro.from_session(ort.InferenceSession(str(Path(folder) / "kokoro-v1.0.onnx"), o, providers=["CPUExecutionProvider"]), str(Path(folder) / "voices-v1.0.bin"))
 def make(g, v, k, speed=None):
     import re, numpy as np, lameenc
-    s = L[k]; ph = alone(k[3:], g(s)[0]) if k.startswith("wd_") else g(s)[0].replace("ænd ɹˈɛd", "ænd ɹˈid"); ph = ph.replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
+    s = L[k]; ph = alone(k[3:], g(s)[0]) if k.startswith("wd_") else g(s)[0].replace("ænd ɹˈɛd", "ænd ɹˈid"); ph = ph.replace("ɹijˈus.", "ɹijˈuz.").replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
     if k.startswith(("wd_", "lt_", "n_", "ui_", "rs_", "ls_", "le_", "rr_")) and not re.search(r"[.!?] \w", s): return save(k, *lone(v, ph, {"wd_own": .86, "wd_he": .74}.get(k, .8) if k.startswith("wd_") or k == "lt_k" else .86 if len(s.split()) < 4 else .92))
     # Very short lines need a little more time to be clear
     a, sr = v.create(ph, voice="af_heart", speed=speed or ({"fw_2_6": 1.0, "fp_2_6": 1.18, "fp_3_6": 1.12, "fm_3_6": 1.0, "fm_4_6": 1.0, "ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94, "fam_pick_liam": .84, "m_million_liam": .84}).get(k) or (.8 if k.startswith(("wd_", "lt_")) else .88 if len(s.split()) < 3 or k.startswith("rs_") else .94), is_phonemes=True)

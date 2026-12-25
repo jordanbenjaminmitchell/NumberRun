@@ -774,7 +774,16 @@ func place_houses():
 			if q.length()>9 and q.distance_to(car.position)>9 and spots.all(func(o):return o.distance_to(q)>10):
 				best=q
 				break
-		if best==Vector3.ZERO:best=district.safe(Vector3([18.0,-18.0,0.0][i],0.14,[4.0,-4.0,18.0][i]),2.6)
+		# Nothing free in that direction: look all around, and take the spot with the most room
+		if best==Vector3.ZERO:
+			var room:=0.0
+			for k in 48:
+				var q:Vector3=district.safe(Vector3(cos(k*TAU/24)*[21.0,14.0][k/24],0.14,sin(k*TAU/24)*[21.0,14.0][k/24]),2.6)
+				var near:float=minf(q.distance_to(car.position),q.length()+3.0)
+				for o in spots:near=minf(near,o.distance_to(q))
+				if near>room:
+					room=near
+					best=q
 		spots.append(best)
 		var post:=Node3D.new()
 		post.position=Vector3(best.x,zones.get_ground_height(best.x,best.z),best.z)
