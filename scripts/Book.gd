@@ -98,7 +98,7 @@ func split(s: String) -> Array:
 func tap(id: String, got: bool) -> void:
 	picked = id
 	pop = 1.0
-	if tab == "family": Sound.say(["fs_" + id])
+	if id.begins_with("fam_"): Sound.say(["fs_" + id])
 	elif not got: Sound.say(["bk_none"])
 	elif id.begins_with("k:") and Save.on("voice"):
 		Sound.say_file("res://blocky/voice/card_%s.mp3" % id.substr(2))

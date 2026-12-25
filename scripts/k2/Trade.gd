@@ -335,7 +335,7 @@ func shop() -> void:
 		var w := minf(176.0, size.x * 0.17 - 14)
 		draw_texture_rect(cx, Rect2(k.x - w / 2, ground + 8 - w * cx.get_height() / cx.get_width(), w, w * cx.get_height() / cx.get_width()), false)
 	var order := items.duplicate()
-	order.sort_custom(func(a, b): return a.place > b.place)
+	order.sort_custom(func(a, b): return a.place > b.place if a.place != b.place else a.p.x < b.p.x)
 	for it in order:
 		var z := 1.0
 		if it.gone > 0: z = maxf(0.1, 1 - it.gone * 0.8)
