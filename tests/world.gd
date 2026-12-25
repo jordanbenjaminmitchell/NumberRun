@@ -220,10 +220,10 @@ func shop_test() -> void:
 		await frames(3)
 		check(app.screen.tab == tab, "tab %s opens" % tab)
 		var mine: Array = all.filter(func(it): return it[0] == tab)
-		var things := buttons(app.screen).filter(func(q): return q.position.y >= 130)
+		var things := buttons(app.screen).filter(func(q): return q.position.y >= 130 and not q.has_meta("reads"))
 		if not check(things.size() == mine.size(), "%s shows %d of %d" % [tab, things.size(), mine.size()]): continue
 		for n in [0, mine.size() - 1]:
-			things = buttons(app.screen).filter(func(q): return q.position.y >= 130)
+			things = buttons(app.screen).filter(func(q): return q.position.y >= 130 and not q.has_meta("reads"))
 			await tap(middle(things[n]))
 			await frames(3)
 			check(save.owns(tab + "_" + mine[n][1]) and save.wearing(tab) == mine[n][1], "buying %s %s" % [tab, mine[n][1]])
@@ -241,7 +241,7 @@ func book_test() -> void:
 		await frames(3)
 		check(app.screen.tab == k, "page %s opens" % k)
 		var d: Dictionary = app.screen.data[k]
-		check(d.all.size() == {numbers = 36, siren = 47, blocky = 96, family = 8}[k], "%d stickers on %s" % [d.all.size(), k])
+		check(d.all.size() == {numbers = 36, siren = 47, blocky = 96, family = 10}[k], "%d stickers on %s" % [d.all.size(), k])
 		for id in d.all: check(Fam.sticker(id) != null, "picture for sticker " + id)
 		if k == "family": for id in d.all: check(ResourceLoader.exists("res://voice/fs_%s.mp3" % id), "how to get " + id)
 		var pages := {}

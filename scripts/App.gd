@@ -10,6 +10,7 @@ var where := ""
 var after := ""           # where to go once a player is picked
 var ticks := 60
 var veil := ColorRect.new()
+var reader := Reader.new()
 var stale := false        # the finger on the glass belongs to a screen that is gone
 var shape := "numbers"    # the game the window is set up for
 
@@ -26,6 +27,8 @@ func _ready() -> void:
 	top.layer = 50
 	add_child(top)
 	top.add_child(veil)
+	reader.app = self
+	top.add_child(reader)
 	get_window().size_changed.connect(fit_town)
 	Save.stop_done.connect(func(n: int): tell("stop", str(n)))
 	Save.fam_sticker.connect(func(id: String): tell("sticker", id))
@@ -55,13 +58,16 @@ func let_go() -> void:
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): stale = true
 
 func _input(e: InputEvent) -> void:
-	if not stale: return
+	if not stale:
+		reader.touch(e)
+		return
 	if e is InputEventMouse or e is InputEventScreenTouch or e is InputEventScreenDrag: get_viewport().set_input_as_handled()
 	if e is InputEventMouseButton and not e.pressed: set_deferred("stale", false)
 
 func show_screen(name: String, s: Node) -> void:
 	let_go()
 	drop()
+	reader.stop()
 	where = name
 	Sound.names = true
 	# News that slid in over the last screen does not belong on this one
@@ -89,6 +95,7 @@ func play(game: String, first := "", data := {}) -> void:
 	if where == "loading": return
 	leave_game()
 	Sound.hush()
+	reader.stop()
 	drop()
 	where = "loading"
 	if game != "numbers": Sound.send_away()

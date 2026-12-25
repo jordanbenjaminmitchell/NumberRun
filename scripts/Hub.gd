@@ -57,7 +57,7 @@ func build() -> void:
 	var right := left + w * 3 + gap * 2
 	# Whose name the voice says, in all three games
 	var from := left + 316
-	var room := right - 304 - from
+	var room := right - 404 - from
 	var tw := minf(room, 400)
 	var talk := Btn.make(Rect2(from + (room - tw) / 2, size.y - 116, tw, 88), "", "", Color("7a3e5d"), func(): pass)
 	talk.draw_more = func(q: Btn, c: Vector2): face_row(q, c)
@@ -67,6 +67,7 @@ func build() -> void:
 		talk.queue_redraw())
 	add_child(talk)
 	add_child(Btn.make(Rect2(right - 88, size.y - 116, 88, 88), "gear", "", Color("4a4e8a"), func(): main.play("numbers", "settings")))
+	add_child(Reader.button(Rect2(right - 388, size.y - 116, 88, 88)))
 	var n := 0
 	for k in ["music", "voice"]:
 		var b := Btn.make(Rect2(right - 188 - n * 100, size.y - 116, 88, 88), k, "", Color("2a7f7a"), func(): pass)
@@ -127,7 +128,7 @@ func next_stop() -> void:
 		var plan: Array = Save.daily().plan
 		var s: Dictionary = plan[hash(Save.today()) % plan.size()]
 		main.play("numbers", s.go, {mode = s.mode, level = s.level, salt = s.salt})
-	elif not "siren" in d.done: main.play("siren", "open_math")
+	elif not "siren" in d.done: main.play("siren", "open_today")
 	else: main.play("blocky", "begin")
 
 signal done_waiting

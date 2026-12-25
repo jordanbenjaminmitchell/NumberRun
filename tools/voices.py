@@ -162,9 +162,30 @@ NAMED = dict(hey="Hi, {k}!", fam_pick="Hi, {k}! Pick a game!", hello="Let's go, 
   bb_go="Ready to blast, {k}? Drag a piece onto the board!", bb_two="Two at once! Nice, {k}!", bb_three="So many at once! Wow, {k}!", bb_combo="What a streak, {k}! Keep it going!", bb_clear="You cleared the board, {k}! Pick a new sticker.", bb_win="You finished every board, {k}! Amazing!", bb_over="Good try, {k}! Want to go again?")
 NAMED |= dict(fam_day="Today's big journey, {k}! One stop in every game.", fam_stop1="You finished a stop, {k}! Two more to go.", fam_stop2="Two stops done, {k}! One more to go.", fam_stop3="You finished the big journey, {k}! Open your prize!", fam_done="The big journey is done for today. See you tomorrow, {k}!",
   fs_new="Wow, {k}! You earned a family sticker!", book="Here are all of your stickers, {k}!", mr_pick="Math rescues! Pick a job to do, {k}.", mr_done="You used math to save the day, {k}!")
+# ---- reading rescues: every word, letter and sentence (see words.py), and every word on a button (labels.json)
+import json, words
+UI = json.loads(Path(__file__).with_name("labels.json").read_text())
+L |= {f"ui_{k}": v for k, v in UI.items()}; L |= {f"n_{n}": num(n).capitalize() for n in range(101)}
+SENT = words.sentences(); BOX = [w for s in words.STEPS for w in s.split()] + list(words.NOUNS) + list(words.MORE)
+for s in SENT: BOX += [w.strip(".,?!") for w in s["text"].split()]
+L |= {"wd_" + words.key(w): w for w in BOX}; L |= {f"rs_{i}": s["text"] for i, s in enumerate(SENT)}; L |= {f"lt_{c.lower()}": c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+for w in list(words.NOUNS) + list(words.MORE): L[f"ls_{w}"] = f"{w.capitalize()} starts with the letter {w[0].upper()}!"; L[f"le_{w}"] = f"{w.capitalize()} ends with the letter {w[-1].upper()}!"
+L |= dict(rr_pick="Reading rescues! Pick a job to do.", rr_done="You read the words and saved the day!", rr_words="Here are all of your words. Tap one to hear it.",
+  rr_call_sound="Somebody needs help with letters! Drive to the yellow circle.", rr_call_load="The truck needs its words! Drive to the yellow circle.", rr_call_spell="We have to build a word! Drive to the yellow circle.", rr_call_ride="The pictures and the words got mixed up! Drive to the yellow circle.", rr_call_read="There is a message to read! Drive to the yellow circle.",
+  rr_house="Drive to the house with this word:", rr_find="Find the word:", rr_word="Which word is it?", rr_which="Which picture is it?", rr_goes="Which picture goes with it?", rr_first="What letter does it start with?", rr_last="What letter does it end with?", rr_build="Build this word:",
+  rr_that="That word is", rr_this="This is", rr_thats="That is the letter", rr_need="Now we need the letter", rr_almost="Not that one. Listen again.", rr_spells="That spells", rr_loaded="All the words are on the truck!",
+  fs_fam_read="Finish five reading rescues.", fs_fam_words="Learn fifty words.")
+NAMED |= dict(rr_pick="Reading rescues! Pick a job to do, {k}.", rr_done="You read the words and saved the day, {k}!")
+# Words on their own are said in full, not the short way they get inside a sentence
+SAID = dict(a="ˈʌ", the="ðˈʌ", an="ˈæn", to="tˈu", live="lˈɪv", use="jˈuz", your="jˈʊɹ", our="ˈWəɹ", myself="mˌIsˈɛlf", times="tˈImz", close="klˈOs", **{"with": "wˈɪθ"})
 for k, s in NAMED.items():
     assert k == "hey" or k in L, k
     for i, n in KIDS.items(): L[f"{k}_{i}"] = s.replace("{k}", n)
+def alone(w, ph):
+    import re
+    if w in SAID: return SAID[w]
+    if "ˈ" in ph: return ph
+    return ph.replace("ˌ", "ˈ") if "ˌ" in ph else re.sub("([aeiouæɑɔəɛɜɪʊʌAIOWY])", r"ˈ\1", ph, count=1)
 def load(folder):
     import types; sys.modules.setdefault("spacy_curated_transformers", types.ModuleType("spacy_curated_transformers"))
     import onnxruntime as ort
@@ -173,11 +194,36 @@ def load(folder):
     o = ort.SessionOptions(); o.intra_op_num_threads = 1
     return en.G2P(trf=False, british=False, fallback=espeak.EspeakFallback(british=False)), Kokoro.from_session(ort.InferenceSession(str(Path(folder) / "kokoro-v1.0.onnx"), o, providers=["CPUExecutionProvider"]), str(Path(folder) / "voices-v1.0.bin"))
 def make(g, v, k, speed=None):
-    import numpy as np, lameenc
-    s = L[k]; ph = g(s)[0].replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
+    import re, numpy as np, lameenc
+    s = L[k]; ph = alone(k[3:], g(s)[0]) if k.startswith("wd_") else g(s)[0].replace("ænd ɹˈɛd", "ænd ɹˈid"); ph = ph.replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
+    if k.startswith(("wd_", "lt_", "n_", "ui_", "rs_", "ls_", "le_", "rr_")) and not re.search(r"[.!?] \w", s): return save(k, *lone(v, ph, {"wd_own": .86, "wd_he": .74}.get(k, .8) if k.startswith("wd_") or k == "lt_k" else .86 if len(s.split()) < 4 else .92))
     # Very short lines need a little more time to be clear
-    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"fw_2_6": 1.0, "fp_2_6": 1.18, "fp_3_6": 1.12, "fm_3_6": 1.0, "fm_4_6": 1.0, "ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94, "fam_pick_liam": .84, "m_million_liam": .84}).get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
+    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"fw_2_6": 1.0, "fp_2_6": 1.18, "fp_3_6": 1.12, "fm_3_6": 1.0, "fm_4_6": 1.0, "ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94, "fam_pick_liam": .84, "m_million_liam": .84}).get(k) or (.8 if k.startswith(("wd_", "lt_")) else .88 if len(s.split()) < 3 or k.startswith("rs_") else .94), is_phonemes=True)
     loud = np.flatnonzero(np.abs(a) > .012); a = a[max(0, loud[0] - int(sr * .03)):loud[-1] + int(sr * (.05 if s[-1] == "," else .12))]
+    save(k, a, sr)
+def lone(v, ph, speed):
+    """One word by itself starts with a stray sound, so it is said after "Ready?" and cut out in the pause."""
+    import numpy as np
+    for lead, hush in [(q, h) for h in (.015, .03, .05) for q in ("ɹˈɛdi? ", "ɹˈɛdi! ", "ɹˈɛdi. ", "ðˈɪs wˈʌn. ")]:
+        a, sr = v.create(lead + (ph if ph[-1] in ".!?:" else ph + "."), voice="af_heart", speed=speed, is_phonemes=True); w = sr // 100
+        still = [np.abs(a[i * w:i * w + w]).max() < hush for i in range(len(a) // w)]; run = 0
+        for i, q in enumerate(still):
+            if q: run += 1; continue
+            if run >= 8 and i > 38:
+                loud = np.flatnonzero(np.abs(a) > .012); end = loud[-1] + int(sr * .12)
+                # A faint hiss follows the last sound. After a vowel, n, m, l or r it would be heard as an extra s.
+                if not ph.strip(" .!?:")[-1] in "szʃʒʧʤfvθðtkp":
+                    n = loud[-1] // w
+                    while n > i + 8:
+                        q = a[n * w:n * w + w]; hiss = np.sqrt((np.diff(q) ** 2).mean()) / (np.sqrt((q ** 2).mean()) + 1e-4)
+                        if np.abs(q).max() > .02 and hiss < .6: break
+                        n -= 1
+                    end = (n + (7 if ph.strip(" .!?:")[-1] in "dbɡ" else 2)) * w    # a final d needs its little tap
+                return a[i * w - int(sr * .05):end], sr
+            run = 0
+    raise ValueError("no pause before " + ph)
+def save(k, a, sr):
+    import numpy as np, lameenc
     # Same loudness for every line, with soft ends
     e = np.sort(np.abs(a))[int(len(a) * .6):]; a = a * min(.11 / np.sqrt((e ** 2).mean()) * 1.35, .93 / np.abs(a).max()); f = int(sr * .012); a[:f] *= np.linspace(0, 1, f); a[-f * 2:] *= np.linspace(1, 0, f * 2)
     m = lameenc.Encoder(); m.set_bit_rate(32); m.set_in_sample_rate(sr); m.set_channels(1); m.set_quality(2); m.silence()

@@ -105,6 +105,7 @@ func keep(n: String) -> void:
 
 ## Words sit on paper. A wide edge means the words float over scenery, so they get their own strip of paper.
 func text(ci: CanvasItem, s: String, at: Vector2, size: int, color := Color.WHITE, edge := 0, _edge_color := INK) -> void:
+	if ci is Btn: ci.drawn(s)
 	var f := font if size >= 36 or has_digit(s) else read
 	var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	if edge >= 16:

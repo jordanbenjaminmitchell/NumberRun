@@ -3,7 +3,7 @@ extends Control
 const Fam := preload("res://scripts/Fam.gd")
 const COLORS := {numbers = "4e7f4b", siren = "c4472d", blocky = "2f5d8a", family = "7a3e5d"}
 const PICS := {numbers = "res://art/sticker_star.png", siren = "res://siren/art/fire_truck.png", blocky = "res://blocky/assets/art/block_1.png", family = "res://art/sticker_fam_trio.png"}
-const HOW := {fam_trio = "Play all three games in one day", fam_trips = "Finish 5 big journeys", fam_math = "Finish 5 math rescues", fam_mathpro = "Finish 20 math rescues", fam_shop = "Buy something for all three games", fam_stars = "Earn 100 stars", fam_book = "Get 5 stickers from every game", fam_crew = "Say hello to 7 friends in Siren City"}
+const HOW := {fam_trio = "Play all three games in one day", fam_trips = "Finish 5 big journeys", fam_math = "Finish 5 math rescues", fam_mathpro = "Finish 20 math rescues", fam_read = "Finish 5 reading rescues", fam_words = "Learn 50 words", fam_shop = "Buy something for all three games", fam_stars = "Earn 100 stars", fam_book = "Get 5 stickers from every game", fam_crew = "Say hello to 7 friends in Siren City"}
 var main
 var tab := "family"
 var first := 0
@@ -24,7 +24,7 @@ func grid() -> Dictionary:
 	var left := maxf(300, size.x * 0.235)
 	var r := Rect2(left + 24, 136, size.x - left - 64, size.y - 136 - 134)
 	var big: bool = tab == "family"
-	var nx := 4 if big else int(r.size.x / 134)
+	var nx := 5 if big else int(r.size.x / 134)
 	var ny := 2 if big else int(r.size.y / 134)
 	return {r = r, nx = nx, ny = ny, w = r.size.x / nx, h = r.size.y / ny, many = nx * ny}
 
@@ -63,6 +63,7 @@ func build() -> void:
 			build.call_deferred()))
 	var mine := 0
 	for k in data: mine += data[k].have.size()
+	add_child(Reader.button(Rect2(g.r.position.x + 422, size.y - 116, 92, 92)))
 	if mine:
 		var deco := Btn.make(Rect2(g.r.position.x + 6, size.y - 116, 400, 92), "brush", "Make a picture", Color("4e7f4b"), func():
 			main.play("numbers", "stickers", {from = "book"}))

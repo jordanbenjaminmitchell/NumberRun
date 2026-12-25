@@ -426,7 +426,7 @@ func greet_friend(id: String) -> void:
 	fam_check()
 
 ## Stickers that need the whole family of games. Any that are due are handed out here.
-const FAM := ["fam_trio", "fam_trips", "fam_math", "fam_mathpro", "fam_shop", "fam_stars", "fam_book", "fam_crew"]
+const FAM := ["fam_trio", "fam_trips", "fam_math", "fam_mathpro", "fam_read", "fam_words", "fam_shop", "fam_stars", "fam_book", "fam_crew"]
 var town_have := 0         # stickers in the other two books, filled in by the sticker book
 var blocky_have := 0
 
@@ -437,6 +437,12 @@ func fam_progress(id: String) -> Array:
 		"fam_trips": return [mini(5, fam_count("trips")), 5]
 		"fam_math": return [mini(5, fam_count("math")), 5]
 		"fam_mathpro": return [mini(20, fam_count("math")), 20]
+		"fam_read": return [mini(5, fam_count("read")), 5]
+		"fam_words":
+			var n := 0
+			if cfg.has_section("words"):
+				for k in cfg.get_section_keys("words"): n += int(cfg.get_value("words", k, 0) >= 2)
+			return [mini(50, n), 50]
 		"fam_shop":
 			var got := {}
 			if cfg.has_section("shop"):

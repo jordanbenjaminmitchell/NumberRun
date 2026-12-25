@@ -22,6 +22,27 @@ Tap **Math Rescues** on the title. Pick a job, drive to the yellow circle, and d
 
 The answers count in the Grown-ups page of Number Journey.
 
+## Reading Rescues
+
+Tap **Reading Rescues** on the title. The jobs work like the math ones: pick one, drive to the yellow circle, and help out.
+
+![Picking a reading rescue](fam-reading-rescues.png)
+
+![A reading rescue](fam-reading.png)
+
+| Job | What it practices |
+| --- | --- |
+| Letter Rescue | First letters, then last letters |
+| Word Mail | Finding a word on a house. Easy levels show the word, later ones only say it |
+| Load the Words | Hearing a word and picking it out of up to six |
+| Build a Word | Spelling, first over faint letters, then from the sound alone |
+| Picture Match | A word and its picture, both ways round |
+| Read and Find | Reading a sentence and picking the picture that fits |
+
+There are 250 words: 220 Dolch sight words in five steps, and 30 nouns with a picture. Words that sound the same, such as *two* and *too*, never stand side by side, because nobody could tell them apart by ear. A miss reads the word that was tapped and lets the child try again.
+
+**My Words** lists all of them. Tap one to hear it. Green words were read right the first time, twice. The list is made by `tools/words.py`.
+
 ## First trip
 
 Choose **Rescue** or **Build**, tap a vehicle, and follow the arrow to the yellow circle. Hold a finger on the road and slide to steer. Tap the speaker to hear the directions again.

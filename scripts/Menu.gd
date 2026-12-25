@@ -55,6 +55,7 @@ func build() -> void:
 		while sz > 18 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > 190: sz -= 1
 		Art.text(q, s, Vector2(180, c.y), sz, Color.WHITE)
 	add_child(me)
+	if main.app: add_child(Reader.button(Rect2(48, 386, 96, 84)))
 	var home := 0
 	if main.app:
 		home = 100

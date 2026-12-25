@@ -14,6 +14,17 @@ const ITEMS := [
 	["shoes", "blue", 4], ["shoes", "green", 6], ["shoes", "boots", 10], ["shoes", "slippers", 12], ["shoes", "gold", 15], ["shoes", "cowboy", 18], ["shoes", "flippers", 20], ["shoes", "rainbow", 25], ["shoes", "skates", 28], ["shoes", "rocket", 40],
 	["trail", "bubbles", 10], ["trail", "leaves", 12], ["trail", "hearts", 15], ["trail", "stars", 18], ["trail", "snow", 20], ["trail", "notes", 22], ["trail", "confetti", 25], ["trail", "rainbow", 28], ["trail", "paint", 32], ["trail", "fire", 40],
 ]
+## What the voice calls each thing.
+const NAMES := {hat_cap = "Baseball cap", hat_bow = "Hair bow", hat_beanie = "Winter hat", hat_straw = "Straw hat", hat_party = "Party hat", hat_ears = "Bunny ears", hat_chef = "Chef hat", hat_flowers = "Flower crown", hat_cowboy = "Cowboy hat",
+	hat_wizard = "Wizard hat", hat_grad = "Graduation cap", hat_fire = "Fire helmet", hat_tophat = "Top hat", hat_pirate = "Pirate hat", hat_crown = "Gold crown", hat_propeller = "Propeller hat", hat_viking = "Viking helmet", hat_astro = "Space helmet",
+	face_nose = "Red nose", face_glasses = "Glasses", face_mustache = "Mustache", face_patch = "Eye patch", face_monocle = "Monocle", face_goggles = "Goggles", face_hearts = "Heart glasses", face_shades = "Sunglasses", face_mask = "Hero mask", face_stars = "Star glasses",
+	back_pack = "Backpack", back_flag = "Flag", back_cape = "Hero cape", back_umbrella = "Umbrella", back_balloons = "Balloons", back_guitar = "Guitar", back_shell = "Turtle shell", back_wings = "Butterfly wings", back_jet = "Jet pack", back_dragon = "Dragon wings",
+	shoes_blue = "Blue shoes", shoes_green = "Green shoes", shoes_boots = "Boots", shoes_slippers = "Bunny slippers", shoes_gold = "Gold shoes", shoes_cowboy = "Cowboy boots", shoes_flippers = "Flippers", shoes_rainbow = "Rainbow shoes", shoes_skates = "Roller skates", shoes_rocket = "Rocket boots",
+	trail_bubbles = "Bubble trail", trail_leaves = "Leaf trail", trail_hearts = "Heart trail", trail_stars = "Star trail", trail_snow = "Snow trail", trail_notes = "Music trail", trail_confetti = "Confetti trail", trail_rainbow = "Rainbow trail", trail_paint = "Paint trail", trail_fire = "Fire trail",
+	rider_meadow = "Bunny", rider_farm = "Chick", rider_town = "Owl", rider_snow = "Penguin", rider_ocean = "Octopus", rider_candy = "Bear", rider_space = "Alien", rider_liam = "Liam", rider_ezra = "Ezra", rider_mako = "Mako", rider_omi = "Omi", rider_opi = "Opi", rider_lizzy = "Lizzy", rider_nova = "Nova",
+	puff_stars = "Star puffs", puff_hearts = "Heart puffs", puff_snow = "Snow puffs", puff_bubbles = "Bubble puffs", puff_notes = "Music puffs", puff_balloons = "Balloon puffs", puff_donuts = "Donut puffs", puff_fire = "Fire puffs", puff_rainbow = "Rainbow puffs",
+	block_dots = "Dot blocks", block_stripes = "Stripe blocks", block_checks = "Checker blocks", block_stars = "Star blocks", block_hearts = "Heart blocks", block_numbers = "Number blocks", block_beasts = "Animal blocks", block_trucks = "Truck blocks",
+	sky_meadow = "Meadow", sky_farm = "Farm", sky_town = "Clock town", sky_snow = "Snowy mountains", sky_ocean = "Ocean", sky_candy = "Candy land", sky_space = "Outer space"}
 var main
 var tab := "hat"
 var t := 0.0
@@ -28,6 +39,7 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
+	if not "app" in main: add_child(Reader.button(Rect2(24, size.y - 104, 88, 88)))
 	var left := maxf(330, size.x * 0.3)
 	var room := size.x - left - 40
 	var tw := room / TABS.size() - 8
@@ -53,6 +65,7 @@ func build() -> void:
 		var on: bool = own and Save.wearing(it[0]) == it[1]
 		var b := Btn.make(Rect2(left + (i % across) * (cw + 12), 134 + (i / across) * (ch + 12), cw, ch), "", "", Color("cfe0b4") if own else Art.CREAM, choose.bind(it))
 		b.picked = on
+		b.set_meta("read", NAMES.get(id, it[1].capitalize()))
 		b.draw_more = func(q: Btn, c: Vector2):
 			var s := minf(cw - 20, ch - 62)
 			show_item(q, it, c - Vector2(0, 20), s)

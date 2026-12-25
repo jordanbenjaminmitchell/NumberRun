@@ -1010,6 +1010,7 @@ func show_zone_banner(z: Dictionary, force: bool = false) -> void:
 		return
 	zone_visit_times[z.id] = zone_clock
 	banner_text = z.name
+	Reader.later(z.name)
 	banner_icon = z.icon
 	banner_color = z.map_col
 	banner_timer = 3.2
@@ -1225,6 +1226,7 @@ func tick(dt: float, clock: float) -> void:
 			car.sound("07_party_kazoo.wav")
 			VoiceManager.named("Great work, {kid}!")
 			banner_text = cur_ev.title
+			Reader.later(cur_ev.title)
 			banner_icon = cur_ev.icon
 			banner_color = cur_ev.col
 			banner_timer = 3.2

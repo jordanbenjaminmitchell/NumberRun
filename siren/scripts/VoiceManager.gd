@@ -32,6 +32,8 @@ func _ready():
 			bytes.append_array(PackedInt32Array([int(5100*wave*minf(1,min(i,1873-i)/85.0))]).to_byte_array().slice(0,2))
 	chirp.data=bytes
 	beep.stream=chirp
+func busy()->bool:
+	return player.playing or beep.playing
 func stop():
 	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):DisplayServer.tts_stop()
 	serial+=1
@@ -43,6 +45,7 @@ func named(template:String, fallback:String=""):
 	speak(template.replace("{kid}",name_key),fallback.replace("{kid}",name_key))
 func speak(words:String, fallback:String=""):
 	stop()
+	if Sound.label:Sound.hush()
 	if muted:return
 	var path="res://siren/voice/"+words.md5_text()+".mp3"
 	if not ResourceLoader.exists(path):

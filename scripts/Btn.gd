@@ -26,7 +26,15 @@ static func make(at: Rect2, icon: String, words: String, c: Color, act: Callable
 	b.button_up.connect(b.queue_redraw)
 	return b
 
+## Remembers the words that were drawn on it, so they can be read out loud.
+func drawn(words: String) -> void:
+	if label != "" or words == "": return
+	var all: PackedStringArray = get_meta("drawn", PackedStringArray())
+	all.append(words)
+	set_meta("drawn", all)
+
 func _draw() -> void:
+	remove_meta("drawn")
 	var down := 4.0 if button_pressed or get_draw_mode() == DRAW_PRESSED else 0.0
 	if picked: Art.panel(self, Rect2(-8, -8, size.x + 16, size.y + 12), Color("e9b23b"))
 	Art.panel(self, Rect2(0, 6, size.x, size.y - 6), color.darkened(0.3))

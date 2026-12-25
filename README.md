@@ -33,6 +33,7 @@ godot --headless --fixed-fps 60 --script tests/app.gd
 godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
+godot --headless --fixed-fps 60 --script tests/read.gd
 godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
@@ -40,6 +41,16 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**1.3.0:** Reading Rescues, and the whole app can read itself out loud.
+
+- **Reading Rescues in Siren City:** six word jobs with 250 words. Find the first or last letter, drive to the house with the word on it, load the words you hear, build a word, match words and pictures, and read a sentence. Every word on the screen can be tapped to hear it, and the words light up as a sentence is read.
+- **My Words:** all 250 words in one book. A word turns green with a star after it was read right the first time, twice.
+- **Read to me:** the blue book button reads a menu out loud, one button at a time. Holding a finger on any button says what it is. Buttons that were silent now say their name, and so does everything in the shop.
+- **Two new family stickers:** five reading rescues, and 50 words.
+- The Big Journey takes turns between math and reading.
+
+![A sentence and three pictures](docs/fam-reading.png)
 
 **1.2.0:** One big world, and math rescues.
 

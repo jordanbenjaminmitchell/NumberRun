@@ -1203,7 +1203,41 @@ func _update_hover(pos: Vector2) -> void:
 				for idx in ln:
 					hover_clear_cells[idx] = true
 
+## What it says on each thing that can be tapped, for the voice.
+func words_on(act: String, arg: Variant) -> String:
+	var st: Dictionary = save_data.get("settings", {})
+	var onoff := func(k: String, first := true): return " On" if bool(st.get(k, first)) else " Off"
+	match act:
+		"pick_mode": return ["Kids Adventure", "Score Attack", "Cosmic Rush", "Boss Rush"][int(arg)]
+		"start_pilot": return String(CardCatalog.PILOTS[int(arg)].get("name", "")).get_slice(" ", 0)
+		"toggle_music": return "Music" + onoff.call("music")
+		"toggle_sfx": return "Sound Effects" + onoff.call("sfx")
+		"toggle_beacon": return "Rescue Beacon" + onoff.call("beacon_sfx")
+		"toggle_tts": return "Read Stickers Aloud" + onoff.call("tts")
+		"toggle_motion": return "Reduced Motion" + onoff.call("reduced_motion", false)
+		"next_call": return preload("res://scripts/Settings.gd").talk_words()
+		"fork_safe", "fork_risk":
+			var fk: Variant = run.get("fork", {})
+			return String(fk.get(act.trim_prefix("fork_"), {}).get("title", "")) if fk is Dictionary else ""
+		"manip": return "Rotate Board" if String(g.get("manip", "")) == "rotate" else "Drop Gravity"
+	return {leave = "All games", settings = "Settings", settings_done = "Done", continue_run = "Continue", vault = "Sticker Book", home = "Home", pause = "Pause", resume = "Resume", vault_prev = "Back", vault_next = "Next",
+		reroll = "Reroll", retry_stage = "Try again", play_again = "Play again", hint = "Hint", arm_rocket = "Rocket", arm_ufo = "U F O", mirror_tray = "Flip", wild_spark = "Spark",
+		score_history = "Score details", score_close = "Close", fresh = "Swap Tray"}.get(act, "")
+
+func read_list() -> Array:
+	var out: Array = []
+	for h in (hit_rects if overlay_hit_rects.is_empty() else overlay_hit_rects):
+		var w := words_on(h.action, h.arg)
+		if w != "": out.append([h.rect, w, null])
+	return out
+
 func _run_action(act: String, arg: Variant) -> void:
+	if act == "read_screen":
+		if app != null: app.reader.start()
+		return
+	# After a switch is flipped, its name says how it is now
+	(func():
+		if is_inside_tree(): Reader.later(words_on(act, arg))).call_deferred()
 	if audio != null and bool(save_data.get("settings", {}).get("sfx", true)):
 		audio.play_tap()
 	match act:
@@ -1529,6 +1563,10 @@ func _draw_home(vp: Vector2) -> void:
 	CraftDraw.draw_icon_button(self, set_r, CraftTextures.art_btn_settings)
 	_add_hit(set_r, "settings")
 	if app != null:
+		var read_r := Rect2(144.0, 16.0, 56.0, 54.0)
+		CraftDraw.draw_cardboard_panel(self, read_r, 5.0, Color("2f6f8f"))
+		Reader.glyph(self, read_r.get_center() + Vector2(0, 2), 60.0)
+		_add_hit(read_r, "read_screen")
 		var home_r := Rect2(16.0, 18.0, 118.0, 50.0)
 		CraftDraw.draw_cardboard_panel(self, home_r, 5.0)
 		draw_string(CraftFonts.button, Vector2(home_r.position.x + 16.0, home_r.position.y + 32.0), "All games", HORIZONTAL_ALIGNMENT_LEFT, 90.0, 18, CraftDraw.COL_INK)

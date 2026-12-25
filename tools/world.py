@@ -47,6 +47,8 @@ def stickers():
     badge("fam_trips", "4e7f4b", [(A + "sticker_trophy.png", (150, 150), 150, 140), (T + "128205.png" if (R / T / "128205.png").exists() else A + "sticker_star.png", (70, 70), 214, 214)], 28)
     badge("fam_math", "c4472d", [(T + "fire_truck.png", (170, 130), 150, 176), ("blocky/assets/art/sets/numbers_0.png", (60, 66), 88, 90), ("blocky/assets/art/sets/numbers_1.png", (60, 66), 150, 78), ("blocky/assets/art/sets/numbers_2.png", (60, 66), 212, 90)])
     badge("fam_mathpro", "7a3e5d", [(A + "medal_gold.png", (130, 150), 150, 128), (T + "police_car.png", (120, 84), 150, 222)], 28)
+    badge("fam_read", "2f6f8f", [(T + "fire_truck.png", (170, 130), 150, 178), (A + "w_book.png", (150, 110), 150, 92)])
+    badge("fam_words", "8a5a3a", [(A + "w_book.png", (180, 150), 150, 180), (A + "sticker_star.png", (100, 100), 150, 84)], 28)
     badge("fam_shop", "e9b23b", [(A + "hat_crown.png", (120, 100), 150, 92), (B + "block_0.png", (72, 88), 92, 196), (T + "helicopter.png", (118, 92), 200, 194)])
     badge("fam_stars", "4a4e8a", [(A + "sticker_star.png", (150, 150), 150, 138), (A + "sticker_star.png", (72, 72), 84, 214), (A + "sticker_star.png", (72, 72), 218, 214)])
     badge("fam_book", "2a7f7a", [(A + "w_book.png", (170, 150), 150, 168), (A + "sticker_rainbow.png", (110, 96), 150, 84)])

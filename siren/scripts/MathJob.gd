@@ -1,24 +1,14 @@
-extends Control
+extends "res://siren/scripts/Job.gd"
 ## A number job at the end of a rescue. The question is said out loud, shown as a big number, and drawn as something to count.
 ## A miss never ends the job: it shows what happened and lets the child try again.
-const Fam = preload("res://scripts/Fam.gd")
 const KINDS := ["house", "tank", "load", "crew", "ladder", "clock"]
 const ABOUT := {house = ["police_car", "Find the House"], tank = ["fire_truck", "Fill the Tank"], load = ["dump_truck", "Load the Truck"], crew = ["ambulance", "Give a Ride"], ladder = ["fire_truck", "Climb to the Cat"], clock = ["mail_truck", "Mail on Time"]}
 const TOP := 5
+const PICK := "mr_pick"
+const DONE := "mr_done"
 const PEOPLE := ["128102", "128103", "128104", "128105", "128116", "128117", "129490", "129489"]
-const INK := Color("2a2622")
 const WATER := Color("57879a")
-const GREEN := Color("4e7f4b")
-const RED := Color("c4472d")
-var game
-var job := {}
-var t := 0.0
-var idle := 0.0
-var state := "play"          # play, busy, won
 var shown := 0.0             # the water or the climber, on the way to its new place
-var wait := 0.0
-var then := Callable()
-var btns := {}
 var counting := -1.0         # counts the rocks out loud, one by one
 var wrong := {}              # answers that were tried
 
@@ -122,12 +112,6 @@ static func badge(q: CanvasItem, at: Vector2, k: float) -> void:
 		q.draw_colored_polygon(Art.snipped(p, 27 * k, 14), Color("fbf3e0"))
 		Art.number(q, i + 1, p + Vector2(0, 17) * k, 34 * k)
 
-static func house(q: CanvasItem, at: Vector2, k: float, n: String, wall: Color) -> void:
-	q.draw_colored_polygon(PackedVector2Array([at + Vector2(-66, -20) * k, at + Vector2(0, -76) * k, at + Vector2(66, -20) * k]), Color("7a3e5d"))
-	q.draw_rect(Rect2(at + Vector2(-52, -22) * k, Vector2(104, 84) * k), wall)
-	q.draw_rect(Rect2(at + Vector2(-40, -10) * k, Vector2(80, 58) * k), Color("fbf3e0"))
-	Art.text(q, n, at + Vector2(0, 19) * k, int(48 * k), INK)
-
 static func sample(q: CanvasItem, kind: String, c: Vector2) -> void:
 	match kind:
 		"house": house(q, c, 1.0, "7", Color("8fc0c4"))
@@ -158,20 +142,12 @@ static func banner(m) -> void:
 	var j: Dictionary = m.math
 	m.label("Find house %d" % j.answer if j.kind == "house" else ABOUT[j.kind][1], 506, 76, 376, 38 if j.kind == "house" else 32)
 
-## Every numbered house shows where it is, also from far away.
-static func paint_houses(m) -> void:
-	for i in m.math_sites.size():
-		var q: Dictionary = m.math_sites[i]
-		var at: Vector2 = m.on_ui(Vector3(q.at.x, 2.6, q.at.z))
-		var side := at.clamp(Vector2(96, 206), Vector2(1030 if m.hud_retract < 0.5 and m.gm.profile.get("minimap", true) else 1184, 474))
-		var far := side.distance_to(at) > 4
-		var bob := 0.0 if Art.calm() else sin(m.clock * 4 + i) * 5
-		if far:
-			var d := (at - side).normalized()
-			var tip := side + d * 92
-			var n := Vector2(-d.y, d.x) * 26
-			m.ui.draw_colored_polygon(PackedVector2Array([tip, side + d * 56 + n, side + d * 56 - n]), RED)
-		house(m.ui, side + Vector2(0, bob), 0.95 if far else 1.25, str(q.n), Color(["f6d68a", "8fc0c4", "e4848e"][i]))
+## What the voice says when the job starts, and at a house with another number.
+static func call_out(j: Dictionary) -> Array:
+	return ["mr_house_%d" % j.answer] if j.kind == "house" else ["mr_call_" + j.kind]
+
+static func not_here(j: Dictionary, _n) -> Array:
+	return ["mr_not", "mr_house_%d" % j.answer]
 
 # ---------------------------------------------------------------- the job itself
 func _ready() -> void:
@@ -179,6 +155,9 @@ func _ready() -> void:
 	shown = job.get("now", job.get("start", 0))
 	build()
 	Sound.say(ask())
+
+func finish() -> void:
+	done(job)
 
 func ask() -> Array:
 	match job.kind:
@@ -198,20 +177,11 @@ func words() -> String:
 		"clock": return "Set the clock to %s" % Levels.show("clock", job.goal)
 	return ""
 
-func mid() -> float: return size.x / 2
-
-func add(key: String, r: Rect2, icon: String, label: String, c: Color, act: Callable, px := 44) -> Btn:
-	var b := Btn.make(r, icon, label, c, act)
-	b.size_px = px
-	add_child(b)
-	btns[key] = b
-	return b
-
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	btns.clear()
 	var cx := mid()
-	add("home", Rect2(cx - 614, 20, 88, 88), "home", "", Color("2a7f7a"), func(): game.open_math())
+	add("home", Rect2(cx - 614, 20, 88, 88), "home", "", Color("2a7f7a"), func(): game.open_jobs())
 	add("say", Rect2(cx + 526, 20, 88, 88), "voice", "", Color("7a3e5d"), func():
 		idle = 0
 		Sound.say(ask()))
@@ -245,32 +215,6 @@ func build() -> void:
 			for r in 1 if job.step == 60 else 2:
 				for s in 2: add(["hour", "min"][r] + str(s), Rect2(cx + 60 + s * 330, y + r * 140, 120, 112), ["back", "next"][s], "", [RED, Color("2f5d8a")][r], turn.bind([60, job.step][r] * (s * 2 - 1), r == 1))
 			add("go", Rect2(cx + 130, 596, 300, 96), "check", "Go!", GREEN, check_clock, 52)
-
-## Holds everything still for a moment, then goes on.
-func later(secs: float, what: Callable) -> void:
-	state = "busy"
-	wait = secs
-	then = what
-
-func ready_now() -> bool:
-	idle = 0
-	return state == "play"
-
-func slip() -> void:
-	job.slips += 1
-	GameManager.haptic(20)
-	Sound.play("bump")
-
-func win(lines: Array) -> void:
-	state = "won"
-	build()
-	GameManager.haptic(30)
-	Sound.play("win")
-	Sound.say(lines)
-	wait = 2.8
-	then = func():
-		done(job)
-		game.math_solved()
 
 # ---- the water tank
 func pour(n: int) -> void:
@@ -408,17 +352,6 @@ func _process(d: float) -> void:
 		if job.kind == "ladder" and state == "busy" and wait > 900 and is_equal_approx(shown, job.now): climbed()
 	queue_redraw()
 
-func hand(at: Vector2) -> void:
-	var lift := 0.0 if Art.calm() else absf(sin(t * 4)) * 18
-	# The picture points up, so turn it over to point at the button below
-	draw_set_transform(at - Vector2(0, 50 + lift), PI)
-	Fam.fit(self, Fam.pic("res://siren/art/128070.png"), Vector2.ZERO, Vector2(92, 92))
-	draw_set_transform(Vector2.ZERO)
-
-func top_of(key: String) -> Vector2:
-	var b: Btn = btns[key]
-	return b.position + Vector2(b.size.x / 2, 6)
-
 func rock_at(bed: int, i: int) -> Vector2:
 	var cx := mid()
 	if job.has("groups"):
@@ -443,11 +376,6 @@ func _draw() -> void:
 		for i in 14:
 			var a := i * 2.4 + t
 			Art.star(self, Vector2(cx + cos(a) * (420 + i * 9), 420 + sin(a * 1.3) * 230), 15 + i % 3 * 6)
-
-## The whole sum in big numbers once it is solved.
-func sum(s: String, y := 640.0) -> void:
-	Art.panel(self, Rect2(mid() - 330, y - 56, 660, 112), GREEN)
-	Art.text(self, s, Vector2(mid(), y), 76, Color("fbf3e0"))
 
 func draw_tank() -> void:
 	var cx := mid()
@@ -487,12 +415,6 @@ func draw_tank() -> void:
 		var best := 0
 		for i in job.steps.size(): if job.now + job.steps[i] <= job.goal: best = i
 		hand(top_of("pick%d" % best))
-
-func sum_at(s: String, r: Rect2, c: Color) -> void:
-	Art.panel(self, r, c)
-	var sz := 60
-	while sz > 24 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > r.size.x - 40: sz -= 1
-	Art.text(self, s, r.get_center(), sz, INK if c.get_luminance() > 0.5 else Color("fbf3e0"))
 
 func draw_load() -> void:
 	var cx := mid()

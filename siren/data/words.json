@@ -1,0 +1,866 @@
+{
+ "steps": [
+  [
+   "a",
+   "and",
+   "away",
+   "big",
+   "blue",
+   "can",
+   "come",
+   "down",
+   "find",
+   "for",
+   "funny",
+   "go",
+   "help",
+   "here",
+   "I",
+   "in",
+   "is",
+   "it",
+   "jump",
+   "little",
+   "look",
+   "make",
+   "me",
+   "my",
+   "not",
+   "one",
+   "play",
+   "red",
+   "run",
+   "said",
+   "see",
+   "the",
+   "three",
+   "to",
+   "two",
+   "up",
+   "we",
+   "where",
+   "yellow",
+   "you"
+  ],
+  [
+   "all",
+   "am",
+   "are",
+   "at",
+   "ate",
+   "be",
+   "black",
+   "brown",
+   "but",
+   "came",
+   "did",
+   "do",
+   "eat",
+   "four",
+   "get",
+   "good",
+   "have",
+   "he",
+   "into",
+   "like",
+   "must",
+   "new",
+   "no",
+   "now",
+   "on",
+   "our",
+   "out",
+   "please",
+   "pretty",
+   "ran",
+   "ride",
+   "saw",
+   "say",
+   "she",
+   "so",
+   "soon",
+   "that",
+   "there",
+   "they",
+   "this",
+   "too",
+   "under",
+   "want",
+   "was",
+   "well",
+   "went",
+   "what",
+   "white",
+   "who",
+   "will",
+   "with",
+   "yes"
+  ],
+  [
+   "after",
+   "again",
+   "an",
+   "any",
+   "as",
+   "ask",
+   "by",
+   "could",
+   "every",
+   "fly",
+   "from",
+   "give",
+   "going",
+   "had",
+   "has",
+   "her",
+   "him",
+   "his",
+   "how",
+   "just",
+   "know",
+   "let",
+   "live",
+   "may",
+   "of",
+   "old",
+   "once",
+   "open",
+   "over",
+   "put",
+   "round",
+   "some",
+   "stop",
+   "take",
+   "thank",
+   "them",
+   "then",
+   "think",
+   "walk",
+   "were",
+   "when"
+  ],
+  [
+   "always",
+   "around",
+   "because",
+   "been",
+   "before",
+   "best",
+   "both",
+   "buy",
+   "call",
+   "cold",
+   "does",
+   "don't",
+   "fast",
+   "first",
+   "five",
+   "found",
+   "gave",
+   "goes",
+   "green",
+   "its",
+   "made",
+   "many",
+   "off",
+   "or",
+   "pull",
+   "read",
+   "right",
+   "sing",
+   "sit",
+   "sleep",
+   "tell",
+   "their",
+   "these",
+   "those",
+   "upon",
+   "us",
+   "use",
+   "very",
+   "wash",
+   "which",
+   "why",
+   "wish",
+   "work",
+   "would",
+   "write",
+   "your"
+  ],
+  [
+   "about",
+   "better",
+   "bring",
+   "carry",
+   "clean",
+   "cut",
+   "done",
+   "draw",
+   "drink",
+   "eight",
+   "fall",
+   "far",
+   "full",
+   "got",
+   "grow",
+   "hold",
+   "hot",
+   "hurt",
+   "if",
+   "keep",
+   "kind",
+   "laugh",
+   "light",
+   "long",
+   "much",
+   "myself",
+   "never",
+   "only",
+   "own",
+   "pick",
+   "seven",
+   "shall",
+   "show",
+   "six",
+   "small",
+   "start",
+   "ten",
+   "today",
+   "together",
+   "try",
+   "warm"
+  ]
+ ],
+ "nouns": {
+  "cat": "siren/art/128008",
+  "dog": "siren/art/128054",
+  "fish": "siren/art/128031",
+  "bee": "siren/art/128029",
+  "duck": "siren/art/129414",
+  "cow": "siren/art/128046",
+  "fox": "siren/art/129418",
+  "bear": "siren/art/129528",
+  "sun": "siren/art/127774",
+  "moon": "siren/art/127769",
+  "star": "siren/art/11088",
+  "rain": "siren/art/127783",
+  "tree": "siren/art/127795",
+  "house": "siren/art/127968",
+  "door": "siren/art/128682",
+  "car": "siren/art/128663",
+  "bus": "siren/art/128652",
+  "truck": "siren/art/128666",
+  "train": "siren/art/128642",
+  "boat": "siren/art/9973",
+  "ball": "siren/art/9917",
+  "box": "siren/art/128230",
+  "hat": "siren/art/129506",
+  "bell": "siren/art/128276",
+  "egg": "siren/art/129370",
+  "cake": "siren/art/127874",
+  "kite": "siren/art/129665",
+  "bird": "siren/art/129436",
+  "baby": "siren/art/128118",
+  "fire": "siren/art/128293"
+ },
+ "more": {
+  "apple": "art/sticker_apple",
+  "crown": "siren/art/128081",
+  "dinosaur": "siren/art/129430",
+  "elephant": "siren/art/128024",
+  "flower": "art/sticker_flower",
+  "gift": "siren/art/127873",
+  "ice": "siren/art/129482",
+  "jeep": "siren/art/128665",
+  "kangaroo": "siren/art/129432",
+  "ladder": "siren/art/129692",
+  "lollipop": "siren/art/127853",
+  "mouse": "siren/art/128045",
+  "magnet": "siren/art/129522",
+  "octopus": "art/buddy_ocean",
+  "owl": "art/buddy_town",
+  "penguin": "art/buddy_snow",
+  "pizza": "siren/art/127829",
+  "rabbit": "art/buddy_meadow",
+  "robot": "siren/art/129302",
+  "rocket": "siren/art/128640",
+  "sheep": "siren/art/128017",
+  "turtle": "siren/art/128034",
+  "umbrella": "art/back_umbrella",
+  "van": "siren/art/128656",
+  "watermelon": "siren/art/127817"
+ },
+ "many": {
+  "cat": "cats",
+  "dog": "dogs",
+  "duck": "ducks",
+  "star": "stars",
+  "ball": "balls",
+  "egg": "eggs"
+ },
+ "sentences": [
+  {
+   "step": 0,
+   "text": "I see one cat.",
+   "kind": "count",
+   "what": "cat",
+   "n": 1
+  },
+  {
+   "step": 0,
+   "text": "I see two cats.",
+   "kind": "count",
+   "what": "cat",
+   "n": 2
+  },
+  {
+   "step": 0,
+   "text": "I see three cats.",
+   "kind": "count",
+   "what": "cat",
+   "n": 3
+  },
+  {
+   "step": 1,
+   "text": "I see four cats.",
+   "kind": "count",
+   "what": "cat",
+   "n": 4
+  },
+  {
+   "step": 3,
+   "text": "I see five cats.",
+   "kind": "count",
+   "what": "cat",
+   "n": 5
+  },
+  {
+   "step": 0,
+   "text": "I see two dogs.",
+   "kind": "count",
+   "what": "dog",
+   "n": 2
+  },
+  {
+   "step": 0,
+   "text": "I see three dogs.",
+   "kind": "count",
+   "what": "dog",
+   "n": 3
+  },
+  {
+   "step": 1,
+   "text": "I see four dogs.",
+   "kind": "count",
+   "what": "dog",
+   "n": 4
+  },
+  {
+   "step": 3,
+   "text": "I see five dogs.",
+   "kind": "count",
+   "what": "dog",
+   "n": 5
+  },
+  {
+   "step": 0,
+   "text": "I see one duck.",
+   "kind": "count",
+   "what": "duck",
+   "n": 1
+  },
+  {
+   "step": 0,
+   "text": "I see two ducks.",
+   "kind": "count",
+   "what": "duck",
+   "n": 2
+  },
+  {
+   "step": 0,
+   "text": "I see three ducks.",
+   "kind": "count",
+   "what": "duck",
+   "n": 3
+  },
+  {
+   "step": 1,
+   "text": "I see four ducks.",
+   "kind": "count",
+   "what": "duck",
+   "n": 4
+  },
+  {
+   "step": 3,
+   "text": "I see five ducks.",
+   "kind": "count",
+   "what": "duck",
+   "n": 5
+  },
+  {
+   "step": 0,
+   "text": "I see two stars.",
+   "kind": "count",
+   "what": "star",
+   "n": 2
+  },
+  {
+   "step": 0,
+   "text": "I see three stars.",
+   "kind": "count",
+   "what": "star",
+   "n": 3
+  },
+  {
+   "step": 1,
+   "text": "I see four stars.",
+   "kind": "count",
+   "what": "star",
+   "n": 4
+  },
+  {
+   "step": 3,
+   "text": "I see five stars.",
+   "kind": "count",
+   "what": "star",
+   "n": 5
+  },
+  {
+   "step": 0,
+   "text": "I see two balls.",
+   "kind": "count",
+   "what": "ball",
+   "n": 2
+  },
+  {
+   "step": 0,
+   "text": "I see three balls.",
+   "kind": "count",
+   "what": "ball",
+   "n": 3
+  },
+  {
+   "step": 1,
+   "text": "I see four balls.",
+   "kind": "count",
+   "what": "ball",
+   "n": 4
+  },
+  {
+   "step": 3,
+   "text": "I see five balls.",
+   "kind": "count",
+   "what": "ball",
+   "n": 5
+  },
+  {
+   "step": 0,
+   "text": "I see one egg.",
+   "kind": "count",
+   "what": "egg",
+   "n": 1
+  },
+  {
+   "step": 0,
+   "text": "I see two eggs.",
+   "kind": "count",
+   "what": "egg",
+   "n": 2
+  },
+  {
+   "step": 0,
+   "text": "I see three eggs.",
+   "kind": "count",
+   "what": "egg",
+   "n": 3
+  },
+  {
+   "step": 1,
+   "text": "I see four eggs.",
+   "kind": "count",
+   "what": "egg",
+   "n": 4
+  },
+  {
+   "step": 3,
+   "text": "I see five eggs.",
+   "kind": "count",
+   "what": "egg",
+   "n": 5
+  },
+  {
+   "step": 0,
+   "text": "Look at the red ball.",
+   "kind": "color",
+   "color": "red"
+  },
+  {
+   "step": 1,
+   "text": "Do you like my red ball?",
+   "kind": "color",
+   "color": "red"
+  },
+  {
+   "step": 0,
+   "text": "Look at the blue ball.",
+   "kind": "color",
+   "color": "blue"
+  },
+  {
+   "step": 1,
+   "text": "Do you like my blue ball?",
+   "kind": "color",
+   "color": "blue"
+  },
+  {
+   "step": 0,
+   "text": "Look at the yellow ball.",
+   "kind": "color",
+   "color": "yellow"
+  },
+  {
+   "step": 1,
+   "text": "Do you like my yellow ball?",
+   "kind": "color",
+   "color": "yellow"
+  },
+  {
+   "step": 1,
+   "text": "Look at the black ball.",
+   "kind": "color",
+   "color": "black"
+  },
+  {
+   "step": 1,
+   "text": "Do you like my black ball?",
+   "kind": "color",
+   "color": "black"
+  },
+  {
+   "step": 1,
+   "text": "Look at the white ball.",
+   "kind": "color",
+   "color": "white"
+  },
+  {
+   "step": 1,
+   "text": "Do you like my white ball?",
+   "kind": "color",
+   "color": "white"
+  },
+  {
+   "step": 1,
+   "text": "Look at the brown ball.",
+   "kind": "color",
+   "color": "brown"
+  },
+  {
+   "step": 1,
+   "text": "Do you like my brown ball?",
+   "kind": "color",
+   "color": "brown"
+  },
+  {
+   "step": 3,
+   "text": "Look at the green ball.",
+   "kind": "color",
+   "color": "green"
+  },
+  {
+   "step": 3,
+   "text": "Do you like my green ball?",
+   "kind": "color",
+   "color": "green"
+  },
+  {
+   "step": 0,
+   "text": "The cat is in the box.",
+   "kind": "place",
+   "what": "cat",
+   "where": "in"
+  },
+  {
+   "step": 1,
+   "text": "The cat is on the box.",
+   "kind": "place",
+   "what": "cat",
+   "where": "on"
+  },
+  {
+   "step": 1,
+   "text": "The cat is under the box.",
+   "kind": "place",
+   "what": "cat",
+   "where": "under"
+  },
+  {
+   "step": 0,
+   "text": "The dog is in the box.",
+   "kind": "place",
+   "what": "dog",
+   "where": "in"
+  },
+  {
+   "step": 1,
+   "text": "The dog is on the box.",
+   "kind": "place",
+   "what": "dog",
+   "where": "on"
+  },
+  {
+   "step": 1,
+   "text": "The dog is under the box.",
+   "kind": "place",
+   "what": "dog",
+   "where": "under"
+  },
+  {
+   "step": 0,
+   "text": "The duck is in the box.",
+   "kind": "place",
+   "what": "duck",
+   "where": "in"
+  },
+  {
+   "step": 1,
+   "text": "The duck is on the box.",
+   "kind": "place",
+   "what": "duck",
+   "where": "on"
+  },
+  {
+   "step": 1,
+   "text": "The duck is under the box.",
+   "kind": "place",
+   "what": "duck",
+   "where": "under"
+  },
+  {
+   "step": 0,
+   "text": "The bear is in the box.",
+   "kind": "place",
+   "what": "bear",
+   "where": "in"
+  },
+  {
+   "step": 1,
+   "text": "The bear is on the box.",
+   "kind": "place",
+   "what": "bear",
+   "where": "on"
+  },
+  {
+   "step": 1,
+   "text": "The bear is under the box.",
+   "kind": "place",
+   "what": "bear",
+   "where": "under"
+  },
+  {
+   "step": 0,
+   "text": "See the big dog.",
+   "kind": "size",
+   "what": "dog",
+   "size": "big"
+  },
+  {
+   "step": 0,
+   "text": "See the little dog.",
+   "kind": "size",
+   "what": "dog",
+   "size": "little"
+  },
+  {
+   "step": 0,
+   "text": "See the big fish.",
+   "kind": "size",
+   "what": "fish",
+   "size": "big"
+  },
+  {
+   "step": 0,
+   "text": "See the little fish.",
+   "kind": "size",
+   "what": "fish",
+   "size": "little"
+  },
+  {
+   "step": 0,
+   "text": "See the big truck.",
+   "kind": "size",
+   "what": "truck",
+   "size": "big"
+  },
+  {
+   "step": 0,
+   "text": "See the little truck.",
+   "kind": "size",
+   "what": "truck",
+   "size": "little"
+  },
+  {
+   "step": 0,
+   "text": "See the big house.",
+   "kind": "size",
+   "what": "house",
+   "size": "big"
+  },
+  {
+   "step": 0,
+   "text": "See the little house.",
+   "kind": "size",
+   "what": "house",
+   "size": "little"
+  },
+  {
+   "step": 0,
+   "text": "I can see the moon.",
+   "kind": "what",
+   "what": "moon"
+  },
+  {
+   "step": 0,
+   "text": "Where is my hat?",
+   "kind": "what",
+   "what": "hat"
+  },
+  {
+   "step": 0,
+   "text": "Come and play with the dog.",
+   "kind": "what",
+   "what": "dog"
+  },
+  {
+   "step": 0,
+   "text": "Help me find the cat.",
+   "kind": "what",
+   "what": "cat"
+  },
+  {
+   "step": 1,
+   "text": "We ate all of the cake.",
+   "kind": "what",
+   "what": "cake"
+  },
+  {
+   "step": 1,
+   "text": "She will ride on the bus.",
+   "kind": "what",
+   "what": "bus"
+  },
+  {
+   "step": 1,
+   "text": "They want to get into the boat.",
+   "kind": "what",
+   "what": "boat"
+  },
+  {
+   "step": 1,
+   "text": "He saw a pretty bird.",
+   "kind": "what",
+   "what": "bird"
+  },
+  {
+   "step": 1,
+   "text": "Please get the new ball.",
+   "kind": "what",
+   "what": "ball"
+  },
+  {
+   "step": 2,
+   "text": "Let him fly the kite.",
+   "kind": "what",
+   "what": "kite"
+  },
+  {
+   "step": 2,
+   "text": "Stop and look at the old train.",
+   "kind": "what",
+   "what": "train"
+  },
+  {
+   "step": 2,
+   "text": "Open the door and walk in.",
+   "kind": "what",
+   "what": "door"
+  },
+  {
+   "step": 2,
+   "text": "Thank you for the egg.",
+   "kind": "what",
+   "what": "egg"
+  },
+  {
+   "step": 2,
+   "text": "How many times did the bell ring?",
+   "kind": "what",
+   "what": "bell"
+  },
+  {
+   "step": 3,
+   "text": "Wash the car before it gets cold.",
+   "kind": "what",
+   "what": "car"
+  },
+  {
+   "step": 3,
+   "text": "The truck goes very fast.",
+   "kind": "what",
+   "what": "truck"
+  },
+  {
+   "step": 3,
+   "text": "Sit down and read about the bear.",
+   "kind": "what",
+   "what": "bear"
+  },
+  {
+   "step": 3,
+   "text": "Which hat did you buy?",
+   "kind": "what",
+   "what": "hat"
+  },
+  {
+   "step": 3,
+   "text": "Do not wake the baby.",
+   "kind": "what",
+   "what": "baby"
+  },
+  {
+   "step": 4,
+   "text": "The fire is hot, so do not get too close.",
+   "kind": "what",
+   "what": "fire"
+  },
+  {
+   "step": 4,
+   "text": "We can start to clean the house today.",
+   "kind": "what",
+   "what": "house"
+  },
+  {
+   "step": 4,
+   "text": "Bring the cow a drink.",
+   "kind": "what",
+   "what": "cow"
+  },
+  {
+   "step": 4,
+   "text": "Never try to hold a bee.",
+   "kind": "what",
+   "what": "bee"
+  },
+  {
+   "step": 4,
+   "text": "The sun is warm and full of light.",
+   "kind": "what",
+   "what": "sun"
+  },
+  {
+   "step": 4,
+   "text": "The fox laughed and ran far away.",
+   "kind": "what",
+   "what": "fox"
+  }
+ ]
+}

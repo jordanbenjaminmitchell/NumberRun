@@ -3,6 +3,8 @@ extends Node
 var voice := AudioStreamPlayer.new()
 var music := AudioStreamPlayer.new()
 var queue: Array = []
+var label := false       # a button is saying its own name, which anything else may cut off
+var now := ""             # the line that is playing
 var song := ""
 var away := false
 var fx := {}
@@ -78,6 +80,8 @@ func refresh_music() -> void:
 
 func hush() -> void:
 	queue.clear()
+	label = false
+	now = ""
 	voice.stop()
 
 func say(lines: Array) -> void:
@@ -86,14 +90,19 @@ func say(lines: Array) -> void:
 	queue = lines.duplicate()
 	_next()
 
+func say_label(lines: Array) -> void:
+	say(lines)
+	label = true
+
 ## Say this after whatever is already being said.
 func add(lines: Array) -> void:
-	if not voice.playing and queue.is_empty(): say(lines)
+	if label or (not voice.playing and queue.is_empty()): say(lines)
 	elif Save.on("voice"): queue.append_array(lines)
 
 func _next() -> void:
 	if queue.is_empty(): return
-	var path := "res://voice/%s.mp3" % with_name(queue.pop_front())
+	now = queue.pop_front()
+	var path := "res://voice/%s.mp3" % with_name(now)
 	if ResourceLoader.exists(path):
 		voice.stream = load(path)
 		voice.play()

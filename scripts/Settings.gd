@@ -20,6 +20,7 @@ func build() -> void:
 		Sound.greet()
 		build.call_deferred())
 	add_child(talk)
+	if main.app: add_child(Reader.button(Rect2(156, 24, 88, 88)))
 	var w := 520.0
 	var x0 := size.x / 2 - w - 14
 	var y0 := size.y / 2 - 226
@@ -42,6 +43,7 @@ func build() -> void:
 			if on: q.draw_polyline(PackedVector2Array([Vector2(35, c.y), Vector2(46, c.y + 13), Vector2(66, c.y - 14)]), Color("4e7f4b"), 9, true)
 		add_child(b)
 	hold = Btn.make(at.call(9), "people", "Grown-ups: hold", Color("7a3e5d"), func(): pass)
+	hold.set_meta("held", true)
 	hold.button_down.connect(func(): held = 0)
 	hold.button_up.connect(func(): held = -1)
 	hold.draw_more = func(q: Btn, c: Vector2):
