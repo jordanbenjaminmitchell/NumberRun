@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="Mitchell Fam Games"
 config/description="Number Journey, Blocky Blaster and Siren City in one app. A Mitchell Fam Game."
-config/version="1.0.0"
+config/version="1.1.0"
 run/main_scene="res://scenes/App.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://art/icon.png"
@@ -37,6 +37,9 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 textures/canvas_textures/default_texture_filter=3
 anti_aliasing/quality/msaa_2d=1
+
+[gui]
+theme/custom_font="res://fonts/Grandstander-Black.ttf"
 
 [input]
 

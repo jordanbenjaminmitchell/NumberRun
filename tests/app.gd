@@ -54,6 +54,24 @@ func run() -> void:
 	var had: int = save.wallet()
 	app.play("siren")
 	await until(app, "siren")
+	# On a wide phone the menu sits in the middle, and touches still land where they look
+	root.size = Vector2i(1600, 720)
+	for i in 3: await process_frame
+	var g = app.screen
+	g.garage(2)
+	g.pick("fire_truck")
+	g._process(0.02)
+	check(is_equal_approx(g.off.x, 160.0) and g.ui.position == g.off, "town fills a wide screen, %s" % g.off)
+	check(absf(g.on_ui(g.car.position).x - 640.0) < 30, "the truck is in the middle")
+	check(g.car._to_hud_pos(Vector2(800, 360)).is_equal_approx(Vector2(640, 360)), "steering knows the middle too")
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	tap.position = Vector2(1086 + 130, 114 + 40) + g.off
+	g._input(tap)
+	check(g.car.position.x > 60, "the little map can be tapped on a wide screen, %s" % g.car.position)
+	root.size = Vector2i(1280, 720)
+	for i in 3: await process_frame
 	town.total_stars += 3
 	town.save_profile()
 	check(save.wallet() == had + 3, "town stars go in the wallet")

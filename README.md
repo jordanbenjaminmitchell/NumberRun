@@ -37,4 +37,6 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**1.1.0:** One look and one voice. Siren City is now a paper toy town, with cut-paper buildings, water, vehicles, menus and 203 recut pictures, and it fills the whole screen. Blocky Blaster has matching lettering and buttons. Every line in Siren City and the Blocky Blaster stickers are read by the same voice as Number Journey.
+
 **1.0.0:** All three games in one app, with shared players, stars and settings. Siren City's racing mode is gone, and Super-Truck parts now change how the truck drives around town.

@@ -7,12 +7,17 @@ extends RefCounted
 ## torn corrugated kraft strips, seamless orthographic painted-wood blocks, and warm
 ## top-left tabletop lighting matching the reference mockup 1:1.
 
-const COL_INK := Color("#2a1e16")
-const COL_PAPER := Color("#faf5e8")
+const COL_INK := Color("2a2622")
+const PAPER := ["c4472d", "e9b23b", "4e7f4b", "2f5d8a"]
+const COL_PAPER := Color("fbf3e0")
 const COL_TAPE := Color(0.95, 0.90, 0.72, 0.80)
 const COL_FLUTE_DARK := Color("#6b4a2b")
 const COL_FLUTE_MID := Color("#996d40")
 const COL_FLUTE_LIGHT := Color("#d7b185")
+
+## The paper studio that all three games share. Looked up when needed, so the tests can load this file by itself.
+static func art() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node("Art")
 
 static func draw_soft_shadow(ci: CanvasItem, rect: Rect2, offset: Vector2 = Vector2(4, 8), spread: float = 6.0, alpha: float = 0.34) -> void:
 	for i in range(3):
@@ -39,13 +44,10 @@ static func draw_corrugated_edge(ci: CanvasItem, rect: Rect2) -> void:
 	ci.draw_line(Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.end.y), Color(0.18, 0.11, 0.06, 0.6), 1.2)
 
 static func draw_cardboard_panel(ci: CanvasItem, rect: Rect2, lip_h: float = 7.0, tint: Color = Color.WHITE) -> void:
-	CraftTextures.ensure_loaded()
-	draw_soft_shadow(ci, rect, Vector2(4, 8), 7.0, 0.38)
-	ci.draw_texture_rect(CraftTextures.kraft_cardboard, rect, true, tint)
-	ci.draw_line(rect.position, Vector2(rect.end.x, rect.position.y), Color(1, 0.97, 0.90, 0.32), 1.8)
-	ci.draw_line(rect.position, Vector2(rect.position.x, rect.end.y), Color(1, 0.97, 0.90, 0.22), 1.4)
-	if lip_h > 0.0:
-		draw_corrugated_edge(ci, Rect2(Vector2(rect.position.x, rect.end.y - 1.0), Vector2(rect.size.x, lip_h)))
+	# A cut card with a darker one behind it, like every button in the other games
+	var col := Color("e6cfa3") * tint
+	if lip_h > 0.0: art().panel(ci, Rect2(rect.position + Vector2(0, 5), rect.size), col.darkened(0.28))
+	art().panel(ci, rect, col, 0, 0, lip_h <= 0.0)
 
 ## Draws a physical 2.5D corrugated cardboard podium pedestal for animated pilots above the board!
 static func draw_cardboard_podium(ci: CanvasItem, rect: Rect2, label: String, is_primary: bool = true) -> void:
@@ -441,45 +443,28 @@ static func draw_marker_ink(ci: CanvasItem, font: Font, pos: Vector2, text: Stri
 		ci.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, Color("#2c1b0e", 0.91 * alpha))
 
 static func draw_wood_button(ci: CanvasItem, rect: Rect2, color_idx: int, title: String, subtitle: String, enabled: bool = true, charges: int = -1, max_charges: int = 3) -> void:
-	CraftTextures.ensure_loaded()
 	CraftFonts.ensure_loaded()
-	var ci_idx := posmod(color_idx, CraftTextures.WOOD_BASE.size())
-	var extrude := 7.0
-	var alpha := 1.0 if enabled else 0.48
-	draw_soft_shadow(ci, rect, Vector2(4, 8), 6.0, 0.36 if enabled else 0.18)
-	var top := Rect2(rect.position, Vector2(rect.size.x, rect.size.y - extrude))
-	var plank_tex: Texture2D = CraftTextures.art_planks[ci_idx] if ci_idx < CraftTextures.art_planks.size() else null
-	if plank_tex != null:
-		ci.draw_texture_rect(plank_tex, rect, false, Color(1, 1, 1, alpha))
-	else:
-		var wall := Rect2(Vector2(rect.position.x, rect.end.y - extrude), Vector2(rect.size.x, extrude))
-		ci.draw_rect(wall, Color(CraftTextures.WOOD_DARK[ci_idx], alpha), true)
-		ci.draw_texture_rect(CraftTextures.get_wood_swatch(ci_idx), top, false, Color(1, 1, 1, alpha))
-
-	# Hand-brushed marker ink directly on the painted wood plank (Caveat Brush + Pangolin - zero mobile-game outline!)
-	var use_light := (ci_idx == 0)
-	var fs := 30 if rect.size.y >= 62.0 else 23
-	var max_tw := rect.size.x - 32.0
-	while fs > 15 and CraftFonts.craft_brush.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > max_tw:
-		fs -= 1
+	var alpha := 1.0 if enabled else 0.5
+	var col := Color(PAPER[posmod(color_idx, PAPER.size())], alpha)
+	var top := Rect2(rect.position, Vector2(rect.size.x, rect.size.y - 6.0))
+	art().panel(ci, Rect2(rect.position + Vector2(0, 6), Vector2(rect.size.x, rect.size.y - 6.0)), Color(col.darkened(0.3), alpha))
+	art().panel(ci, top, col, 0, 0, false)
+	var ink := Color(COL_INK if col.get_luminance() > 0.5 else COL_PAPER, alpha)
+	var fs := 27 if rect.size.y >= 62.0 else 22
+	while fs > 13 and CraftFonts.craft_brush.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > rect.size.x - 34.0: fs -= 1
 	var tw := CraftFonts.craft_brush.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var ty := top.position.y + (top.size.y * 0.43 if not subtitle.is_empty() else (top.size.y * 0.44 if charges >= 0 else top.size.y * 0.56)) + float(fs) * 0.28
-	draw_marker_ink(ci, CraftFonts.craft_brush, Vector2(top.position.x + (top.size.x - tw) * 0.5, ty), title, fs, use_light, alpha)
-
+	var ty := top.position.y + (top.size.y * 0.43 if not subtitle.is_empty() else (top.size.y * 0.44 if charges >= 0 else top.size.y * 0.52)) + float(fs) * 0.31
+	ci.draw_string(CraftFonts.craft_brush, Vector2(top.position.x + (top.size.x - tw) * 0.5, ty), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 	if not subtitle.is_empty():
-		var sfs := 14 if rect.size.y >= 62.0 else 12
+		var sfs := 15 if rect.size.y >= 62.0 else 12
+		while sfs > 9 and CraftFonts.craft_hand.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x > rect.size.x - 26.0: sfs -= 1
 		var sw := CraftFonts.craft_hand.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
-		var sub_pos := Vector2(top.position.x + (top.size.x - sw) * 0.5, ty + 18.0)
-		draw_marker_ink(ci, CraftFonts.craft_hand, sub_pos, subtitle, sfs, use_light, 0.86 * alpha)
-
+		ci.draw_string(CraftFonts.craft_hand, Vector2(top.position.x + (top.size.x - sw) * 0.5, ty + 17.0), subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs, Color(ink, 0.9 * alpha))
 	if charges >= 0:
-		var ly := top.end.y - 10.0
-		var start_x := top.position.x + top.size.x * 0.5 - float(max_charges - 1) * 9.0
 		for i in range(max_charges):
-			var lx := start_x + float(i) * 18.0
-			var lit := i < charges
-			ci.draw_circle(Vector2(lx, ly), 5.2, Color("#3a2a1d"))
-			ci.draw_circle(Vector2(lx, ly), 3.6, Color("#ffdf5d") if lit else Color("#6e5b49"))
+			var at := Vector2(top.get_center().x + (float(i) - float(max_charges - 1) * 0.5) * 18.0, top.end.y - 11.0)
+			ci.draw_colored_polygon(art().snipped(at, 6.0, 9), COL_INK)
+			ci.draw_colored_polygon(art().snipped(at, 4.2, 9), Color("e9b23b") if i < charges else Color("8d867b"))
 
 ## Rarity-treated Boost Sticker Card with varied physical fasteners per rarity!
 static func draw_rarity_sticker_card(ci: CanvasItem, rect: Rect2, card: Dictionary, anim_time: float, show_speaker: bool = true) -> Rect2:

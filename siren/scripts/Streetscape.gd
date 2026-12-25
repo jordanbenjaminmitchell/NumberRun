@@ -1,4 +1,5 @@
 extends Node3D
+const PaperMat = preload("res://siren/scripts/PaperMat.gd")
 
 ## Siren City - Milestone 4: Living Streetscape & 16 Detailed Roadside/Biome Props
 ## All static geometry is MultiMesh-batched for ultra-fast mobile rendering,
@@ -551,10 +552,8 @@ func _st_flush_batches() -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		var mesh: Mesh = district.make_batch_mesh(int(kind))
-		var mat := StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		mat.roughness = 0.72
+		var mat := PaperMat.new(Color.WHITE, PaperMat.cut_for(mesh))
+		mat.set_shader_parameter("tinted", true)
 		if mesh is PrimitiveMesh:
 			mesh.material = mat
 		elif mesh is ArrayMesh and mesh.get_surface_count() > 0:
@@ -563,7 +562,7 @@ func _st_flush_batches() -> void:
 		mm.instance_count = list.size()
 		for j in mm.instance_count:
 			mm.set_instance_transform(j, list[j][0])
-			mm.set_instance_color(j, list[j][1])
+			mm.set_instance_color(j, PaperMat.tone(list[j][1]))
 		node.multimesh = mm
 		add_child(node)
 	_batches.clear()

@@ -1,4 +1,5 @@
 extends Node3D
+const PaperMat=preload("res://siren/scripts/PaperMat.gd")
 const ModelKit = preload("res://siren/scripts/ModelKit.gd")
 var toys=preload("res://siren/scripts/Toys.gd").new()
 const COMM_MODELS:Array=["comm_a.glb","comm_b.glb","comm_c.glb","comm_d.glb","comm_e.glb","comm_f.glb","comm_g.glb","comm_h.glb","comm_i.glb","comm_l.glb"]
@@ -270,10 +271,8 @@ func build(g):
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.use_colors=true
 		var mesh=make_batch_mesh(kind)
-		var mat=StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo=true
-		mat.vertex_color_is_srgb=true
-		mat.roughness=0.78
+		var mat:=PaperMat.new(Color.WHITE,PaperMat.cut_for(mesh))
+		mat.set_shader_parameter("tinted",true)
 		if mesh is PrimitiveMesh:
 			mesh.material=mat
 		elif mesh is ArrayMesh and mesh.get_surface_count()>0:
@@ -282,7 +281,7 @@ func build(g):
 		mm.instance_count=batches[kind].size()
 		for j in mm.instance_count:
 			mm.set_instance_transform(j,batches[kind][j][0])
-			mm.set_instance_color(j,batches[kind][j][1])
+			mm.set_instance_color(j, PaperMat.tone(batches[kind][j][1]))
 		node.multimesh=mm
 		add_child(node)
 	batches.clear()

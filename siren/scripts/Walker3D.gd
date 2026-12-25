@@ -42,7 +42,7 @@ static var _face_cache: Dictionary = {}
 
 static func _get_emoji_tex(glyph: String) -> Texture2D:
 	if not _face_cache.has(glyph):
-		var path: String = "res://siren/art/" + str(glyph.unicode_at(0)) + ".svg"
+		var path: String = "res://siren/art/" + str(glyph.unicode_at(0)) + ".png"
 		_face_cache[glyph] = load(path) if ResourceLoader.exists(path) else null
 	return _face_cache[glyph]
 

@@ -267,7 +267,7 @@ func badge(nd: Node3D, glyph: String, y: float) -> void:
 	glow.position.y = y
 	nd.add_child(glow)
 	var sp := Sprite3D.new()
-	sp.texture = load("res://siren/art/" + str(glyph.unicode_at(0)) + ".svg")
+	sp.texture = load("res://siren/art/" + str(glyph.unicode_at(0)) + ".png")
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.pixel_size = 0.016
 	sp.no_depth_test = true

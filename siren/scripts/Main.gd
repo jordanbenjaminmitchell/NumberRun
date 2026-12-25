@@ -1,5 +1,6 @@
 extends Node3D
 const ModelKit = preload("res://siren/scripts/ModelKit.gd")
+const PaperMat = preload("res://siren/scripts/PaperMat.gd")
 var toys=preload("res://siren/scripts/Toys.gd").new()
 var car=preload("res://siren/scripts/VehicleController.gd").new()
 var cam=Camera3D.new()
@@ -17,10 +18,17 @@ var action
 var clock=0.0
 var cheer=0.0
 var cache={}
-const ink="123557"
-const yellow="ffcf44"
-const cream="fff8de"
-const mint="6df3c8"
+const ink="2b3a4a"
+const yellow="e9b23b"
+const cream="fbf3e0"
+const mint="8fbf7a"
+# The bright plastic colors the menus used to have, and the paper each one is cut from now
+const PAPERS:={"ffcf44":"e9b23b","ffd440":"e9b23b","fff8de":"fbf3e0","6df3c8":"8fbf7a","85cfff":"8fc0c4","72e1ff":"8fc0c4","ffdfef":"e9b9b4","a6df95":"8fbf7a","c9a7ff":"b7a5cc","c084fc":"b7a5cc","ff832a":"e58a4b","ffbd9a":"d98a78","ffccbf":"e4a08e","ff785e":"e07a5f","22c55e":"8fbf7a","ff66b2":"e29aa8","ff99cc":"e29aa8","7f97b3":"93a3ac","98aabc":"a9b2b2",
+	"ffe2db":"f0d2c4","d4ecff":"cfe0de","cffae7":"d5e5c8","fff2b9":"f6e0a4","efe6ff":"ddd0e2","e0f2fe":"cfe0de",
+	"103255":"2b4154","0d2745":"2b4154","1b4b7e":"35566b","1b4b7a":"35566b","123557":"2b3a4a","143623":"2f4a38","436383":"59606e","274c73":"59606e","1c4b7a":"35566b","3b5377":"59606e","f4d58d":"f6d68a","58c964":"6f9a55","38bbec":"57879a","ff424b":"c4472d","ff5353":"c4472d","3b80ff":"2f5d8a","ff5252":"c4472d","239dff":"57879a","199fd4":"57879a","2e7d32":"4e7f4b","1e293b":"3d4350","8d5b34":"8a5a3a","b2e6ff":"cfe0de","5cd65c":"6f9a55","27b3ff":"57879a","a65cef":"8d78a8","ff8c24":"d9692a","ffffbb":"f6e0a4","153958":"2b4154","d2efff":"cfe0de","93b0c5":"8d867b","eaf8ff":"fbf3e0","e63946":"c4472d"}
+static func paper(c:String)->Color:
+	var key:=c.left(6).to_lower()
+	return Color(str(PAPERS.get(key,key))+c.substr(6))
 func _ready():
 	light=DirectionalLight3D.new()
 	light.rotation_degrees=Vector3(-50,-28,0)
@@ -38,12 +46,8 @@ func _ready():
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("b8d5f0")
 	env.ambient_light_energy=0.26
-	env.tonemap_mode=Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure=0.86
-	env.adjustment_enabled=true
-	env.adjustment_brightness=0.96
-	env.adjustment_saturation=1.12
-	env.adjustment_contrast=1.08
+	env.tonemap_mode=Environment.TONE_MAPPER_LINEAR
+	env.tonemap_exposure=1.0
 	env.fog_enabled=true
 	env.fog_mode=Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin=46.0
@@ -65,6 +69,8 @@ func _ready():
 	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	ui.draw.connect(paint)
 	_build_overlay()
+	fit_screen()
+	get_viewport().size_changed.connect(fit_screen)
 	setup_town()
 	town.add_child(district)
 	district.build(self)
@@ -121,7 +127,7 @@ func collect_static(node,groups):
 	for child in node.get_children():
 		if child==car or child==beacon or child==town or child==harbor_world or child==moon_world or child==dino_world or child==toybox.fx_root or child.has_meta("glb_model"):continue
 		if child is MeshInstance3D:
-			if not (child.material_override is StandardMaterial3D):continue
+			if not (child.material_override is PaperMat):continue
 			var key=child.mesh.get_class()
 			if not groups.has(key):groups[key]=[]
 			groups[key].append([child.global_transform,child.material_override.albedo_color,child.mesh])
@@ -138,16 +144,14 @@ func combine_static():
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.use_colors=true
 		mm.mesh=group[0][2]
-		var mat=StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo=true
-		mat.vertex_color_is_srgb=true
-		mat.roughness=0.8
+		var mat:=PaperMat.new(Color.WHITE,PaperMat.cut_for(mm.mesh))
+		mat.set_shader_parameter("tinted",true)
 		static_road_mats.append(mat)
 		mm.mesh.material=mat
 		mm.instance_count=group.size()
 		for k in group.size():
 			mm.set_instance_transform(k,group[k][0])
-			mm.set_instance_color(k,group[k][1])
+			mm.set_instance_color(k, PaperMat.tone(group[k][1]))
 		node.multimesh=mm
 		add_child(node)
 func _build_ring_colliders():
@@ -196,81 +200,117 @@ func world():
 	toys.part(beacon,Vector3(0,0.6,0),Vector3(0.8,0.2,0.8),cream,2)
 func art(key):
 	if not cache.has(key):
-		var file=str(key.unicode_at(0))+".svg" if key.length()==1 else key+".png"
+		var file=str(key.unicode_at(0))+".png" if key.length()==1 else key+".png"
 		cache[key]=load("res://siren/art/"+file)
 	return cache[key]
 func pic(key,x,y,w,h=0):
 	if h==0:h=w
 	ui.draw_texture_rect(art(key),Rect2(x-w/2,y-h/2,w,h),false)
-var box_cache:Dictionary={}
-var pill_style:StyleBoxFlat=null
+# How far the 1280 by 720 menu sits from the edge of a wide screen
+var off:=Vector2.ZERO
+func fit_screen():
+	off=Vector2(maxf(0.0,(get_viewport().get_visible_rect().size.x-1280.0)/2),0)
+	ui.position=off
+	overlay.position=off
+	ui.queue_redraw()
+# Where something in town appears on the menu layer
+func on_ui(spot:Vector3)->Vector2:
+	return cam.unproject_position(spot)-off
 var burst_cache:Dictionary={}
 var static_road_mats:Array=[]
 func box(x,y,w,h,c,r=24):
-	var key:String=str(c)+":"+str(r)
-	var b:StyleBoxFlat=box_cache.get(key)
-	if b==null:
-		b=StyleBoxFlat.new()
-		b.bg_color=Color(c)
-		b.set_corner_radius_all(r)
-		box_cache[key]=b
-	ui.draw_style_box(b,Rect2(x,y,w,h))
+	var col:=paper(str(c))
+	if r==0:
+		# A plain sheet. If it touches the side of the menu it goes on to the side of the screen.
+		var x0:float=x-off.x if x<=0 else float(x)
+		var x1:float=x+w+(off.x if x+w>=1280 else 0.0)
+		ui.draw_rect(Rect2(x0,y,x1-x0,h),col)
+	else:Art.panel(ui,Rect2(x,y,w,h),col,0,0,h>=30 and col.a>0.5)
 var fit_cache:Dictionary={}
 # Largest font size up to `size` that fits `words` in width w, so text shrinks instead of being cut off.
+func font_for(words:String,size:int)->Font:
+	return Art.font if size>=30 or Art.has_digit(words) else Art.read
 func fit_size(words:String,w:float,size:int,smallest:int=12)->int:
 	var key:=words+"|"+str(int(w))+"|"+str(size)
 	if fit_cache.has(key):return fit_cache[key]
 	if fit_cache.size()>600:fit_cache.clear()
 	var fitted:=size
-	while fitted>smallest and ThemeDB.fallback_font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,fitted).x>w:fitted-=1
+	while fitted>smallest and wide(words,fitted)>w:fitted-=1
 	fit_cache[key]=fitted
 	return fitted
+const PICTURED:="★🏆👑⭐⚡✨"
+func wide(words:String,size:int)->float:
+	var total:=0.0
+	var plain:=words
+	for ch in PICTURED:
+		total+=words.count(ch)*size*1.15
+		plain=plain.replace(ch,"")
+	return total+font_for(words,size).get_string_size(plain,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 func label(words,x,y,w,size,c=cream):
-	ui.draw_string(ThemeDB.fallback_font,Vector2(x,y),words,HORIZONTAL_ALIGNMENT_CENTER,w,fit_size(str(words),w,int(size)),Color(c))
-func btn(x,y,w,h,icon,title,fn,color=cream):
+	write(ui,str(words),x+w/2.0,y,w,int(size),paper(str(c)))
+# Words centered on x, with little pictures in place of star and trophy signs
+func write(ci:CanvasItem,words:String,x:float,base:float,w:float,size:int,col:Color):
+	size=fit_size(words,w,size)
+	var f:=font_for(words,size)
+	var at:=x-wide(words,size)/2.0
+	var run:=""
+	for ch in words+"\n":
+		if ch!="\n" and not PICTURED.contains(ch):
+			run+=ch
+			continue
+		if run!="":
+			ci.draw_string(f,Vector2(at,base),run,HORIZONTAL_ALIGNMENT_LEFT,-1,size,col)
+			at+=f.get_string_size(run,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+			run=""
+		if ch!="\n":
+			var mid:=Vector2(at+size*0.55,base-size*0.34)
+			if ch=="★":Art.star(ci,mid,size*0.52)
+			else:ci.draw_texture_rect(art(ch),Rect2(mid-Vector2.ONE*size*0.62,Vector2.ONE*size*1.24),false)
+			at+=size*1.15
+# raw keeps the exact color, for paint swatches
+func btn(x,y,w,h,icon,title,fn,color=cream,raw:=false):
 	var b=Button.new()
+	b.flat=true
 	b.focus_mode=Control.FOCUS_NONE
 	b.position=Vector2(x,y)
 	b.size=Vector2(w,h)
-	for state in ["normal","hover","pressed"]:
-		var style=StyleBoxFlat.new()
-		style.bg_color=Color(mint if state=="pressed" else color)
-		style.set_corner_radius_all(22)
-		style.border_width_bottom=5
-		style.border_color=style.bg_color.darkened(.14)
-		style.anti_aliasing=true
-		style.shadow_color=Color("09294770")
-		style.shadow_offset=Vector2(0,6)
-		style.shadow_size=2
-		b.add_theme_stylebox_override(state,style)
+	var col:=Color(str(color)) if raw else paper(str(color))
+	var say_col:=Art.CREAM if col.get_luminance()<0.42 else Art.INK
 	b.draw.connect(func():
+		var down:float=4.0 if b.get_draw_mode()==BaseButton.DRAW_PRESSED else 0.0
+		Art.panel(b,Rect2(0,5,w,h-5),col.darkened(0.26))
+		Art.panel(b,Rect2(0,down,w,h-6),col,0,0,false)
+		b.draw_set_transform(Vector2(0,down-2))
 		if icon=="":
-			b.draw_string(ThemeDB.fallback_font,Vector2(0,h/2+8),title,HORIZONTAL_ALIGNMENT_CENTER,w,fit_size(title,w-12,22),Color(ink))
+			if title!="":write(b,title,w/2.0,h/2.0+8,w-18,24,say_col)
 		elif icon.length()>1:
-			var width=minf(w-10,(h-36)*1.35)
-			var top_offset=maxf(0,(h-width/1.35-36)/2)
-			b.draw_set_transform(Vector2(w/2,top_offset+width*.61),0,Vector2(1,.17))
-			b.draw_circle(Vector2.ZERO,width*.32,Color("28456320"))
-			b.draw_set_transform(Vector2.ZERO)
+			var width=minf(w-14,(h-38)*1.35)
+			var top_offset=maxf(2,(h-width/1.35-34)/2)
 			b.draw_texture_rect(art(icon),Rect2((w-width)/2,top_offset,width,width/1.35),false)
-			b.draw_string(ThemeDB.fallback_font,Vector2(0,h-17),title,HORIZONTAL_ALIGNMENT_CENTER,w,fit_size(title,w-10,20 if w<210 else 25),Color(ink))
+			write(b,title,w/2.0,h-17,w-16,22 if w<210 else 26,say_col)
 		else:
-			var side=minf(h-22,76)
-			if title and (h>=130 or (h>=64 and (w<130 or fit_size(title,w-side-32,22)<20))):
+			var side=minf(h-18,82)
+			if title and (h>=130 or (h>=64 and (w<130 or fit_size(title,w-side-32,24)<21))):
 				# No room beside the icon: put the words underneath it.
-				var text_size:=fit_size(title,w-12,22 if h>=130 else 16)
-				side=minf(h-text_size-(44 if h>=130 else 18),84)
-				var top:float=(h-side-text_size-8)/2-1
+				var text_size:=fit_size(title,w-16,24 if h>=130 else 18)
+				side=minf(h-text_size-(38 if h>=130 else 14),92)
+				var top:float=(h-side-text_size-6)/2-1
 				b.draw_texture_rect(art(icon),Rect2((w-side)/2,top,side,side),false)
-				b.draw_string(ThemeDB.fallback_font,Vector2(0,top+side+text_size+3),title,HORIZONTAL_ALIGNMENT_CENTER,w,text_size,Color(ink))
-				return
-			var left=18 if title else (w-side)/2
-			b.draw_texture_rect(art(icon),Rect2(left,(h-side)/2,side,side),false)
-			if title:b.draw_string(ThemeDB.fallback_font,Vector2(side+20,h/2+10),title,HORIZONTAL_ALIGNMENT_CENTER,w-side-32,fit_size(title,w-side-32,22),Color(ink))
+				write(b,title,w/2.0,top+side+text_size+1,w-14,text_size,say_col)
+			else:
+				var left=14.0 if title else (w-side)/2.0
+				b.draw_texture_rect(art(icon),Rect2(left,(h-side)/2.0,side,side),false)
+				if title:write(b,title,(left+side+w)/2.0-2,h/2.0+9,w-side-34,40 if h>=108 else 25,say_col)
+		b.draw_set_transform(Vector2.ZERO)
 	)
 	b.pivot_offset=b.size/2
-	b.button_down.connect(func():b.create_tween().tween_property(b,"scale",Vector2.ONE*0.92,0.05))
-	b.button_up.connect(func():b.create_tween().tween_property(b,"scale",Vector2.ONE,0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+	b.button_down.connect(func():
+		b.queue_redraw()
+		b.create_tween().tween_property(b,"scale",Vector2.ONE*0.95,0.05))
+	b.button_up.connect(func():
+		b.queue_redraw()
+		b.create_tween().tween_property(b,"scale",Vector2.ONE,0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+	b.pressed.connect(func():Sound.play("tap"))
 	b.pressed.connect(fn)
 	ui.add_child(b)
 	return b
@@ -473,7 +513,7 @@ func _overlay_tick(dt:float):
 	pop_t=maxf(0.0,pop_t-dt)
 	if busy:overlay.queue_redraw()
 func _paint_overlay():
-	if veil>0.0:overlay.draw_rect(Rect2(-200,-200,1680,1120),Color(0.07,0.2,0.34,smoothstep(0.0,1.0,veil)))
+	if veil>0.0:overlay.draw_rect(Rect2(-700,-200,2680,1120),Color(0.984,0.953,0.878,smoothstep(0.0,1.0,veil)))
 	if pop_t<=0.0:return
 	var t:=POP_TIME-pop_t
 	var grow:=clampf(t/0.35,0.0,1.0)
@@ -484,10 +524,8 @@ func _paint_overlay():
 	overlay.draw_set_transform(at,sin(t*3.0)*0.08,Vector2.ONE*size)
 	for i in 12:
 		var ray:=Vector2.RIGHT.rotated(i*TAU/12+t*0.7)
-		overlay.draw_line(ray*120,ray*172,Color("ffcf44"),12,true)
-	overlay.draw_circle(Vector2(0,6),122,Color("0d274588"))
-	overlay.draw_circle(Vector2.ZERO,120,Color.WHITE)
-	overlay.draw_circle(Vector2.ZERO,106,Color("6df3c8"))
+		overlay.draw_colored_polygon(PackedVector2Array([ray*128-ray.orthogonal()*9,ray*128+ray.orthogonal()*9,ray*178]),Color(yellow))
+	scrap(Vector2.ZERO,112,"8fbf7a",overlay)
 	var tex:Texture2D=art(pop_icon)
 	var box_size:=Vector2(150,150)
 	if pop_icon.length()>1:box_size=Vector2(176,130)
@@ -730,7 +768,7 @@ func garage(m):
 	btn(132,18,212,76,"👥",gm.kid,who_plays,mint)
 	voice_control()
 	btn(1158,18,86,76,"⚙","",settings)
-	btn(700,16,124,82,"🌟","★ "+str(gm.total_stars),open_stickers.bind(""),"ffdfef")
+	btn(700,16,124,82,"🌟","★ "+str(Save.wallet()),open_stickers.bind(""),"ffdfef")
 	var tabs:=[["🚨","Rescue",0],["🚧","Build",1],["🛞","Free",2],["🎨","Paint",3],["⛵","Boats",4],["🚂","Train",5],["🚀","Moon",7],["🦖","Dinos",8]]
 	for i in tabs.size():btn(26+137*i,111,130,80,tabs[i][0],tabs[i][1],garage.bind(tabs[i][2]),yellow if mode==tabs[i][2] else cream)
 	btn(1134,111,110,80,"🚓","",patrol,yellow)
@@ -1257,14 +1295,14 @@ func open_truck_builder(tab_i:int=-1):
 			var pcol:String=str(paints[pi]["id"])
 			var bx:int=524+(pi%5)*148
 			var by:int=198+(pi/5)*76
-			btn(bx,by,136,64,"⭐" if pcol==cur_p else "","",func():gm.set_custom_part("paint",pcol);car.sound("18_magic_sparkle.wav");gm.haptic(18);open_truck_builder(5),pcol)
+			btn(bx,by,136,64,"⭐" if pcol==cur_p else "","",func():gm.set_custom_part("paint",pcol);car.sound("18_magic_sparkle.wav");gm.haptic(18);open_truck_builder(5),pcol,true)
 		var accents:Array=cat.get("accents",[])
 		var cur_a:String=str(rec.get("accent","ffd440"))
 		for ai in accents.size():
 			var acol:String=str(accents[ai]["id"])
 			var bx:int=524+(ai%4)*185
 			var by:int=384+(ai/4)*74
-			btn(bx,by,172,62,"✨" if acol==cur_a else "","",func():gm.set_custom_part("accent",acol);car.sound("18_magic_sparkle.wav");gm.haptic(18);open_truck_builder(5),acol)
+			btn(bx,by,172,62,"✨" if acol==cur_a else "","",func():gm.set_custom_part("accent",acol);car.sound("18_magic_sparkle.wav");gm.haptic(18);open_truck_builder(5),acol,true)
 
 func _make_color_wheel():
 	if wheel_texture!=null:return
@@ -1307,7 +1345,7 @@ func shop():
 		btn(399,424,96,68,"➡","",rotate_preview.bind(1))
 		for i in paint_colors.size():
 			var color=paint_colors[i]
-			btn(1002+i%3*80,177+i/3*73,68,61,"","",brush_color.bind(color),color)
+			btn(1002+i%3*80,177+i/3*73,68,61,"","",brush_color.bind(color),color,true)
 		var tools:=[["🎨","Fill All",fill_all_vehicle,yellow],["🌈","Rainbow",apply_rainbow_fill,"ff99cc"],["🎁","Surprise!",surprise_paint,"ffd440"],["🔄","Undo",undo_paint,cream],["💾","Save",save_skin,mint],["⭐","Original",equip.bind(-1),cream]]
 		for i in tools.size():btn(535+i*119,498,113,68,tools[i][0],tools[i][1],tools[i][2],tools[i][3])
 		# 10 Fun Patterns row (Zebra, Leopard, Rainbow, Dots, Stars, Flames, Camo, Checkers, Tie-Dye, Hearts)
@@ -1318,7 +1356,7 @@ func shop():
 			var px=535+(pi%5)*144
 			var py=572+(pi/5)*66
 			var p_lbl=pn.capitalize()
-			btn(px,py,136,58,"",p_lbl,select_pattern.bind(pn),mint if brush_pattern==pn else pat_cols[pi])
+			btn(px,py,136,58,"",p_lbl,select_pattern.bind(pn),mint if brush_pattern==pn else pat_cols[pi],brush_pattern!=pn)
 		for i in item.looks.size():
 			var look=item.looks[i]
 			var swatch=look.get("body","e0eeff")
@@ -1327,7 +1365,7 @@ func shop():
 			elif look.has("parts") and not look.parts.is_empty():
 				var first_v=str(look.parts.values()[0])
 				if not first_v.begins_with("pat:"):swatch=first_v
-			btn(28+i*78,505,72,62,"","★" if item.active==i else str(i+1),equip.bind(i),swatch)
+			btn(28+i*78,505,72,62,"","★" if item.active==i else str(i+1),equip.bind(i),swatch,true)
 	else:
 		var data=gm.horns if tab==1 else (gm.toppers if tab==2 else gm.DECALS)
 		for i in 10:
@@ -1338,7 +1376,7 @@ func shop():
 			var active=item.horn if tab==1 else (item.topper if tab==2 else int(item.get("decal",0)))
 			var b=btn(540+i%5*141,155+i/5*149,126,131,entry.icon,"",select_extra.bind(idx),mint if active==idx else (cream if unlocked else "98aabc"))
 			if not unlocked:
-				b.draw.connect(func():b.draw_string(ThemeDB.fallback_font,Vector2(0,122),"★ "+str(int(entry.stars)),HORIZONTAL_ALIGNMENT_CENTER,126,19,Color(ink)))
+				b.draw.connect(func():write(b,"★ "+str(int(entry.stars)),63,120,120,19,Art.INK))
 		btn(544,483,140,84,"⬅","",change_page.bind(-1))
 		btn(1090,483,140,84,"➡","",change_page.bind(1))
 		if tab==1:btn(706,483,362,84,"📣","Factory horn",select_extra.bind(-1))
@@ -1454,8 +1492,8 @@ func paint_mesh(mesh):
 	shop_bounce=0.75
 	gm.haptic(12)
 func paint_pick(pos):
-	var origin=cam.project_ray_origin(pos)
-	var direction=cam.project_ray_normal(pos)
+	var origin=cam.project_ray_origin(pos+off)
+	var direction=cam.project_ray_normal(pos+off)
 	var best=INF
 	var chosen:MeshInstance3D
 	for mesh in toys.paint_parts(preview):
@@ -1490,7 +1528,7 @@ func paint_input(e):
 		if not e.pressed:
 			paint_drag=0
 			return
-		var pos=e.position
+		var pos=e.position-off
 		if pos.distance_to(WHEEL_CENTER)<=WHEEL_RADIUS+10:paint_drag=1
 		elif BRIGHT_RECT.grow(12).has_point(pos):paint_drag=2
 		elif Rect2(20,110,485,310).has_point(pos):
@@ -1499,7 +1537,7 @@ func paint_input(e):
 		else:paint_drag=0
 		if paint_drag:wheel_at(pos)
 	elif e is InputEventMouseMotion and paint_drag:
-		wheel_at(e.position)
+		wheel_at(e.position-off)
 func paint_wheel():
 	box(22,117,461,47,ink,17)
 	label("Tap any piece to paint it",22,149,461,27)
@@ -1514,7 +1552,7 @@ func paint_wheel():
 	ui.draw_rect(Rect2(891,by-4,69,8),Color.WHITE)
 	box(1001,475,238,24,brush.to_html(false),9)
 	if is_instance_valid(paint_target):
-		var pt=cam.unproject_position(paint_target.global_position)
+		var pt=on_ui(paint_target.global_position)
 		if pt.x<505 and pt.y>110 and pt.y<480:
 			ui.draw_arc(pt,18,0,TAU,32,Color.WHITE,3,true)
 
@@ -1667,23 +1705,18 @@ func setup_town():
 		cone_nodes.append([cn,cp,0.0])
 func set_weather(i):
 	weather=i
-	light.light_energy=[0.54,0.30,0.42,0.05,0.50][i]
-	var sun_cols=["fff2d6","c4d8eb","e8f3ff","6e88cc","ffc994"]
-	light.light_color=Color(sun_cols[i])
-	cam.environment.ambient_light_energy=[0.26,0.22,0.25,0.09,0.24][i]
-	cam.environment.tonemap_exposure=[0.86,0.82,0.82,0.74,0.85][i]
-	var amb_cols=["b8d5f0","7a9ab8","a8c2db","22356b","d9a07c"]
-	var bg_cols=["66b3eb","4b6782","8baac7","070d1c","e08e6d"]
-	var fog_cols=["a8d1f0","6b88a3","b8d0e6","0b1429","e6a47c"]
-	cam.environment.ambient_light_color=Color(amb_cols[i])
-	cam.environment.background_color=Color(bg_cols[i])
-	cam.environment.fog_light_color=Color(fog_cols[i])
-	cam.environment.fog_light_energy=[0.70,0.65,0.65,0.45,0.70][i]
+	# Warm paper daylight. The sky colors are the ones from Number Journey.
+	light.light_energy=[0.62,0.34,0.48,0.20,0.58][i]
+	light.light_color=Color(["fff0d2","cfd8da","f2f4f2","8fa0d0","ffd3a2"][i])
+	cam.environment.ambient_light_energy=[0.50,0.52,0.56,0.62,0.50][i]
+	cam.environment.ambient_light_color=Color(["d9e2d8","b9c6c9","d6e0e2","5a6496","e2c3a8"][i])
+	cam.environment.background_color=Color(["9fc9c0","7f959b","bfd2d2","262d4c","e6b48c"][i])
+	cam.environment.fog_light_color=Color(["b4d6cc","93a7ab","cfdedd","2b3352","ecc4a0"][i])
+	cam.environment.fog_light_energy=1.0
 	car.headlights.visible=(i==3)
 	district.set_night(i==3)
 	for rmat in static_road_mats:
-		if rmat is StandardMaterial3D:
-			rmat.roughness=0.26 if i==1 else 0.80
+		rmat.set_shader_parameter("wet",1.0 if i==1 else 0.0)
 	# No weather on the Moon: keep its black sky whatever the forecast or weather button says.
 	if moon_world.visible:_apply_moon_lighting()
 var sky_button
@@ -1886,29 +1919,29 @@ func walk_tick(dt):
 			if rider[3].visible:
 				rider[3].sync_walker(w,dt,clock,is_amb,car.position)
 func paint_walkers():
-	if car.bump>0:confetti(cam.unproject_position(car.position),1-car.bump/.34)
+	if car.bump>0:confetti(on_ui(car.position),1-car.bump/.34)
 func draw_walker(a,w):
 	var face=w.face
 	var phase=w.phase
 	var i=w.shirt
 	var reaction=sin(PI*clampf(w.alert/1.3,0,1))
 	ui.draw_set_transform(a,0,Vector2(1,.38))
-	ui.draw_circle(Vector2.ZERO,21,Color("16354845"))
+	ui.draw_circle(Vector2.ZERO,21,paper("16354845"))
 	ui.draw_set_transform(Vector2.ZERO)
 	var shirt=Color(["fc7945","6a52c3","04a2ae","ffbd17","ef527e","2175dc"][i])
 	var bounce=abs(sin(phase))*6*w.stride+reaction*9
 	for k in [-1,1]:
 		var leg=a+Vector2(8*k+4*w.stride*k*sin(phase),-3-9*maxf(0,k*sin(phase))*w.stride)
-		ui.draw_line(a+Vector2(k*6,-24),leg,Color(ink),9,true)
-		ui.draw_circle(leg,6,Color(cream))
+		ui.draw_line(a+Vector2(k*6,-24),leg,paper(ink),9,true)
+		ui.draw_circle(leg,6,paper(cream))
 		var hand=a+Vector2((19+reaction*8)*k,-31+sin(phase)*k*7*w.stride-bounce-(32*reaction if k==1 else 0))
 		ui.draw_line(a+Vector2(k*9,-43-bounce),hand,shirt,9,true)
-		ui.draw_circle(hand,5,Color("ffbb7c"))
+		ui.draw_circle(hand,5,paper("ffbb7c"))
 	box(a.x-14,a.y-49-bounce,28,31,shirt.to_html(false),9)
 	pic(face,a.x+clampf(w.speed.x*1.2,-5,5),a.y-63-bounce,49)
 	if reaction>.08:
 		var bubble=a+Vector2(30,-98-bounce)
-		ui.draw_circle(bubble,22*reaction,Color(cream))
+		ui.draw_circle(bubble,22*reaction,paper(cream))
 		pic("🚨",bubble.x,bubble.y,34*reaction)
 func _physics_process(dt):
 	if stage=="drive":_stuck_tick(dt)
@@ -2082,29 +2115,29 @@ func drive_tick(dt):
 			if cooldown<=0:spawn_event()
 	update_unified_action_button()
 func _apply_moon_lighting():
-	light.light_energy=0.62
-	light.light_color=Color("e2f1ff")
-	cam.environment.ambient_light_energy=0.32
-	cam.environment.ambient_light_color=Color("64748b")
-	cam.environment.background_color=Color("070c22")
-	cam.environment.fog_light_color=Color("0c1538")
-	cam.environment.fog_light_energy=0.35
+	light.light_energy=0.55
+	light.light_color=Color("f1efe0")
+	cam.environment.ambient_light_energy=0.48
+	cam.environment.ambient_light_color=Color("8d92b8")
+	cam.environment.background_color=Color("262d4c")
+	cam.environment.fog_light_color=Color("2b3352")
+	cam.environment.fog_light_energy=1.0
 	car.headlights.visible=true
 
 # Arrow by the vehicle plus a picture bubble that sticks to the screen edge while the goal is far away
 func paint_goal(goal_pos:Vector3,icon:String):
-	var pt=cam.unproject_position(goal_pos)
+	var pt=on_ui(goal_pos)
 	var d=(pt-Vector2(640,360)).normalized()
 	var center=Vector2(640,360)+d*(132+sin(clock*5)*8)
 	if pt.distance_to(Vector2(640,360))>136:
-		for size in [44,34]:
+		for size in [50,34]:
 			var points=PackedVector2Array()
 			for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
 				points.append(center+v.rotated(d.angle())*size)
-			ui.draw_colored_polygon(points,Color(ink if size==44 else yellow))
+			ui.draw_colored_polygon(points,Color(cream if size==50 else "c4472d"))
 	var edge=pt.clamp(Vector2(65,190),Vector2(1040 if hud_retract<0.5 else 1215,505))
 	if edge!=pt:
-		ui.draw_circle(edge,46,Color(yellow))
+		scrap(edge,44,yellow)
 		pic(icon,edge.x,edge.y+sin(clock*4)*5,58)
 # "How many" without reading or counting: one picture per item, bright once it's done
 func paint_pips(about:Array):
@@ -2114,11 +2147,11 @@ func paint_pips(about:Array):
 	box(640-w/2,92,w,64,"103255dd",20)
 	for i in count:
 		var at:=Vector2(640-w/2+42+i*64,124)
-		ui.draw_circle(at,27,Color(mint if i<int(about[1]) else "3b5377"))
+		ui.draw_colored_polygon(Art.snipped(at,27,14),Color(mint) if i<int(about[1]) else paper("3b5377"))
 		ui.draw_texture_rect(art(about[0]),Rect2(at-Vector2(19,19),Vector2(38,38)),false,Color.WHITE if i<int(about[1]) else Color(1,1,1,0.38))
 # A big finger that shows what to do
 func paint_hand(at:Vector2,down:bool=true):
-	if down:ui.draw_arc(at,30,0,TAU,28,Color("ffffffcc"),6,true)
+	if down:ui.draw_arc(at,30,0,TAU,28,paper("ffffffcc"),6,true)
 	pic("👆",at.x+4,at.y+(44 if down else 58),96)
 # Bouncing finger above a button, pointing down at it
 func paint_press_here(x:float,button_top:float):
@@ -2141,7 +2174,7 @@ func paint_drive_hint():
 	elif mode==8 and dino_world.mission_active:goal_pos=dino_world.mission_pos
 	var d:=Vector2(1,-0.4).normalized()
 	if goal_pos!=null:
-		var to_goal:Vector2=cam.unproject_position(goal_pos)-Vector2(640,360)
+		var to_goal:Vector2=on_ui(goal_pos)-Vector2(640,360)
 		if to_goal.length()<60:return
 		d=to_goal.normalized()
 	var u:=fposmod(idle_t,2.2)/2.2
@@ -2208,14 +2241,14 @@ func paint_dino():
 		var ms=174.0
 		if mx<1290.0:
 			box(mx-4,my-4,ms+8,ms+28,"143623ee",18)
-			ui.draw_rect(Rect2(mx,my,ms,ms),Color("2e7d32"))
+			ui.draw_rect(Rect2(mx,my,ms,ms),paper("2e7d32"))
 			var to_dm=func(v):return Vector2(mx+clampf((v.x+376.0)/152.0,0.06,0.94)*ms,my+clampf((v.z+76.0)/152.0,0.06,0.94)*ms)
 			for lm in dino_world.landmark_centers:
-				ui.draw_circle(to_dm.call(lm["pos"]),10.0,Color("ff832a" if str(lm["name"])=="Mt. Rumble" else "ffd440"))
+				ui.draw_circle(to_dm.call(lm["pos"]),10.0,paper("ff832a" if str(lm["name"])=="Mt. Rumble" else "ffd440"))
 			if dino_world.mission_active:
-				ui.draw_circle(to_dm.call(dino_world.mission_pos),6.5+sin(clock*8.0)*1.6,Color(yellow))
+				ui.draw_circle(to_dm.call(dino_world.mission_pos),6.5+sin(clock*8.0)*1.6,paper(yellow))
 			ui.draw_circle(to_dm.call(car.position),6.5,Color.WHITE)
-			ui.draw_circle(to_dm.call(car.position),4.5,Color("143623"))
+			ui.draw_circle(to_dm.call(car.position),4.5,paper("143623"))
 			label("DINO PARK",mx,my+ms+17,ms,15,yellow)
 	_draw_twin_sticks()
 
@@ -2235,14 +2268,14 @@ func paint_moon():
 		var ms=174.0
 		if mx<1290.0:
 			box(mx-4,my-4,ms+8,ms+28,"103255ee",18)
-			ui.draw_rect(Rect2(mx,my,ms,ms),Color("1e293b"))
+			ui.draw_rect(Rect2(mx,my,ms,ms),paper("1e293b"))
 			var to_mm=func(v):return Vector2(mx+clampf((v.x+76.0)/152.0,0.06,0.94)*ms,my+clampf((v.z+376.0)/152.0,0.06,0.94)*ms)
 			for lm in moon_world.landmark_centers:
-				ui.draw_circle(to_mm.call(lm["pos"]),10.0,Color("c084fc"))
+				ui.draw_circle(to_mm.call(lm["pos"]),10.0,paper("c084fc"))
 			if moon_world.mission_active:
-				ui.draw_circle(to_mm.call(moon_world.mission_pos),6.5+sin(clock*8.0)*1.6,Color(yellow))
+				ui.draw_circle(to_mm.call(moon_world.mission_pos),6.5+sin(clock*8.0)*1.6,paper(yellow))
 			ui.draw_circle(to_mm.call(car.position),6.5,Color.WHITE)
-			ui.draw_circle(to_mm.call(car.position),4.5,Color("123557"))
+			ui.draw_circle(to_mm.call(car.position),4.5,paper("123557"))
 			label("MOON BASE",mx,my+ms+17,ms,15,yellow)
 	_draw_twin_sticks()
 
@@ -2250,10 +2283,10 @@ func paint_harbor():
 	if weather in [1,2,4]:
 		if weather==4:
 			var rcols=["ff424b55","ff8c2455","ffd44055","5cd65c55","27b3ff55","a65cef55"]
-			for ri in rcols.size():ui.draw_arc(Vector2(640,340),340-ri*16,PI*1.08,PI*1.92,48,Color(rcols[ri]),14.0,true)
+			for ri in rcols.size():ui.draw_arc(Vector2(640,340),340-ri*16,PI*1.08,PI*1.92,48,paper(rcols[ri]),14.0,true)
 		for i in 75:
-			var a=Vector2(fposmod(i*143-clock*50,1280),fposmod(i*89+clock*(496 if weather==1 else (160 if weather==4 else 104)),720))
-			if weather==1:ui.draw_line(a,a+Vector2(-3,18),Color("b2e6ffee"),3)
+			var a=Vector2(fposmod(i*143-clock*50,1280+off.x*2)-off.x,fposmod(i*89+clock*(496 if weather==1 else (160 if weather==4 else 104)),720))
+			if weather==1:ui.draw_line(a,a+Vector2(-3,18),paper("b2e6ffee"),3)
 			elif weather==4:ui.draw_circle(a,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][i%3]))
 			else:ui.draw_circle(a,4,Color.WHITE)
 	# Cheerful Harbor Mission Banner Pill at top-center
@@ -2265,7 +2298,7 @@ func paint_harbor():
 	pic("⭐",888,52,32)
 	label(str(harbor_world.harbor_rescues),906,62,48,25,mint)
 	if car.siren_active:
-		ui.draw_circle(Vector2(94,552),12,Color("ff5353" if sin(clock*13)>0 else "3b80ff"))
+		ui.draw_circle(Vector2(94,552),12,paper("ff5353" if sin(clock*13)>0 else "3b80ff"))
 	# Directional Arrow pointing to active Harbor Water Mini-Game!
 	if harbor_world.mission_active:
 		paint_goal(harbor_world.mission_pos,harbor_world.mission_info()[0])
@@ -2276,33 +2309,33 @@ func paint_harbor():
 		var ms=174.0
 		if mx<1290.0:
 			box(mx-4,my-4,ms+8,ms+28,"103255ee",18)
-			ui.draw_rect(Rect2(mx,my,ms,ms),Color("199fd4"))
+			ui.draw_rect(Rect2(mx,my,ms,ms),paper("199fd4"))
 			var to_hm=func(v):return Vector2(mx+clampf((v.x-220.0)/160.0,0.05,0.95)*ms,my+clampf((v.z+80.0)/160.0,0.05,0.95)*ms)
 			for isl in harbor_world.island_centers:
 				var ip:Vector2=to_hm.call(isl["pos"])
-				ui.draw_circle(ip,13.5,Color("f4d58d"))
-				ui.draw_circle(ip,9.5,Color("58c964"))
+				ui.draw_circle(ip,13.5,paper("f4d58d"))
+				ui.draw_circle(ip,9.5,paper("58c964"))
 			if harbor_world.mission_active:
-				ui.draw_circle(to_hm.call(harbor_world.mission_pos),6.5+sin(clock*8.0)*1.6,Color(yellow))
+				ui.draw_circle(to_hm.call(harbor_world.mission_pos),6.5+sin(clock*8.0)*1.6,paper(yellow))
 			ui.draw_circle(to_hm.call(car.position),6.5,Color.WHITE)
-			ui.draw_circle(to_hm.call(car.position),4.5,Color("123557"))
+			ui.draw_circle(to_hm.call(car.position),4.5,paper("123557"))
 			label("SIREN BAY",mx,my+ms+17,ms,15,yellow)
 func paint_free():
 	if weather in [1,2,4]:
 		if weather==4:
 			var rcols=["ff424b55","ff8c2455","ffd44055","5cd65c55","27b3ff55","a65cef55"]
 			for ri in rcols.size():
-				ui.draw_arc(Vector2(640,340),340-ri*16,PI*1.08,PI*1.92,48,Color(rcols[ri]),14.0,true)
+				ui.draw_arc(Vector2(640,340),340-ri*16,PI*1.08,PI*1.92,48,paper(rcols[ri]),14.0,true)
 		for i in 85:
-			var a=Vector2(fposmod(i*143-clock*50,1280),fposmod(i*89+clock*(496 if weather==1 else (160 if weather==4 else 104)),720))
-			if weather==1:ui.draw_line(a,a+Vector2(-3,18),Color("b2e6ffee"),3)
+			var a=Vector2(fposmod(i*143-clock*50,1280+off.x*2)-off.x,fposmod(i*89+clock*(496 if weather==1 else (160 if weather==4 else 104)),720))
+			if weather==1:ui.draw_line(a,a+Vector2(-3,18),paper("b2e6ffee"),3)
 			elif weather==4:ui.draw_circle(a,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][i%3]))
 			else:ui.draw_circle(a,4,Color.WHITE)
 	if dirty or foam>0:
 		for i in 12:
-			ui.draw_circle(Vector2(640+sin(i*37)*31,342+cos(i*5)*42)-(Vector2.UP*foam*35 if foam>0 else Vector2.ZERO),9,Color("defaffdd" if foam>0 else "834420de"))
+			ui.draw_circle(Vector2(640+sin(i*37)*31,342+cos(i*5)*42)-(Vector2.UP*foam*35 if foam>0 else Vector2.ZERO),9,paper("defaffdd" if foam>0 else "834420de"))
 	if car.jumping>0:confetti(Vector2(640,380),1-car.jumping)
-	var pt=cam.unproject_position(wash+Vector3.UP*4)
+	var pt=on_ui(wash+Vector3.UP*4)
 	pic("🚿",pt.x,pt.y,64)
 	if car.vehicle_type in ["police_car","ambulance"]:
 		var is_amb=(car.vehicle_type=="ambulance")
@@ -2310,10 +2343,10 @@ func paint_free():
 			var nearest=people[0][0]
 			for person in people:
 				if person[0].distance_to(car.position)<nearest.distance_to(car.position):nearest=person[0]
-			var delta_pos=cam.unproject_position(nearest)-Vector2(640,360)
+			var delta_pos=on_ui(nearest)-Vector2(640,360)
 			if delta_pos.length()>270:
 				var tip=Vector2(640,360)+delta_pos.normalized()*200
-				ui.draw_circle(tip,38,Color("7de055" if is_amb else yellow))
+				scrap(tip,36,"8fbf7a" if is_amb else yellow)
 				pic("❤" if is_amb else "👥",tip.x,tip.y,54)
 		if is_amb:
 			label(("To hospital   •   %d aboard"%passengers.size()) if active else ("Rescue green face   •   Healed %d"%int(gm.profile.get("healed",0))),390,73,500,24)
@@ -2330,7 +2363,7 @@ func paint_free():
 			var heal_p=clampf((2.0-hospital_time)/1.2,0.0,1.0)
 			for i in mini(passengers.size(),6):
 				var px=440+i*79
-				if heal_p<0.5:ui.draw_circle(Vector2(px,345),42,Color("6be04caa"))
+				if heal_p<0.5:ui.draw_circle(Vector2(px,345),42,paper("6be04caa"))
 				pic(passengers[i],px,345,84)
 				if heal_p>=0.4:pic("❤",px,295-heal_p*35,34)
 	else:
@@ -2342,22 +2375,22 @@ func paint_free():
 		else:label("%s  •  ★ %d  •  🏆 %d/4"%[cur_z.name,gm.total_stars,zones.secrets_found],390,74,500,22)
 	if fx>0:
 		var p=1-fx/1.65
-		var a=cam.unproject_position(target)
+		var a=on_ui(target)
 		var t=car.vehicle_type
 		var icon=EVENTS[t][0]
 		var dest=a
 		if t in ["crane","skycrane_helicopter","helicopter","sar_helicopter"]:dest.y-=p*160
 		if t=="tow_truck":dest=dest.lerp(Vector2(640,396),p)
 		if t=="bulldozer":dest.x+=170*p
-		if t=="police_helicopter":ui.draw_circle(a,108,Color("fff17998"))
-		if t in ["excavator","dump_truck"]:ui.draw_circle(a,86*p,Color("48b7ec" if t=="excavator" else "efb431"))
+		if t=="police_helicopter":ui.draw_circle(a,108,paper("fff17998"))
+		if t in ["excavator","dump_truck"]:ui.draw_circle(a,86*p,paper("48b7ec" if t=="excavator" else "efb431"))
 		if t in ["crane","skycrane_helicopter","sar_helicopter","helicopter","tow_truck"]:
-			ui.draw_line(Vector2(640,290),dest,Color(ink),5,true)
+			ui.draw_line(Vector2(640,290),dest,paper(ink),5,true)
 		if t=="dump_truck":
 			for j in 14:
 				var q=clampf(p*2-j*0.074,0,1)
 				var spot=Vector2(640,330).lerp(a+Vector2(j*8-56,20-j%4*8),q)-Vector2.UP*(-95*sin(PI*q))
-				ui.draw_circle(spot,10,Color("edb345"))
+				ui.draw_circle(spot,10,paper("edb345"))
 		var lift_sz=104.0 if t in ["crane","skycrane_helicopter","helicopter","sar_helicopter","tow_truck"] else (116*(1-p)+2)
 		pic(icon,dest.x,dest.y,lift_sz)
 		for j in 8:
@@ -2376,23 +2409,24 @@ func paint_free():
 				var z=zones.ZONES[zi]
 				var cx=mx+(zi%2)*cell
 				var cy=my+(zi/2)*cell
-				ui.draw_rect(Rect2(cx+2,cy+2,cell-4,cell-4),Color(z.map_col))
+				ui.draw_rect(Rect2(cx+2,cy+2,cell-4,cell-4),paper(z.map_col))
 				pic(z.icon,cx+cell*0.5,cy+cell*0.5,32)
 			var to_mm=func(v):return Vector2(mx+clampf((v.x+45.0)/180.0,0.04,0.96)*ms,my+clampf((v.z+45.0)/180.0,0.04,0.96)*ms)
-			ui.draw_circle(to_mm.call(wash),4.5,Color("38bbec"))
-			ui.draw_circle(to_mm.call(JAIL),4.5,Color("ff832a"))
-			ui.draw_circle(to_mm.call(HOSPITAL),4.5,Color("ff424b"))
+			ui.draw_circle(to_mm.call(wash),4.5,paper("38bbec"))
+			ui.draw_circle(to_mm.call(JAIL),4.5,paper("ff832a"))
+			ui.draw_circle(to_mm.call(HOSPITAL),4.5,paper("ff424b"))
 			var cur_ev:Dictionary=zones.get_active_event()
 			if not cur_ev.is_empty():
-				ui.draw_circle(to_mm.call(cur_ev.pos),6.5+sin(clock*7.0)*1.8,Color("ff66b2"))
-			if active:ui.draw_circle(to_mm.call(target),6+sin(clock*8)*1.5,Color(yellow))
+				ui.draw_circle(to_mm.call(cur_ev.pos),6.5+sin(clock*7.0)*1.8,paper("ff66b2"))
+			if active:ui.draw_circle(to_mm.call(target),6+sin(clock*8)*1.5,paper(yellow))
 			ui.draw_circle(to_mm.call(car.position),6.5,Color.WHITE)
-			ui.draw_circle(to_mm.call(car.position),4.5,Color("123557"))
+			ui.draw_circle(to_mm.call(car.position),4.5,paper("123557"))
 			label("4 DISTRICTS",mx,my+ms+17,ms,15,yellow)
 func confetti(at,p):
 	for i in 20:
 		var a=at+Vector2.RIGHT.rotated(i*2.39)*(30+130*p)+Vector2.DOWN*(p*p*110)
-		ui.draw_circle(a,7*(1-p),Color(paint_colors[i%12]))
+		var side:Vector2=Vector2.RIGHT.rotated(i+clock*6.0)*(1.0+11.0*(1-p))
+		ui.draw_colored_polygon(PackedVector2Array([a-side,a+side.orthogonal()*0.6,a+side,a-side.orthogonal()*0.6]),Color(Art.SCRAPS[i%6]))
 func arrive():
 	var saved_w=weather
 	wave_green=true
@@ -2640,7 +2674,7 @@ func prepare_task():
 func task_input(e):
 	last_touch_t=action_time
 	if e is InputEventMouseButton and e.button_index==1:
-		cursor=e.position
+		cursor=e.position-off
 		if not e.pressed:
 			dragging=false
 			grabbed=false
@@ -2710,7 +2744,7 @@ func task_input(e):
 		elif task in ["hose","search"]:grabbed=true
 		else:grabbed=cursor.distance_to(path_points[step])<135
 	elif e is InputEventMouseMotion and dragging:
-		cursor=e.position
+		cursor=e.position-off
 		if carried>=0:
 			drop_token()
 			return
@@ -2815,10 +2849,14 @@ func paint_task_hint():
 				paint_hand(path_points[ahead])
 
 func disc(a,r,glyph,c):
-	ui.draw_circle(a+Vector2(0,5),r+4,Color("14325799"))
-	ui.draw_circle(a,r+3,Color(ink))
-	ui.draw_circle(a,r,Color(c))
-	pic(glyph,a.x,a.y,r*1.3)
+	scrap(a,r,c)
+	pic(glyph,a.x,a.y,r*1.45)
+# A round scrap of paper with a cream rim
+func scrap(a:Vector2,r:float,c,on:CanvasItem=null):
+	if on==null:on=ui
+	on.draw_colored_polygon(Art.snipped(a+Vector2(2,6),r+6,20),Color(0.13,0.09,0.12,0.28))
+	on.draw_colored_polygon(Art.snipped(a,r+6,20),Art.CREAM)
+	on.draw_colored_polygon(Art.snipped(a,r,18),paper(str(c)))
 
 func task_draw():
 	var pulse=sin(clock*4)*4
@@ -2834,20 +2872,20 @@ func task_draw():
 		label("Pop all the floating bubbles!",0,607,1280,31)
 	elif task=="scrub":
 		var center=Vector2(640,335)
-		ui.draw_circle(center,138,Color("d2efff" if step>2 else "e6c39c"))
+		ui.draw_circle(center,138,paper("d2efff" if step>2 else "e6c39c"))
 		pic(s.pic,center.x,center.y,130)
 		for j in maxi(0,total-step):
 			var sp=center+Vector2(cos(j*1.3)*74,sin(j*1.7)*54)
-			ui.draw_circle(sp,30,Color("8d5b34cc"))
+			ui.draw_circle(sp,30,paper("8d5b34cc"))
 		if grabbed:
 			disc(cursor,42,"✨",mint)
 		label("Rub back and forth with your finger!",0,607,1280,31)
 	elif task=="pump":
 		var r=92.0+step*7.0+pulse
-		ui.draw_circle(Vector2(640,350),r+18,Color("ffcf4466"))
+		ui.draw_circle(Vector2(640,350),r+18,paper("ffcf4466"))
 		disc(Vector2(640,350),r,EVENTS[s.vehicle_type][1],mint if flash>0 else yellow)
 		for i in total:
-			ui.draw_circle(Vector2(460+i*72,585),20,Color(mint if i<step else "3b5377"))
+			ui.draw_circle(Vector2(460+i*72,585),20,paper(mint if i<step else "3b5377"))
 		label("Tap the big button! (%d / %d)"%[step,total],0,645,1280,29)
 	elif task=="count_tap":
 		for k in total:
@@ -2857,9 +2895,9 @@ func task_draw():
 				disc(p,54,"⭐",mint)
 			else:
 				var rad=60+(pulse*1.4 if is_next else 0)
-				ui.draw_circle(p+Vector2(0,5),rad+4,Color("14325799"))
-				ui.draw_circle(p,rad+3,Color(ink))
-				ui.draw_circle(p,rad,Color(yellow if is_next else cream))
+				ui.draw_circle(p+Vector2(0,5),rad+4,paper("14325799"))
+				ui.draw_circle(p,rad+3,paper(ink))
+				ui.draw_circle(p,rad,paper(yellow if is_next else cream))
 				label(str(k+1),p.x-50,p.y+22,100,56,ink)
 		label("Tap 1, 2, 3, 4!",0,607,1280,31)
 	elif task=="catch_drop":
@@ -2871,19 +2909,19 @@ func task_draw():
 		label("Tap the falling treats to catch them!",0,607,1280,31)
 	elif task=="spin_crank":
 		var c=Vector2(640,340)
-		ui.draw_circle(c,128,Color(ink))
-		ui.draw_circle(c,114,Color(cream))
-		ui.draw_arc(c,102,0,TAU*progress,36,Color(mint),16)
+		ui.draw_circle(c,128,paper(ink))
+		ui.draw_circle(c,114,paper(cream))
+		ui.draw_arc(c,102,0,TAU*progress,36,paper(mint),16)
 		var handle=c+Vector2.RIGHT.rotated(crank_angle)*88
-		ui.draw_line(c,handle,Color(ink),14,true)
+		ui.draw_line(c,handle,paper(ink),14,true)
 		disc(handle,38+pulse,"🛞",yellow)
 		label("Spin the wheel around! (%d / %d)"%[step,total],0,607,1280,31)
 	elif task=="traffic_wave":
 		box(574,175,132,320,ink,30)
 		var g_on=wave_green
-		ui.draw_circle(Vector2(640,235),36,Color("ff5252" if not g_on else "552222"))
-		ui.draw_circle(Vector2(640,335),36,Color("ffcf44" if not g_on else "554411"))
-		ui.draw_circle(Vector2(640,435),42+(pulse if g_on else 0),Color(mint if g_on else "1c4a3a"))
+		ui.draw_circle(Vector2(640,235),36,paper("ff5252" if not g_on else "552222"))
+		ui.draw_circle(Vector2(640,335),36,paper("ffcf44" if not g_on else "554411"))
+		ui.draw_circle(Vector2(640,435),42+(pulse if g_on else 0),paper(mint if g_on else "1c4a3a"))
 		for i in total:
 			pic(s.pic if i<step else "⭐",440+i*130,585,48 if i<step else 30)
 		label("Tap the glowing green light!",0,645,1280,29)
@@ -2906,25 +2944,25 @@ func task_draw():
 	elif task in ["hose","search"]:
 		if task=="search":box(110,143,1060,364,"152a50aa",36)
 		if grabbed:
-			if task=="search":ui.draw_circle(cursor,106,Color("ffffbba9"))
+			if task=="search":ui.draw_circle(cursor,106,paper("ffffbba9"))
 			else:
 				for i in 17:
 					var f=i/16.0
-					ui.draw_circle(Vector2(355,311).lerp(cursor,f)-Vector2(0,72*sin(PI*f)),8,Color("239dff"))
+					ui.draw_circle(Vector2(355,311).lerp(cursor,f)-Vector2(0,72*sin(PI*f)),8,paper("239dff"))
 		for i in total:
 			if i in hits:pic("⭐",path_points[i].x,path_points[i].y,51)
 			else:disc(path_points[i],48+pulse,"💧" if task=="hose" else "⭐","d2efff" if task=="hose" else "97abbf")
 		label("Slide your finger across the picture",0,607,1280,31)
 	else:
 		var line=PackedVector2Array(path_points)
-		ui.draw_polyline(line,Color("153958bd"),36,true)
+		ui.draw_polyline(line,paper("153958bd"),36,true)
 		for i in total:
-			ui.draw_circle(path_points[i],9,Color(mint if i<step else cream))
+			ui.draw_circle(path_points[i],9,paper(mint if i<step else cream))
 		disc(path_points.back(),44,"🏁",yellow)
 		disc(path_points[step],54+pulse,EVENTS[s.vehicle_type][1],mint)
 		for i in 3:
 			var idx=mini(total-1,step+2+i)
-			ui.draw_circle(path_points[idx],6,Color(yellow))
+			ui.draw_circle(path_points[idx],6,paper(yellow))
 		label("Follow the dots to the flag",0,605,1280,31)
 	label(instruction,15,708,1250,25,cream)
 # Let a second finger operate dashboard controls while the first steers, and allow minimap fast-travel.
@@ -2932,9 +2970,10 @@ func _input(e):
 	if stage=="drive" and mode==2 and gm.profile.get("minimap",true) and hud_retract<0.35 and jail_time<=0 and hospital_time<=0:
 		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
 			var mm_rect:=Rect2(1086.0,114.0,174.0,174.0)
-			if mm_rect.has_point(e.position):
-				var col:=clampi(int((e.position.x-1086.0)/87.0),0,1)
-				var row:=clampi(int((e.position.y-114.0)/87.0),0,1)
+			var tap:Vector2=e.position-off
+			if mm_rect.has_point(tap):
+				var col:=clampi(int((tap.x-1086.0)/87.0),0,1)
+				var row:=clampi(int((tap.y-114.0)/87.0),0,1)
 				fast_travel_to_zone(zones.ZONES[row*2+col])
 				get_viewport().set_input_as_handled()
 				return
@@ -3101,39 +3140,36 @@ func panel():
 		box(18,10,1244,94,"123557d8",24)
 		return
 	box(0,0,1280,720,"103255",0)
-	ui.draw_circle(Vector2(1230,710),470,Color("164367"))
-	ui.draw_circle(Vector2(52,0),340,Color("134067"))
+	ui.draw_colored_polygon(Art.snipped(Vector2(1280+off.x,740),470,26),Color("35566b"))
+	ui.draw_colored_polygon(Art.snipped(Vector2(-off.x,-20),340,22),Color("35566b"))
 func _draw_twin_sticks():
 	if not is_instance_valid(car) or not car.twin_stick or not car.enabled:
 		return
 	# Left Thumb Steering Joystick Ring + Live Puck
 	var lo:Vector2=car.left_origin
-	ui.draw_circle(lo,76.0,Color("10325588"))
-	ui.draw_arc(lo,76.0,0,TAU,40,Color("6df3c8cc"),5.0,true)
+	ui.draw_circle(lo,76.0,paper("10325588"))
+	ui.draw_arc(lo,76.0,0,TAU,40,paper("6df3c8cc"),5.0,true)
 	var lp:Vector2=lo+car.left_stick*56.0
-	ui.draw_circle(lp,30.0,Color("6df3c8ee" if car.left_touch_id!=-1 else "72e1ffbb"))
-	ui.draw_circle(lp,16.0,Color(ink))
+	ui.draw_circle(lp,30.0,paper("6df3c8ee" if car.left_touch_id!=-1 else "72e1ffbb"))
+	ui.draw_circle(lp,16.0,paper(ink))
 	label("STEER",lo.x-54,lo.y+96,108,16,cream)
 	# Right Thumb Aim / Drift Stick Ring + Live Puck
 	var ro:Vector2=car.right_origin
-	ui.draw_circle(ro,76.0,Color("10325588"))
-	ui.draw_arc(ro,76.0,0,TAU,40,Color("ffcf44cc" if not car.right_drift_active else "ff66b2ee"),5.0,true)
+	ui.draw_circle(ro,76.0,paper("10325588"))
+	ui.draw_arc(ro,76.0,0,TAU,40,paper("ffcf44cc" if not car.right_drift_active else "ff66b2ee"),5.0,true)
 	var rp_k:Vector2=ro+car.right_stick*56.0
-	ui.draw_circle(rp_k,30.0,Color("ff66b2ee" if car.right_drift_active else "ffcf44bb"))
-	ui.draw_circle(rp_k,16.0,Color(ink))
+	ui.draw_circle(rp_k,30.0,paper("ff66b2ee" if car.right_drift_active else "ffcf44bb"))
+	ui.draw_circle(rp_k,16.0,paper(ink))
 	label("AIM / DRIFT",ro.x-68,ro.y+96,136,16,yellow)
 
 func paint():
 	if stage=="title":
 		# Sleek top/bottom vignette keeping the Live 3D City Flyover bright & center-stage!
-		box(0,0,1280,108,"0d2745bb",0)
-		box(0,446,1280,274,"0d2745aa",0)
-		var pulse:float=sin(clock*3.2)*6.0
-		box(322,138+pulse,636,142,"123557e0",36)
-		box(332,148+pulse,616,122,"1b4b7ee8",28)
-		label("SIREN CITY",332,218+pulse,616,58,yellow)
-		label("LAND  •  SEA  •  SKY  •  SPACE  •  DINOS",332,258+pulse,616,21,mint)
-		label("★ "+str(gm.total_stars)+" STARS",372,68,450,28,yellow)
+		box(0,0,1280,108,"2b4154aa",0)
+		box(0,446,1280,274,"2b4154aa",0)
+		var pulse:float=0.0 if Art.calm() else sin(clock*3.2)*5.0
+		Art.cut_title(ui,"Siren City",Vector2(640,232+pulse),150,clock)
+		label("★ "+str(Save.wallet()),372,68,450,34,yellow)
 		return
 	elif stage=="train":
 		var near_st:bool=train_jobs.button()[2]
@@ -3146,7 +3182,7 @@ func paint():
 			var way:float=train_jobs.target_x()-train_x
 			if absf(way)>14.0:
 				var tip:=Vector2(1160 if way>0 else 120,330)
-				ui.draw_circle(tip,58+sin(clock*5)*4,Color(yellow))
+				scrap(tip,56+sin(clock*5)*4,yellow)
 				pic(job_info[0],tip.x,tip.y,62)
 				pic("➡" if way>0 else "⬅",tip.x,tip.y+84,46)
 			if near_st:paint_press_here(893,582)
@@ -3155,10 +3191,10 @@ func paint():
 		return
 	if stage=="garage":
 		panel()
-		label("SIREN CITY",352,72,340,42)
+		Art.cut_title(ui,"Siren City",Vector2(522,58),52,clock)
 		if mode<2:
 			pic(s.pic,184,253,76)
-			ui.draw_multiline_string(ThemeDB.fallback_font,Vector2(242,237),s.dispatch_script,HORIZONTAL_ALIGNMENT_LEFT,875,23,3,Color(cream))
+			ui.draw_multiline_string(Art.read,Vector2(242,240),s.dispatch_script,HORIZONTAL_ALIGNMENT_LEFT,875,25,3,Color(cream))
 		label("Tap the yellow police button for jail patrol",0,706,1280,20,mint)
 	elif stage=="missions":
 		panel()
@@ -3184,8 +3220,7 @@ func paint():
 		label("PASS THE PHONE!",0,105,1280,52,yellow)
 		var av:String="👦" if gm.slot=="Ezra" else ("🧒" if gm.slot=="Liam" else "⭐")
 		var ring_col:String=mint if gm.slot=="Ezra" else ("85cfff" if gm.slot=="Liam" else yellow)
-		ui.draw_circle(Vector2(640,285-hop),108,Color(ring_col))
-		ui.draw_circle(Vector2(640,285-hop),94,Color(cream))
+		scrap(Vector2(640,285-hop),104,ring_col)
 		pic(av,640,285-hop,136)
 		label("It's "+gm.kid+"'s turn to drive!",0,438,1280,44,cream)
 		var team_line:String="Awesome teamwork, "+handoff_prev_kid+"!   •   Team Rescues: ★ "+str(gm.team_rescues)
@@ -3195,7 +3230,7 @@ func paint():
 			pic("⭐",640+cos(ang)*210,285+sin(ang)*115,34)
 	elif stage=="settings":
 		panel()
-		label(gm.kid+"’s settings",0,85,1280,44)
+		label(gm.kid+"’s settings",140,82,680,44)
 		label("Family controls",0,456,1280,24)
 		if secret:box(292,565,696*parent_time/3,14,mint,7)
 	elif stage=="swap":
@@ -3233,13 +3268,7 @@ func paint():
 			label("%d / %d     •     ★ %d"%[page+1,maxi(1,ceili(data.size()/10.0)),gm.total_stars],530,681,715,25)
 	elif stage=="drive":
 		paint_walkers()
-		if pill_style==null:
-			pill_style=StyleBoxFlat.new()
-			pill_style.set_corner_radius_all(24)
-		var pill_col:=Color(ink)
-		pill_col.a=lerpf(1.0,0.58,hud_retract)
-		pill_style.bg_color=pill_col
-		if mode<3:ui.draw_style_box(pill_style,Rect2(388,24,504,76)) # Bay, Moon & Dinos draw their own banner
+		if mode<3:box(388,20,504,80,ink+("%02x"%int(lerpf(255,150,hud_retract)))) # Bay, Moon & Dinos draw their own banner
 		if mode==8:
 			paint_dino()
 			paint_drive_hint()
@@ -3257,10 +3286,10 @@ func paint():
 			if weather in [1,2,4]:
 				if weather==4:
 					var rcols=["ff424b55","ff8c2455","ffd44055","5cd65c55","27b3ff55","a65cef55"]
-					for ri in rcols.size():ui.draw_arc(Vector2(640,340),340-ri*16,PI*1.08,PI*1.92,48,Color(rcols[ri]),14.0,true)
+					for ri in rcols.size():ui.draw_arc(Vector2(640,340),340-ri*16,PI*1.08,PI*1.92,48,paper(rcols[ri]),14.0,true)
 				for i in 70:
-					var a=Vector2(fposmod(i*143-clock*50,1280),fposmod(i*89+clock*(496 if weather==1 else (160 if weather==4 else 104)),720))
-					if weather==1:ui.draw_line(a,a+Vector2(-3,18),Color("b2e6ffee"),3)
+					var a=Vector2(fposmod(i*143-clock*50,1280+off.x*2)-off.x,fposmod(i*89+clock*(496 if weather==1 else (160 if weather==4 else 104)),720))
+					if weather==1:ui.draw_line(a,a+Vector2(-3,18),paper("b2e6ffee"),3)
 					elif weather==4:ui.draw_circle(a,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][i%3]))
 					else:ui.draw_circle(a,4,Color.WHITE)
 			label(gm.kid+" to the rescue!",390,74,500,30)
@@ -3271,33 +3300,33 @@ func paint():
 			box(424,by+5,432,54,zones.banner_color,18)
 			pic(zones.banner_icon,464,by+32,42)
 			label(zones.banner_text,492,by+42,350,25,ink)
-		if car.siren_active:ui.draw_circle(Vector2(94,552),12,Color("ff5353" if sin(clock*13)>0 else "3b80ff"))
+		if car.siren_active:ui.draw_circle(Vector2(94,552),12,paper("ff5353" if sin(clock*13)>0 else "3b80ff"))
 		_draw_twin_sticks()
 		paint_drive_hint()
 		if mode==2 and not active:return
-		var pt=cam.unproject_position(target)
+		var pt=on_ui(target)
 		var aim=pt
 		if not car.flight:
 			var route=district.directions(car.position,target)
 			if route.size()>2:
 				var guide=route[2]
-				aim=cam.unproject_position(Vector3(guide.x,0,guide.y))
+				aim=on_ui(Vector3(guide.x,0,guide.y))
 				for j in range(2,mini(12,route.size())):
 					var node=route[j]
-					var pixel=cam.unproject_position(Vector3(node.x,.15,node.y))
+					var pixel=on_ui(Vector3(node.x,.15,node.y))
 					if pixel.y>110 and pixel.y<555:
-						ui.draw_circle(pixel,8,Color(ink))
-						ui.draw_circle(pixel,6,Color(yellow))
+						ui.draw_circle(pixel,8,paper(ink))
+						ui.draw_circle(pixel,6,paper(yellow))
 		var d=(aim-Vector2(640,360)).normalized()
 		var center=Vector2(640,360)+d*(130+sin(clock*5)*8)
 		if pt.distance_to(Vector2(640,360))>132:
-			for size in [45,35]:
+			for size in [50,34]:
 				var points=PackedVector2Array()
 				for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
 					points.append(center+v.rotated(d.angle())*size)
-				ui.draw_colored_polygon(points,Color(ink if size==45 else yellow))
-		var a=pt.clamp(Vector2(65,162),Vector2(1215,505))
-		if a!=pt:ui.draw_circle(a,52,Color(yellow))
+				ui.draw_colored_polygon(points,Color(cream if size==50 else "c4472d"))
+		var a=pt.clamp(Vector2(65,162),Vector2(1030 if hud_retract<0.5 and gm.profile.get("minimap",true) else 1215,505))
+		if a!=pt:scrap(a,50,yellow)
 		if mode==2 and car.vehicle_type=="police_car":
 			box(a.x-52,a.y-48,104,96,ink)
 			label("JAIL",a.x-51,a.y-14,102,22,yellow)
@@ -3373,7 +3402,7 @@ func rescue():
 			ui.draw_set_transform(Vector2.ZERO)
 	if gm.profile.hold:
 		var at=Vector2(1088,615)
-		ui.draw_arc(at,54,0,TAU,48,Color("496684"),12)
+		ui.draw_arc(at,54,0,TAU,48,paper("496684"),12)
 		for i in 60:
 			if i>=progress*60:break
 			ui.draw_arc(at,54,i*TAU/60-PI/2,(i+1.15)*TAU/60-PI/2,3,Color.from_hsv(i/60.0,0.65,1),12)

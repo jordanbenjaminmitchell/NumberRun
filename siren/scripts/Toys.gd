@@ -1,4 +1,5 @@
 extends RefCounted
+const PaperMat=preload("res://siren/scripts/PaperMat.gd")
 const ink="203354"
 const white="fff7db"
 const sun="ffb421"
@@ -10,7 +11,6 @@ const gray="99b7cc"
 static var mats={}
 static var finish_mats={}
 var custom_builder=preload("res://siren/scripts/CustomTruckBuilder.gd").new()
-static var _paint_shader:Shader
 static var _shared_box:BoxMesh
 static var _shared_sphere:SphereMesh
 static var _shared_cyl:CylinderMesh
@@ -69,18 +69,10 @@ func _get_shared_mesh(roundness:int)->Mesh:
 	if _shared_box==null:
 		_shared_box=BoxMesh.new()
 	return _shared_box
-func get_mat(c:String)->StandardMaterial3D:
-	if not mats.has(c):
-		var mat=StandardMaterial3D.new()
-		mat.albedo_color=Color(c)
-		mat.diffuse_mode=BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-		mat.roughness=0.52
-		mat.metallic=0.05
-		mat.rim_enabled=true
-		mat.rim=0.16
-		mat.rim_tint=0.5
-		mats[c]=mat
-	return mats[c]
+func get_mat(c:String,cut:int=0)->PaperMat:
+	var key:String=c+str(cut)
+	if not mats.has(key):mats[key]=PaperMat.new(Color(c),cut)
+	return mats[key]
 
 func get_role_finish(t:String)->String:
 	if t in ["bulldozer","excavator","dump_truck","crane","skycrane_helicopter","tug_boat"]:
@@ -91,56 +83,14 @@ func get_role_finish(t:String)->String:
 		return "medical_satin"
 	return "enamel_gloss"
 
-func get_shaded_mat(col:Color, finish:String)->Material:
-	var key:String=col.to_html(false)+":"+finish
-	if finish_mats.has(key):
-		return finish_mats[key]
-	if _paint_shader==null and ResourceLoader.exists("res://siren/shaders/vehicle_paint.gdshader"):
-		_paint_shader=load("res://siren/shaders/vehicle_paint.gdshader")
-	var rough:float=0.35
-	var metal:float=0.10
-	var rim_s:float=0.20
-	var emis:float=0.0
-	match finish:
-		"enamel_gloss":
-			rough=0.22; metal=0.14; rim_s=0.30
-		"medical_satin":
-			rough=0.34; metal=0.08; rim_s=0.22
-		"postal_metal":
-			rough=0.44; metal=0.26; rim_s=0.20
-		"industrial_steel":
-			rough=0.62; metal=0.24; rim_s=0.14
-		"chrome_metal":
-			rough=0.18; metal=0.82; rim_s=0.36
-		"tinted_glass":
-			rough=0.08; metal=0.28; rim_s=0.48
-		"matte_rubber":
-			rough=0.88; metal=0.0; rim_s=0.05
-		"emissive_lamp":
-			rough=0.20; metal=0.05; rim_s=0.25; emis=1.35
-	if _paint_shader!=null:
-		var sm:=ShaderMaterial.new()
-		sm.shader=_paint_shader
-		sm.set_shader_parameter("albedo_color",col)
-		sm.set_shader_parameter("roughness_val",rough)
-		sm.set_shader_parameter("metallic_val",metal)
-		sm.set_shader_parameter("rim_strength",rim_s)
-		sm.set_shader_parameter("emission_strength",emis)
-		finish_mats[key]=sm
-		return sm
-	var fb:=StandardMaterial3D.new()
-	fb.albedo_color=col
-	fb.diffuse_mode=BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-	fb.roughness=rough
-	fb.metallic=metal
-	fb.rim_enabled=rim_s>0.08
-	fb.rim=rim_s
-	if emis>0.0:
-		fb.emission_enabled=true
-		fb.emission=col
-		fb.emission_energy_multiplier=emis
-	finish_mats[key]=fb
-	return fb
+func get_shaded_mat(col:Color, finish:String, cut:int=0)->Material:
+	var key:String=col.to_html(false)+":"+finish+str(cut)
+	if not finish_mats.has(key):
+		var m:=PaperMat.new(col,cut,0.5)
+		m.set_shader_parameter("cut_width",0.045)
+		if finish=="emissive_lamp":m.set_shader_parameter("glow",0.55)
+		finish_mats[key]=m
+	return finish_mats[key]
 
 func _apply_vehicle_shading(root:Node, t:String)->void:
 	var role_fin:String=get_role_finish(t)
@@ -152,8 +102,8 @@ func _apply_vehicle_shading(root:Node, t:String)->void:
 		var in_wheel:bool=bool(item[2]) or cur.has_meta("steer_wheel")
 		if cur is MeshInstance3D and not cur.has_meta("no_bevel"):
 			var mi:MeshInstance3D=cur
-			if mi.material_override is StandardMaterial3D:
-				var smat:StandardMaterial3D=mi.material_override
+			if mi.material_override is PaperMat:
+				var smat:PaperMat=mi.material_override
 				if smat.albedo_texture==null:
 					var col:Color=smat.albedo_color
 					var hex:String=col.to_html(false).to_lower()
@@ -172,14 +122,14 @@ func _apply_vehicle_shading(root:Node, t:String)->void:
 						fin="matte_rubber"
 					elif hex==ink:
 						fin="industrial_steel"
-					mi.material_override=get_shaded_mat(col,fin)
+					mi.material_override=get_shaded_mat(col,fin,PaperMat.cut_for(mi.mesh))
 		for ch in cur.get_children():
 			stack.append([ch,in_siren,in_wheel])
 func part(parent,pos,size,c,roundness=0)->MeshInstance3D:
 	var n:=MeshInstance3D.new()
 	n.mesh=_get_shared_mesh(roundness)
 	n.scale=size
-	n.material_override=get_mat(c)
+	n.material_override=get_mat(c,PaperMat.cut_for(n.mesh))
 	parent.add_child(n)
 	n.position=pos
 	return n
@@ -328,27 +278,11 @@ func get_pattern_texture(pname:String)->ImageTexture:
 	pattern_cache[pname]=tex
 	return tex
 func paint_piece(mesh,color):
-	var mat=StandardMaterial3D.new()
-	mat.diffuse_mode=BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-	mat.roughness=0.50
-	mat.metallic=0.06
-	mat.rim_enabled=true
-	mat.rim=0.18
-	mat.rim_tint=0.5
+	var mat:=PaperMat.new(Color.WHITE,PaperMat.cut_for(mesh.mesh),0.18)
+	mat.set_shader_parameter("cut_width",0.045)
 	var s:=str(color)
-	if s.begins_with("pat:"):
-		var pname:String=s.substr(4)
-		mat.albedo_texture=get_pattern_texture(pname)
-		mat.uv1_triplanar=true
-		mat.uv1_scale=Vector3(0.42,0.42,0.42)
-		mat.albedo_color=Color.WHITE
-		if pname=="gold":
-			mat.metallic=0.72
-			mat.roughness=0.22
-	else:
-		mat.albedo_color=Color(s)
-		mat.roughness=0.26
-		mat.metallic=0.14
+	if s.begins_with("pat:"):mat.wrap(get_pattern_texture(s.substr(4)))
+	else:mat.albedo_color=Color(s)
 	mesh.material_override=mat
 func _build_mail_truck(p, skin: Dictionary = {}) -> void:
 	# Iconic Classic Postal Step-Van (LLV silhouette): short sloped nose, tall white boxy cargo van,
@@ -1055,7 +989,7 @@ func decorate(p,t):
 	var drv=Sprite3D.new()
 	drv.name="Driver"
 	var drv_emoji="👦" if GameManager.slot=="Ezra" else ("🧒" if GameManager.slot=="Liam" else "⭐")
-	drv.texture=load("res://siren/art/"+str(drv_emoji.unicode_at(0))+".svg")
+	drv.texture=load("res://siren/art/"+str(drv_emoji.unicode_at(0))+".png")
 	drv.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	drv.pixel_size=0.0036
 	drv.render_priority=3
@@ -1073,7 +1007,7 @@ func decorate(p,t):
 	var d_idx=int(GameManager.item(t).get("decal",0))
 	if d_idx>0 and d_idx<GameManager.DECALS.size() and GameManager.unlocked(GameManager.DECALS[d_idx]):
 		var d_icon=GameManager.DECALS[d_idx].icon
-		var d_tex=load("res://siren/art/"+str(d_icon.unicode_at(0))+".svg")
+		var d_tex=load("res://siren/art/"+str(d_icon.unicode_at(0))+".png")
 		for side in [-1,1]:
 			var dec=Sprite3D.new()
 			dec.name="Decal_"+str(side)
@@ -1093,7 +1027,7 @@ func decorate(p,t):
 	var icon=GameManager.toppers[i].icon
 	var n=Sprite3D.new()
 	n.name="Topper"
-	n.texture=load("res://siren/art/"+str(icon.unicode_at(0))+".svg")
+	n.texture=load("res://siren/art/"+str(icon.unicode_at(0))+".png")
 	n.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	n.pixel_size=0.0067
 	n.no_depth_test=true

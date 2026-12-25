@@ -1,4 +1,5 @@
 extends Node3D
+const PaperMat = preload("res://siren/scripts/PaperMat.gd")
 
 ## Siren City 3.0 - Milestone 10: Playable Siren Bay Archipelago Boating Level
 ## Dedicated ocean level centered at ORIGIN = Vector3(300, 0, 0) (completely separate
@@ -102,9 +103,7 @@ func _build_ocean() -> void:
 	if ResourceLoader.exists("res://siren/shaders/ocean_water.gdshader"):
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://siren/shaders/ocean_water.gdshader")
-		sm.set_shader_parameter("deep_color", Color(0.05, 0.44, 0.72, 1.0))
-		sm.set_shader_parameter("shallow_color", Color(0.14, 0.76, 0.88, 1.0))
-		sm.set_shader_parameter("wave_amp", 0.14)
+		sm.set_shader_parameter("grain", PaperMat.GRAIN)
 		ocean_mesh.material_override = sm
 	else:
 		ocean_mesh.material_override = toys.get_mat("199fd4")

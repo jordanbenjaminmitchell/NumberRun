@@ -1,10 +1,11 @@
-"""Render offline family voice lines with Edge Neural (en-US-EmmaMultilingualNeural)."""
+"""Makes every spoken line in Siren City with the same voice as Number Journey.
+Usage: python3 siren/tools/voices.py folder/with/kokoro [--missing]   (see tools/voices.py for what it needs)"""
 from pathlib import Path
-import asyncio, csv, hashlib, json, os, sys
+import csv, hashlib, json, os, sys
 
-VOICE = "en-US-EmmaMultilingualNeural"
-CONCURRENCY = 10
+KOKORO = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ""
 os.chdir(Path(__file__).resolve().parents[1])
+sys.path.insert(0, str(Path("../tools").resolve()))
 
 entries = {}
 def add(role: str, text: str) -> None:
@@ -85,51 +86,19 @@ with open("tools/family_voice_checklist.csv", "w", encoding="utf-8", newline="")
         w.writerow([k, r, t])
 
 
-async def render_one(sem: asyncio.Semaphore, fname: str, text: str, out_dir: Path) -> None:
-    import edge_tts
-    dst = out_dir / fname
-    if os.getenv("MISSING_ONLY") and dst.exists() and dst.stat().st_size > 1000:
-        return
-    spoken = text.replace("&", " and ")
-    tmp = out_dir / (fname + ".tmp")
-    async with sem:
-        for attempt in range(5):
-            try:
-                comm = edge_tts.Communicate(spoken, VOICE)
-                await comm.save(str(tmp))
-                if tmp.exists() and tmp.stat().st_size > 1000:
-                    tmp.replace(dst)
-                    return
-            except Exception as e:
-                if attempt == 4:
-                    raise RuntimeError(f"Failed {fname} ({spoken}): {e}")
-                await asyncio.sleep(1.0 * (attempt + 1))
-
-
-async def render_all() -> None:
-    out_dir = Path("voice")
-    out_dir.mkdir(exist_ok=True)
-    sem = asyncio.Semaphore(CONCURRENCY)
-    items = list(entries.items())
-    done = 0
-    total = len(items)
-
-    async def worker(fname: str, text: str) -> None:
-        nonlocal done
-        await render_one(sem, fname, text, out_dir)
-        done += 1
-        if done % 100 == 0 or done == total:
-            print(f"Rendered {done}/{total} clips...", flush=True)
-
-    await asyncio.gather(*(worker(k, t) for k, (_r, t) in items))
-    # Remove any orphaned mp3 files not in checklist
-    for p in out_dir.glob("*.mp3"):
-        if p.name not in entries:
-            p.unlink()
-    for p in out_dir.glob("*.tmp"):
-        p.unlink()
-    print(f"DONE: {total} voice lines rendered with {VOICE}!", flush=True)
-
-
 if __name__ == "__main__":
-    asyncio.run(render_all())
+    import voices
+    voices.out = Path("voice")
+    g, v = voices.load(KOKORO)
+    for i, (name, (_role, text)) in enumerate(entries.items()):
+        key = name[:-4]
+        if "--missing" in sys.argv and (voices.out / name).exists() and (voices.out / name).stat().st_mtime > Path("tools/voices.py").stat().st_mtime:
+            continue
+        voices.L[key] = text.replace("&", " and ")
+        voices.make(g, v, key)
+        if i % 100 == 0:
+            print(i, "of", len(entries), flush=True)
+    for p in Path("voice").glob("*.mp3*"):
+        if p.name.replace(".import", "") not in entries:
+            p.unlink()
+    print("DONE", len(entries))

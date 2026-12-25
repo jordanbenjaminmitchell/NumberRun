@@ -185,7 +185,7 @@ func go():
 	assert(glb_count >= 35, "Expected >= 35 GLB models placed across world, found: %d" % [glb_count])
 
 	# 20. Verify Siren City 2.0 lighting, 3D walkers, front-wheel steer, squash spring & CPUParticles3D
-	assert(g.cam.environment.tonemap_mode == Environment.TONE_MAPPER_ACES, "ACES tonemap not enabled")
+	assert(g.cam.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR, "Paper colors are being changed by the tonemap")
 	assert(g.cam.environment.fog_enabled, "Horizon fog not enabled")
 	assert(g.walker_rigs.size() == g.walkers.size() and g.walker_rigs.size() >= 30, "3D walker rigs missing")
 	assert(c.steer_wheels.size() == 2, "Front steering knuckles missing on fire_truck: %d" % [c.steer_wheels.size()])
@@ -196,11 +196,11 @@ func go():
 	assert(absf(c.squash) > 0.001, "Squash-and-stretch spring did not respond")
 
 	# 21. Verify Balanced Lighting, Depth Fog, Stylized Shading & Rigged Skeletal Characters/Wildlife
-	var sample_mat: StandardMaterial3D = g.toys.get_mat("ff3935")
-	assert(sample_mat.diffuse_mode == BaseMaterial3D.DIFFUSE_LAMBERT_WRAP, "Vehicle stylized shading not active")
+	var sample_mat = g.toys.get_mat("ff3935")
+	assert(sample_mat.shader == g.PaperMat.SHADER, "Toys are not made of paper")
 	assert(g.cam.environment.fog_mode == Environment.FOG_MODE_DEPTH, "Depth fog mode not active")
 	g.set_weather(3)
-	assert(g.light.light_energy <= 0.06 and g.cam.environment.ambient_light_energy <= 0.10 and g.cam.environment.tonemap_exposure <= 0.76, "Night lighting still too bright")
+	assert(g.light.light_energy <= 0.25 and g.cam.environment.background_color.v < 0.35, "Night is too bright")
 	g.set_weather(0)
 	var rig0 = g.walker_rigs[0]
 	assert(rig0.use_glb and rig0.anim_player != null and rig0.anim_player.get_animation_list().size() >= 10, "Rigged GLB walker AnimationPlayer missing")
@@ -288,7 +288,7 @@ func go():
 	assert(is_instance_valid(g.zones.ocean_mesh_node) and g.zones.ocean_mesh_node.material_override is ShaderMaterial, "Animated ocean water shader not applied")
 	assert(g.zones.sky_clouds.size() >= 10, "Drifting 3D sky clouds missing")
 	g.set_weather(1)
-	assert(g.static_road_mats.size() >= 1 and g.static_road_mats[0].roughness < 0.35, "Rainy wet-road sheen not active")
+	assert(g.static_road_mats.size() >= 1 and g.static_road_mats[0].get_shader_parameter("wet") == 1.0, "Rain does not darken the road")
 	g.set_weather(0)
 	var shaded_cnt: int = 0
 	for ch in c.model.get_children():

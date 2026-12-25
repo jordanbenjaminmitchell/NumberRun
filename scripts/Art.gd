@@ -115,6 +115,26 @@ func text(ci: CanvasItem, s: String, at: Vector2, size: int, color := Color.WHIT
 	var drop := size * (0.33 if f == font else 0.36)
 	ci.draw_string(f, at + Vector2(-w / 2, drop), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
+## A name cut out letter by letter, each on its own scrap of cream paper. at is the middle. Gives back the width.
+func cut_title(ci: CanvasItem, words: String, at: Vector2, size: int, t: float) -> float:
+	var total := 0.0
+	var gap := size * 0.05
+	for ch in words: total += font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + (gap if ch != " " else 0.0)
+	var x := at.x - total / 2
+	for i in words.length():
+		var ch := words[i]
+		var w := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		if ch != " ":
+			var lift := 0.0 if calm() else sin(t * 1.6 - i * 0.5) * size * 0.04
+			var base := Vector2(-w / 2, size * 0.33)
+			ci.draw_set_transform(Vector2(x + w / 2, at.y + lift), sin(i * 2.3) * 0.07)
+			ci.draw_string_outline(font, base + Vector2(3, 6) * size / 78.0, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, int(size * 0.21), Color(0.13, 0.09, 0.12, 0.3))
+			ci.draw_string_outline(font, base, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, int(size * 0.21), CREAM)
+			ci.draw_string(font, base, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(["c4472d", "2f5d8a", "4e7f4b", "d9692a", "7a3e5d"][i % 5]))
+			ci.draw_set_transform(Vector2.ZERO)
+		x += w + (gap if ch != " " else 0.0)
+	return total
+
 static func has_digit(s: String) -> bool:
 	for ch in s: if ch >= "0" and ch <= "9": return true
 	return false

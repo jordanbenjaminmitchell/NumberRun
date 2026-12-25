@@ -44,6 +44,7 @@ var active_popups: Array = []
 var clear_bursts: Array = [] # [{pos, vel, col, life, max_life, size}]
 var fail_reason: String = "Out of moves!"
 var last_stars: int = 2
+var card_voice: AudioStreamPlayer = null
 
 # Active sticker scrapbook drawer & tap-to-inspect modal
 var sticker_drawer_open: bool = false
@@ -379,8 +380,17 @@ func notify(msg: String) -> void:
 	toast_timer = 2.0
 	_mark_dirty()
 
-func _speak(text: String) -> void:
+## Stickers are read by the same voice as everything else. Very old stickers fall back to the phone's own voice.
+func _speak(text: String, cid: int = -1) -> void:
 	if not bool(save_data.get("settings", {}).get("tts", true)):
+		return
+	var clip := "res://blocky/voice/card_%d.mp3" % cid
+	if ResourceLoader.exists(clip):
+		if card_voice == null:
+			card_voice = AudioStreamPlayer.new()
+			add_child(card_voice)
+		card_voice.stream = load(clip)
+		card_voice.play()
 		return
 	if DisplayServer.get_name() == "headless":
 		return
@@ -1303,7 +1313,7 @@ func _run_action(act: String, arg: Variant) -> void:
 			pick_fork(true)
 		"speak_card":
 			var c := CardCatalog.get_card(int(arg))
-			_speak("%s. %s" % [String(c["name"]), String(c["desc"])])
+			_speak("%s. %s" % [String(c["name"]), String(c["desc"])], int(arg))
 		"inspect_card":
 			inspected_card_id = int(arg)
 		"scroll_stickers_l":
@@ -2500,7 +2510,7 @@ func _draw_settings(vp: Vector2) -> void:
 	var bx := (vp.x - bw) * 0.5
 
 	var r1 := Rect2(bx, 118.0, bw, 66.0)
-	CraftDraw.draw_wood_button(self, r1, 2 if bool(st.get("music", true)) else 0, "Space Craft Music: %s" % ("ON" if bool(st.get("music", true)) else "OFF"), "Promo theme & dynamic Calm/Hype tracks")
+	CraftDraw.draw_wood_button(self, r1, 2 if bool(st.get("music", true)) else 0, "Space Craft Music: %s" % ("ON" if bool(st.get("music", true)) else "OFF"), "Songs for the menu and the board")
 	CraftDraw.draw_thumbtack(self, Vector2(r1.position.x + 18.0, r1.position.y + 18.0), "red", 20.0)
 	_add_hit(r1, "toggle_music")
 
@@ -2515,7 +2525,7 @@ func _draw_settings(vp: Vector2) -> void:
 	_add_hit(r_bcn, "toggle_beacon")
 
 	var r3 := Rect2(bx, 364.0, bw, 66.0)
-	CraftDraw.draw_wood_button(self, r3, 3 if bool(st.get("tts", true)) else 0, "Read Stickers Aloud (TTS): %s" % ("ON" if bool(st.get("tts", true)) else "OFF"), "Tap the speaker icon on any sticker")
+	CraftDraw.draw_wood_button(self, r3, 3 if bool(st.get("tts", true)) else 0, "Read Stickers Aloud: %s" % ("ON" if bool(st.get("tts", true)) else "OFF"), "Tap the speaker icon on any sticker")
 	CraftDraw.draw_brass_brad(self, Vector2(r3.position.x + 18.0, r3.position.y + 18.0), 16.0)
 	_add_hit(r3, "toggle_tts")
 

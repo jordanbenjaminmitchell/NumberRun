@@ -92,7 +92,7 @@ func set_up(game: String) -> void:
 	var win := get_window()
 	var tall := game == "blocky"
 	win.content_scale_size = TALL if tall else WIDE
-	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP if game == "siren" else Window.CONTENT_SCALE_ASPECT_EXPAND
+	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_HEIGHT if game == "siren" else Window.CONTENT_SCALE_ASPECT_EXPAND
 	win.msaa_2d = Viewport.MSAA_DISABLED if game == "siren" else Viewport.MSAA_2X
 	win.msaa_3d = Viewport.MSAA_DISABLED
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_PORTRAIT if tall else DisplayServer.SCREEN_SENSOR_LANDSCAPE)

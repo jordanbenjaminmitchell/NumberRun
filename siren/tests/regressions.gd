@@ -93,7 +93,7 @@ func go():
 	g.garage(7)
 	g.pick("moon_rover")
 	g.set_weather(1)
-	assert(g.cam.environment.background_color == Color("070c22"), "Weather changed the Moon sky")
+	assert(g.cam.environment.background_color == Color("262d4c"), "Weather changed the Moon sky")
 
 	# 9. No stars for sitting in a menu
 	g.garage(2)
@@ -124,7 +124,7 @@ func go():
 	# 11. Button words fit their buttons
 	for words in ["Rescue Chopper", "Balloon on the Clocktower"]:
 		var px: int = g.fit_size(words, 108, 22, 8)
-		assert(ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= 108, "Text overflows: " + words)
+		assert(g.wide(words, px) <= 108, "Text overflows: " + words)
 
 	print("All regression groups PASSED")
 	g.clear()

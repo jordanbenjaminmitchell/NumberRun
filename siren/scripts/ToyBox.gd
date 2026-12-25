@@ -548,7 +548,7 @@ func trigger_rainbow_wash() -> void:
 		rainbow_mat.roughness = 0.55
 	if car and is_instance_valid(car.model) and rainbow_orig_mats.is_empty():
 		for child in car.model.get_children():
-			if child is MeshInstance3D and child.material_override is StandardMaterial3D:
+			if child is MeshInstance3D and child.material_override is ShaderMaterial:
 				rainbow_orig_mats[child] = child.material_override
 				child.material_override = rainbow_mat
 	GameManager.haptic(25)

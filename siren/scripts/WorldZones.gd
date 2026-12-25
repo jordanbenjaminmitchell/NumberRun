@@ -1,4 +1,5 @@
 extends Node3D
+const PaperMat = preload("res://siren/scripts/PaperMat.gd")
 
 ## Siren City - Milestone 8: Compact 4-Square Super-City (2x2) + Dynamic City Events
 ## 4 unmistakably distinct 90x90 super-districts covering [-45..+135] x [-45..+135]:
@@ -19,10 +20,10 @@ var _batches: Dictionary = {}
 
 # 4 Compact Super-Districts (2x2 Grid, each cell 90x90)
 const ZONES := [
-	{"id": "downtown", "name": "RESCUE DOWNTOWN",    "cx":  0, "cz":  0, "ground": "79cf82", "map_col": "5ea870", "icon": "🚨"},
-	{"id": "harbor",   "name": "HARBOR & FUNFAIR",   "cx": 90, "cz":  0, "ground": "f5d782", "map_col": "45c4e0", "icon": "🏖"},
-	{"id": "valley",   "name": "PINEWOOD & FARM",    "cx":  0, "cz": 90, "ground": "58b85c", "map_col": "4ea854", "icon": "🌲"},
-	{"id": "skyport",  "name": "SKYPORT & SUBURBS",  "cx": 90, "cz": 90, "ground": "86d978", "map_col": "ff9ebb", "icon": "✈"},
+	{"id": "downtown", "name": "RESCUE DOWNTOWN",    "cx":  0, "cz":  0, "ground": "79cf82", "map_col": "6f9a55", "icon": "🚨"},
+	{"id": "harbor",   "name": "HARBOR & FUNFAIR",   "cx": 90, "cz":  0, "ground": "f5d782", "map_col": "57879a", "icon": "🏖"},
+	{"id": "valley",   "name": "PINEWOOD & FARM",    "cx":  0, "cz": 90, "ground": "58b85c", "map_col": "4e7f4b", "icon": "🌲"},
+	{"id": "skyport",  "name": "SKYPORT & SUBURBS",  "cx": 90, "cz": 90, "ground": "86d978", "map_col": "e29aa8", "icon": "✈"},
 ]
 
 # Animated landmarks & wildlife
@@ -102,10 +103,8 @@ func _wz_flush_batches() -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		var mesh: Mesh = game.district.make_batch_mesh(int(kind))
-		var mat := StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo = true
-		mat.vertex_color_is_srgb = true
-		mat.roughness = 0.78
+		var mat := PaperMat.new(Color.WHITE, PaperMat.cut_for(mesh))
+		mat.set_shader_parameter("tinted", true)
 		if mesh is PrimitiveMesh:
 			mesh.material = mat
 		elif mesh is ArrayMesh and mesh.get_surface_count() > 0:
@@ -114,7 +113,7 @@ func _wz_flush_batches() -> void:
 		mm.instance_count = list.size()
 		for j in mm.instance_count:
 			mm.set_instance_transform(j, list[j][0])
-			mm.set_instance_color(j, list[j][1])
+			mm.set_instance_color(j, PaperMat.tone(list[j][1]))
 		node.multimesh = mm
 		add_child(node)
 	_batches.clear()
@@ -218,23 +217,21 @@ func _build_hill_mesh(cx: float, cz: float, radius: float, peak_h: float, base_h
 			var v10 := Vector3(cx + cos(a0) * r1, y1, cz + sin(a0) * r1)
 			var v11 := Vector3(cx + cos(a1) * r1, y1, cz + sin(a1) * r1)
 			if ri == 0:
-				st.set_color(col0); st.add_vertex(v00)
-				st.set_color(col1); st.add_vertex(v11)
-				st.set_color(col1); st.add_vertex(v10)
+				st.set_color(PaperMat.tone(col0)); st.add_vertex(v00)
+				st.set_color(PaperMat.tone(col1)); st.add_vertex(v11)
+				st.set_color(PaperMat.tone(col1)); st.add_vertex(v10)
 			else:
-				st.set_color(col0); st.add_vertex(v00)
-				st.set_color(col0); st.add_vertex(v01)
-				st.set_color(col1); st.add_vertex(v11)
-				st.set_color(col0); st.add_vertex(v00)
-				st.set_color(col1); st.add_vertex(v11)
-				st.set_color(col1); st.add_vertex(v10)
+				st.set_color(PaperMat.tone(col0)); st.add_vertex(v00)
+				st.set_color(PaperMat.tone(col0)); st.add_vertex(v01)
+				st.set_color(PaperMat.tone(col1)); st.add_vertex(v11)
+				st.set_color(PaperMat.tone(col0)); st.add_vertex(v00)
+				st.set_color(PaperMat.tone(col1)); st.add_vertex(v11)
+				st.set_color(PaperMat.tone(col1)); st.add_vertex(v10)
 	st.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.82
+	var mat := PaperMat.new(Color.WHITE, 0)
+	mat.set_shader_parameter("tinted", true)
 	mi.material_override = mat
 	add_child(mi)
 
@@ -295,19 +292,17 @@ func _build_stunt_ramp(pos: Vector3, yaw: float, rlen: float, rw: float, rh: flo
 	var tr := Vector3(hw, rh, rlen)
 	var c_deck := Color("ffb421")
 	var c_side := Color("ff6b35")
-	st.set_color(c_deck); st.add_vertex(fl); st.set_color(c_deck); st.add_vertex(fr); st.set_color(c_deck); st.add_vertex(tr)
-	st.set_color(c_deck); st.add_vertex(fl); st.set_color(c_deck); st.add_vertex(tr); st.set_color(c_deck); st.add_vertex(tl)
-	st.set_color(c_side); st.add_vertex(bl); st.set_color(c_side); st.add_vertex(tl); st.set_color(c_side); st.add_vertex(tr)
-	st.set_color(c_side); st.add_vertex(bl); st.set_color(c_side); st.add_vertex(tr); st.set_color(c_side); st.add_vertex(br)
-	st.set_color(c_side); st.add_vertex(fl); st.set_color(c_side); st.add_vertex(tl); st.set_color(c_side); st.add_vertex(bl)
-	st.set_color(c_side); st.add_vertex(fr); st.set_color(c_side); st.add_vertex(br); st.set_color(c_side); st.add_vertex(tr)
+	st.set_color(PaperMat.tone(c_deck)); st.add_vertex(fl); st.set_color(PaperMat.tone(c_deck)); st.add_vertex(fr); st.set_color(PaperMat.tone(c_deck)); st.add_vertex(tr)
+	st.set_color(PaperMat.tone(c_deck)); st.add_vertex(fl); st.set_color(PaperMat.tone(c_deck)); st.add_vertex(tr); st.set_color(PaperMat.tone(c_deck)); st.add_vertex(tl)
+	st.set_color(PaperMat.tone(c_side)); st.add_vertex(bl); st.set_color(PaperMat.tone(c_side)); st.add_vertex(tl); st.set_color(PaperMat.tone(c_side)); st.add_vertex(tr)
+	st.set_color(PaperMat.tone(c_side)); st.add_vertex(bl); st.set_color(PaperMat.tone(c_side)); st.add_vertex(tr); st.set_color(PaperMat.tone(c_side)); st.add_vertex(br)
+	st.set_color(PaperMat.tone(c_side)); st.add_vertex(fl); st.set_color(PaperMat.tone(c_side)); st.add_vertex(tl); st.set_color(PaperMat.tone(c_side)); st.add_vertex(bl)
+	st.set_color(PaperMat.tone(c_side)); st.add_vertex(fr); st.set_color(PaperMat.tone(c_side)); st.add_vertex(br); st.set_color(PaperMat.tone(c_side)); st.add_vertex(tr)
 	st.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.62
+	var mat := PaperMat.new(Color.WHITE, 0)
+	mat.set_shader_parameter("tinted", true)
 	mi.material_override = mat
 	root.add_child(mi)
 	var tilt: float = -atan2(rh, rlen)
@@ -339,10 +334,8 @@ func _build_elevation_features() -> void:
 
 
 func _build_sky_clouds() -> void:
-	var cloud_mat := StandardMaterial3D.new()
-	cloud_mat.albedo_color = Color(0.98, 0.99, 1.0, 0.84)
-	cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var cloud_mat := PaperMat.new(Color("fbf3e0"))
+	cloud_mat.set_shader_parameter("glow", 0.35)
 	var c_sh_mat := StandardMaterial3D.new()
 	c_sh_mat.albedo_color = Color(0.06, 0.14, 0.24, 0.12)
 	c_sh_mat.albedo_texture = toys.get_soft_circle_tex()
@@ -427,6 +420,7 @@ func _build_harbor_funfair(c: Vector3) -> void:
 	if ResourceLoader.exists("res://siren/shaders/ocean_water.gdshader"):
 		var omat := ShaderMaterial.new()
 		omat.shader = load("res://siren/shaders/ocean_water.gdshader")
+		omat.set_shader_parameter("grain", PaperMat.GRAIN)
 		ocean_mesh_node.material_override = omat
 	else:
 		ocean_mesh_node.material_override = toys.get_mat("20b8e6")
@@ -1311,31 +1305,16 @@ func update_sky(dt):
 		time_of_day = fposmod(time_of_day + dt * 0.018, 1.0)
 		var sun_h := sin(time_of_day * TAU)
 		var day_t := clampf((sun_h + 0.3) / 1.3, 0.0, 1.0)
-		game.light.light_energy = lerpf(0.05, 0.54, day_t)
-		game.cam.environment.ambient_light_energy = lerpf(0.09, 0.26, day_t)
-		game.cam.environment.tonemap_exposure = lerpf(0.74, 0.86, day_t)
-		game.cam.environment.fog_light_energy = lerpf(0.45, 0.70, day_t)
-		if sun_h < -0.15:
-			game.light.light_color = Color("6e88cc")
-			game.cam.environment.ambient_light_color = Color("22356b")
-			game.cam.environment.background_color = Color("070d1c")
-			game.cam.environment.fog_light_color = Color("0b1429")
-			car.headlights.visible = true
-			game.district.set_night(true)
-		elif sun_h < 0.25:
-			game.light.light_color = Color("ffc994")
-			game.cam.environment.ambient_light_color = Color("d9a07c")
-			game.cam.environment.background_color = Color("e08e6d")
-			game.cam.environment.fog_light_color = Color("e6a47c")
-			car.headlights.visible = false
-			game.district.set_night(false)
-		else:
-			game.light.light_color = Color("fff2d6")
-			game.cam.environment.ambient_light_color = Color("b8d5f0")
-			game.cam.environment.background_color = Color("66b3eb")
-			game.cam.environment.fog_light_color = Color("a8d1f0")
-			car.headlights.visible = false
-			game.district.set_night(false)
+		game.light.light_energy = lerpf(0.20, 0.62, day_t)
+		game.cam.environment.ambient_light_energy = lerpf(0.62, 0.50, day_t)
+		# Night, then the pink edges of the day, then daylight
+		var look: Array = ["8fa0d0", "5a6496", "262d4c", "2b3352"] if sun_h < -0.15 else (["ffd3a2", "e2c3a8", "e6b48c", "ecc4a0"] if sun_h < 0.25 else ["fff0d2", "d9e2d8", "9fc9c0", "b4d6cc"])
+		game.light.light_color = Color(look[0])
+		game.cam.environment.ambient_light_color = Color(look[1])
+		game.cam.environment.background_color = Color(look[2])
+		game.cam.environment.fog_light_color = Color(look[3])
+		car.headlights.visible = sun_h < -0.15
+		game.district.set_night(sun_h < -0.15)
 
 
 func restore_stars():

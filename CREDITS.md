@@ -10,10 +10,11 @@ A Mitchell Fam Game. Made by Jordan Mitchell, with Liam and Ezra.
 
 ## Siren City
 
-- Voice: Piper with the Lessac medium voice. See [the model card](siren/tools/Lessac.md).
-- Icons and faces: [Twemoji 14.0.2](https://github.com/twitter/twemoji) by Twitter and other contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), resized and animated. See `siren/Twemoji-LICENSE.txt`.
+- Voice: the same Kokoro voice as Number Journey, made by `siren/tools/voices.py`.
+- Icons and faces: [Twemoji 14.0.2](https://github.com/twitter/twemoji) by Twitter and other contributors, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), recut as layered paper by `tools/icons.py`. See `siren/Twemoji-LICENSE.txt`.
 - Town models: Kenney, CC0. See `siren/models/Kenney-CC0-LICENSE.txt`.
 
 ## Blocky Blaster
 
-- Font licenses are in `blocky/licenses`.
+- Voice: the same Kokoro voice, made by `tools/card_voices.py`.
+- Fonts: the same two as Number Journey.

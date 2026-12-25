@@ -76,24 +76,7 @@ func _draw() -> void:
 		for i in 13: p.append(Vector2(size.x * i / 12.0, size.y * q[0] - sin(i * 1.1 + q[3]) * q[2]))
 		p.append(size)
 		draw_colored_polygon(p, Color(q[1]))
-	# The name, cut out letter by letter
-	var words := "Mitchell Fam Games"
-	var sz := 78
-	var x := size.x / 2 - 70
-	var total := 0.0
-	for ch in words: total += Art.font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x + (4 if ch != " " else 0)
-	x -= total / 2
-	for i in words.length():
-		var ch := words[i]
-		var w := Art.font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-		if ch != " ":
-			var lift := 0.0 if Art.calm() else sin(t * 1.6 - i * 0.5) * 3
-			draw_set_transform(Vector2(x + w / 2, 92 + lift), sin(i * 2.3) * 0.07)
-			for e in [[Vector2(3, 6), Color(0.13, 0.09, 0.12, 0.3)], [Vector2.ZERO, Art.CREAM]]:
-				draw_string_outline(Art.font, Vector2(-w / 2, 26) + e[0], ch, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 16, e[1])
-			draw_string(Art.font, Vector2(-w / 2, 26), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(["c4472d", "2f5d8a", "4e7f4b", "d9692a", "7a3e5d"][i % 5]))
-			draw_set_transform(Vector2.ZERO)
-		x += w + (4 if ch != " " else 0)
+	var total := Art.cut_title(self, "Mitchell Fam Games", Vector2(size.x / 2 - 70, 92), 78, t)
 	var star_at := Vector2(minf(size.x - 220, size.x / 2 + total / 2 - 40), 54)
 	Art.panel(self, Rect2(star_at, Vector2(170, 80)), Art.CREAM)
 	Art.star(self, star_at + Vector2(40, 40), 24)

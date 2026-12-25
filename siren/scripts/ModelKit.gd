@@ -1,4 +1,5 @@
 extends RefCounted
+const PaperMat = preload("res://siren/scripts/PaperMat.gd")
 
 ## Lightweight loader & auto-fitter for bundled CC0 3D GLB models.
 ## Caches PackedScenes, measures exact mesh AABB, centers XZ, snaps minY to 0.0,
@@ -16,7 +17,7 @@ static func _get_scene(file_name: String) -> PackedScene:
 			_cache[path] = null
 	return _cache[path]
 
-static func _apply_toon_style(root: Node) -> void:
+static func _apply_toon_style(root: Node, leafy := false) -> void:
 	var stack: Array = [root]
 	while not stack.is_empty():
 		var cur: Node = stack.pop_back()
@@ -31,12 +32,15 @@ static func _apply_toon_style(root: Node) -> void:
 					if base_mat is BaseMaterial3D:
 						var key: int = base_mat.get_instance_id()
 						if not _toon_mat_cache.has(key):
-							var dup: BaseMaterial3D = base_mat.duplicate()
-							dup.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-							dup.roughness = clampf(dup.roughness, 0.62, 0.85)
-							dup.rim_enabled = true
-							dup.rim = 0.12
-							dup.rim_tint = 0.45
+							var col: Color = base_mat.albedo_color
+							# The tree models come in mint. Ours are green, like the ones in Number Journey.
+							if leafy and col.g > col.r and col.g >= col.b: col = Color("4e7f4b") if col.v < 0.8 else Color("5d8a50")
+							var dup := PaperMat.new(col)
+							if base_mat.albedo_texture != null:
+								dup.skin(base_mat.albedo_texture)
+								dup.set_shader_parameter("calm", 0.62)
+							elif base_mat.vertex_color_use_as_albedo:
+								dup.set_shader_parameter("tinted", true)
 							_toon_mat_cache[key] = dup
 						mi.set_surface_override_material(s, _toon_mat_cache[key])
 		for ch in cur.get_children():
@@ -111,7 +115,7 @@ static func place(parent: Node3D, file_name: String, pos: Vector3, target_size: 
 			inst_raw.free()
 		return null
 	var inst: Node3D = inst_raw
-	_apply_toon_style(inst)
+	_apply_toon_style(inst, file_name.begins_with("tree"))
 	var box: AABB = _measure_aabb(inst)
 	var holder := Node3D.new()
 	holder.set_meta("glb_model", true)
@@ -141,7 +145,7 @@ static func place_animated(parent: Node3D, file_name: String, pos: Vector3, targ
 			inst_raw.free()
 		return {}
 	var inst: Node3D = inst_raw
-	_apply_toon_style(inst)
+	_apply_toon_style(inst, file_name.begins_with("tree"))
 	var box: AABB = _measure_aabb(inst)
 	var holder := Node3D.new()
 	holder.set_meta("glb_model", true)

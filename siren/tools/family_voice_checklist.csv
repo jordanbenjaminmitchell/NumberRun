@@ -34,12 +34,6 @@ f3b23ff4b08c1ea56b618eaf6cd9c5dd.mp3,system,"Nice pickup, Ezra! Follow the bars 
 73a79d302ccd5fae94015622cf149a24.mp3,system,Pass the phone to Ezra!
 52961523a04952f561f119cc9e8085ad.mp3,system,"Ahoy, Ezra! Pick a rescue boat and sail Siren Bay!"
 6e607f589e3e5af3aeb302097fd29fb4.mp3,system,"Set sail, Ezra! Touch the water to steer your boat!"
-1a8c8bdcd45295967f0507e87a148445.mp3,system,"Welcome to Siren Grand Prix, Ezra! Pick your favorite racer!"
-a61c6549b75e1fa46b3c584b4b32f6b3.mp3,system,"Three, two, one, GO, Ezra!"
-665ca1c55b5e003debdbc3352952ca58.mp3,system,"Final lap, Ezra! Go, go, go!"
-38bdd15ce4c7d14136eb03245ee8d711.mp3,system,"Watch out, Ezra! A Boss Car is on the track!"
-f45c90169e18a72e9940e46f05a4ba26.mp3,system,"Awesome race, Ezra! Pick a super upgrade for your racer!"
-c979e08eb07e983a4e71eadee0e60c60.mp3,system,"You won the Siren Grand Prix Cup, Ezra! What a champion!"
 bff68b78a7f30291b08bcb015f7fd9ec.mp3,dispatch,Calling Ezra! Dispatch here! A friendly tabby cat climbed way up an oak tree chasing a butterfly! Send a big ladder!
 256bbf1f49c9afc87d1f21a4bfbc340e.mp3,wrong_vehicle,Good try! We need a tall ladder to reach that kitty up in the tree! Try the Fire Truck!
 9d30053950ebb38dd18c26c6099616b1.mp3,celebration,"You did it, Ezra! Meow! Kitty is safe on the ground! Great job!"
@@ -130,11 +124,11 @@ e8e6dbc7753b620b1a7c51d737c186ca.mp3,dispatch,Calling Ezra! Someone bonked their
 151bf9bba5afa712d3d25c2b03dbf74d.mp3,action_prompt,hold for ice pack!
 6bcaa7bfe5e1d382bf9b306349965513.mp3,dispatch,Calling Ezra! Uh-oh! Someone ate three giant slices of cake and has a rumbly tummy! Time for a checkup!
 98c7247a32dc7f6fe38bbfab2a26a0c2.mp3,wrong_vehicle,Let's send the Ambulance for a friendly tummy checkup! Try the Ambulance!
-a920c8e9d5f24f1cf6c6fe07b148d153.mp3,celebration,"You did it, Ezra! A sip of water and a rest—feeling great again!"
+bccf4b6c11ebdc1a2676dca3dfe8cf38.mp3,celebration,"You did it, Ezra! A sip of water and a rest, feeling great again!"
 478f4ed92d3d62e8305ea7d5cb071760.mp3,action_prompt,hold for checkup!
 d5b6e52e693d0d032a4b8a426de05f72.mp3,dispatch,Calling Ezra! A kid ate a giant blue snow cone way too fast and got a silly brain freeze!
 532b08bc7c7350450661021f527cf258.mp3,wrong_vehicle,The Ambulance paramedics know just how to warm up a brain freeze! Try the Ambulance!
-4401579dae6f5a77a2c46fb2b52a6b66.mp3,celebration,"You did it, Ezra! Phew! Brain freeze is gone—eat slow next time!"
+50757a2aefd7e1f7a5b8b5c7712e4fe3.mp3,celebration,"You did it, Ezra! Phew! Brain freeze is gone, eat slow next time!"
 5fa3a59594575c64d16b560eb01e56c8.mp3,action_prompt,hold to warm up!
 552eb7a1184bbf1676ee7cf949b22ac9.mp3,dispatch,Calling Ezra! Spinning super fast on the merry-go-round made someone wobbly! Bring a cozy chair and water!
 f3811b5b5676d66f5495c5105b2a9e08.mp3,wrong_vehicle,Send the Ambulance to help our dizzy friend sit down! Try the Ambulance!
@@ -142,7 +136,7 @@ f07d5ffcbe66a975268db5f1c4e1edeb.mp3,celebration,"You did it, Ezra! No more wobb
 6dc60377dfa18733d81c9496a3d38659.mp3,action_prompt,hold for rest & water!
 3ff146b220b557aac540157a35451467.mp3,dispatch,"Calling Ezra! Hic! Someone has the loudest, funniest hiccups in town! Send the paramedics to help!"
 d43fce72cd3c91c4080954a75337d7a3.mp3,wrong_vehicle,The Ambulance team has the best tricks for silly hiccups! Try the Ambulance!
-d01d8f2350746012c59a03a2f90e3b2e.mp3,celebration,"You did it, Ezra! Hic—gone! Not a single hiccup left!"
+52ebaaed1431d9ea32fe1c90bcfc70e6.mp3,celebration,"You did it, Ezra! Hic, gone! Not a single hiccup left!"
 78e1b068ae4f25cabd58c6433153972f.mp3,action_prompt,hold to cure hiccups!
 5993fb525c7beed554090f85f0aa3b75.mp3,dispatch,Calling Ezra! A pinky finger got a tiny buzz-sting while picking flowers! Bring the soothing cream!
 4587532eb67dfcd900c8e9475169bf36.mp3,wrong_vehicle,The Ambulance carries soothing cream and cute stickers! Try the Ambulance!
@@ -177,7 +171,7 @@ abd050948bf84d3dc516b982a5696beb.mp3,action_prompt,hold to pull out!
 566fbbb8175548e6768d2fa6d81235ea.mp3,celebration,"You did it, Ezra! Mamma mia! Warm pizzas delivered right on time!"
 6fdbd13e06b2fd8b15f95549299eb12a.mp3,action_prompt,hold to hook car!
 5720ec688d0f0c0b09f6141424f82232.mp3,dispatch,Calling Ezra! A big green farm tractor got stuck in the muddy pumpkin patch! Time for a strong pull!
-80e68fa233ab18cd72d32e7f5aed1b19.mp3,wrong_vehicle,Grab the Tow Truck—that tractor needs a heavy winch! Try the Tow Truck!
+bdae3cdfd47b7b0eca4d4987016786e8.mp3,wrong_vehicle,"Grab the Tow Truck, that tractor needs a heavy winch! Try the Tow Truck!"
 074badd6bcbccb54aefa5939afd3348f.mp3,celebration,"You did it, Ezra! Yeehaw! The tractor is free and the pumpkins are safe!"
 ce662bcde5f31f77a88eaca96c852427.mp3,action_prompt,hold to winch tractor!
 d84a74f21b8a21aeecaf5cefbc714e34.mp3,dispatch,Calling Ezra! A shiny red race car broke down on its way to the big stadium! Tow it to the pit crew!
@@ -268,7 +262,7 @@ db966eac40d43fc3f81d75a1b579c593.mp3,dispatch,Calling Ezra! Calling Air Ambulanc
 99512448915710406ac6b93efc4c0321.mp3,wrong_vehicle,Let's fly the Medical Helicopter right to the hilltop! Try the Med Chopper!
 a98ad50d8d994f5373ad9264fe99ab3a.mp3,celebration,"You did it, Ezra! All patched up! Great flying, Doctor Ezra!"
 47f5bcb0f3d42e55c1be932995455007.mp3,dispatch,Calling Ezra! Someone on Duck Pond Island ate too many cupcakes! Fly the Medical Helicopter over for a checkup!
-c1f9074df28da23f65a32102741fec98.mp3,wrong_vehicle,Roads don't reach the island—send the Medical Helicopter! Try the Med Chopper!
+7662e1cbf0eaf19e16c08b38a1a306e4.mp3,wrong_vehicle,"Roads don't reach the island, send the Medical Helicopter! Try the Med Chopper!"
 436a6f7bcc7e0ab8637b7abd64da6c8c.mp3,celebration,"You did it, Ezra! All better and smiling bright!"
 b2bba6aac9618f0d23452468f61c9edc.mp3,dispatch,Calling Ezra! A marathon runner at the far park needs cool water and a cozy airlift! Send the Medical Helicopter!
 e8263e5c9fcc3cda9af322dc11c28e83.mp3,wrong_vehicle,Send the Medical Helicopter to help the tired runner fast! Try the Med Chopper!
@@ -285,7 +279,7 @@ ffd5a0ce0b523724287a3c1b47d3aa95.mp3,dispatch,Calling Ezra! A curious kitten cli
 6b443160989e22efd6cfe9f0fc1508b7.mp3,wrong_vehicle,Let's fly the orange Search and Rescue Helicopter! Try the Rescue Chopper!
 bd3b35f8d4cee5c2a4a631f9722b5790.mp3,celebration,"You did it, Ezra! Meow! Kitty loved her sky basket ride!"
 8ea883bce036a1f9110085d8555d6615.mp3,action_prompt,hold to lift kitten!
-a1a5a6ab2f2455719a3476ad8e8f9630.mp3,dispatch,Calling Ezra! Foreman here! The big treehouse roof is too heavy for the road—send the Skycrane Helicopter to fly it in!
+4b4c9c6c3619750b71a2fcaa38f910b0.mp3,dispatch,"Calling Ezra! Foreman here! The big treehouse roof is too heavy for the road, send the Skycrane Helicopter to fly it in!"
 f7a48750dfaf039b3096d986329dfe5f.mp3,wrong_vehicle,We need the giant flying Skycrane Helicopter for this heavy lift! Try the Skycrane!
 d4e814c40ed9cb6d376baaaf478410e2.mp3,celebration,"You did it, Ezra! Clunk! Perfect sky-drop! Best treehouse ever!"
 4c3dd8c0f56ae849b58ec78a27345193.mp3,action_prompt,hold to lower roof!
@@ -301,7 +295,7 @@ bee2e6542743f815277c4679e166497d.mp3,wrong_vehicle,Only the Skycrane Helicopter 
 d36aaab5edf7369b1ab35332b913b3b5.mp3,wrong_vehicle,We need something with spinning blades that can fly way up to the hilltop! Try the Airlift!
 dff54149fdcbe41817e9d785873ebb6e.mp3,celebration,"You did it, Ezra! Whoosh! Safe airlift back to town! Awesome flying!"
 2eef2e3f82abe3105f319c07858381ec.mp3,dispatch,Calling Ezra! A playful puppy paddled out to the middle of Duck Pond Island! Fly over and give him a lift!
-481658be092a0556a663e90d006a0624.mp3,wrong_vehicle,Roads don't go to the island—let's fly the Rescue Helicopter! Try the Airlift!
+c17c270cbca640879dcccefc41ff15d7.mp3,wrong_vehicle,"Roads don't go to the island, let's fly the Rescue Helicopter! Try the Airlift!"
 8759857afd82c6003c01594e6cec4a85.mp3,celebration,"You did it, Ezra! Woof-woof! The puppy loved his helicopter ride!"
 f88d2c6691f8786252e664e403a29205.mp3,action_prompt,hold to lift puppy!
 9c40ce695ad548a435a6c1cbf1f5382b.mp3,dispatch,Calling Ezra! A big gust of wind carried a teddy bear all the way to the top of the tall water tower!
@@ -458,12 +452,6 @@ eeb0dbf08641a8b49b30db7d8358d63a.mp3,system,"Have fun, Liam! Touch the grass or 
 2e982ec42f01a9f1bbb3d9b105d4ef1b.mp3,system,Pass the phone to Liam!
 40223ecf2d9bf597edf6dc522eb7111b.mp3,system,"Ahoy, Liam! Pick a rescue boat and sail Siren Bay!"
 a670b6d4f2af8d52ae7aee8a8c7d25c0.mp3,system,"Set sail, Liam! Touch the water to steer your boat!"
-5ce98d218e56a526ff70f485fefe8cce.mp3,system,"Welcome to Siren Grand Prix, Liam! Pick your favorite racer!"
-64f3d2c8c415ade84d817b5213f0d2f1.mp3,system,"Three, two, one, GO, Liam!"
-82d08d100fa94b4f117be39a474b23fd.mp3,system,"Final lap, Liam! Go, go, go!"
-94a1f2d43b259e82740552b18637e1bd.mp3,system,"Watch out, Liam! A Boss Car is on the track!"
-f9ae733df3aacea2211c520fb3a3a9d5.mp3,system,"Awesome race, Liam! Pick a super upgrade for your racer!"
-a3f04676a8dd56467023f8fd493754d5.mp3,system,"You won the Siren Grand Prix Cup, Liam! What a champion!"
 6659b70593bcbc67242ad68f56f204c7.mp3,dispatch,Calling Liam! Dispatch here! A friendly tabby cat climbed way up an oak tree chasing a butterfly! Send a big ladder!
 1ce834add195f5d3a7fb25c2b169d78b.mp3,celebration,"You did it, Liam! Meow! Kitty is safe on the ground! Great job!"
 4c4fdb670f113877bb4f3d2fa15a8825.mp3,dispatch,Calling Liam! Uh-oh! A tiny kitten hopped onto a cozy porch roof and needs a gentle ride down!
@@ -509,13 +497,13 @@ b31f3eea345e2e30bd3f351de7d9d169.mp3,celebration,"You did it, Liam! All better! 
 cdad9284c5bc80c4cec42222d616ba87.mp3,dispatch,Calling Liam! Someone bonked their funny bone on the monkey bars! Send a friendly paramedic with an ice pack!
 16b41b710a8052aa1f5683f24bb3885e.mp3,celebration,"You did it, Liam! Much better! Back to playing on the playground!"
 09520cf37307b95537b337ac5cfe34ce.mp3,dispatch,Calling Liam! Uh-oh! Someone ate three giant slices of cake and has a rumbly tummy! Time for a checkup!
-e9d7995b8f1839350c8c61aeb2c66db1.mp3,celebration,"You did it, Liam! A sip of water and a rest—feeling great again!"
+e105aa1e1d8879dd9d39a7fcb82a2871.mp3,celebration,"You did it, Liam! A sip of water and a rest, feeling great again!"
 79d91e655fe1c3278a5e3297d0b525f5.mp3,dispatch,Calling Liam! A kid ate a giant blue snow cone way too fast and got a silly brain freeze!
-d1a391bda76db64440a885abac07afad.mp3,celebration,"You did it, Liam! Phew! Brain freeze is gone—eat slow next time!"
+fd537c44b1354e9861930b4b434d18e6.mp3,celebration,"You did it, Liam! Phew! Brain freeze is gone, eat slow next time!"
 61ce88121116089f61f26610ee343a40.mp3,dispatch,Calling Liam! Spinning super fast on the merry-go-round made someone wobbly! Bring a cozy chair and water!
 5286a5a3446b4c296b191031be2c6b0b.mp3,celebration,"You did it, Liam! No more wobbles! Ready to smile again!"
 c73872afcc246ba8e874e4a47da56bcc.mp3,dispatch,"Calling Liam! Hic! Someone has the loudest, funniest hiccups in town! Send the paramedics to help!"
-2b531de9d6ca81dad14317764505b6bc.mp3,celebration,"You did it, Liam! Hic—gone! Not a single hiccup left!"
+c9d78a2d82b080239df54fc46a9dbd86.mp3,celebration,"You did it, Liam! Hic, gone! Not a single hiccup left!"
 bedbb90f14d67e2f658113468369229f.mp3,dispatch,Calling Liam! A pinky finger got a tiny buzz-sting while picking flowers! Bring the soothing cream!
 1b9b447e41774228a6decd3ad4e243f6.mp3,celebration,"You did it, Liam! Cool and comfy! Plus a shiny gold sticker!"
 9eba87918bd88ec8644f22ee04031ae9.mp3,dispatch,Calling Liam! A sweet kitty stepped on a prickly bush and needs a tiny paw bandage!
@@ -588,7 +576,7 @@ ad13f13424081c49e66b197be41a904f.mp3,dispatch,Calling Liam! A windy gust blew a 
 e48608f147298d556e93ee0285a1ca97.mp3,celebration,"You did it, Liam! Hooray! Teddy is back in safe hands!"
 373864a0d686223a49e96a0baa52ffde.mp3,dispatch,Calling Liam! A curious kitten climbed all the way up the clocktower! Lower the cozy rescue basket!
 5b6b30e3c6fc83cce5e7540437638099.mp3,celebration,"You did it, Liam! Meow! Kitty loved her sky basket ride!"
-7f19324e11a2865f6f878ecd6e354dee.mp3,dispatch,Calling Liam! Foreman here! The big treehouse roof is too heavy for the road—send the Skycrane Helicopter to fly it in!
+b1130bbbd511acf2174a8bba86e564f7.mp3,dispatch,"Calling Liam! Foreman here! The big treehouse roof is too heavy for the road, send the Skycrane Helicopter to fly it in!"
 56e319ccf5eaca83e4eb4c5974d41aa6.mp3,celebration,"You did it, Liam! Clunk! Perfect sky-drop! Best treehouse ever!"
 46ecc67cb39acebe133fcf38bad1db9c.mp3,dispatch,Calling Liam! Time to fly the new wooden footbridge across the duck stream! Send the Skycrane Helicopter!
 65194358e438b43826b98f59cca3dfaf.mp3,celebration,"You did it, Liam! Steady hands! Now the ducks and kids can cross!"
@@ -688,12 +676,6 @@ e368e6d4bec8235056013f96388ea7bb.mp3,system,"Nice pickup, Captain! Follow the ba
 ab864f74ae3c842357181467697d231a.mp3,system,Pass the phone to Captain!
 0a1a0773bc2ecf1a880cb8c6ed5aa548.mp3,system,"Ahoy, Captain! Pick a rescue boat and sail Siren Bay!"
 0ea4b9eaf772c705d2ce3e7bbe155fd3.mp3,system,"Set sail, Captain! Touch the water to steer your boat!"
-01055665d6aefe7d4d05bdd2cebf8777.mp3,system,"Welcome to Siren Grand Prix, Captain! Pick your favorite racer!"
-c040886fcf4e1fc8ebc47cb4172ab429.mp3,system,"Three, two, one, GO, Captain!"
-473b4ec797c432b440cbab83844d152f.mp3,system,"Final lap, Captain! Go, go, go!"
-57c37e36f6aeee0188bcf2989eb95e9b.mp3,system,"Watch out, Captain! A Boss Car is on the track!"
-4101b7df1c4d161b2697cb59b19bdfe5.mp3,system,"Awesome race, Captain! Pick a super upgrade for your racer!"
-93786357a4298c348b53bc6313008493.mp3,system,"You won the Siren Grand Prix Cup, Captain! What a champion!"
 5c8cdb9df0514b962f23dae58fc9e09a.mp3,dispatch,Calling Captain! Dispatch here! A friendly tabby cat climbed way up an oak tree chasing a butterfly! Send a big ladder!
 9e5c61a7f699a89c1438e9a6fb32eda8.mp3,celebration,"You did it, Captain! Meow! Kitty is safe on the ground! Great job!"
 8852b3e184dfeef2a8989f552967eadc.mp3,dispatch,Calling Captain! Uh-oh! A tiny kitten hopped onto a cozy porch roof and needs a gentle ride down!
@@ -739,13 +721,13 @@ e876d8133e17576e88e66c9b7f27eba8.mp3,celebration,"You did it, Captain! All bette
 83a307ba77eb20cf27e75eb62654ed1b.mp3,dispatch,Calling Captain! Someone bonked their funny bone on the monkey bars! Send a friendly paramedic with an ice pack!
 e76e036c37876b24e2195a3088b82093.mp3,celebration,"You did it, Captain! Much better! Back to playing on the playground!"
 db938749a41d5365406cf4ca9eb098a1.mp3,dispatch,Calling Captain! Uh-oh! Someone ate three giant slices of cake and has a rumbly tummy! Time for a checkup!
-270f58fe92d78976806a1ee508511ac5.mp3,celebration,"You did it, Captain! A sip of water and a rest—feeling great again!"
+fee9be8ebf4347a21c1c735a4de34577.mp3,celebration,"You did it, Captain! A sip of water and a rest, feeling great again!"
 4d13a2e4d42755bd275977b456cfaebd.mp3,dispatch,Calling Captain! A kid ate a giant blue snow cone way too fast and got a silly brain freeze!
-3f768e3959fe4a0d7124fcccc46eea08.mp3,celebration,"You did it, Captain! Phew! Brain freeze is gone—eat slow next time!"
+5619a58745489d2caa3782e916f3acac.mp3,celebration,"You did it, Captain! Phew! Brain freeze is gone, eat slow next time!"
 f3e52cdafa62937a02e99d0e6bd125d3.mp3,dispatch,Calling Captain! Spinning super fast on the merry-go-round made someone wobbly! Bring a cozy chair and water!
 13b7d5fd52f61586ebb3a13775a1e404.mp3,celebration,"You did it, Captain! No more wobbles! Ready to smile again!"
 9880c34df29ed8efa12b4a2aa2df7987.mp3,dispatch,"Calling Captain! Hic! Someone has the loudest, funniest hiccups in town! Send the paramedics to help!"
-9bf57623bc5e01dc153edff5ab58f3f3.mp3,celebration,"You did it, Captain! Hic—gone! Not a single hiccup left!"
+efc25726f84b23f48ed1b54da1eaa0de.mp3,celebration,"You did it, Captain! Hic, gone! Not a single hiccup left!"
 af370ad50420cf0760dacbb5c78551cb.mp3,dispatch,Calling Captain! A pinky finger got a tiny buzz-sting while picking flowers! Bring the soothing cream!
 e7ba801241829ce4255db63e445a180e.mp3,celebration,"You did it, Captain! Cool and comfy! Plus a shiny gold sticker!"
 46516d7cb8ed9e230f92a7d17a7cbcad.mp3,dispatch,Calling Captain! A sweet kitty stepped on a prickly bush and needs a tiny paw bandage!
@@ -818,7 +800,7 @@ b29b6744ea9d3b7eab857ad2dec15dc8.mp3,celebration,"You did it, Captain! Hoisted s
 7a69d365de34727ab48beace3c392ab2.mp3,celebration,"You did it, Captain! Hooray! Teddy is back in safe hands!"
 134bdebd00b84dcddf2278898e8b3a98.mp3,dispatch,Calling Captain! A curious kitten climbed all the way up the clocktower! Lower the cozy rescue basket!
 9cdc532bb8c7f100be914b887ce0b6d6.mp3,celebration,"You did it, Captain! Meow! Kitty loved her sky basket ride!"
-6dad8e342ea7ca93abf6653dcb8aa9e3.mp3,dispatch,Calling Captain! Foreman here! The big treehouse roof is too heavy for the road—send the Skycrane Helicopter to fly it in!
+c466f047e6899fefece2becbfae85624.mp3,dispatch,"Calling Captain! Foreman here! The big treehouse roof is too heavy for the road, send the Skycrane Helicopter to fly it in!"
 488f785059135ff2722473f9df30d011.mp3,celebration,"You did it, Captain! Clunk! Perfect sky-drop! Best treehouse ever!"
 a211074e37cb09a9ddc0ae1ef20b9e7c.mp3,dispatch,Calling Captain! Time to fly the new wooden footbridge across the duck stream! Send the Skycrane Helicopter!
 4161efb21b886da63c8c4e0bc4bc1650.mp3,celebration,"You did it, Captain! Steady hands! Now the ducks and kids can cross!"

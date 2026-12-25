@@ -355,9 +355,7 @@ func reset_sticks()->void:
 
 func _to_hud_pos(screen_pos:Vector2)->Vector2:
 	var vp:Vector2=get_viewport().get_visible_rect().size
-	if vp.x<=1.0 or vp.y<=1.0:
-		return screen_pos
-	return Vector2(screen_pos.x*(1280.0/vp.x),screen_pos.y*(720.0/vp.y))
+	return screen_pos-Vector2(maxf(0.0,(vp.x-1280.0)/2),0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:

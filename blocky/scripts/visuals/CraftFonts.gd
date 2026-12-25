@@ -1,14 +1,9 @@
 class_name CraftFonts
 extends RefCounted
 
-## Bundled handmade typography loaded from res://blocky/assets/fonts/ (zero fallback font usage).
-## - heading: Lilita One (menu headings, bold rounded numerals, scores)
-## - button:  Fredoka SemiBold (button labels, HUD labels, sticker names)
-## - body:    Nunito Sans Regular/Bold (wrapped sticker descriptions, rules)
-## - hand:        Patrick Hand (handwritten notebook annotations, pilot quips, pencil doodles)
-## - craft_brush: Caveat Brush (hand-brushed marker ink directly on painted wood & cardboard)
-## - craft_hand:  Pangolin (warm hand-printed storybook subtitles & labels)
-
+## The same two typefaces as the other games.
+## - heading and craft_brush: Grandstander, cut-out letters for names, buttons and scores
+## - everything else: Andika, made for people learning to read
 static var heading: Font = null
 static var button: Font = null
 static var body: Font = null
@@ -29,10 +24,12 @@ static func ensure_loaded() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	heading = _load_ttf("res://blocky/assets/fonts/LilitaOne-Regular.ttf")
-	button = _load_ttf("res://blocky/assets/fonts/Fredoka-SemiBold.ttf")
-	body = _load_ttf("res://blocky/assets/fonts/NunitoSans-Regular.ttf")
-	body_bold = _load_ttf("res://blocky/assets/fonts/NunitoSans-Bold.ttf")
-	hand = _load_ttf("res://blocky/assets/fonts/PatrickHand-Regular.ttf")
-	craft_brush = _load_ttf("res://blocky/assets/fonts/CaveatBrush-Regular.ttf")
-	craft_hand = _load_ttf("res://blocky/assets/fonts/Pangolin-Regular.ttf")
+	var big := _load_ttf("res://fonts/Grandstander-Black.ttf")
+	var small := _load_ttf("res://fonts/Andika-Bold.ttf")
+	heading = big
+	craft_brush = big
+	button = small
+	body = small
+	body_bold = small
+	hand = small
+	craft_hand = small

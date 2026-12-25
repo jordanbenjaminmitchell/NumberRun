@@ -1,35 +1,38 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert_wrap, specular_schlick_ggx;
-
-uniform vec4 deep_color : source_color = vec4(0.06, 0.56, 0.78, 1.0);
-uniform vec4 shallow_color : source_color = vec4(0.22, 0.84, 0.94, 1.0);
-uniform vec4 foam_color : source_color = vec4(0.95, 0.99, 1.0, 1.0);
+render_mode diffuse_lambert_wrap, specular_disabled;
+// Strips of blue paper, one behind the other, sliding slowly.
+uniform vec4 deep_color : source_color = vec4(0.18, 0.46, 0.56, 1.0);
+uniform vec4 shallow_color : source_color = vec4(0.36, 0.66, 0.68, 1.0);
+uniform vec4 foam_color : source_color = vec4(0.96, 0.93, 0.84, 1.0);
 uniform float wave_speed : hint_range(0.1, 4.0) = 1.4;
 uniform float wave_height : hint_range(0.0, 0.5) = 0.14;
-
-varying float v_wave;
+uniform sampler2D grain : hint_default_white, repeat_enable, filter_linear_mipmap;
+varying vec3 at;
 varying vec2 v_uv;
 
 void vertex() {
 	v_uv = UV;
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float t = TIME * wave_speed;
-	float w1 = sin(VERTEX.x * 0.42 + t) * cos(VERTEX.z * 0.28 + t * 0.8);
-	float w2 = sin((VERTEX.x - VERTEX.z) * 0.65 - t * 1.25) * 0.45;
-	v_wave = w1 + w2;
-	VERTEX.y += v_wave * wave_height;
+	VERTEX.y += (sin(at.x * 0.42 + t) * cos(at.z * 0.28 + t * 0.8)) * wave_height;
 }
 
 void fragment() {
 	float t = TIME * wave_speed;
-	float shore = clamp(v_uv.x * 2.2, 0.0, 1.0);
-	vec3 col = mix(shallow_color.rgb, deep_color.rgb, smoothstep(0.08, 0.75, shore));
-	// Animated shoreline foam ripple + sunlit wave crest sparkles
-	float foam_band = 1.0 - smoothstep(0.02, 0.18 + 0.03 * sin(v_uv.y * 28.0 + t * 2.0), v_uv.x);
-	float ripple = smoothstep(0.68, 0.92, sin(v_uv.x * 42.0 - t * 2.4 + sin(v_uv.y * 18.0)));
-	float crest = smoothstep(0.65, 1.15, v_wave);
-	float foam = clamp(foam_band * 0.85 + foam_band * ripple * 0.4 + crest * 0.28, 0.0, 1.0);
-	ALBEDO = mix(col, foam_color.rgb, foam);
-	ROUGHNESS = mix(0.20, 0.55, foam);
-	SPECULAR = 0.65;
-	METALLIC = 0.05;
+	float row = at.z * 0.26 + t * 0.05;
+	float strip = floor(row);
+	// Every strip has its own scalloped edge and slides its own way
+	float slide = at.x * 0.55 + (mod(strip, 2.0) * 2.0 - 1.0) * t * 0.28 + strip * 1.7;
+	float edge = 0.22 + 0.16 * abs(sin(slide));
+	float f = fract(row);
+	float above = step(f, edge);
+	float tone = mod(strip - above, 3.0) / 2.0;
+	vec3 c = mix(shallow_color.rgb, deep_color.rgb, 0.25 + tone * 0.6);
+	c = mix(c, foam_color.rgb, (1.0 - smoothstep(0.018, 0.04, abs(f - edge))) * 0.75);
+	c *= 1.0 - 0.22 * smoothstep(0.12, 0.0, edge - f) * above;
+	float shore = 1.0 - smoothstep(0.02, 0.05 + 0.012 * sin(v_uv.y * 60.0 + t), v_uv.x);
+	c = mix(c, foam_color.rgb, shore * 0.8);
+	c *= mix(0.84, 1.1, texture(grain, at.xz * 0.21).r);
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
 }
