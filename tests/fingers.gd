@@ -160,6 +160,10 @@ func drive_all_ways(what: String) -> void:
 func town_test(full: bool) -> void:
 	await enter_town()
 	check(g.stage == "title", "town opens on its title")
+	# The last screen size pressed every button in the settings
+	g.gm.profile.minimap = true
+	g.gm.profile.hold = false
+	if g.gm.is_twin_stick(): g.gm.toggle_twin_stick()
 	await press_town("garage", [2])
 	check(g.stage == "garage" and g.mode == 2, "Free Drive opens")
 	for m in [2, 4, 7, 8]:
@@ -679,7 +683,19 @@ func numbers_test() -> void:
 	up(pa.canvas.get_center() + Vector2(60, 0))
 	await process_frame
 	check(hash(art.paint[who].get_data()) != before, "a finger paints")
+	# The eraser takes it off again
+	var at := Vector2i(pa.S / 2, pa.S / 2)
+	check((art.paint[who] as Image).get_pixelv(at).a > 0.5, "paint in the middle")
+	await tap(middle(pa.btns.erase))
+	down(pa.canvas.get_center() - Vector2(60, 0))
+	for i in 12:
+		move(pa.canvas.get_center() + Vector2(i * 10 - 60, 0))
+		await process_frame
+	up(pa.canvas.get_center() + Vector2(60, 0))
+	await process_frame
+	check((art.paint[who] as Image).get_pixelv(at).a < 0.1, "the eraser erases")
 	# Stickers
+	if save.cfg.has_section("stickers"): save.cfg.erase_section("stickers")
 	save.cfg.set_value("stickers", "have", ["pizza", "frog"])
 	m.open("stickers")
 	await frames(3)
@@ -724,6 +740,7 @@ func run() -> void:
 		if "x" in a and a.split("x")[0].is_valid_int(): sizes = [Vector2i(int(a.split("x")[0]), int(a.split("x")[1]))]
 		else: parts = [a]
 	root.size = sizes[0]
+	save.enlist(1, 1, "Liam")
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await process_frame

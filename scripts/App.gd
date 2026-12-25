@@ -57,6 +57,7 @@ func show_screen(name: String, s: Node) -> void:
 	let_go()
 	drop()
 	where = name
+	Sound.names = true
 	screen = s
 	s.set("main", self)
 	s.set("app", self)
@@ -95,6 +96,10 @@ func play(game: String, first := "") -> void:
 	while ResourceLoader.load_threaded_get_status(GAMES[game]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: await get_tree().process_frame
 	var scene: PackedScene = ResourceLoader.load_threaded_get(GAMES[game])
 	if where != "loading": return
+	if scene == null:
+		# Never leave a child on the loading card
+		open("menu")
+		return
 	if game == "siren":
 		GameManager.read_save()
 		VoiceManager.muted = not Save.on("voice")
@@ -136,4 +141,4 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree(): return
 	match where:
 		"hub": get_tree().quit()
-		"players": open("menu")
+		"players": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

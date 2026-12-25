@@ -10,6 +10,9 @@ var missing: Array = []
 var cheer := AudioStreamPlayer.new()
 var mic := AudioStreamPlayer.new()
 var recorder := AudioEffectRecord.new()
+var names := true          # off while two people share one screen
+var named_at := -99999     # when a name was last said
+const ALWAYS := ["hey", "fam_pick", "hello", "bb_go", "daily", "dailyall"]
 
 func _ready() -> void:
 	# Slow talking stretches time and shifts the pitch back, so it still sounds like a person
@@ -90,7 +93,7 @@ func add(lines: Array) -> void:
 
 func _next() -> void:
 	if queue.is_empty(): return
-	var path := "res://voice/%s.mp3" % queue.pop_front()
+	var path := "res://voice/%s.mp3" % with_name(queue.pop_front())
 	if ResourceLoader.exists(path):
 		voice.stream = load(path)
 		voice.play()
@@ -98,6 +101,20 @@ func _next() -> void:
 		missing.append(path)
 		push_warning("Missing voice: " + path)
 		_next()
+
+## The same line with the player's name in it, when there is one. A name in every sentence would sound odd, so they are spaced out.
+func with_name(line: String) -> String:
+	var c := Save.call_of()
+	if c == "none" or not names: return line
+	if not line in ALWAYS and Time.get_ticks_msec() - named_at < 6000: return line
+	if not ResourceLoader.exists("res://voice/%s_%s.mp3" % [line, c]): return line
+	named_at = Time.get_ticks_msec()
+	return line + "_" + c
+
+## Says hi with the new setting, so it is clear what changed.
+func greet() -> void:
+	names = true
+	say(["hey_none" if Save.call_of() == "none" else "hey"])
 
 ## Nobody is talking right now.
 func quiet() -> bool:

@@ -11,7 +11,7 @@ var people := ConfigFile.new()
 var who := 1
 
 func _ready() -> void:
-	people.load(LIST)
+	read_file(people, LIST)
 	if not people.has_section("1"): enlist(1, 1, "")
 	who = people.get_value("now", "id", 1)
 	if not people.has_section(str(who)): who = 1
@@ -19,12 +19,24 @@ func _ready() -> void:
 
 func open_save() -> void:
 	cfg = ConfigFile.new()
-	cfg.load(save_path())
+	read_file(cfg, save_path())
 	if not cfg.has_section_key("shop", "stars"):
 		var n := 0
 		if cfg.has_section("stars"):
 			for k in cfg.get_section_keys("stars"): n += int(cfg.get_value("stars", k))
 		cfg.set_value("shop", "stars", n)
+
+## Written beside the old file and then swapped in, so a dead battery in the middle can not wipe anything.
+static func write_file(c: ConfigFile, path: String) -> void:
+	if c.save(path + ".tmp") != OK: return
+	if FileAccess.file_exists(path): DirAccess.copy_absolute(path, path + ".bak")
+	DirAccess.rename_absolute(path + ".tmp", path)
+
+## Falls back to the copy from just before when a file is damaged.
+static func read_file(c: ConfigFile, path: String) -> void:
+	if c.load(path) == OK and not c.get_sections().is_empty(): return
+	c.clear()
+	if c.load(path + ".bak") != OK: c.clear()
 
 # ---------------------------------------------------------------- players
 func folder(id := who) -> String:
@@ -37,9 +49,12 @@ func paint_path(n: String) -> String:
 	return folder() + "paint/%s.png" % n
 
 func enlist(id: int, face: int, name: String) -> void:
+	var fresh := name.strip_edges().left(10)
+	# A new name also changes what the voice says
+	if fresh != str(people.get_value(str(id), "name", "")) and people.has_section_key(str(id), "call"): people.erase_section_key(str(id), "call")
 	people.set_value(str(id), "face", clampi(face, 1, 9))
-	people.set_value(str(id), "name", name.strip_edges().left(10))
-	people.save(LIST)
+	people.set_value(str(id), "name", fresh)
+	write_file(people, LIST)
 
 func players() -> Array:
 	var out: Array = []
@@ -53,13 +68,36 @@ func name_of(id := who) -> String:
 	var n: String = people.get_value(str(id), "name", "")
 	return n if n != "" else "Player %d" % id
 
+# ---------------------------------------------------------------- who the voice talks to
+const CALLS := ["liam", "ezra", "both", "none"]
+const CALL_NAMES := {liam = "Liam", ezra = "Ezra", both = "Liam and Ezra", none = "No name"}
+
+## Which name the voice says: liam, ezra, both or none. Someone called Liam is Liam until the setting says otherwise.
+func call_of(id := who) -> String:
+	var c := str(people.get_value(str(id), "call", ""))
+	if c in CALLS: return c
+	var n := str(people.get_value(str(id), "name", "")).strip_edges().to_lower()
+	return n if n in ["liam", "ezra"] else "none"
+
+func set_call(c: String) -> void:
+	people.set_value(str(who), "call", c)
+	write_file(people, LIST)
+
+func next_call() -> String:
+	set_call(CALLS[(CALLS.find(call_of()) + 1) % CALLS.size()])
+	return call_of()
+
+## True until somebody has said who is playing.
+func stranger() -> bool:
+	return players().size() == 1 and str(people.get_value(str(who), "name", "")) == "" and not people.has_section_key(str(who), "call")
+
 ## Put away one player's things and take out another's.
 func switch_to(id: int) -> void:
 	if id == who or not people.has_section(str(id)): return
 	write()
 	who = id
 	people.set_value("now", "id", id)
-	people.save(LIST)
+	write_file(people, LIST)
 	open_save()
 	Art.load_paint()
 	Sound.refresh()
@@ -79,7 +117,7 @@ func remove_player(id: int) -> void:
 	if id == 1 or not people.has_section(str(id)): return
 	if id == who: switch_to(1)
 	people.erase_section(str(id))
-	people.save(LIST)
+	write_file(people, LIST)
 	clear_folder(id)
 
 func clear_folder(id: int) -> void:
@@ -97,7 +135,7 @@ func to_code() -> String:
 	# The other two games keep one small file each
 	var more := {}
 	for f in OTHERS: if FileAccess.file_exists(folder() + f): more[f] = FileAccess.get_file_as_string(folder() + f)
-	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), all = all, more = more})
+	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), call = call_of(), all = all, more = more})
 	var small := raw.compress(FileAccess.COMPRESSION_DEFLATE)
 	var letters := Marshalls.raw_to_base64(small)
 	return "NJ1.%d.%s.%s" % [raw.size(), letters, ("%d" % raw.size() + letters).md5_text().left(6)]
@@ -128,6 +166,9 @@ func from_code(text: String) -> int:
 	var id := add_player(int(d.get("face", 1)), str(d.get("name", "")))
 	if id == 0: return 0
 	fresh.save(save_path(id))
+	if d.get("call") is String and d.call in CALLS and d.call != call_of(id):
+		people.set_value(str(id), "call", d.call)
+		write_file(people, LIST)
 	var more: Variant = d.get("more", {})
 	if more is Dictionary:
 		for f in OTHERS:
@@ -137,7 +178,7 @@ func from_code(text: String) -> int:
 	return id
 
 func write() -> void:
-	cfg.save(save_path())
+	write_file(cfg, save_path())
 
 func stars(mode: String, level: int) -> int:
 	return cfg.get_value("stars", "%s_%d" % [mode, level], 0)

@@ -7,7 +7,10 @@ var face := 2
 var typed: LineEdit
 var t := 0.0
 
+var asking := false       # the very first question, before anybody has a name
+
 func _ready() -> void:
+	asking = Save.stranger()
 	resized.connect(build)
 	build()
 	Sound.say(["whoplays"])
@@ -16,13 +19,46 @@ func build() -> void:
 	var kept := typed.text if typed and is_instance_valid(typed) else ""
 	for c in get_children(): c.queue_free()
 	typed = null
-	if making or editing: build_form(kept)
+	if asking: build_ask()
+	elif making or editing: build_form(kept)
 	else: build_list()
 	queue_redraw()
 
 func spot(i: int, many: int) -> Rect2:
 	var w := minf(260, (size.x - 80) / 4 - 16)
 	return Rect2(size.x / 2 + (i - many / 2.0) * (w + 16) + 8, size.y / 2 - 170, w, 320)
+
+const HubGd := preload("res://scripts/Hub.gd")
+var pics := {}
+func kid_pic(q: CanvasItem, kid: String, at: Vector2, h: float) -> void:
+	if not pics.has(kid): pics[kid] = load(HubGd.KID_PICS[kid])
+	var tx: Texture2D = pics[kid]
+	var s := tx.get_size() * (h / tx.get_height())
+	q.draw_texture_rect(tx, Rect2(at - s / 2, s), false)
+
+## Liam, Ezra, both, or somebody else. One tap, no typing.
+func build_ask() -> void:
+	var picks := [["Liam", "liam", "2f5d8a"], ["Ezra", "ezra", "c4472d"], ["Both of us", "both", "4e7f4b"], ["Someone else", "none", "7a3e5d"]]
+	for i in 4:
+		var p: Array = picks[i]
+		var r := spot(i, 4)
+		var b := Btn.make(r, "", "", Color(p[2]), func():
+			if p[1] in ["liam", "ezra"]: Save.enlist(Save.who, Save.face(), p[0])
+			Save.set_call(p[1])
+			asking = false
+			main.open("menu"))
+		b.draw_more = func(q: Btn, c: Vector2):
+			var y := c.y - 34
+			match p[1]:
+				"both":
+					kid_pic(q, "liam", Vector2(c.x - r.size.x * 0.21, y), r.size.x * 0.52)
+					kid_pic(q, "ezra", Vector2(c.x + r.size.x * 0.21, y), r.size.x * 0.52)
+				"none": Art.runner(q, "num", 1 + int(t / 1.5) % 9, Vector2(c.x, y + 70), 130, t * 4)
+				_: kid_pic(q, p[1], Vector2(c.x, y), minf(200, r.size.x * 0.85))
+			var sz := 40
+			while sz > 18 and Art.font.get_string_size(p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > r.size.x - 30: sz -= 1
+			Art.text(q, p[0], Vector2(c.x, r.size.y - 46 + (c.y - (r.size.y - 7) / 2)), sz, Art.CREAM)
+		add_child(b)
 
 func build_list() -> void:
 	var list := Save.players()
@@ -86,6 +122,14 @@ func build_form(kept: String) -> void:
 	for k in ["normal", "focus"]: typed.add_theme_stylebox_override(k, box)
 	typed.text_submitted.connect(func(_s): save_it())
 	add_child(typed)
+	# One tap instead of typing
+	for i in 2:
+		var n: String = ["Liam", "Ezra"][i]
+		var b := Btn.make(Rect2(size.x / 2 + (-526 if i == 0 else 276), 326, 250, 92), "", "", Color(["2f5d8a", "c4472d"][i]), func(): typed.text = n)
+		b.draw_more = func(q: Btn, c: Vector2):
+			kid_pic(q, n.to_lower(), Vector2(56, c.y), 74)
+			Art.text(q, n, Vector2(160, c.y), 40, Art.CREAM)
+		add_child(b)
 	var ok := Btn.make(Rect2(size.x / 2 - 160, 440, 320, 104), "check", "OK", Color("4e7f4b"), save_it)
 	ok.size_px = 48
 	add_child(ok)

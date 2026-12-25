@@ -385,6 +385,7 @@ func _speak(text: String, cid: int = -1) -> void:
 	if not bool(save_data.get("settings", {}).get("tts", true)):
 		return
 	var clip := "res://blocky/voice/card_%d.mp3" % cid
+	Sound.hush()
 	if ResourceLoader.exists(clip):
 		if card_voice == null:
 			card_voice = AudioStreamPlayer.new()
@@ -424,8 +425,19 @@ func start_run(mode: int, pilot_idx: int) -> void:
 	}
 	_discover_card(start_card_id)
 	_start_stage()
+	_cheer("bb_go")
 	if pilot_stage != null:
 		pilot_stage.call_deferred("on_event", "selected")
+
+## Short spoken lines, with the player's name when one is set. Big moments may cut in, small ones wait their turn.
+var cheer_wait := 0
+func _cheer(line: String, big := true) -> void:
+	if card_voice != null and card_voice.playing:
+		if not big: return
+		card_voice.stop()
+	if not big and (Time.get_ticks_msec() < cheer_wait or not Sound.quiet()): return
+	cheer_wait = Time.get_ticks_msec() + 9000
+	Sound.say([line])
 
 func _discover_card(cid: int) -> void:
 	var found: Array = save_data.get("found", [])
@@ -517,6 +529,7 @@ func _check_stage_end() -> void:
 		sticky_tooltip.clear()
 		if int(run["level"]) >= max_lvl:
 			view = "victory"
+			_cheer("bb_win")
 			save_data["active_run"] = {}
 			save_data["active_g"] = {}
 			_trigger_pilot_quip(true)
@@ -529,6 +542,7 @@ func _check_stage_end() -> void:
 			g["fork"] = CardCatalog.build_cosmic_fork(run, g)
 			g["fork_picked"] = false
 			view = "reward"
+			_cheer("bb_clear")
 			if audio != null:
 				audio.set_hype(0.12, 0.0)
 				if beat_record:
@@ -562,6 +576,7 @@ func _check_stage_end() -> void:
 		hover_tooltip.clear()
 		sticky_tooltip.clear()
 		view = "fail"
+		_cheer("bb_over")
 		if audio != null:
 			audio.set_hype(0.0, 0.0)
 			audio.play_invalid()
@@ -997,6 +1012,7 @@ func _on_pointer_up(pos: Vector2) -> void:
 					_update_gameplay_music_hype(0.0, 0.0)
 			if multi_n >= 2 or combo_n >= 3:
 				_trigger_pilot_quip(false)
+				_cheer("bb_three" if multi_n >= 3 else "bb_two" if multi_n == 2 else "bb_combo", false)
 			# Event-driven animated character reaction!
 			if pilot_stage != null:
 				var ev_data := {"combo": combo_n, "multi": multi_n}
@@ -1289,6 +1305,9 @@ func _run_action(act: String, arg: Variant) -> void:
 			st["tts"] = Save.toggle("voice")
 			save_data["settings"] = st
 			_write_save()
+		"next_call":
+			Save.next_call()
+			Sound.greet()
 		"toggle_motion":
 			var st: Dictionary = save_data.get("settings", {})
 			st["reduced_motion"] = not bool(st.get("reduced_motion", false))
@@ -1437,7 +1456,8 @@ func go_back() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		go_back()
+		# Screens can not change while the phone is still sending the swipe, so wait a moment
+		if is_inside_tree(): go_back.call_deferred()
 		return
 	if what == NOTIFICATION_APPLICATION_PAUSED and view == "play" and not g.is_empty():
 		dragging_slot = -1
@@ -2534,7 +2554,12 @@ func _draw_settings(vp: Vector2) -> void:
 	CraftDraw.draw_masking_tape(self, Vector2(r4.position.x + 26.0, r4.position.y + 4.0), Vector2(44.0, 14.0), -0.35)
 	_add_hit(r4, "toggle_motion")
 
-	var back_r := Rect2(bx, 548.0, 160.0, 54.0)
+	var r5 := Rect2(bx, 528.0, bw, 66.0)
+	CraftDraw.draw_wood_button(self, r5, 2 if Save.call_of() != "none" else 0, preload("res://scripts/Settings.gd").talk_words(), "Whose name the voice says, in all three games")
+	CraftDraw.draw_thumbtack(self, Vector2(r5.end.x - 18.0, r5.position.y + 18.0), "blue", 20.0)
+	_add_hit(r5, "next_call")
+
+	var back_r := Rect2(bx, 624.0, 160.0, 54.0)
 	CraftDraw.draw_cardboard_panel(self, back_r, 5.0)
 	CraftDraw.draw_paperclip(self, Vector2(back_r.end.x - 24.0, back_r.position.y - 4.0), true, 0.12, 34.0)
 	draw_string(CraftFonts.button, Vector2(back_r.position.x + 48.0, back_r.position.y + 34.0), "Done", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, CraftDraw.COL_INK)

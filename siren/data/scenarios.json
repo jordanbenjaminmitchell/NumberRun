@@ -961,7 +961,7 @@
       "dispatch_script": "Calling Air Ambulance! A hiker bumped their knee up on Sunny Hill and needs a flying paramedic!",
       "wrong_vehicle_hint": "Let's fly the Medical Helicopter right to the hilltop!",
       "action_prompt": "TAP FOR DINO BAND-AID!",
-      "celebration_line": "All patched up! Great flying, Doctor Ezra!",
+      "celebration_line": "All patched up! Great flying, Doctor {kid}!",
       "sound_cue": "sparkle_heal",
       "target_zone": [
         22,

@@ -634,7 +634,10 @@ func _queue_warm_up():
 
 # Android's back swipe used to close the game mid-drive. Now it steps back through menus and is ignored while driving.
 func _notification(what):
-	if what!=NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree():return
+	# Screens can not change while the phone is still sending the swipe, so wait a moment
+	if what==NOTIFICATION_WM_GO_BACK_REQUEST:swipe_back.call_deferred()
+func swipe_back():
+	if not is_inside_tree():return
 	match stage:
 		"title":
 			go_home()
@@ -870,8 +873,9 @@ func settings():
 	btn(378,336,244,82,"🔍","Map: "+("ON" if gm.profile.get("minimap",true) else "OFF"),toggle_setting.bind("minimap"),mint if gm.profile.get("minimap",true) else cream)
 	btn(636,336,244,82,"🔁","Turns: "+("ON" if gm.turn_taking else "OFF"),toggle_turns,mint if gm.turn_taking else cream)
 	btn(894,336,266,82,"🛞" if gm.is_twin_stick() else "👆","Twin-Stick" if gm.is_twin_stick() else "1-Finger",func():gm.toggle_twin_stick();car.twin_stick=gm.is_twin_stick();gm.haptic(18);settings(),"72e1ff" if gm.is_twin_stick() else mint)
-	btn(294,600,338,85,"⚡","Battery saver "+("ON" if gm.profile.get("eco",false) else "OFF"),toggle_setting.bind("eco"),mint if gm.profile.get("eco",false) else cream)
-	btn(648,600,338,85,"👥","Players",who_plays,"72e1ff")
+	btn(117,600,338,85,"🔊",preload("res://scripts/Settings.gd").talk_words(),func():Save.next_call();gm.read_name();settings();VoiceManager.named("Welcome, {kid}!"),mint if Save.call_of()!="none" else cream)
+	btn(471,600,338,85,"⚡","Battery saver "+("ON" if gm.profile.get("eco",false) else "OFF"),toggle_setting.bind("eco"),mint if gm.profile.get("eco",false) else cream)
+	btn(825,600,338,85,"👥","Players",who_plays,"72e1ff")
 	var b=btn(292,472,696,88,"🔓" if gm.profile.all else "🔒","Hold 3 seconds • "+("Use star unlocks" if gm.profile.all else "Unlock all"),func():pass,yellow)
 	b.button_down.connect(func():secret=true;parent_time=0)
 	b.button_up.connect(func():secret=false)

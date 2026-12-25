@@ -189,12 +189,7 @@ func load_profile():
 func save_file()->String:
 	return Save.folder()+"siren.json"
 func read_save():
-	kid=Save.name_of()
-	# Two names were recorded. Everybody else is Captain.
-	slot="Custom"
-	for known in ["Ezra","Liam"]:
-		if kid.strip_edges().to_lower()==known.to_lower():slot=known
-	custom_name=kid
+	read_name()
 	turn_taking=bool(Save.people.get_value("siren","turns",false)) and get_turn_roster().size()>1
 	var path=save_file()
 	profile={"hold":false,"stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"coop":false,"secret_zones":[],"stickers":[],"twin_stick":false,"custom_slot":0,"custom_trucks":[]}
@@ -222,6 +217,18 @@ func read_save():
 	for sc in all_scenarios:
 		if completed_ids.has(sc["id"]) and not has_sticker("town",sc["vehicle_type"]):profile.stickers.append("town:"+str(sc["vehicle_type"]))
 
+## Two names were recorded. Everybody else is Captain.
+func read_name():
+	kid=Save.name_of()
+	custom_name=kid
+	slot={"liam":"Liam","ezra":"Ezra"}.get(Save.call_of(),"Custom")
+## The name to say next. When both are playing they take turns.
+var said_liam:=false
+func spoken_name()->String:
+	if Save.call_of()=="both":
+		said_liam=not said_liam
+		return "Liam" if said_liam else "Ezra"
+	return "Captain" if slot=="Custom" else slot
 func has_sticker(world:String,id:String)->bool:
 	return profile.stickers.has(world+":"+id)
 func sticker_count(world:String)->int:

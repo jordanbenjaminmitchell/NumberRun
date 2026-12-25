@@ -22,6 +22,7 @@ func run() -> void:
 	var music = root.get_node("MusicManager")
 	var sound = root.get_node("Sound")
 	check(not music.player.playing, "town music waits for the town")
+	save.enlist(1, 1, "Liam")
 	var app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	check(app.where == "intro", "starts with the family name")

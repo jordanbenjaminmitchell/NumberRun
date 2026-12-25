@@ -14,7 +14,7 @@ var custom := {}
 var custom_i := -1
 var boss := false
 var blocks: Array = []   # {n, home, pos, state: tray, held, out or cannon, body, t, lock}
-var root := Node2D.new()
+var root: Node2D
 var held := {}
 var press := Vector2.ZERO
 var ground := 0.0

@@ -39,6 +39,17 @@ func build() -> void:
 		Art.text(q, Save.name_of(), Vector2(182, c.y), fit(Save.name_of(), 190, 34), Art.CREAM)
 	add_child(me)
 	var right := left + w * 3 + gap * 2
+	# Whose name the voice says, in all three games
+	var from := left + 316
+	var room := right - 304 - from
+	var tw := minf(room, 400)
+	var talk := Btn.make(Rect2(from + (room - tw) / 2, size.y - 116, tw, 88), "", "", Color("7a3e5d"), func(): pass)
+	talk.draw_more = func(q: Btn, c: Vector2): face_row(q, c)
+	talk.pressed.connect(func():
+		Save.next_call()
+		Sound.greet()
+		talk.queue_redraw())
+	add_child(talk)
 	add_child(Btn.make(Rect2(right - 88, size.y - 116, 88, 88), "gear", "", Color("4a4e8a"), func(): main.play("numbers", "settings")))
 	var n := 0
 	for k in ["music", "voice"]:
@@ -50,6 +61,18 @@ func build() -> void:
 			b.queue_redraw())
 		add_child(b)
 		n += 1
+
+const KID_PICS := {liam = "res://blocky/assets/art/pilot_0.png", ezra = "res://blocky/assets/art/pilot_1.png"}
+func face_row(q: Btn, c: Vector2) -> void:
+	var who := Save.call_of()
+	var kids: Array = {both = ["liam", "ezra"], none = []}.get(who, [who])
+	for i in kids.size():
+		var tx := keep(KID_PICS[kids[i]])
+		var s := tx.get_size() * minf(70.0 / tx.get_height(), 70.0 / tx.get_width())
+		q.draw_texture_rect(tx, Rect2(Vector2(48 + i * 56, c.y) - s / 2, s), false)
+	var words: String = preload("res://scripts/Settings.gd").talk_words()
+	var x := 16.0 + kids.size() * 56 + (14 if kids.size() else 0)
+	Art.text(q, words, Vector2((x + q.size.x - 12) / 2, c.y), fit(words, q.size.x - x - 24, 34), Art.CREAM)
 
 func choose(game: String) -> void:
 	Sound.say(["fam_" + game])

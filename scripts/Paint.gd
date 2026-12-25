@@ -12,7 +12,7 @@ var rainbow := false
 var hue := 0.0
 var undo: Array = []
 var cache := {}
-var blank := Image.create_empty(S, S, false, Image.FORMAT_RGBA8)
+var blank := Image.create_empty(68, 68, false, Image.FORMAT_RGBA8)    # has to be just as big as the eraser
 var pic := TextureRect.new()
 var edge := TextureRect.new()
 var shine := TextureRect.new()
@@ -130,6 +130,10 @@ func marks() -> void:
 		btns[k].queue_redraw()
 
 func choose(n: String) -> void:
+	# A second finger can switch numbers in the middle of a stroke
+	if painting:
+		painting = false
+		Art.keep(who)
 	who = n
 	undo.clear()
 	live = ImageTexture.create_from_image(Art.paint[n])

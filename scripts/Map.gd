@@ -32,17 +32,21 @@ func next_stop() -> int:
 	for i in 6: if Save.stars(mode, page * 6 + i + 1) == 0: return i
 	return 5
 
-func build() -> void:
-	for c in get_children(): c.queue_free()
-	spots.clear()
-	beast = Beast.make(place()[0])
-	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
+## How fast to run. Only the running maps have it.
+func add_pace() -> void:
 	var sp := Btn.make(Rect2(size.x - 136, 24, 88, 88), Save.pace(), "", Color("b55a1c"), func(): pass)
 	sp.pressed.connect(func():
 		sp.icon_name = Save.next_pace()
 		Sound.say(["pace_" + sp.icon_name])
 		sp.queue_redraw())
-	if mode not in ["puz", "times", "frac", "meas"]: add_child(sp)
+	add_child(sp)
+
+func build() -> void:
+	for c in get_children(): c.queue_free()
+	spots.clear()
+	beast = Beast.make(place()[0])
+	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
+	if mode not in ["puz", "times", "frac", "meas"]: add_pace()
 	add_child(Btn.make(Rect2(40, size.y - 124, 100, 100), "back", "", Color("7a3e5d"), turn.bind(-1)))
 	add_child(Btn.make(Rect2(size.x - 140, size.y - 124, 100, 100), "next", "", Color("7a3e5d"), turn.bind(1)))
 	var wide := minf(size.x - 300, 1240)

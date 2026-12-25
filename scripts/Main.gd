@@ -25,6 +25,7 @@ func open(name: String, data := {}) -> void:
 	where = name
 	tour = data.get("tour", false)
 	Art.outfit = {}
+	Sound.names = name != "duo"
 	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "make", "stickers", "arena", "players"]: Sound.tune("meadow")
 	mode = data.get("mode", mode)
 	screen = load("res://scripts/%s.gd" % SCREENS[name]).new()
@@ -61,6 +62,10 @@ func back() -> void:
 		"make": screen.leave()
 		_: open("menu")
 
+func swipe_back() -> void:
+	if is_inside_tree(): back()
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST: back()
+	# Screens can not change while the phone is still sending the swipe, so wait a moment
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST: swipe_back.call_deferred()
 	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST: bank_time()

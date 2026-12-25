@@ -15,6 +15,11 @@ func build() -> void:
 	for c in get_children(): c.queue_free()
 	held = -1
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
+	var talk := Btn.make(Rect2(size.x - 48 - 330, 24, 330, 88), "voice", talk_words(), Color("2f5d8a"), func():
+		Save.next_call()
+		Sound.greet()
+		build.call_deferred())
+	add_child(talk)
 	var w := 520.0
 	var x0 := size.x / 2 - w - 14
 	var y0 := size.y / 2 - 226
@@ -43,6 +48,10 @@ func build() -> void:
 		if held > 0: q.draw_rect(Rect2(14, c.y + 32, (q.size.x - 28) * minf(1, held / 2.0), 8), Color("e9b23b"))
 	add_child(hold)
 	for c in get_children(): if c is Btn: c.size_px = int(38 * minf(Art.big(), 1.15))
+	talk.size_px = 34
+
+static func talk_words() -> String:
+	return {liam = "Talk to Liam", ezra = "Talk to Ezra", both = "Talk to both", none = "Say no name"}[Save.call_of()]
 
 func _process(d: float) -> void:
 	if held >= 0:

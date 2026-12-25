@@ -128,6 +128,26 @@ L |= dict(measure="Let's measure!", longest="Tap the longest one!", shortest="Ta
 L |= dict(story_meas_1="Welcome to Ruler Ranch! Corvin mixed up all the rulers. Help Chick measure!", story_meas_2="Sweet Scales! Cake Grump keeps saying everything is heavy. Let's weigh it!", story_meas_3="Pour Bay! Old Crab spilled all the cups. Fill them up for Octopus.", story_meas_4="Weather Mountain! Shag wants to know everything about today. Let's find out!")
 L |= dict(fam_intro="A Mitchell Fam Game!", fam_pick="Pick a game!", fam_numbers="Number Journey!", fam_blocky="Blocky Blaster!", fam_siren="Siren City!")
 L |= dict(whoplays="Who is playing?", newplayer="A new player! Pick your number.", hello="Let's go!")
+# Lines that say who is playing. Each one also has a plain version with no name, above or in BLAST.
+BLAST = dict(bb_go="Ready to blast? Drag a piece onto the board!", bb_two="Two at once! Nice!", bb_three="So many at once! Wow!", bb_combo="What a streak! Keep it going!", bb_clear="You cleared the board! Pick a new sticker.", bb_win="You finished every board! Amazing!", bb_over="Good try! Want to go again?")
+L |= BLAST
+L |= dict(hey_none="Okay! No names.")
+KIDS = dict(liam="Liam", ezra="Ezra", both="Liam and Ezra")
+NAMED = dict(hey="Hi, {k}!", fam_pick="Hi, {k}! Pick a game!", hello="Let's go, {k}!",
+  win0="You did it, {k}!", win1="Hooray, {k}! You got it!", win2="Amazing running, {k}!", win3="Great math, {k}!", again="Keep running, {k}!",
+  yes0="Yes, {k}!", yes1="That's right, {k}!", yes2="You got it, {k}!", almost="Good try, {k}!",
+  boss="Uh oh, {k}! A silly monster is holding the gate!", bosswin="Bonk! You got past the monster, {k}!", saved="You saved a friend, {k}!",
+  getup="Uh oh, {k}! The beast is getting back up. Battle time!", bwin="Kaboom! You won the battle, {k}!", super="One last big shot, {k}!", near="Watch out, {k}! Here it comes!", fizzle="Fizzle! Let's look at it together, {k}.",
+  arena="Beast battles! Who do you want to battle, {k}?", shop="Star shop! Pick something to wear, {k}.", paint="Paint your number, {k}!", poor="Run some more to get more stars, {k}!", stickers="Here is your sticker book, {k}!",
+  daily="Today's journey! Five stops, {k}.", dailynext="Next stop, {k}!", dailydone="You finished today's journey, {k}! Pick a sticker.", dailyall="All done for today. See you tomorrow, {k}!",
+  mega="Big Number! How high can you go, {k}?", m_100="Wow, {k}! One hundred!", m_1000="Amazing, {k}! One thousand!", m_10000="Ten thousand! Wow, {k}!", m_100000="One hundred thousand, {k}!", m_million="One million, {k}! That is huge!",
+  add_go="Keep going, {k}! Make it even bigger!", add_best="That is your biggest number ever, {k}!", tower="Your tower is just right, {k}!", tank="You filled the tank just right, {k}!", equal="Great work, {k}! Both sides are equal!", hint="Try the glowing one, {k}.",
+  found="You found them all, {k}!", filldone="Look, {k}! It came to life!", lineyes="They match perfectly, {k}!", shapestar="You know that one, {k}! Here is a gold star.", shapeall="Wow, {k}! You know every shape!", shaperound="Great work, {k}! Look at all the shapes you know.",
+  bestyes="Yes, {k}! That makes sense!", countagain="Let's count again, {k}.", notyet="Not quite yet, {k}. Look at the rows.", toofar="Oops, too far, {k}! Try another jump size.", build="Build your own, {k}!", canwin="Ready to play, {k}!",
+  bb_go="Ready to blast, {k}? Drag a piece onto the board!", bb_two="Two at once! Nice, {k}!", bb_three="So many at once! Wow, {k}!", bb_combo="What a streak, {k}! Keep it going!", bb_clear="You cleared the board, {k}! Pick a new sticker.", bb_win="You finished every board, {k}! Amazing!", bb_over="Good try, {k}! Want to go again?")
+for k, s in NAMED.items():
+    assert k == "hey" or k in L, k
+    for i, n in KIDS.items(): L[f"{k}_{i}"] = s.replace("{k}", n)
 def load(folder):
     import types; sys.modules.setdefault("spacy_curated_transformers", types.ModuleType("spacy_curated_transformers"))
     import onnxruntime as ort
@@ -139,7 +159,7 @@ def make(g, v, k, speed=None):
     import numpy as np, lameenc
     s = L[k]; ph = g(s)[0].replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
     # Very short lines need a little more time to be clear
-    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"fw_2_6": 1.0, "fp_2_6": 1.18, "fp_3_6": 1.12, "fm_3_6": 1.0, "fm_4_6": 1.0, "ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94}).get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
+    a, sr = v.create(ph, voice="af_heart", speed=speed or ({"fw_2_6": 1.0, "fp_2_6": 1.18, "fp_3_6": 1.12, "fm_3_6": 1.0, "fm_4_6": 1.0, "ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94, "fam_pick_liam": .84, "m_million_liam": .84}).get(k) or (.88 if len(s.split()) < 3 else .94), is_phonemes=True)
     loud = np.flatnonzero(np.abs(a) > .012); a = a[max(0, loud[0] - int(sr * .03)):loud[-1] + int(sr * (.05 if s[-1] == "," else .12))]
     # Same loudness for every line, with soft ends
     e = np.sort(np.abs(a))[int(len(a) * .6):]; a = a * min(.11 / np.sqrt((e ** 2).mean()) * 1.35, .93 / np.abs(a).max()); f = int(sr * .012); a[:f] *= np.linspace(0, 1, f); a[-f * 2:] *= np.linspace(1, 0, f * 2)

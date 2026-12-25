@@ -31,12 +31,16 @@ Open `project.godot` with Godot 4.8. Number Journey lives in `scripts`, `art` an
 godot --headless --import
 godot --headless --fixed-fps 60 --script tests/app.gd
 godot --headless --fixed-fps 60 --script tests/fingers.gd
+godot --headless --fixed-fps 60 --script tests/names.gd
+godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
 
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**1.1.2:** The voice talks to Liam, Ezra, or both. The app asks who is playing the first time, and the "Talk to" button on the home screen and in every game's settings changes it. 60 lines know each name in Number Journey and Blocky Blaster, on top of the ones Siren City already had, and Blocky Blaster now cheers out loud. Fixed: the back swipe could leave an empty screen, the paint eraser did not erase, a name typed in small letters made Siren City go quiet, Doctor Liam was called Doctor Ezra, saves survive a dead battery, and two slow memory leaks are gone. `tests/names.gd` and `tests/monkey.gd` are new.
 
 **1.1.1:** Driving works again in Siren City. The new home screen was catching every touch that was not on a button, so trucks, truck painting, two sticks and the swipe jobs never felt a finger. Also fixed: trucks hop past a stopped car when they get stuck behind it, the whole Siren City screen fits on squarer tablets, and skipping the opening no longer opens a game by accident. Steering now follows the touch itself instead of asking the phone where the pointer is. `tests/fingers.gd` now plays all three games with real touches.
 

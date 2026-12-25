@@ -24,7 +24,7 @@ func go() -> void:
 	if gone or main == null: return
 	gone = true
 	# With more than one player, the first question is who is here
-	if Save.players().size() > 1: main.open("players")
+	if Save.players().size() > 1 or Save.stranger(): main.open("players")
 	else: main.open("menu")
 
 func _draw() -> void:

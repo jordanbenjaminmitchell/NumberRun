@@ -39,7 +39,7 @@ func stop():
 	beep.stop()
 	MusicManager.set_duck("voice", false)
 func named(template:String, fallback:String=""):
-	var name_key="Captain" if GameManager.slot=="Custom" else GameManager.kid
+	var name_key=GameManager.spoken_name()
 	speak(template.replace("{kid}",name_key),fallback.replace("{kid}",name_key))
 func speak(words:String, fallback:String=""):
 	stop()
@@ -52,8 +52,7 @@ func speak(words:String, fallback:String=""):
 				if not voices.is_empty():
 					DisplayServer.tts_speak(words,voices[0])
 					return
-			var kid="Captain" if GameManager.slot=="Custom" else GameManager.kid
-			speak(fallback.replace("{kid}",kid))
+			speak(fallback)
 			return
 		push_warning("Missing voice: "+words)
 		return

@@ -102,11 +102,14 @@ func go():
 	g.garage(2)
 	g.pick("fire_truck")
 	g._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
 	assert(g.stage == "drive", "Back swipe interrupted a drive")
 	g.settings()
 	g._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
 	assert(g.stage == "garage", "Back swipe did not leave settings")
 	g._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
 	assert(g.stage == "title", "Back swipe did not reach the title")
 
 	# 9. Fast building lookups match a full check, and hidden worlds stop animating

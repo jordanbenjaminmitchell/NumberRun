@@ -70,7 +70,7 @@ for kid in ["Ezra", "Liam", "Captain"]:
         vname = name_map.get(t, t.replace("_", " ").title())
         add("dispatch", f"Calling {kid}! " + s["dispatch_script"])
         add("wrong_vehicle", s["wrong_vehicle_hint"] + " Try the " + vname + "!")
-        add("celebration", f"You did it, {kid}! " + s["celebration_line"])
+        add("celebration", f"You did it, {kid}! " + s["celebration_line"].replace("{kid}", kid))
         prompt = s["action_prompt"].replace("TAP ", "HOLD ")
         add("action_prompt", prompt.lower())
 
