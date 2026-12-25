@@ -10,7 +10,7 @@ Three games for young kids in one app: Number Journey, Blocky Blaster and Siren 
 
 | | |
 |---|---|
-| **[Number Journey](docs/number-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories and share pizzas across eleven paper worlds. | ![Number Journey](docs/menu.png) |
+| **[Number Journey](docs/number-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories and share pizzas across twelve paper worlds. | ![Number Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
 
@@ -43,6 +43,20 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**1.6.0:** Eight new kindergarten activities, with 48 new levels. Everything is spoken, and most of it is done with a finger, not with answer buttons.
+
+- **Counting Meadow:** touch each animal once and it hops with its own number. Then the wind mixes them up: still the same many.
+- **Snow Writing:** push the snow off each stroke of a number, from 0 to 20. Then that many snowballs roll in.
+- **Party Plates:** which has more? The treats line up in pairs, and the extra ones glow.
+- **Stepping Stones:** drop the missing number into the river and hop on. By ones, by tens, past 100, and backward.
+- **Shell Cartons:** ten shells fill a carton, and the lid snaps shut. Fourteen is ten and four.
+- **Hen House:** share eggs between two nests to find every way to make a number, then guess how many the hen is hiding.
+- **Toy Room:** sort by kind, color or size, then count what is in the bins.
+- **Hide and Seek:** above, below, in front, behind and beside, by finding Bunny and by hiding her.
+- **Six new Remember cards** for these ideas. Beast battles and Today's Journey use them too.
+
+![Shell Cartons](docs/shell-cartons.png)
 
 **1.5.0:** The math and reading rescues in Siren City are new from top to bottom.
 

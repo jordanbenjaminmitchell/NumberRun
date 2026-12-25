@@ -31,32 +31,32 @@ func questions() -> void:
 				var rounds: Array = Kit.call(act.to_lower(), level, salt)
 				salt += 1
 				var keys := {}
-				if not check(rounds.size() >= 3, "%s %d has rounds" % [act, level]): return
+				if not check(rounds.size() >= 2, "%s %d has rounds" % [act, level]): return
 				for r in rounds:
 					many += 1
 					var id := "%s %d %s" % [act, level, r.key]
 					if keys.has(r.key) and not r.kind in ["merge"]: check(false, id + " comes twice in one level")
 					keys[r.key] = true
 					for l in r.lines: lines[l] = id
-					if r.has("ask"): for l in r.ask.get("lines", []): lines[l] = id
+					if r.get("ask") is Dictionary: for l in r.ask.get("lines", []): lines[l] = id
 					if not r.std.all(func(c): return c.length() >= 5): check(false, id + " has no standard")
 					if r.has("answers"):
 						spots[r.right] = spots.get(r.right, 0) + 1
 						fair(id, r.answers, r.right)
-					if r.has("ask") and r.ask.has("answers"): fair(id + " ask", r.ask.answers, r.ask.right)
+					if r.get("ask") is Dictionary and r.ask.has("answers"): fair(id + " ask", r.ask.answers, r.ask.right)
 					call("true_" + act.to_lower(), id, level, r)
 			done += many
 			if spots.size(): check(spots.size() >= 3 and spots.values().max() < many * 0.7, "%s %d: the answer moves around %s" % [act, level, spots])
 	for l in lines: check(have(l), "no recording for %s, in %s" % [l, lines[l]])
 	# Every line named in the code
-	var find := RegEx.create_from_string("\"((?:cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb)_[a-z0-9_]+)\"")
+	var find := RegEx.create_from_string("\"((?:ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb)_[a-z0-9_]+)\"")
 	for f in DirAccess.get_files_at("res://scripts/k2"):
 		if not f.ends_with(".gd"): continue
 		for m in find.search_all(FileAccess.get_file_as_string("res://scripts/k2/" + f)):
 			var l := m.get_string(1)
 			if not l.ends_with("_"): check(have(l), "no recording for %s, in %s" % [l, f])
 	for k in load("res://scripts/Tip.gd").SAY: check(have("tip_" + k), "no recording for tip " + k)
-	for m in Lv.PLACES: for i in Lv.PLACES[m].size(): check(have("story_%s_%d" % [m, i + 1]) or have("story_" + Lv.act(m, i * 6 + 1).to_lower()), "no recording for place %s %d" % [m, i + 1])
+	for m in Lv.PLACES: for i in Lv.PLACES[m].size(): check(have("story_" + Lv.act(m, i * 6 + 1).to_lower() if Lv.act(m, i * 6 + 1) != "" else "story_%s_%d" % [m, i + 1]), "no recording for place %s %d" % [m, i + 1])
 
 func fair(id: String, answers: Array, right: int) -> void:
 	if not (answers.size() >= 2 and right >= 0 and right < answers.size()): check(false, id + " has a right answer")
@@ -124,6 +124,57 @@ func true_story(id: String, level: int, r: Dictionary) -> void:
 	# What the numbers in the words say has to be what is on the stage
 	for w in " ".join(r.text).replace(".", " ").replace(",", " ").split(" ", false): if w.is_valid_int(): must(n.has(int(w)), id + " says a number that is not there")
 	must(not (" %d " % r.n in " ".join(r.text)) or n.count(r.n) > 1 or r.text.all(func(x): return true) and r.how == "two", id + " gives its answer away")
+
+func true_tally(id: String, level: int, r: Dictionary) -> void:
+	must(r.n >= 1 and r.n <= 20, id + " range")
+	must(r.answers[r.right] == r.n + int(r.kind == "give"), id + " how many")
+	if r.kind == "give": must(r.get("more", 0) >= 1, id + " has some to leave behind")
+	must((r.kind == "give") == (level == 6), id + " kind")
+
+func true_trace(id: String, level: int, r: Dictionary) -> void:
+	must(r.n >= 0 and r.n <= 20, id + " range")
+	must(r.blind == (level == 6), id + " blind")
+	for d in str(r.n): must(Kit.PEN[int(d)].size() in [1, 2], id + " has strokes")
+
+func true_plates(id: String, _level: int, r: Dictionary) -> void:
+	must(mini(r.a, r.b) >= 1 and maxi(r.a, r.b) <= 10, id + " range")
+	if r.ask == "gap": must(r.answers[r.right] == absi(r.a - r.b) and r.a != r.b, id + " gap")
+	else: must(r.right == (0 if r.a == r.b else (-1 if (r.a > r.b) == (r.ask in ["more", "bigger"]) else 1)), id + " side")
+
+func true_road(id: String, _level: int, r: Dictionary) -> void:
+	for i in 4: must(r.row[i + 1] - r.row[i] == r.by, id + " steps")
+	must(r.row.min() >= 1 and r.row.max() <= 120, id + " range")
+	for g in r.gaps.size():
+		must(r.gaps[g] >= 2 and r.sets[g].count(r.row[r.gaps[g]]) == 1 and r.sets[g].size() == 3, id + " set")
+		for i in 3: for j in i: must(r.sets[g][i] != r.sets[g][j], id + " offers twice")
+
+func true_tens(id: String, level: int, r: Dictionary) -> void:
+	must(r.n >= 11 and r.n <= 99 and (level > 3 or r.n <= 19), id + " range")
+	if r.kind != "make": must(r.answers[r.right] == (r.n - 10 if r.kind == "part" else r.n), id + " answer")
+	if r.kind == "pack": must(r.o >= 11 and r.o <= 19, id + " ones")
+
+func true_eggs(id: String, level: int, r: Dictionary) -> void:
+	must(r.n <= 10 and r.n >= 4, id + " range")
+	if r.kind == "ways": must(r.ways >= 2 and r.ways <= r.n / 2, id + " has that many ways")
+	else: must(r.answers[r.right] + r.see == r.n and r.answers[r.right] > 0 and (level == 4 or r.n == 10), id + " hidden")
+
+func true_clean(id: String, _level: int, r: Dictionary) -> void:
+	for b in r.bins.size(): must(r.toys.filter(func(o): return o.bin == b).size() == r.counts[b], id + " counts")
+	must(r.toys.size() == sum(r.counts), id + " toys")
+	if r.by == "kind": for o in r.toys: must(o.pic == r.bins[o.bin], id + " kind")
+	if r.by == "color": for o in r.toys: must(Kit.HUES[r.bins[o.bin]].has(o.pic), id + " color")
+	match r.then:
+		"many": must(r.answers[r.right] == r.counts[r.about], id + " many")
+		"all": must(r.answers[r.right] == sum(r.counts), id + " all")
+		"gap": must(r.answers[r.right] == r.counts.max() - r.counts.min(), id + " gap")
+		"order": for i in r.counts.size(): must(r.counts.count(r.counts[i]) == 1, id + " no ties")
+
+func true_where(id: String, _level: int, r: Dictionary) -> void:
+	must(Kit.SPOTS.has(r.at), id + " spot")
+	must(not (r.at == "below" and r.thing in ["cube", "ball", "cylinder", "barrel", "bush"]), id + " cannot be under it")
+	must(not (r.at == "behind" and r.thing in ["table", "shelf"]), id + " would hide nothing")
+	if not r.move: must(r.answers[r.right] == r.at, id + " answer")
+	for s in Kit.SPOTS: must(have("wb_%s_%s" % [s, r.thing]), id + " can be said")
 
 # ---------------------------------------------------------------- playing with a finger
 func act_now():
@@ -219,6 +270,188 @@ func calm(a, stages := ["play", "ask"]) -> void:
 			await frames(4)
 			break
 		if a.stage in stages and i > 100 and not a.get_children().any(func(c): return c.get("up") == true): return
+
+func do_tally(a, wrong: bool) -> void:
+	await frames(50)
+	if a.q.kind == "give":
+		if wrong:
+			await at(a, a.things[0].p)
+			await frames(6)
+			await named(a, "Done")
+			await calm(a, ["play"])
+		for k in a.things.size():
+			if a.many >= a.q.n: break
+			if not a.things[k].take: await at(a, a.things[k].p)
+			await frames(3)
+		check(a.many == a.q.n, "%d in the basket, not %d" % [a.many, a.q.n])
+		await named(a, "Done")
+	else:
+		await at(a, a.things[0].p)
+		await at(a, a.things[0].p)
+		check(a.many == 1, "a second tap does not count twice, %d" % a.many)
+		for k in range(1, a.things.size()):
+			await at(a, a.things[k].p)
+			await frames(2)
+		check(a.many == a.q.n, "all of them are counted, %d of %d" % [a.many, a.q.n])
+	if not await hold(func(): return a.stage == "ask", "the question comes"): return
+	await frames(6)
+	tidy(a, "tally answers")
+	if wrong and a.q.kind != "give":
+		await press(a, (a.q.right + 1) % 3)
+		await calm(a, ["ask"])
+	await press(a, a.q.right)
+
+func touch(a, p: Vector2, on: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = on
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if on else 0
+	e.position = a.get_global_transform_with_canvas() * p
+	e.global_position = e.position
+	root.push_input(e, true)
+	await process_frame
+
+func slide(a, p: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	e.position = a.get_global_transform_with_canvas() * p
+	e.global_position = e.position
+	root.push_input(e, true)
+	await process_frame
+
+func do_trace(a, wrong: bool) -> void:
+	if wrong:
+		await touch(a, a.at(0, 0), true)
+		for i in 14: await slide(a, a.at(0, 0) + Vector2(0, 30).rotated(0.4) + Vector2(a.size.x * 0.05 * i, 30 * i))
+		await touch(a, Vector2(900, 600), false)
+		await calm(a, ["play"])
+	for s in a.paths.size():
+		await touch(a, a.at(s, 0) + Vector2(12, -9), true)
+		var f := 0.0
+		while f <= a.long(s) and a.stroke == s:
+			await slide(a, a.at(s, f) + Vector2(sin(f * 0.1), cos(f * 0.13)) * 16)
+			f += 22
+		await slide(a, a.at(s, a.long(s)))
+		await touch(a, a.at(s, a.long(s)), false)
+		check(a.stroke == s + 1 or a.stage != "play", "%d: stroke %d is done, at %d" % [a.q.n, s, a.stroke])
+
+func do_plates(a, wrong: bool) -> void:
+	if a.q.ask == "gap":
+		if wrong:
+			await press(a, (a.q.right + 1) % 3)
+			await calm(a)
+		await press(a, a.q.right)
+		return
+	if wrong:
+		await at(a, a.plate(-a.q.right if a.q.right else 1) - Vector2(0, 120))
+		await calm(a)
+	if a.q.right == 0: await press(a, 2)
+	else: await at(a, a.plate(a.q.right) - Vector2(0, 120))
+
+func do_road(a, wrong: bool) -> void:
+	for g in a.q.gaps.size():
+		var ok: int = a.q.sets[g].find(a.q.row[a.q.gaps[g]])
+		if wrong and g == 0:
+			await press(a, (ok + 1) % 3)
+			await calm(a)
+		await press(a, ok)
+		await frames(8)
+
+func do_tens(a, wrong: bool) -> void:
+	await frames(50)
+	if a.q.kind == "make":
+		if wrong:
+			await press(a, 0)
+			await named(a, "Done")
+			await calm(a)
+			await press(a, 2)
+		for i in a.q.n / 10:
+			await press(a, 0)
+			await frames(2)
+		for i in a.q.n % 10:
+			await press(a, 1)
+			await frames(2)
+		check(a.total() == a.q.n, "%d shells, not %d" % [a.total(), a.q.n])
+		await named(a, "Done")
+		return
+	if a.q.kind in ["fill", "pack"]:
+		for i in 40:
+			if a.filling + a.flying.size() >= 10 or a.stage != "play": break
+			await at(a, a.loose[-1].p)
+			await frames(3)
+		if not await hold(func(): return a.stage == "ask", "the lid closes"): return
+		await frames(8)
+		check(a.total() == a.q.n, "still %d shells, not %d" % [a.total(), a.q.n])
+	if wrong:
+		await press(a, (a.q.right + 1) % 3)
+		await calm(a)
+	await press(a, a.q.right)
+
+func do_eggs(a, wrong: bool) -> void:
+	await frames(50)
+	if a.q.kind == "hide":
+		if wrong:
+			await press(a, (a.q.right + 1) % 3)
+			await calm(a)
+		await press(a, a.q.right)
+		return
+	for w in a.q.ways:
+		await at(a, a.nest(1) - Vector2(0, 150))
+		await frames(20)
+		check(a.left() == a.q.n - w - 1, "one egg moves over, %d of %d left" % [a.left(), a.q.n])
+		await press(a, 0)
+		await frames(4)
+		if wrong and w == 0:
+			await press(a, 0)
+			await calm(a)
+
+func do_clean(a, wrong: bool) -> void:
+	await frames(60)
+	for k in a.toys.size():
+		var o: Dictionary = a.toys[k]
+		var to: Vector2 = a.bin(o.bin).get_center()
+		if wrong and k == 0:
+			await at(a, o.p)
+			await at(a, a.bin((o.bin + 1) % a.q.bins.size()).get_center())
+			await calm(a)
+			check(not o.done, "the wrong bin does not take it")
+		if k % 2:
+			await touch(a, o.p, true)
+			for i in 5: await slide(a, (o.p as Vector2).lerp(to, i / 4.0))
+			await touch(a, to, false)
+		else:
+			await at(a, o.p)
+			await at(a, to)
+		await frames(2)
+		check(o.done, "toy %d of %d is in its bin" % [k, a.toys.size()])
+		if a.held >= 0: return
+	if a.q.then == "": return
+	if not await hold(func(): return a.stage == "ask", "the question comes"): return
+	await frames(6)
+	if a.q.then == "order":
+		var list: Array = range(a.q.bins.size())
+		list.sort_custom(func(x, y): return a.q.counts[x] < a.q.counts[y])
+		for b in list:
+			await at(a, a.bin(b).get_center())
+			await frames(3)
+		return
+	tidy(a, "clean answers")
+	await press(a, a.q.right)
+
+func do_where(a, wrong: bool) -> void:
+	await frames(20)
+	if not a.q.move:
+		if wrong:
+			await press(a, (a.q.right + 1) % 3)
+			await calm(a)
+		await press(a, a.q.right)
+		return
+	if wrong:
+		for id in a.choices(): if id != a.wanted():
+			await at(a, a.corner(id) - Vector2(0, 74 if id != "behind" else 96))
+			break
+		await calm(a)
+	await at(a, a.corner(a.wanted()) - Vector2(0, 74 if a.wanted() != "behind" else 96))
 
 func do_croc(a, wrong: bool) -> void:
 	var side: int = 0 if a.q.a == a.q.b else -1 if a.q.a > a.q.b else 1

@@ -874,7 +874,7 @@ func battle_test(main, save) -> void:
 				for k in q.lines + q.why_lines: has.call(k)
 				if q.pic.has("hint"):
 					var right: int = q.choices[q.right]
-					if mode in ["puz", "story"]: check(right == q.pic.d and str(q.text).ends_with(str(q.pic.a + right)), "missing number %s" % q.text)
+					if " + ? = " in q.text: check(right == q.pic.d and str(q.text).ends_with(str(q.pic.a + right)), "missing number %s" % q.text)
 					elif mode == "times": check(right == q.pic.a * q.pic.d, "times %s" % q.text)
 					else: check(right == q.pic.a + q.pic.d and right >= 0 and right <= 100, "sum %s" % q.text)
 			check(seen.size() > 8, "battle variety %s %d has %d" % [mode, page, seen.size()])

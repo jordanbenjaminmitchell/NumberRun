@@ -6,7 +6,8 @@ const SAY := {
 	parts = "Part over whole", equal = "Fair parts are the same size", fold = "Each fold doubles the parts", bottoms = "Bigger bottom, smaller parts", whole = "Line them up and look", together = "The bottom stays the same",
 	sides = "Count the sides", halves = "Both halves must match", ruler = "Start at zero", tiles = "End to end, no gaps", heavy = "Heavy goes down", cups = "Read the top of the water", warm = "Higher is hotter", graph = "Read across from the top",
 	groups = "Times means equal groups", clock = "Short hand, long hand", tens = "Tens first, then ones", more = "Start big, count on", less = "Take away: count back", same = "Both sides are the same",
-	compare = "Start with the biggest place", partners = "Two by two", places = "Every place has a job", trade = "Ten of these make one of those", bars = "Count, then match"}
+	compare = "Start with the biggest place", partners = "Two by two", places = "Every place has a job", trade = "Ten of these make one of those", bars = "Count, then match",
+	each = "One touch, one number", match = "Extras mean more", hop = "Count on, hop by hop", teen = "Ten and some more", splits = "Many ways to make it", alike = "What is the same?"}
 const WIDE := 680.0
 const TALL := 372.0
 var host: Control
@@ -295,6 +296,48 @@ func picture(c: Vector2) -> void:
 			arrow(c + Vector2(-20, 0), c + Vector2(60, 0))
 			for i in 3: Geo.cut(self, PackedVector2Array([Vector2(c.x + 120, c.y + 70 - i * 48), Vector2(c.x + 200, c.y + 70 - i * 48), Vector2(c.x + 200, c.y + 26 - i * 48), Vector2(c.x + 120, c.y + 26 - i * 48)]), ONE, 3)
 			for i in 3: note(str(i + 1), Vector2(c.x + 90, c.y + 48 - i * 48), Art.INK, 28)
+
+		"each":
+			for i in 5:
+				var p := c + Vector2(-230 + i * 115, 0)
+				Act.pin(self, "e_duck", p, 84)
+				draw_colored_polygon(Art.snipped(p + Vector2(28, -46), 25 if i < 4 else 34, 14), Color("c4472d") if i < 4 else Color("4e7f4b"))
+				Art.text(self, str(i + 1), p + Vector2(28, -46), 28 if i < 4 else 40, Art.CREAM)
+			note("5 in all", c + Vector2(0, 80), Color("4e7f4b"), 34)
+		"match":
+			for s in 2: for i in [3, 5][s]:
+				var p := c + Vector2(-190 + i * 78, -46 + s * 92)
+				if i >= 3: draw_circle(p, 40, Color("e9b23b"), true, -1, true)
+				elif s == 0: draw_line(p + Vector2(0, 32), p + Vector2(0, 60), Art.INK, 5, true)
+				Act.pin(self, ["e_cookie", "e_apple"][s], p, 62)
+			note("extra", c + Vector2(83, -16), Color("b55a1c"), 30)
+			note("3", c + Vector2(-252, -46), Art.INK, 52)
+			note("5", c + Vector2(-252, 46), Art.INK, 52)
+		"hop":
+			for i in 4:
+				var p := c + Vector2(-210 + i * 140, 34)
+				draw_circle(p, 38, Color("b9ae98") if i < 3 else Color("4e7f4b"), true, -1, true)
+				Art.text(self, str((27 if other else 7) + i), p, 40, Art.INK if i < 3 else Art.CREAM)
+				if i < 3:
+					draw_arc(p + Vector2(70, -36), 62, PI + 0.25, TAU - 0.25, 20, ONE, 7, true)
+					note("+1", p + Vector2(70, -116), Color("b55a1c"), 26)
+		"teen":
+			for i in 10: Art.ball(self, c + Vector2(-250 + (i % 5) * 44, -22 + (i / 5) * 44), 19, TWO)
+			draw_rect(Rect2(c.x - 276, c.y - 48, 228, 96), Art.INK, false, 5)
+			for i in 4: Art.ball(self, c + Vector2(10 + i * 44, 0), 19, ONE)
+			note("10", c + Vector2(-162, 82), Color("1f6b67"), 38)
+			note("4", c + Vector2(76, 82), Color("b55a1c"), 38)
+			note("= 14", c + Vector2(248, 0), Art.INK, 52)
+		"splits":
+			for s in 3:
+				var y := c.y - 58 + s * 60
+				for i in 5: Art.ball(self, Vector2(c.x - 210 + i * 52 + (26 if i > s else 0), y), 21, TWO if i <= s else ONE)
+				note("%d + %d = 5" % [s + 1, 4 - s], Vector2(c.x + 190, y), Art.INK, 38)
+		"alike":
+			for s in 3:
+				var m := c + Vector2(-210 + s * 210, 0)
+				for i in 2: Act.pin(self, ["e_car", ["e_strawberry", "e_apple"][i], "e_ball"][s], m + Vector2(-38 + i * 76, -14), [64, 64, [84, 40][i]][s])
+				note(["same kind", "same color", "big, little"][s], m + Vector2(0, 70), [ONE.darkened(0.2), Color("c4472d"), Color("1f6b67")][s], 28)
 
 func mark(p: Vector2, ok: bool) -> void:
 	if ok: draw_polyline(PackedVector2Array([p + Vector2(-16, 0), p + Vector2(-4, 14), p + Vector2(20, -16)]), Color("4e7f4b"), 10, true)

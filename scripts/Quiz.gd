@@ -1,7 +1,7 @@
 class_name Quiz
 ## Questions for beast battles, taken from the same ideas as the levels just played.
 ## draw says how the choices look: num, cents, clock, face, frac, shape or line.
-const MODES := ["num", "clock", "big", "times", "puz", "frac", "meas", "count", "lab", "story", "thou"]
+const MODES := ["num", "clock", "big", "times", "puz", "frac", "meas", "count", "lab", "story", "thou", "spot"]
 
 static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {}) -> Dictionary:
 	match mode:
@@ -11,8 +11,9 @@ static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {})
 		"puz": return missing(page, r)
 		"frac": return frac(page, r)
 		"meas": return measure(page, r) if page < 4 else graphs(r)
-		"count": return bigger(page, r)
-		"lab": return pairs(r)
+		"count": return [nexts, nexts, bigger, nexts, teen, bigger][page].call(page, r)
+		"lab": return missing(0, r) if page == 0 else pairs(r)
+		"spot": return frac(1, r)
 		"story": return missing(r.randi_range(0, 2), r)
 		"thou": return harbor(r) if page == 0 else trade(r)
 	return num(page, r, shaky)
@@ -99,7 +100,10 @@ static func missing(page: int, r: RandomNumberGenerator) -> Dictionary:
 	return q
 
 ## Which of three numbers is the biggest?
-static func bigger(_page: int, r: RandomNumberGenerator) -> Dictionary:
+static func bigger(page: int, r: RandomNumberGenerator) -> Dictionary:
+	if page == 2:
+		var few: Array = FracKit.mix(r, range(1, 11)).slice(0, 3)
+		return pack("Which is the biggest?", ["cr_which"], few, few.max(), "num", "comparing numbers", "%d is the biggest" % few.max(), ["n_%d" % few.max()])
 	var top := 99 if r.randf() < 0.6 else 999
 	var a := r.randi_range(top / 9, top)
 	var out: Array = [a]
@@ -108,6 +112,22 @@ static func bigger(_page: int, r: RandomNumberGenerator) -> Dictionary:
 		if out.size() < 3 and not out.has(v) and v >= top / 9: out.append(v)
 	var best: int = out.max()
 	return pack("Which is the biggest?", ["cr_which"], FracKit.mix(r, out), best, "num", "comparing numbers", "%d is the biggest" % best, Kit.say_num(best))
+
+## Which number comes next?
+static func nexts(page: int, r: RandomNumberGenerator) -> Dictionary:
+	var n := r.randi_range(3, 10 if page == 0 else 20 if page == 1 else 100)
+	var out: Array = [n]
+	for v in FracKit.mix(r, [n + 1, n - 4, n + 2, n + 10]): if out.size() < 3 and v > 0: out.append(v)
+	return pack("%d, %d, ?" % [n - 2, n - 1], ["ro_next", "n_%d" % (n - 2), "n_%d" % (n - 1)], FracKit.mix(r, out), n, "num", "counting on", "%d, %d, %d" % [n - 2, n - 1, n], ["n_%d" % n])
+
+## Ten and some more.
+static func teen(_page: int, r: RandomNumberGenerator) -> Dictionary:
+	var b := r.randi_range(1, 9)
+	var out: Array = [b]
+	for v in FracKit.mix(r, [b + 1, b - 1, b + 10, b + 2]): if out.size() < 3 and v > 0: out.append(v)
+	var q := pack("10 + ? = %d" % (10 + b), ["te_part", "n_%d" % (10 + b)], FracKit.mix(r, out), b, "num", "ten and some more", "10 + %d = %d" % [b, 10 + b], ["n_10", "ui_and", "n_%d" % b, "te_makes", "n_%d" % (10 + b)])
+	q.pic = {hint = "frames", a = 10, d = b}
+	return q
 
 static func pairs(r: RandomNumberGenerator) -> Dictionary:
 	var odd := r.randf() < 0.5
@@ -140,7 +160,8 @@ static func graphs(r: RandomNumberGenerator) -> Dictionary:
 	var a: int = o.counts[o.ask.on[0]]
 	var b: int = o.counts[o.ask.on[1]]
 	var out: Array = o.ask.answers
-	var q := pack("%s and %s: how many more?" % [Kit.PLURAL[o.things[o.ask.on[0]]].capitalize(), Kit.PLURAL[o.things[o.ask.on[1]]]], ["gg_more"], out, a - b, "num", "bar graphs", "%d \u2212 %d = %d" % [a, b, a - b], ["n_%d" % (a - b)])
+	var who := "%s and %s: how many more?" % [Kit.PLURAL[o.things[o.ask.on[0]]].left(1).to_upper() + Kit.PLURAL[o.things[o.ask.on[0]]].substr(1), Kit.PLURAL[o.things[o.ask.on[1]]]]
+	var q := pack(who if who.length() < 36 else "How many more?", ["gg_more"], out, a - b, "num", "bar graphs", "%d \u2212 %d = %d" % [a, b, a - b], ["n_%d" % (a - b)])
 	q.pic = {show = "bars", a = a, b = b, things = [o.things[o.ask.on[0]], o.things[o.ask.on[1]]]}
 	return q
 

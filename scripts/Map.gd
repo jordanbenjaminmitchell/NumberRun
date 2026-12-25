@@ -20,8 +20,8 @@ func place() -> Array:
 
 func enter(speak := true) -> void:
 	Sound.tune(place()[0])
-	if speak: Sound.say(["story_%s_%d" % [mode, page + 1]])
-	else: Sound.add(["story_%s_%d" % [mode, page + 1]])
+	if speak: Sound.say([story()])
+	else: Sound.add([story()])
 
 func turn(by: int) -> void:
 	page = posmod(page + by, Levels.pages(mode))
@@ -108,3 +108,8 @@ func _draw() -> void:
 	var say := Rect2(170, size.y - 104, size.x - 340, 64)
 	Art.panel(self, say, Color("fbf3e0"), 26, 5)
 	Art.text(self, place()[3], say.get_center(), 32, Art.INK)
+
+## What the voice says about this place. Activities have a line of their own, so places can change order.
+func story() -> String:
+	var a := Levels.act(mode, page * 6 + 1)
+	return "story_" + a.to_lower() if a != "" else "story_%s_%d" % [mode, page + 1]

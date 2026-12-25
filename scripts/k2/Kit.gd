@@ -351,3 +351,252 @@ static func tale(s: Dictionary, r: RandomNumberGenerator) -> Dictionary:
 	q.answers = answers(r, n, bad.filter(func(v): return v > 0 and v <= 120))
 	q.right = q.answers.find(n)
 	return q
+
+# ---------------------------------------------------------------- Counting Meadow
+const TALLY := ["duck", "ladybug", "apple", "frog", "fish", "balloon", "acorn", "chick", "star", "butterfly", "mushroom", "strawberry"]
+static func tally(level: int, salt := 0) -> Array:
+	return rounds("tally", level, salt, 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var lo: int = [1, 4, 3, 8, 10, 5][level - 1]
+		var hi: int = [5, 10, 10, 15, 20, 12][level - 1]
+		var n := r.randi_range(lo, hi)
+		var q := {kind = "give" if level == 6 else "tap", n = n, pic = one(r, TALLY), layout = ["line", "line", "scatter", "rows", "circle", "scatter"][level - 1], std = ["K.CC.4", "K.CC.5"]}
+		q.key = str(n)
+		if q.kind == "give":
+			q.more = 3 + r.randi() % 3
+			q.lines = ["ta_give", "n_%d" % n]
+			q.answers = answers(r, n + 1, mix(r, [n, n + 2, n - 1, n + 3]))
+			q.right = q.answers.find(n + 1)
+		else:
+			q.lines = ["ta_tap"]
+			q.answers = answers(r, n, mix(r, [n + 1, n - 1, n + 2, n - 2]).filter(func(v): return v > 0))
+			q.right = q.answers.find(n)
+		return q)
+
+# ---------------------------------------------------------------- Snow Writing
+## How each number is written: strokes from top to bottom, in a box 1 wide and 1.5 tall.
+const PEN := {
+	0: [[[0.5, 0.05], [0.24, 0.16], [0.09, 0.45], [0.07, 0.8], [0.14, 1.15], [0.33, 1.42], [0.55, 1.45], [0.78, 1.32], [0.91, 1.0], [0.93, 0.65], [0.85, 0.3], [0.68, 0.1], [0.5, 0.05]]],
+	1: [[[0.5, 0.05], [0.5, 0.5], [0.5, 1.0], [0.5, 1.45]]],
+	2: [[[0.1, 0.4], [0.18, 0.18], [0.4, 0.05], [0.66, 0.08], [0.86, 0.26], [0.86, 0.52], [0.68, 0.82], [0.4, 1.12], [0.08, 1.44], [0.5, 1.44], [0.94, 1.44]]],
+	3: [[[0.12, 0.22], [0.32, 0.07], [0.6, 0.06], [0.82, 0.22], [0.82, 0.46], [0.66, 0.64], [0.42, 0.7], [0.7, 0.76], [0.89, 0.96], [0.88, 1.22], [0.68, 1.42], [0.38, 1.45], [0.1, 1.28]]],
+	4: [[[0.3, 0.06], [0.2, 0.42], [0.08, 0.88], [0.5, 0.88], [0.95, 0.88]], [[0.68, 0.06], [0.68, 0.5], [0.68, 1.0], [0.68, 1.45]]],
+	5: [[[0.2, 0.07], [0.18, 0.36], [0.16, 0.64], [0.42, 0.56], [0.7, 0.62], [0.88, 0.84], [0.88, 1.14], [0.7, 1.38], [0.42, 1.45], [0.12, 1.32]], [[0.2, 0.07], [0.5, 0.07], [0.86, 0.07]]],
+	6: [[[0.72, 0.06], [0.42, 0.28], [0.2, 0.6], [0.09, 0.98], [0.16, 1.28], [0.42, 1.45], [0.7, 1.38], [0.88, 1.14], [0.82, 0.88], [0.58, 0.74], [0.32, 0.8], [0.12, 1.02]]],
+	7: [[[0.08, 0.07], [0.5, 0.07], [0.93, 0.07], [0.74, 0.5], [0.54, 0.98], [0.36, 1.45]]],
+	8: [[[0.76, 0.2], [0.52, 0.05], [0.24, 0.14], [0.17, 0.4], [0.36, 0.62], [0.66, 0.8], [0.87, 1.06], [0.8, 1.34], [0.52, 1.46], [0.22, 1.36], [0.12, 1.08], [0.32, 0.8], [0.64, 0.62], [0.84, 0.4], [0.76, 0.2]]],
+	9: [[[0.84, 0.3], [0.64, 0.08], [0.36, 0.07], [0.14, 0.26], [0.13, 0.54], [0.34, 0.76], [0.62, 0.72], [0.84, 0.5], [0.84, 0.3], [0.82, 0.8], [0.74, 1.45]]]}
+static func trace(level: int, salt := 0) -> Array:
+	return rounds("trace", level, salt, 3, func(r: RandomNumberGenerator, _i: int) -> Dictionary:
+		var n := r.randi_range([0, 3, 7, 0, 10, 4][level - 1], [3, 6, 9, 9, 20, 19][level - 1])
+		if level == 3 and r.randf() < 0.25: n = 6
+		return {kind = "trace", n = n, key = str(n), arrows = level <= 3, blind = level == 6, std = ["K.CC.3"], lines = ["tc_count"] if level == 6 else ["tc_write", "n_%d" % n]})
+
+# ---------------------------------------------------------------- Party Plates
+static func plates(level: int, salt := 0) -> Array:
+	return rounds("plates", level, salt, 5, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var top: int = [5, 10, 10, 10, 10, 10][level - 1]
+		var a := r.randi_range(1, top)
+		var b := r.randi_range(1, top)
+		if level == 1: b = clampi(a + (3 if a < 3 else -3) + (r.randi() % 2 if a < 3 else 0), 1, 5)
+		if level == 2: # big things against small things: size does not win
+			a = r.randi_range(2, 5)
+			b = a + r.randi_range(2, 5)
+			if i % 3 == 2: b = maxi(1, a - 1 - r.randi() % 2)
+		if level == 3: b = a if i % 3 == 1 else clampi(a + (1 if r.randf() < 0.5 else -1), 1, 10)
+		if a == b and level != 3: b = a + 1 if a < top else a - 1
+		var flip := r.randf() < 0.5
+		if flip:
+			var x := a
+			a = b
+			b = x
+		var ask := "more" if i % 2 == 0 or level < 2 else "fewer"
+		if level == 6: ask = "less" if i % 2 == 0 else "gap"
+		if level == 5: ask = "bigger" if i % 2 == 0 else "less"
+		var big_ones := ["cupcake", "donut", "pizza"]
+		var small_ones := ["strawberry", "cookie", "cherry"]
+		var two: Array = [one(r, big_ones), one(r, small_ones)] if level == 2 else [one(r, big_ones + small_ones), ""]
+		if two[1] == "": two[1] = one(r, (big_ones + small_ones).filter(func(x): return x != two[0]))
+		if level == 2 and flip: two.reverse()
+		var q := {kind = "plates", a = a, b = b, ask = ask, pics = two, size = [1.0, 1.0], cards = [level >= 5, level >= 5], key = "%d %d %s" % [a, b, ask], std = ["K.CC.6"] if level < 5 else ["K.CC.7"]}
+		if level == 2: q.size = [1.0, 0.62] if not flip else [0.62, 1.0]
+		if level == 4:
+			q.cards[r.randi() % 2] = true
+			q.std = ["K.CC.6", "K.CC.7"]
+		q.lines = ["pl_" + ask]
+		# -1 left, 1 right, 0 the same
+		q.right = 0 if a == b else (-1 if (a > b) == (ask in ["more", "bigger"]) else 1)
+		if ask == "gap":
+			var g := absi(a - b)
+			q.answers = answers(r, g, mix(r, [g + 1, g - 1, g - 2, maxi(a, b)]).filter(func(v): return v > 0))
+			q.right = q.answers.find(g)
+		return q)
+
+# ---------------------------------------------------------------- Stepping Stones
+static func road(level: int, salt := 0) -> Array:
+	return rounds("road", level, salt, 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var by := 1
+		var a := 1
+		match level:
+			1: a = [1, r.randi_range(2, 8), r.randi_range(9, 12), r.randi_range(12, 16)][i]
+			2: a = r.randi_range(3, 25)
+			3:
+				by = 10
+				a = r.randi_range(0, 5) * 10
+				if a == 0: a = 10
+			4: a = r.randi_range(2, 9) * 10 - r.randi_range(1, 4)
+			5: a = [r.randi_range(96, 99), r.randi_range(97, 105), r.randi_range(105, 108), r.randi_range(108, 115)][i]
+			6:
+				a = r.randi_range(20, 114)
+				if i == 3:
+					by = -1
+					a = r.randi_range(2, 9) * 10 + r.randi_range(1, 3)
+		var row: Array = range(5).map(func(k): return a + k * by)
+		var gaps: Array = [r.randi_range(2, 4)]
+		# The hard spot is just after a ten
+		if level in [4, 5]: for k in range(2, 5): if row[k] % 10 == 0 or row[k] == 101: gaps = [k]
+		if level == 6 and by == 1: gaps = [2, 3]
+		var q := {kind = "road", row = row, gaps = gaps, by = by, key = str(a) + str(by), std = ["K.CC.1"] if level in [1, 3] else ["K.CC.2"] if level < 5 else ["1.NBT.1"]}
+		q.sets = gaps.map(func(g):
+			var v: int = row[g]
+			var flip := v % 10 * 10 + v / 10 if v > 10 and v < 100 and v % 10 else v + 2
+			var bad: Array = [v + 1, v - 1, v + 10, flip, v - 10] if by != 10 else [v + 1, v + 10, v - 10 if v > 10 else v + 5, row[g - 1] + 1]
+			return answers(r, v, mix(r, bad.filter(func(x): return x > 0 and x != row[g - 1] and x <= 120))))
+		q.lines = [{1: "ro_next", 10: "ro_tens", -1: "ro_back"}[by]]
+		return q)
+
+# ---------------------------------------------------------------- Shell Cartons
+static func tens(level: int, salt := 0) -> Array:
+	return rounds("tens", level, salt, 4, func(r: RandomNumberGenerator, _i: int) -> Dictionary:
+		var q := {kind = "fill", std = ["K.NBT.1"]}
+		var n := 0
+		match level:
+			1: n = r.randi_range(11, 15)
+			2: n = r.randi_range(11, 19)
+			3:
+				n = r.randi_range(11, 19)
+				q.kind = "part"
+			4:
+				n = r.randi_range(2, 9) * 10
+				q.kind = "count"
+				q.std = ["1.NBT.2", "K.CC.1"]
+			5:
+				n = r.randi_range(2, 8) * 10 + r.randi_range(1, 9)
+				q.kind = "make"
+				q.std = ["1.NBT.2"]
+			6:
+				q.t = r.randi_range(1, 6)
+				q.o = r.randi_range(11, 18)
+				n = q.t * 10 + q.o
+				q.kind = "pack"
+				q.std = ["1.NBT.2"]
+		q.n = n
+		q.key = str(n)
+		if q.kind == "part":
+			q.answers = answers(r, n - 10, mix(r, [n - 9, n - 11, n, n - 12]).filter(func(v): return v > 0))
+			q.right = q.answers.find(n - 10)
+		elif q.kind != "make":
+			var bad: Array = [n - 10, n / 10 + n % 10 if n < 20 else n % 10 * 10 + n / 10, n + 1, n + 10] if q.kind != "pack" else [q.t * 10 + q.o % 10, n - 1, n + 1, n + 10]
+			if q.kind == "count": bad = [n / 10, n + 10, n + 20, n - 10]
+			q.answers = answers(r, n, mix(r, bad.filter(func(v): return v > 0)))
+			q.right = q.answers.find(n)
+		q.lines = {fill = ["te_fill"], part = ["te_part", "n_%d" % n], count = ["te_count"], make = ["te_make", "n_%d" % n], pack = ["te_pack"]}[q.kind]
+		return q)
+
+# ---------------------------------------------------------------- Hen House
+static func eggs(level: int, salt := 0) -> Array:
+	return rounds("eggs", level, salt, 2 if level < 4 else 5, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "ways" if level < 4 else "hide", std = ["K.OA.3"] if level < 5 else ["K.OA.4"]}
+		if level < 4:
+			q.n = [[4, 5], [6, 7], [8, 9]][level - 1][i]
+			if level == 3: q.n = r.randi_range(8, 10)
+			q.ways = q.n / 2 if level < 3 else 3
+			q.key = str(q.n)
+			q.lines = ["eg_ways", "n_%d" % q.n]
+			return q
+		q.n = r.randi_range(5, 9) if level == 4 else 10
+		q.see = r.randi_range(1, q.n - 1)
+		q.frame = level == 5
+		q.bare = level == 6
+		q.key = "%d-%d" % [q.n, q.see]
+		var h: int = q.n - q.see
+		q.answers = answers(r, h, mix(r, [h + 1, h - 1, q.see, h + 2]).filter(func(v): return v > 0))
+		q.right = q.answers.find(h)
+		q.lines = ["eg_hide", "n_%d" % q.n, "eg_see", "n_%d" % q.see, "eg_many"] if level == 4 else ["n_%d" % q.see, "eg_ten"]
+		return q)
+
+# ---------------------------------------------------------------- Clean Up Time
+const TOYS := ["car", "teddy", "ball", "drum", "robot", "kite", "book", "rocket", "crayon", "yoyo", "duck", "train"]
+const HUES := {red = ["apple", "strawberry", "heart", "ladybug", "crab"], yellow = ["banana", "lemon", "star", "chick", "cheese"], green = ["frog", "broccoli", "leaf", "turtle", "tree"]}
+static func clean(level: int, salt := 0) -> Array:
+	return rounds("clean", level, salt, 3 if level < 5 else 2, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var many: int = 2 if level == 1 or level == 4 and i == 1 else 3
+		var counts: Array = []
+		var top: int = [4, 4, 4, 4, 5, 6][level - 1]
+		while counts.size() < many:
+			var v := r.randi_range(1, top)
+			if not counts.has(v) or level < 4 and counts.count(v) < 2: counts.append(v)
+		if level == 1: counts = counts.map(func(v): return maxi(2, v))
+		var q := {kind = "clean", by = "kind", counts = counts, std = ["K.MD.3"]}
+		var toys: Array = []
+		if level == 3:
+			q.by = "color"
+			q.bins = mix(r, HUES.keys())
+			for b in many: for k in counts[b]: toys.append({pic = one(r, HUES[q.bins[b]]), bin = b, size = 1.0})
+		elif level == 4 and i == 1:
+			q.by = "size"
+			q.bins = ["big", "little"]
+			var p: String = one(r, TOYS)
+			q.toy = p
+			for b in 2: for k in counts[b]: toys.append({pic = p, bin = b, size = [1.25, 0.6][b]})
+		else:
+			q.bins = mix(r, TOYS).slice(0, many)
+			for b in many: for k in counts[b]: toys.append({pic = q.bins[b], bin = b, size = 1.0})
+		q.toys = mix(r, toys)
+		q.key = str(q.bins) + str(counts)
+		q.lines = ["cu_" + q.by]
+		q.then = ""
+		if level == 4:
+			var b := r.randi() % many
+			q.then = "many"
+			q.about = b
+			q.answers = answers(r, counts[b], mix(r, [counts[b] + 1, counts[b] - 1, counts[b] + 2, counts[b] - 2]).filter(func(v): return v > 0))
+			q.right = q.answers.find(counts[b])
+		elif level == 5: q.then = "order"
+		elif level == 6:
+			q.std = ["1.MD.4", "K.MD.3"]
+			q.then = "all" if i == 0 else "gap"
+			var s: int = counts.reduce(func(x, y): return x + y, 0)
+			var hi: int = counts.max()
+			var lo: int = counts.min()
+			q.two = [counts.find(hi), counts.find(lo)]
+			var v := s if q.then == "all" else hi - lo
+			q.answers = answers(r, v, mix(r, [v + 1, v - 1, hi, v + 2]).filter(func(x): return x > 0))
+			q.right = q.answers.find(v)
+		return q)
+
+# ---------------------------------------------------------------- Hide and Seek
+const SPOTS := ["above", "below", "front", "behind", "beside"]
+static func where(level: int, salt := 0) -> Array:
+	return rounds("where", level, salt, 5, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var pool: Array = [["above", "below"], ["front", "behind"], ["beside", "above", "behind"], SPOTS, SPOTS, ["above", "below", "beside", "front"]][level - 1]
+		var at: String = pool[i % pool.size()] if level < 4 else one(r, pool)
+		if level < 4 and r.randf() < 0.5: at = one(r, pool)
+		var thing: String = one(r, ["table", "shelf"]) if at in ["below"] or level == 1 else one(r, ["barrel", "bush", "table"] if at != "behind" and at != "front" else ["barrel", "bush"])
+		if level == 5: thing = one(r, ["cube", "ball", "cylinder"])
+		if level == 5 and at == "below": at = "above"
+		var side := 1 if r.randf() < 0.5 else -1
+		var q := {kind = "where", at = at, thing = thing, side = side, move = level >= 4, std = ["K.G.1"], key = "%s %s %d" % [at, thing, side]}
+		if level == 6:
+			q.two = true
+			q.thing = "shelf"
+			q.at = one(r, ["above", "below"])
+			q.other = one(r, ["ball", "barrel"])
+			q.key = "%s %s %d %s" % [q.at, q.other, side, i]
+			q.lines = ["wb_put", "wb_%s_shelf" % q.at, "wb_and", "wb_beside_" + q.other]
+			return q
+		if q.move: q.lines = ["wb_put", "wb_%s_%s" % [q.at, thing]]
+		else:
+			q.lines = ["wb_ask"]
+			q.answers = answers(r, at, mix(r, SPOTS.filter(func(x): return x != at)))
+			q.right = q.answers.find(at)
+		return q)

@@ -122,11 +122,20 @@ const PLACES := {
 		["candy", "Sweet Scales", "Ounces and pounds", "Cake Grump says it's all heavy. Weigh it!"],
 		["ocean", "Pour Bay", "Cups, pints, quarts, gallons", "Old Crab spilled the cups. Fill them up!"],
 		["snow", "Weather Mountain", "Feet, weather and graphs", "Shag wants to know all about today."],
-		["meadow", "Graph Garden", "Grow a graph", "Bramble wants a garden he can count."]],
+		["meadow", "Graph Garden", "Grow a graph", "Bramble wants a garden he can count."],
+		["candy", "Toy Room", "Sort and count", "Cake Grump threw the toys everywhere!"]],
 	count = [
+		["meadow", "Counting Meadow", "Count to 20", "Bramble keeps mixing them up. Count with me!"],
+		["snow", "Snow Writing", "Write your numbers", "Shag hid the numbers under the snow."],
+		["candy", "Party Plates", "More, fewer, the same", "Cake Grump always wants the bigger plate."],
+		["town", "Stepping Stones", "Count on to 120", "Tick-Tock took some stones. What comes next?"],
+		["ocean", "Shell Cartons", "Ten and some more", "Old Crab has too many shells. Pack them in tens!"],
 		["ocean", "Crocodile River", "Which is bigger?", "The crocodile is hungry. He only eats the bigger one!"]],
 	lab = [
+		["farm", "Hen House", "Parts of ten", "The hen hid her eggs from Corvin."],
 		["meadow", "Dance Floor", "Odd and even", "Everybody needs a partner. Bramble wants to dance too!"]],
+	spot = [
+		["snow", "Hide and Seek", "Above, below, behind", "Bunny is hiding. Can you find her?"]],
 	story = [
 		["town", "Story Theater", "Math stories", "The curtain is going up. Every story hides a number."]],
 	thou = [
@@ -134,7 +143,7 @@ const PLACES := {
 		["farm", "Trading Post", "Trade to add and take away", "Corvin trades ten of these for one of those."]],
 }
 ## Places with an activity of their own: scripts/k2/<name>.gd. Stars are saved under that name, so places can change order.
-const ACTS := {meas = ["", "", "", "", "Garden"], count = ["Croc"], lab = ["Dance"], story = ["Story"], thou = ["Harbor", "Trade"]}
+const ACTS := {meas = ["", "", "", "", "Garden", "Clean"], count = ["Tally", "Trace", "Plates", "Road", "Tens", "Croc"], lab = ["Eggs", "Dance"], spot = ["Where"], story = ["Story"], thou = ["Harbor", "Trade"]}
 
 ## The activity at a level, or nothing for the worlds that share one screen.
 static func act(mode: String, level: int) -> String:

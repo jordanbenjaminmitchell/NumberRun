@@ -344,7 +344,7 @@ func daily() -> Dictionary:
 		var top := frontier(mode)
 		return rng.randi_range(maxi(1, top - 2), top)
 	# The last stop takes turns: shapes and fractions one day, more numbers the next
-	var last: String = [("big" if frontier("num") > 12 else "num"), "frac", "meas", "story", "lab"][rng.randi() % 5]
+	var last: String = [("big" if frontier("num") > 12 else "num"), "frac", "meas", "story", "lab", "spot"][rng.randi() % 6]
 	# Two stops take turns, so every world comes by. Hundreds wait until tens are well known.
 	var third: String = ["clock", "count", "story" if last != "story" else "clock"][rng.randi() % 3]
 	var fourth: String = ["times", "times", "thou" if frontier("big") > 6 else "count" if third != "count" else "times"][rng.randi() % 3]

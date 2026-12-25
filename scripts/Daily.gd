@@ -1,6 +1,6 @@
 extends Control
 ## Today's journey: five short stops picked for this player, then a sticker.
-const LOOK := {num = ["plus", "Numbers"], puz = ["pan", "Puzzle"], clock = ["sticker_clock", "Clock"], times = ["basket", "Times"], big = ["silver", "To 100"], frac = ["sticker_pizza", "Fractions"], meas = ["tool_ruler", "Measure"], count = ["k_croc_top", "Compare"], lab = ["e_mirrorball", "Partners"], story = ["e_book", "Stories"], thou = ["k_tenbox", "Hundreds"]}
+const LOOK := {num = ["plus", "Numbers"], puz = ["pan", "Puzzle"], clock = ["sticker_clock", "Clock"], times = ["basket", "Times"], big = ["silver", "To 100"], frac = ["sticker_pizza", "Fractions"], meas = ["tool_ruler", "Measure"], count = ["e_duck", "Counting"], spot = ["buddy_meadow", "Hide"], lab = ["e_mirrorball", "Partners"], story = ["e_book", "Stories"], thou = ["k_tenbox", "Hundreds"]}
 var main
 var d := {}
 var t := 0.0
