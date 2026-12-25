@@ -15,6 +15,7 @@ func _ready() -> void:
 	open("players" if Save.players().size() > 1 and app == null else "menu")
 
 func open(name: String, data := {}) -> void:
+	if app: app.let_go()
 	if screen:
 		screen.queue_free()
 		remove_child(screen)

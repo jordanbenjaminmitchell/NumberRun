@@ -9,10 +9,14 @@ var where := ""
 var after := ""           # where to go once a player is picked
 var ticks := 60
 var veil := ColorRect.new()
+var stale := false        # the finger on the glass belongs to a screen that is gone
+var shape := "numbers"    # the game the window is set up for
 
 func _ready() -> void:
 	add_to_group("app")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Siren City steers with touches that no button wanted. If this screen caught them, nothing could drive.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	veil.color = Color("fbf3e0")
 	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -21,6 +25,7 @@ func _ready() -> void:
 	top.layer = 50
 	add_child(top)
 	top.add_child(veil)
+	get_window().size_changed.connect(fit_town)
 	show_screen("intro", preload("res://scripts/Intro.gd").new())
 
 ## The shared screens call this, the same way they do inside Number Journey.
@@ -39,7 +44,17 @@ func open(name: String, data := {}) -> void:
 			leave_game()
 			show_screen("players", preload("res://scripts/Players.gd").new())
 
+## Call this when a screen changes. If a finger is still down, it must not also press what appears underneath it.
+func let_go() -> void:
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): stale = true
+
+func _input(e: InputEvent) -> void:
+	if not stale: return
+	if e is InputEventMouse or e is InputEventScreenTouch or e is InputEventScreenDrag: get_viewport().set_input_as_handled()
+	if e is InputEventMouseButton and not e.pressed: set_deferred("stale", false)
+
 func show_screen(name: String, s: Node) -> void:
+	let_go()
 	drop()
 	where = name
 	screen = s
@@ -91,14 +106,23 @@ func play(game: String, first := "") -> void:
 func set_up(game: String) -> void:
 	var win := get_window()
 	var tall := game == "blocky"
+	shape = game
 	win.content_scale_size = TALL if tall else WIDE
-	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_HEIGHT if game == "siren" else Window.CONTENT_SCALE_ASPECT_EXPAND
+	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	fit_town()
 	win.msaa_2d = Viewport.MSAA_DISABLED if game == "siren" else Viewport.MSAA_2X
 	win.msaa_3d = Viewport.MSAA_DISABLED
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_PORTRAIT if tall else DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	get_tree().physics_interpolation = game == "siren"
 	Engine.max_fps = 0
 	RenderingServer.set_default_clear_color(Color("2b4154") if tall else Color("fbf3e0"))
+
+## Siren City fills a wide phone. On a squarer tablet the whole 1280 by 720 picture has to fit instead, or the side buttons are cut off.
+func fit_town() -> void:
+	if shape != "siren": return
+	var win := get_window()
+	var want := Window.CONTENT_SCALE_ASPECT_KEEP_HEIGHT if win.size.x * 720 >= win.size.y * 1280 else Window.CONTENT_SCALE_ASPECT_KEEP
+	if win.content_scale_aspect != want: win.content_scale_aspect = want
 
 func leave_game() -> void:
 	if where == "siren":

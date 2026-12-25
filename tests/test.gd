@@ -1115,7 +1115,7 @@ func daily_test(main, save) -> void:
 		main.open("daily")
 		await process_frame
 		var s: Dictionary = save.daily().plan[i]
-		check(s.level >= 1 and s.level <= 24, "daily level")
+		check(s.level >= 1 and s.level <= Levels.count(s.mode), "daily level %s %d" % [s.mode, s.level])
 		main.screen.go()
 		check(main.tour and main.where == s.go, "stop %d starts %s" % [i, s.go])
 		await process_frame

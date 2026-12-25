@@ -209,6 +209,7 @@ func pic(key,x,y,w,h=0):
 # How far the 1280 by 720 menu sits from the edge of a wide screen
 var off:=Vector2.ZERO
 func fit_screen():
+	if not is_inside_tree():return
 	off=Vector2(maxf(0.0,(get_viewport().get_visible_rect().size.x-1280.0)/2),0)
 	ui.position=off
 	overlay.position=off
@@ -2182,14 +2183,15 @@ func paint_drive_hint():
 var stuck_t:float=0.0
 var stuck_from:=Vector3.ZERO
 # Pushing at a building and getting nowhere for a couple of seconds? Hop to the nearest clear spot.
+# Traffic stops when something is in front of it, so the two could wait for each other forever. That hop comes sooner.
 func _stuck_tick(dt:float):
-	var pushing:bool=car.enabled and not car.flight and car.hop_t<=0.0 and car.wish_dir.length()>0.45 and car.wall_contact_t>0.0 and (car.wall_layer&1)!=0 and not car.crossing_slow
+	var pushing:bool=car.enabled and not car.flight and car.hop_t<=0.0 and car.wish_dir.length()>0.45 and car.wall_contact_t>0.0 and (car.wall_layer&(1|4))!=0 and not car.crossing_slow
 	if not pushing or car.position.distance_to(stuck_from)>1.4:
 		stuck_t=0.0
 		stuck_from=car.position
 		return
 	stuck_t+=dt
-	if stuck_t<2.2:return
+	if stuck_t<(1.1 if car.wall_layer&4 else 2.2):return
 	stuck_t=0.0
 	var spot=_clear_spot_near(car.position,car.wish_dir.normalized())
 	if spot!=null:
@@ -2218,7 +2220,7 @@ func _clear_spot_near(from:Vector3,dir:Vector3):
 			if not space.intersect_shape(room,1).is_empty():continue
 			# Never hop across water, the railway or the edge of the world
 			var line:=PhysicsRayQueryParameters3D.create(from+Vector3.UP,p+Vector3.UP,4|8|16)
-			line.exclude=[car.get_rid()]
+			line.exclude=[car.get_rid()]+district.traffic.map(func(a):return a[0].get_rid())
 			if not space.intersect_ray(line).is_empty():continue
 			if town.visible and signf(from.z-31.0)!=signf(p.z-31.0):continue
 			best_score=score

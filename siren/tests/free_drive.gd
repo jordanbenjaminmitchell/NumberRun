@@ -53,6 +53,8 @@ func go():
 		g.drive_tick(9.7)
 		assert(g.active)
 		await process_frame
+	# The last job was at a random spot, and its first patient may have had to stand out of reach
+	g.car.position=Vector3.ZERO
 	g.open_swap()
 	g.swap_to("ambulance")
 	g.drive_tick(.1)

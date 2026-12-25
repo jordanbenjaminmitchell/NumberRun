@@ -357,6 +357,11 @@ func _to_hud_pos(screen_pos:Vector2)->Vector2:
 	var vp:Vector2=get_viewport().get_visible_rect().size
 	return screen_pos-Vector2(maxf(0.0,(vp.x-1280.0)/2),0)
 
+## Where the finger is. Kept from the touches themselves, because not every device can be asked for it.
+var pointer:=Vector2.ZERO
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:pointer=event.position
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not enabled:
 		return
@@ -709,7 +714,7 @@ func _get_mouse_ground_position() -> Vector3:
 	var cam := get_viewport().get_camera_3d()
 	if not cam:
 		return global_position
-	var mouse_pos := get_viewport().get_mouse_position()
+	var mouse_pos := pointer
 	var from := cam.project_ray_origin(mouse_pos)
 	var dir := cam.project_ray_normal(mouse_pos)
 	if abs(dir.y) > 0.001:
