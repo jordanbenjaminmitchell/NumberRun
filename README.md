@@ -10,7 +10,7 @@ Three games for young kids in one app: ABC 123 Journey, Blocky Blaster and Siren
 
 | | |
 |---|---|
-| **[ABC 123 Journey](docs/abc-123-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories and share pizzas across twelve paper worlds. | ![ABC 123 Journey](docs/menu.png) |
+| **[ABC 123 Journey](docs/abc-123-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories, sound out words and read books, with 420 levels on sixteen maps. | ![ABC 123 Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
 | **Our Town:** every star from all three games helps to put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
@@ -46,6 +46,8 @@ godot --headless --fixed-fps 60 --script tests/k2.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
 godot --headless --fixed-fps 60 --script tests/work.gd
+godot --headless --fixed-fps 60 --script tests/town.gd
+godot --headless --fixed-fps 60 --script tests/path.gd
 godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```

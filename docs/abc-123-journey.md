@@ -56,8 +56,8 @@ There are 420 levels across sixteen maps, each with its own music, weather and g
 | **Big Number:** pick what makes more, all the way to 999,999,999. | ![Big Number](big-number.png) |
 | **Add It Up:** only adding. Scoop up loose pieces, pick the bigger of two blocks at every stop, and see how big a number you can make. Then keep going and beat your best. | ![Add It Up](add-it-up.png) |
 | **Build:** make your own runs and puzzles. Only targets that can be reached are offered, so every level can be won. | ![Build your own](build.png) |
-| **Today's Journey:** five short stops picked for the player, then a sticker for the sticker book. | ![Sticker book](stickers.png) |
-| **Paint and Shop:** color every number, and spend stars on 58 things to wear. There is nothing to buy with money. | ![Shop](shop.png) |
+| **Today's Journey:** five short stops picked for the player, then a sticker. One sticker book holds the stickers from every game. | ![Sticker book](stickers.png) |
+| **Paint and Shop:** color every number, and spend stars on 58 things to wear, plus 38 more for the other two games. There is nothing to buy with money. | ![Shop](shop.png) |
 
 **Up to four players** each have their own stars, paint, stickers and progress. Tap the name on the menu to switch.
 
@@ -90,7 +90,7 @@ Hold the Grown-ups button in Settings for six pages: My Path, this week, which f
 
 ## Made for more kids
 
-- One finger plays the whole game. Nothing has to be dragged except stickers and paint.
+- One finger plays the whole game. The running worlds only need taps. Writing, sorting and building ask for a drag.
 - With a keyboard, Space jumps, Enter grabs and 1 to 3 pick an answer. In puzzles, the number keys place blocks and the arrows aim the cannon.
 - Adding is a blue square and taking away is an orange circle, so color is never the only clue.
 - Easy to see mode clears the background, and Big words makes the math larger.
@@ -114,6 +114,8 @@ For Android, install the matching export templates, set the Android SDK and Java
 All the art is cut and painted by `tools/art.py`, using the small paper studio in `tools/paper.py`. `tools/sounds.py` makes the music and effects, and `tools/voices.py` makes the spoken lines. See [credits](../CREDITS.md).
 
 ## What's new
+
+News since this game joined the family app is in the [main README](../README.md#whats-new). Before that:
 
 **0.7.3:** Light reminders after a miss, for fractions, measuring, times tables, clocks and more.
 
