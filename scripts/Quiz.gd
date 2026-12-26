@@ -5,17 +5,17 @@ const MODES := ["num", "clock", "big", "times", "puz", "frac", "meas", "count", 
 
 static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {}) -> Dictionary:
 	match mode:
-		"clock": return clock(page, r)
+		"clock": return clock(page, r) if page < 4 else day(r)
 		"big": return big(page, r)
 		"times": return times(page, r, shaky)
 		"puz": return missing(page, r)
 		"frac": return frac(page, r)
-		"meas": return measure(page, r) if page < 4 else graphs(r)
+		"meas": return measure(page, r) if page < 4 else graphs(r) if page < 6 else measure(0, r)
 		"count": return [nexts, nexts, bigger, nexts, teen, bigger][page].call(page, r)
 		"lab": return missing(0, r) if page == 0 else num(r.randi_range(0, 1), r, shaky) if page == 1 else missing(r.randi_range(1, 2), r) if page == 2 else pairs(r)
 		"spot": return frac(1, r)
-		"story": return missing(r.randi_range(0, 2), r)
-		"thou": return harbor(r) if page == 0 else trade(r)
+		"story": return missing(r.randi_range(0, 2), r) if page == 0 else big(3, r)
+		"thou": return harbor(r) if page == 0 else trade(r) if page == 1 else big(1, r)
 	return num(page, r, shaky)
 
 static func pack(text: String, lines: Array, choices: Array, right: Variant, draw: String, fact: String, why: String, why_lines: Array) -> Dictionary:
@@ -128,6 +128,11 @@ static func teen(_page: int, r: RandomNumberGenerator) -> Dictionary:
 	var q := pack("10 + ? = %d" % (10 + b), ["te_part", "n_%d" % (10 + b)], FracKit.mix(r, out), b, "num", "ten and some more", "10 + %d = %d" % [b, 10 + b], ["n_10", "ui_and", "n_%d" % b, "te_makes", "n_%d" % (10 + b)])
 	q.pic = {hint = "frames", a = 10, d = b}
 	return q
+
+## An hour later, over noon or not.
+static func day(r: RandomNumberGenerator) -> Dictionary:
+	var o: Dictionary = Kit.one(r, Kit.day(6, r.randi() % 100000))
+	return pack("%s, %s later?" % [Kit.when(o.v), "1 hour" if o.hours == 1 else "2 hours"], o.lines, o.answers, o.answers[o.right], "num", "a.m. and p.m.", "It is " + Kit.when(o.to), Kit.say_when(o.to))
 
 static func pairs(r: RandomNumberGenerator) -> Dictionary:
 	var odd := r.randf() < 0.5

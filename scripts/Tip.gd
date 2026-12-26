@@ -7,7 +7,8 @@ const SAY := {
 	sides = "Count the sides", halves = "Both halves must match", ruler = "Start at zero", tiles = "End to end, no gaps", heavy = "Heavy goes down", cups = "Read the top of the water", warm = "Higher is hotter", graph = "Read across from the top",
 	groups = "Times means equal groups", clock = "Short hand, long hand", tens = "Tens first, then ones", more = "Start big, count on", less = "Take away: count back", same = "Both sides are the same",
 	compare = "Start with the biggest place", partners = "Two by two", places = "Every place has a job", trade = "Ten of these make one of those", bars = "Count, then match",
-	each = "One touch, one number", match = "Extras mean more", hop = "Count on, hop by hop", teen = "Ten and some more", splits = "Many ways to make it", alike = "What is the same?", fits = "Match the sides"}
+	each = "One touch, one number", match = "Extras mean more", hop = "Count on, hop by hop", teen = "Ten and some more", splits = "Many ways to make it", alike = "What is the same?", fits = "Match the sides",
+	coins = "Every coin has its worth", ends = "Line up the ends", units = "Inches are small, feet are long", line = "Tens first, then ones", ampm = "a.m. and p.m."}
 const WIDE := 680.0
 const TALL := 372.0
 var host: Control
@@ -347,6 +348,41 @@ func picture(c: Vector2) -> void:
 				Geo.edge(self, hex, Color("6b6257"), 5)
 				Geo.cut(self, Geo.shape("triangle" if s == 0 else "square", m + Vector2(76, 0), Vector2(74, 66)), Color("4e7f4b") if s == 0 else Color("d9692a"), 4)
 				mark(m + Vector2(76, 74), s == 0)
+
+		"coins":
+			for i in 4:
+				var p := c + Vector2(-225 + i * 150, -14)
+				var tx := Art.pic("k_" + ["quarter", "dime", "nickel", "penny"][i])
+				draw_texture_rect(tx, Rect2(p - tx.get_size() * 0.33, tx.get_size() * 0.66), false)
+				note(["25\u00a2", "10\u00a2", "5\u00a2", "1\u00a2"][i], p + Vector2(0, 88), Color("b55a1c"), 38)
+		"ends":
+			for s in 2:
+				var x := c.x - 270 + s * 310
+				draw_line(Vector2(x, c.y - 62), Vector2(x, c.y + 50), Color("c4472d"), 5, true)
+				for i in 2:
+					var a := x + (0 if s == 0 else i * 60) + 6
+					draw_line(Vector2(a, c.y - 34 + i * 54), Vector2(a + [150, 100][i], c.y - 34 + i * 54), [ONE, TWO][i], 24, true)
+				mark(Vector2(x + 90, c.y + 74), s == 0)
+		"units":
+			Gauge.tile(self, c.x - 250, c.y - 40, 34, 0)
+			note("1 inch", c + Vector2(-232, 40), Art.INK, 30)
+			Gauge.foot(self, c.x - 150, c.y - 48, 408, 0)
+			note("1 foot = 12 inches", c + Vector2(54, 40), Art.INK, 30)
+		"line":
+			var y := c.y + 34
+			draw_line(Vector2(c.x - 260, y), Vector2(c.x + 260, y), Art.INK, 6, true)
+			var x := c.x - 230
+			for i in 5:
+				var w := 150.0 if i < 2 else 40.0
+				draw_arc(Vector2(x + w / 2, y), w / 2, PI, TAU, 20, ONE if i < 2 else TWO, 7, true)
+				note("+10" if i < 2 else "+1", Vector2(x + w / 2, y - w / 2 - 22), Color("b55a1c") if i < 2 else Color("1f6b67"), 28 if i < 2 else 20)
+				x += w
+			note("23 = 10 + 10 + 3", c + Vector2(0, 76), Art.INK, 32)
+		"ampm":
+			for s in 2:
+				var m := c + Vector2(-150 + s * 300, -16)
+				Act.pin(self, ["e_sun", "e_moon"][s], m - Vector2(0, 20), 96)
+				note(["a.m. midnight to noon", "p.m. noon to midnight"][s], m + Vector2(0, 74), [Color("b55a1c"), Color("4a4e8a")][s], 27)
 
 func mark(p: Vector2, ok: bool) -> void:
 	if ok: draw_polyline(PackedVector2Array([p + Vector2(-16, 0), p + Vector2(-4, 14), p + Vector2(20, -16)]), Color("4e7f4b"), 10, true)

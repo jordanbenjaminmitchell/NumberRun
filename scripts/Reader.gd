@@ -67,6 +67,13 @@ static func counted(words: String) -> Array:
 	if clock.size() == 2 and clock[0].is_valid_int() and clock[1].is_valid_int():
 		var line := "tis_%d" % ((int(clock[0]) % 12) * 60 + int(clock[1]))
 		return [line] if have(line) else []
+	# Money: "25 cents", "25\u00a2", "$5"
+	var cash := t.replace("\u00a2", " cents")
+	if cash.begins_with("$"): cash = cash.substr(1) + " dollars"
+	var coin := cash.split(" ", false)
+	if coin.size() == 2 and coin[0].is_valid_int():
+		var line: String = {cent = "ct_", cents = "ct_", dollar = "dl_", dollars = "dl_"}.get(coin[1], "") + coin[0]
+		if have(line): return [line]
 	var part := t.split("/")
 	if part.size() == 2 and have("fn_%s_%s" % [part[0], part[1]]): return ["fn_%s_%s" % [part[0], part[1]]]
 	var out: Array = []

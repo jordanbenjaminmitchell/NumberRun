@@ -95,7 +95,8 @@ const PLACES := {
 		["town", "Clock Town", "In the hour", "Tick-Tock locked Owl in the tower."],
 		["snow", "Snowy Peaks", "Over the hour", "Shag the yeti has Penguin."],
 		["meadow", "Sunny Meadow", "Back and forth", "Bunny got lost in time."],
-		["space", "Star Moon", "Read the clock", "Read the clocks to get past Longshanks."]],
+		["space", "Star Moon", "Read the clock", "Read the clocks to get past Longshanks."],
+		["town", "Day and Night", "a.m. and p.m.", "Tick-Tock mixed up day and night. Set him straight!"]],
 	big = [
 		["candy", "Candy Land", "Tens", "Jump by tens to find Bear."],
 		["ocean", "Coral Bay", "Tens and ones", "Octopus needs you!"],
@@ -123,7 +124,9 @@ const PLACES := {
 		["ocean", "Pour Bay", "Cups, pints, quarts, gallons", "Old Crab spilled the cups. Fill them up!"],
 		["snow", "Weather Mountain", "Feet, weather and graphs", "Shag wants to know all about today."],
 		["meadow", "Graph Garden", "Grow a graph", "Bramble wants a garden he can count."],
-		["candy", "Toy Room", "Sort and count", "Cake Grump threw the toys everywhere!"]],
+		["candy", "Toy Room", "Sort and count", "Cake Grump threw the toys everywhere!"],
+		["farm", "Worm Line-Up", "Short, longer, longest", "Corvin wants the longest worm. Line them up!"],
+		["ocean", "Guess and Measure", "Guess, then measure", "Old Crab bets that you can not guess it."]],
 	count = [
 		["meadow", "Counting Meadow", "Count to 20", "Bramble keeps mixing them up. Count with me!"],
 		["snow", "Snow Writing", "Write your numbers", "Shag hid the numbers under the snow."],
@@ -141,13 +144,15 @@ const PLACES := {
 		["farm", "Stick and Clay", "Build any shape", "Corvin says it can not be done. Show him!"],
 		["candy", "Block City", "Small shapes make big ones", "Cake Grump knocked the city down. Build it again!"]],
 	story = [
-		["town", "Story Theater", "Math stories", "The curtain is going up. Every story hides a number."]],
+		["town", "Story Theater", "Math stories", "The curtain is going up. Every story hides a number."],
+		["town", "Dollar Store", "Coins and dollars", "The store is open! Tick-Tock runs the cash register."]],
 	thou = [
 		["ocean", "Hundreds Harbor", "Numbers to 1,000", "Load the ship and let it sail."],
-		["farm", "Trading Post", "Trade to add and take away", "Corvin trades ten of these for one of those."]],
+		["farm", "Trading Post", "Trade to add and take away", "Corvin trades ten of these for one of those."],
+		["meadow", "Number Line Leap", "Jump by tens and ones", "Help Frog leap past Bramble."]],
 }
 ## Places with an activity of their own: scripts/k2/<name>.gd. Stars are saved under that name, so places can change order.
-const ACTS := {meas = ["", "", "", "", "Garden", "Clean"], count = ["Tally", "Trace", "Plates", "Road", "Tens", "Croc"], lab = ["Eggs", "Flash", "Box", "Dance"], spot = ["Where", "Sticks", "City"], story = ["Story"], thou = ["Harbor", "Trade"]}
+const ACTS := {clock = ["", "", "", "", "Day"], meas = ["", "", "", "", "Garden", "Clean", "Worms", "Guess"], count = ["Tally", "Trace", "Plates", "Road", "Tens", "Croc"], lab = ["Eggs", "Flash", "Box", "Dance"], spot = ["Where", "Sticks", "City"], story = ["Story", "Store"], thou = ["Harbor", "Trade", "Leap"]}
 
 ## The activity at a level, or nothing for the worlds that share one screen.
 static func act(mode: String, level: int) -> String:

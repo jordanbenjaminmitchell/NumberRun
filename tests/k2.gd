@@ -46,10 +46,10 @@ func questions() -> void:
 					if r.get("ask") is Dictionary and r.ask.has("answers"): fair(id + " ask", r.ask.answers, r.ask.right)
 					call("true_" + act.to_lower(), id, level, r)
 			done += many
-			if spots.size(): check(spots.size() >= 3 and spots.values().max() < many * 0.7, "%s %d: the answer moves around %s" % [act, level, spots])
+			if spots.size(): check(spots.size() >= (3 if not act in ["Day", "Guess"] else 2) and spots.values().max() < many * 0.7, "%s %d: the answer moves around %s" % [act, level, spots])
 	for l in lines: check(have(l), "no recording for %s, in %s" % [l, lines[l]])
 	# Every line named in the code
-	var find := RegEx.create_from_string("\"((?:fl|bx|sc|ci|ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb)_[a-z0-9_]+)\"")
+	var find := RegEx.create_from_string("\"((?:mo|wo|gu|le|dy|fl|bx|sc|ci|ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb)_[a-z0-9_]+)\"")
 	for f in DirAccess.get_files_at("res://scripts/k2"):
 		if not f.ends_with(".gd"): continue
 		for m in find.search_all(FileAccess.get_file_as_string("res://scripts/k2/" + f)):
@@ -225,6 +225,55 @@ func true_city(id: String, _level: int, r: Dictionary) -> void:
 	if r.other: must(ways >= 2, id + " has two ways, not %d" % ways)
 var city_seen := {}
 
+func coins_for(list: Array) -> int: return sum(list.map(func(k): return Kit.COINS.get(k, Kit.BILLS.get(k, 0))))
+
+func true_store(id: String, level: int, r: Dictionary) -> void:
+	match r.kind:
+		"coins":
+			must(r.coins.has(r.want), id + " has the coin")
+			if r.ask == "worth": must(r.answers[r.right] == Kit.COINS[r.want], id + " worth")
+		"pay":
+			must(r.price > 0 and r.price <= (50 if level == 2 else 99 if level == 3 else 100), id + " price")
+			var list: Array = Kit.change(r.price, r.dollars)
+			must(coins_for(list) == r.price and list.size() <= (10 if r.dollars else 9), id + " can be paid, %s" % [list])
+			if r.other: must(list.any(func(k): return k != "penny") and list.size() < 13, id + " another way")
+		"tale": must(r.n == r.nums[0] + (r.nums[1] if r.how == "both" else -r.nums[1]) and r.answers[r.right] == r.n and r.n > 0 and r.n <= 100, id + " sum")
+		"enough":
+			must(coins_for(r.purse) == r.have and r.yes == (r.have >= r.price) and r.n == absi(r.have - r.price), id + " purse")
+			must(r.ask.answers[r.ask.right] == r.n and r.purse.size() <= 16, id + " left, %d" % r.purse.size())
+
+func true_worms(id: String, _level: int, r: Dictionary) -> void:
+	if r.kind == "clues":
+		# The clues put all three in order, and there is only one way
+		var ways := 0
+		for a in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]:
+			var o: Array = a.map(func(k): return r.order[k])
+			if r.clues.all(func(c): return (o.find(c[0]) > o.find(c[2])) == (c[1] == "longer")):
+				ways += 1
+				must(o == r.order, id + " order")
+		must(ways == 1, id + " has one order, %d" % ways)
+		return
+	var l: Array = r.long.duplicate()
+	l.sort()
+	for i in range(1, l.size()): must(l[i] - l[i - 1] > 0.1 and l[-1] <= 1.03, id + " can be told apart")
+
+func true_guess(id: String, level: int, r: Dictionary) -> void:
+	match r.kind:
+		"guess": must(r.n >= 2 and r.n < r.top, id + " fits")
+		"units": must(r.answers[r.right] == ("bigger" if r.from == "ft" else "smaller"), id + " units")
+		"longer": must(r.answers[r.right] == r.long[0] - r.long[1] and r.n > 0 and r.from[0] + r.long[0] <= 12 and r.from[1] + r.long[1] <= 12, id + " on the ruler")
+		"sense": must(have("ba_" + r.answers[r.right].replace(" ", "_")) and r.answers.size() == 3, id + " can be said")
+
+func true_leap(id: String, level: int, r: Dictionary) -> void:
+	must(r.n > 0 and r.n <= r.top, id + " on the line")
+	if r.kind != "find": must(r.n == r.a + r.b * r.sign and r.answers[r.right] == (r.b if r.kind == "far" else r.n), id + " jump")
+
+func true_day(id: String, _level: int, r: Dictionary) -> void:
+	match r.kind:
+		"half", "set": must(r.pm == (r.v >= 720) and r.v % 5 == 0, id + " half")
+		"later": must(r.answers[r.right] == Kit.when(r.v + r.hours * 60), id + " later")
+		"order": for i in range(1, 4): must(Kit.DAILY[r.order[i]][1] > Kit.DAILY[r.order[i - 1]][1], id + " order")
+
 # ---------------------------------------------------------------- playing with a finger
 func act_now():
 	for c in main.get_children(): if c.get("stage") != null and not c.is_queued_for_deletion(): return c
@@ -298,7 +347,7 @@ func one_level(act: String, mode: String, level: int, wrong: bool) -> void:
 	var i := -1
 	while i + 1 < a.rounds.size():
 		i += 1
-		if not await hold(func(): return a.stage in ["play", "ask", "tell"] and a.round_i == i, name + " gets to round %d, not %s" % [i, a.stage]): return
+		if not await hold(func(): return a.stage in ["play", "ask", "tell", "lay"] and a.round_i == i, name + " gets to round %d, not %s" % [i, a.stage]): return
 		await frames(20)
 		tidy(a, name)
 		var before: int = a.slips
@@ -609,6 +658,165 @@ func do_city(a, wrong: bool) -> void:
 		await frames(3)
 		n += 1
 		check(a.laid.size() == n or a.stage != "play", "%s in %s: piece %d goes in, %d" % [w[0], a.q.shape, n, a.laid.size()])
+
+## A Remember card may still be on its way. Waits for it and puts it away.
+func no_card(a) -> void:
+	for i in 900:
+		var up: Array = a.get_children().filter(func(c): return c.get("up") != null and c.get("host") != null and not c.is_queued_for_deletion())
+		if up.is_empty(): return
+		if up[0].up and up[0].t > 0.5: await tap(root.get_visible_rect().size / 2)
+		await process_frame
+
+func do_store(a, wrong: bool) -> void:
+	match a.q.kind:
+		"coins":
+			var k: int = a.q.coins.find(a.q.want)
+			if a.q.ask == "worth":
+				if wrong:
+					await press(a, (a.q.right + 1) % 4)
+					await calm(a, ["play"])
+				await press(a, a.q.right)
+				return
+			if wrong:
+				await at(a, a.spot((k + 1) % a.q.coins.size()))
+				await calm(a, ["play"])
+			await at(a, a.spot(k))
+		"pay":
+			var list: Array = Kit.change(a.q.price, a.q.dollars).map(func(x): return str(x))
+			if wrong:
+				await press(a, 3)
+				if a.total() == a.q.price: await press(a, 3)
+				await named(a, "Pay")
+				await calm(a, ["play"])
+				while a.paid.size(): await at(a, a.seat(a.paid.size() - 1))
+			if a.q.other:
+				# Break one coin into smaller ones
+				var big: String = list.filter(func(c): return c != "penny")[0]
+				list.erase(big)
+				list.append_array({quarter = ["dime", "dime", "nickel"], dime = ["nickel", "nickel"], nickel = ["penny", "penny", "penny", "penny", "penny"]}[big])
+			for c in list:
+				await press(a, a.money_set().find(c))
+				await frames(2)
+			check(a.total() == a.q.price, "%d on the counter, not %d, %s for %s" % [a.total(), a.q.price, a.paid.map(func(p): return p.k), list])
+			for i in a.paid.size(): check(a.counter().has_point(a.seat(i)), "coin %d of %d is on the counter" % [i, a.paid.size()])
+			await named(a, "Pay")
+		"tale":
+			if wrong:
+				await press(a, (a.q.right + 1) % 3)
+				await calm(a, ["play"])
+			await press(a, a.q.right)
+		"enough":
+			if wrong:
+				await named(a, "No" if a.q.yes else "Yes")
+				await calm(a, ["play"])
+			await named(a, "Yes" if a.q.yes else "No")
+			if a.stage != "ask": return
+			await frames(4)
+			tidy(a, "store answers")
+			await press(a, a.q.ask.right)
+
+func do_worms(a, wrong: bool) -> void:
+	if a.q.kind == "cord":
+		await at(a, a.zone(0).get_center())
+		await hold(func(): return a.string >= 1, "the string is cut")
+		for i in range(1, a.q.long.size()):
+			await at(a, a.zone(i).get_center())
+			await frames(4)
+		check(a.stage == "ask", "everything is measured")
+		if wrong:
+			await at(a, a.zone((a.best() + 1) % a.q.long.size()).get_center())
+			await calm(a, ["ask"])
+		await at(a, a.zone(a.best()).get_center())
+		return
+	if a.stage == "lay": for i in 3:
+		await at(a, a.zone(i).get_center())
+		await frames(3)
+	check(a.stage == "play", "all of them lie straight")
+	var o: Array = range(3)
+	o.sort_custom(func(x, y): return (a.q.long[x] < a.q.long[y]) != a.q.down)
+	if wrong:
+		await at(a, a.zone(o[1]).get_center())
+		await calm(a, ["play"])
+	for i in o:
+		await at(a, a.zone(i).get_center())
+		await frames(3)
+
+func do_guess(a, wrong: bool) -> void:
+	if a.q.kind == "guess":
+		if wrong:
+			await named(a, str(a.q.n + 3 if a.q.n + 3 <= a.q.top else a.q.n - 3))
+			await calm(a, ["play"])
+		await named(a, str(a.q.n - 1 if a.round_i % 2 else a.q.n))
+		return
+	if wrong:
+		await press(a, (a.q.right + 1) % 3)
+		await calm(a, ["play"])
+	await press(a, a.q.right)
+
+func do_leap(a, wrong: bool) -> void:
+	if a.q.kind == "find":
+		if wrong:
+			await at(a, Vector2(a.x_of(a.q.n + (5 if a.q.n + 5 <= a.q.top else -5)), a.line_y()))
+			await calm(a, ["play"])
+			await hold(func(): return a.hop_t >= 1, "the frog lands")
+		await at(a, Vector2(a.x_of(a.q.n) + 4, a.line_y() - 10))
+		return
+	if wrong:
+		await press(a, 1)
+		await hold(func(): return a.hop_t >= 1, "the frog lands")
+		await named(a, "Done")
+		await calm(a, ["play"])
+		await press(a, 2)
+		await hold(func(): return a.hop_t >= 1, "the frog goes back")
+		check(int(a.goal) == a.q.a, "undo goes back")
+	for k in a.q.b / 10 + a.q.b % 10:
+		await press(a, 0 if k < a.q.b / 10 else 1)
+		await hold(func(): return a.hop_t >= 1, "the frog lands")
+	check(int(a.goal) == a.q.n, "the frog is at %d, not %d" % [int(a.goal), a.q.n])
+	await named(a, "Done")
+	await frames(4)
+	tidy(a, "leap answers")
+	await no_card(a)
+	await press(a, a.q.right)
+
+func do_day(a, wrong: bool) -> void:
+	match a.q.kind:
+		"half":
+			if wrong:
+				await press(a, int(not a.q.pm))
+				await calm(a, ["play"])
+			await press(a, int(a.q.pm))
+		"set":
+			if wrong:
+				await named(a, "+5 min")
+				if a.set_v == a.q.v % 720: await named(a, "+5 min")
+				await named(a, "Done")
+				await calm(a, ["play"])
+			# Drag the long hand first, then the buttons
+			var c: Vector2 = a.mid_c()
+			await touch(a, c + Vector2(0, -90), true)
+			for k in 7: await slide(a, c + Vector2.from_angle(-PI / 2 + k * TAU / 48) * 90)
+			await touch(a, c + Vector2.from_angle(-PI / 2 + TAU / 8) * 90, false)
+			check(a.set_v % 5 == 0 and a.set_v > 0, "the hand can be pulled, %d" % a.set_v)
+			for k in 12: if a.set_v % 60 != a.q.v % 60: await named(a, "+5 min")
+			for k in 12: if a.set_v != a.q.v % 720: await named(a, "+1 hour")
+			await no_card(a)
+			for k in 12: if a.set_v % 60 != a.q.v % 60: await named(a, "+5 min")
+			for k in 12: if a.set_v != a.q.v % 720: await named(a, "+1 hour")
+			if a.pm != a.q.pm: await press(a, 2)
+			await named(a, "Done")
+		"order":
+			if wrong:
+				await at(a, a.card(a.q.items.find(a.q.order[2])).get_center())
+				await calm(a, ["play"])
+			for k in a.q.order:
+				await at(a, a.card(a.q.items.find(k)).get_center())
+				await frames(3)
+		_:
+			if wrong:
+				await press(a, (a.q.right + 1) % a.q.answers.size())
+				await calm(a, ["play"])
+			await press(a, a.q.right)
 
 func do_croc(a, wrong: bool) -> void:
 	var side: int = 0 if a.q.a == a.q.b else -1 if a.q.a > a.q.b else 1

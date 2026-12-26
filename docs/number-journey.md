@@ -10,7 +10,7 @@ A cut-paper math adventure for young kids. You are the number. Run into a piece 
 
 ## What's inside
 
-There are 282 levels across twelve paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
+There are 312 levels across twelve paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
 
 ![Beast battle](battle.png)
 
@@ -36,6 +36,10 @@ There are 282 levels across twelve paper worlds, each with its own music, weathe
 | **Toy Room**, the sixth place in Measure: sort, then count. | ![Toy Room](toy-room.png) |
 | **Crocodile River:** his mouth turns into the sign. | ![Crocodile River](crocodile.png) |
 | **Partners:** odd and even on the dance floor. | ![Dance Floor](dance-floor.png) |
+| **Dollar Store**, the second place in Stories: pay with coins and bills. | ![Dollar Store](dollar-store.png) |
+| **Number Line Leap**, the third place in To 1,000. | ![Number Line Leap](number-line-leap.png) |
+| **Day and Night**, the fifth place in Clocks: a.m. and p.m. | ![Day and Night](day-and-night.png) |
+| **Worm Line-Up** and **Guess and Measure**, in Measure. | ![Worm Line-Up](worm-line-up.png) |
 | **Stories:** 144 number stories, acted out on a paper stage. | ![Story Theater](story-theater.png) |
 | **Graph Garden**, the fifth place in Measure: picture graphs, bar graphs and line plots. | ![Graph Garden](graph-garden.png) |
 | **Puzzles:** balance a scale, stack to a flag, launch numbers from a cannon. | ![Balance](balance.png) |

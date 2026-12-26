@@ -649,7 +649,7 @@ Four releases. Each one is complete by itself, with its own test images and APK.
 | 1, **done in 1.4.0** | The biggest gaps | 11, 16, 19, 20, 21, 26 | Stories, hundreds and trading are missing today. Builds the base, the blocks, the equation strip and the charts |
 | 2, **done in 1.6.0** | Kindergarten | 1, 2, 3, 4, 5, 6, 7, 8 | Fits Ezra, and uses the counting pile and the theater |
 | 3, **9, 10, 13 and 18 done in 1.7.0** | Facts and shapes | 9, 10, 12, 13, 14, 15, 18, 27, 28 | Mostly new questions on parts that exist by then |
-| 4 | Money, length and time | 17, 22, 23, 24, 25 | Finishes the last standards, then the Standards page is complete |
+| 4, **done in 1.9.0** | Money, length and time | 17, 22, 23, 24, 25 | Finishes the last standards, then the Standards page is complete |
 
 **In every release:** build the shared part, then the Kit and its tests, then the screen, then voice and art, then the full test suite.
 

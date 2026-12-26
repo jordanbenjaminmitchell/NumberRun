@@ -50,6 +50,17 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**1.9.0:** Money, length and time, with 30 new levels.
+
+- **Dollar Store:** paper coins at their real sizes, and bills up to $20. Pay for toys, find another way to pay, and see if there is enough in the purse.
+- **Worm Line-Up:** lay curly worms straight, then put them in order. A piece of string compares things that can not stand side by side.
+- **Guess and Measure:** guess how long it is, then the ruler comes out. One off still counts as a good guess. Also inches against feet, and how much longer.
+- **Number Line Leap:** a frog jumps by tens and ones, ahead and back, and along ropes measured in feet.
+- **Day and Night:** the sky turns behind the clock, for a.m., p.m., noon and midnight.
+- **Five new Remember cards** for these ideas.
+
+![Dollar Store](docs/dollar-store.png)
+
 **1.8.0:** Story books, and any name.
 
 - **Six story books** on the home screen, two each for kindergarten, grade 1 and grade 2. The words light up as they are read, every word can be tapped to hear it, and pictures bounce. Each page asks one question about the story.

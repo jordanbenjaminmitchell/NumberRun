@@ -111,6 +111,40 @@ def redhat(s):
     s.cut(oval(150, 172, 142, 34, n=26), "a63a2a", step=20, wob=1.6, shadow=DEEP)
     s.cut(curve([(68, 172), (72, 70), (106, 26), (150, 40), (196, 24), (230, 70), (234, 172), (150, 192)]), "c4472d", step=22, wob=1.8, shadow=DEEP)
     s.cut(curve([(66, 132), (150, 152), (236, 132), (236, 164), (150, 184), (66, 164)]), YELLOW, step=22, wob=1.2, shadow=SOFT); s.cut(curve([(110, 60), (122, 46), (132, 60), (118, 104), (104, 100)]), "d8694f", step=14, wob=.8, shadow=None)
+# Coins at their real sizes next to each other (a quarter is 100 across), and paper money with plain numbers.
+def coin(s, c, r, base, rim, light, art, reeds):
+    if reeds: [s.cut(oval(c + math.cos(k * math.tau / 36) * (r - 3), c + math.sin(k * math.tau / 36) * (r - 3), 7, n=6), rim, step=6, wob=.2, shadow=None) for k in range(36)]
+    s.cut(oval(c, c, r, n=44), rim, step=18, wob=.8, shadow=DEEP); s.cut(oval(c, c, r * .87, n=40), base, step=16, wob=.8, shadow=None); art(s, c, r * .87, light, rim)
+def a_shield(s, c, r, light, dark): s.cut(curve([(c - r * .5, c - r * .55), (c, c - r * .42), (c + r * .5, c - r * .55), (c + r * .46, c + r * .2), (c, c + r * .68), (c - r * .46, c + r * .2)], 5), light, step=14, wob=.8, shadow=SOFT); [s.cut(box(c + x * r - r * .05, c - r * .1, r * .1, r * .5), dark, step=20, wob=.4, shadow=None) for x in (-.26, 0, .26)]
+def a_house(s, c, r, light, dark):
+    s.cut(box(c - r * .66, c + r * .0, r * 1.32, r * .44), light, step=20, wob=.8, shadow=SOFT); s.cut([(c - r * .36, c + r * .02), (c, c - r * .28), (c + r * .36, c + r * .02)], light, step=16, wob=.8, shadow=SOFT); s.cut(curve([(c - r * .24, c - r * .2), (c - r * .2, c - r * .5), (c, c - r * .62), (c + r * .2, c - r * .5), (c + r * .24, c - r * .2)], 5), light, step=10, wob=.6, shadow=SOFT)
+    for x in (-.5, -.2, .2, .5): s.cut(box(c + x * r - r * .05, c + r * .1, r * .1, r * .34), dark, step=20, wob=.4, shadow=None)
+def a_torch(s, c, r, light, dark): s.cut([(c - r * .13, c - r * .1), (c + r * .13, c - r * .1), (c + r * .07, c + r * .66), (c - r * .07, c + r * .66)], light, step=16, wob=.6, shadow=SOFT); s.cut(curve([(c, c - r * .72), (c + r * .24, c - r * .32), (c + r * .12, c - r * .1), (c - r * .12, c - r * .1), (c - r * .22, c - r * .34)], 5), light, step=10, wob=.6, shadow=SOFT); [s.cut(move(oval(0, 0, r * .1, r * .24, n=12), c + k * r * .4, c + r * .2, k * .5), light, step=8, wob=.4, shadow=SOFT) for k in (-1, 1)]
+def a_bird(s, c, r, light, dark): [s.cut(curve([(c + k * r * .08, c - r * .2), (c + k * r * .5, c - r * .5), (c + k * r * .72, c - r * .2), (c + k * r * .6, c + r * .24), (c + k * r * .36, c + r * .1), (c + k * r * .12, c + r * .24)], 5), light, step=12, wob=.8, shadow=SOFT) for k in (-1, 1)]; s.cut(oval(c, c + r * .1, r * .18, r * .42, n=20), light, step=10, wob=.6, shadow=SOFT); dot(s, c, c - r * .42, r * .16, light)
+@pic(200, 200)
+def quarter(s): coin(s, 100, 92, "b9bcc0", "8b9096", "d9dbdd", a_bird, True)
+@pic(176, 176)
+def nickel(s): coin(s, 88, 80, "b4b3ab", "87867d", "d6d5cd", a_house, False)
+@pic(160, 160)
+def penny(s): coin(s, 80, 72, "b9683a", "8a4a26", "d98f5f", a_shield, False)
+@pic(152, 152)
+def dime(s): coin(s, 76, 68, "bcc3cb", "8a939d", "dde2e7", a_torch, True)
+def bill(s, c, dark, light):
+    s.cut(box(6, 6, 308, 134), c, step=60, wob=1.6, shadow=DEEP); s.cut(box(18, 17, 284, 112), light, step=60, wob=1.2, shadow=None); s.cut(box(25, 24, 270, 98), c, step=60, wob=1, shadow=None); s.cut(oval(160, 73, 54, 44, n=34), light, step=16, wob=1, shadow=SOFT); [s.cut(oval(x, y, 17, n=18), light, step=9, wob=.6, shadow=None) for x, y in ((48, 44), (272, 44), (48, 102), (272, 102))]
+@pic(320, 148)
+def bill1(s): bill(s, "8fae86", INK, "e3ecd8")
+@pic(320, 148)
+def bill5(s): bill(s, "a79bbd", INK, "ebe5f2")
+@pic(320, 148)
+def bill10(s): bill(s, "d6ab74", INK, "f7e8cf")
+@pic(320, 148)
+def bill20(s): bill(s, "7fb0a6", INK, "dff0ea")
+@pic(420, 300)
+def register(s):
+    s.cut(box(20, 190, 380, 100), "7a4e2c", step=60, wob=1.6, shadow=DEEP); s.cut(box(34, 206, 352, 60), "a8713f", step=60, wob=1.2, shadow=SOFT); dot(s, 210, 236, 13, YELLOW, SOFT)
+    s.cut([(60, 190), (96, 96), (324, 96), (360, 190)], TEAL, step=40, wob=1.6, shadow=DEEP); s.cut(box(110, 20, 200, 82), "3b3a48", step=50, wob=1.4, shadow=DEEP); s.cut(box(122, 32, 176, 58), "dff0ea", step=50, wob=1, shadow=None)
+    for y in range(3):
+        for x in range(5): s.cut(rbox(118 + x * 39 - y * 4 + (x - 2) * y * 4, 112 + y * 25, 26, 17, 4), (CREAM, YELLOW, RED)[(x + y) % 3], step=12, wob=.6, shadow=SOFT)
 if __name__ == "__main__":
     for n in sys.argv[1:] or P: w, h, f = P[n]; s = Sheet(w, h, seed_of(n)); f(s); s.img().save(OUT / f"k_{n}.png")
     print(len(P))

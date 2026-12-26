@@ -806,3 +806,302 @@ static func city(level: int, salt := 0) -> Array:
 				return {kind = "tower", plan = plan, tray = SOLIDS, key = str(plan), std = ["1.G.2"], lines = ["ci_tower"]})
 	return [fill.call("house", ["square", "corner"], "quarter", g1), fill.call("street", ["house", "square", "corner"], "quarter", {std = ["1.G.2"], lines = ["ci_street"]}),
 		fill.call("hexagon", ["tri", "rhombus", "trap"], "square", g1), fill.call("honeycomb", ["hex", "tri", "rhombus", "trap"], "square", {std = ["1.G.2"], lines = ["ci_honey"]})]
+
+# ---------------------------------------------------------------- Dollar Store
+const COINS := {quarter = 25, dime = 10, nickel = 5, penny = 1}
+const BILLS := {bill20 = 20, bill10 = 10, bill5 = 5, bill1 = 1}
+const GOODS := ["kite", "ball", "car", "teddy", "drum", "robot", "rocket", "yoyo", "train", "book"]
+static func money(n: int, dollars: bool) -> String: return "$%d" % n if dollars else "%d\u00a2" % n
+static func say_money(n: int, dollars: bool) -> Array:
+	return [("dl_%d" if dollars else "ct_%d") % n] if n > 0 else ["n_0"]
+
+static func store(level: int, salt := 0) -> Array:
+	var out: Array = rounds("store", level, salt, 5 if level != 3 else 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "pay", std = ["2.MD.8"], toy = one(r, GOODS), dollars = level == 4, other = false}
+		match level:
+			1:
+				q.kind = "coins"
+				var names: Array = mix(r, COINS.keys())
+				q.coins = names
+				var c: String = names[0]
+				if i < 2:
+					q.merge({ask = "find", want = c, lines = ["mo_find_" + c]})
+				elif i < 4:
+					q.merge({ask = "worth", want = c, answers = [1, 5, 10, 25], right = [1, 5, 10, 25].find(COINS[c]), lines = ["mo_worth_" + c]})
+				else:
+					# The nickel is bigger, and the dime is worth more
+					q.coins = mix(r, ["nickel", "dime"])
+					q.merge({ask = "more", want = "dime", lines = ["mo_more"]})
+				q.key = q.ask + q.want
+				return q
+			2: q.price = [r.randi_range(6, 14), r.randi_range(3, 9) * 5, r.randi_range(16, 39), r.randi_range(25, 50), r.randi_range(26, 49)][i]
+			3: q.price = r.randi_range(11, 19) * 5 if i < 2 else r.randi_range(31, 99)
+			4: q.price = [r.randi_range(2, 9), r.randi_range(11, 19), r.randi_range(21, 39), r.randi_range(41, 69), r.randi_range(60, 100)][i]
+			5:
+				q.dollars = r.randf() < 0.5
+				q.kind = "tale"
+				q.how = ["both", "left", "both", "left", "more"][i]
+				var a := r.randi_range(12, 48)
+				var b := r.randi_range(11, 45)
+				if q.how != "both":
+					a = r.randi_range(30, 90)
+					b = r.randi_range(11, a - 6)
+				q.toy2 = one(r, GOODS.filter(func(g): return g != q.toy))
+				q.nums = [a, b]
+				var n: int = a + b if q.how == "both" else a - b
+				var bad: Array = [n + 10, n - 10, n + 1, n - 1, a - b if q.how == "both" else a + b]
+				q.answers = answers(r, n, mix(r, bad.filter(func(v): return v > 0)))
+				q.right = q.answers.find(n)
+				q.n = n
+				var pa := say_money(a, q.dollars)
+				var pb := say_money(b, q.dollars)
+				match q.how:
+					"both": q.lines = ["mo_t_" + q.toy] + pa + ["mo_t_" + q.toy2] + pb + ["mo_two"]
+					"left": q.lines = ["mo_have"] + pa + ["mo_t_" + q.toy] + pb + ["mo_left"]
+					"more": q.lines = ["mo_t_" + q.toy] + pa + ["mo_have"] + pb + ["mo_need"]
+				q.key = "%s %d %d" % [q.how, a, b]
+				return q
+			6:
+				q.kind = "enough"
+				q.dollars = i % 2 == 1
+				var price := r.randi_range(20, 80)
+				var have: int = price + ([r.randi_range(1, 19), -r.randi_range(1, 15)][int(r.randf() < 0.45)])
+				if i == 4: have = price
+				q.price = price
+				q.have = have
+				q.yes = have >= price
+				# The money in the purse, biggest first
+				q.purse = change(have, q.dollars)
+				var n := absi(have - price)
+				q.n = n
+				q.lines = ["mo_t_" + q.toy] + say_money(price, q.dollars) + ["mo_purse", "mo_enough"]
+				q.ask = {answers = answers(r, n, mix(r, [n + 1, n - 1, n + 10, n + 5, n - 2]).filter(func(v): return v >= 0)), lines = ["mo_left" if q.yes else "mo_need"]}
+				q.ask.right = q.ask.answers.find(n)
+				q.key = "%d %d" % [price, have]
+				return q
+		q.key = str(q.price)
+		q.lines = ["mo_pay"] + say_money(q.price, q.dollars)
+		return q)
+	if level == 3:
+		# Each price twice, with other coins the second time
+		var two: Array = []
+		for k in [0, 2]:
+			two.append(out[k])
+			var again: Dictionary = out[k].duplicate()
+			again.other = true
+			again.key += " again"
+			again.lines = ["mo_another"] + say_money(out[k].price, false)
+			two.append(again)
+		return two
+	return out
+
+## Money for an amount, with the fewest coins or bills.
+static func change(n: int, dollars: bool) -> Array:
+	var out: Array = []
+	var set_: Dictionary = BILLS if dollars else COINS
+	for k in set_:
+		while n >= set_[k]:
+			out.append(k)
+			n -= set_[k]
+	return out
+
+# ---------------------------------------------------------------- Worm Line-Up
+const LONG := ["pencil", "crayon", "spoon", "brush", "feather", "worm"]
+static func worms(level: int, salt := 0) -> Array:
+	return rounds("worms", level, salt, 3 if level != 6 else 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "order", std = ["1.MD.1"], down = false}
+		match level:
+			1, 2, 3:
+				var gap := 0.26 if level == 1 else 0.12
+				var a := r.randf_range(0.36, 0.5)
+				q.long = mix(r, [a, a + gap, a + gap * 2])
+				q.shift = [0.0, 0.0, 0.0] if level == 1 else mix(r, [0.0, 0.1, 0.2])
+				# The curliest one looks shorter than it is
+				q.curl = mix(r, [0.9, 0.5, 0.3])
+				if level > 1: q.curl[q.long.find(q.long.max())] = 1.0
+				q.down = level == 3 and i != 1
+				q.lines = ["wo_lay", "wo_down" if q.down else "wo_up"]
+				q.key = str(q.long)
+			4, 5:
+				q.kind = "cord"
+				var pool: Array = mix(r, [["door", true], ["couch", false], ["bed", false], ["giraffe", true], ["bus", false], ["tree", true], ["ladder", true], ["train", false]])
+				var tall: Array = pool.filter(func(p): return p[1])
+				var flat: Array = pool.filter(func(p): return not p[1])
+				q.things = mix(r, [tall[0], flat[0]] if level == 4 else [tall[0], flat[0], one(r, [tall[1], flat[1]])])
+				var a := r.randf_range(0.5, 0.72)
+				q.long = mix(r, [a, a + 0.12] if level == 4 else [a, a + 0.12, a + 0.24])
+				q.lines = ["wo_string", "wo_longer" if level == 4 else "wo_longest"]
+				q.key = str(q.things)
+			6:
+				q.kind = "clues"
+				var t: Array = mix(r, LONG).slice(0, 3)
+				# t[0] is the longest
+				q.items = mix(r, t)
+				q.order = [t[2], t[1], t[0]]
+				q.down = i % 2 == 1
+				var one_ := [[t[0], "longer", t[1]], [t[2], "shorter", t[1]] if i > 1 else [t[1], "longer", t[2]]]
+				q.clues = mix(r, one_)
+				q.lines = []
+				for c in q.clues: q.lines += ["wo_a_" + c[0], "wo_is_" + c[1], "wo_b_" + c[2]]
+				q.lines.append("wo_down" if q.down else "wo_up")
+				q.key = str(q.items)
+		return q)
+
+# ---------------------------------------------------------------- Guess, Then Measure
+const REAL := [["door", 7, "ft"], ["key", 2, "in"], ["bed", 6, "ft"], ["banana", 8, "in"], ["bus", 40, "ft"], ["shoe", 9, "in"], ["giraffe", 16, "ft"], ["spoon", 6, "in"], ["couch", 7, "ft"], ["crayon", 4, "in"], ["bike", 5, "ft"], ["book", 10, "in"], ["firetruck", 30, "ft"], ["toothbrush", 7, "in"]]
+static func guess(level: int, salt := 0) -> Array:
+	return rounds("guess", level, salt, 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "guess", unit = "in", std = ["2.MD.3"]}
+		match level:
+			1, 2:
+				q.unit = "in" if level == 1 else "ft"
+				q.top = 12 if level == 1 else 10
+				q.n = [r.randi_range(3, 5), r.randi_range(6, 8), r.randi_range(9, 11), r.randi_range(4, 10)][i]
+				if q.n > q.top - 1: q.n = q.top - 1
+				q.pic = one(r, ["pencil", "crayon", "spoon", "brush", "feather", "worm"] if level == 1 else ["canoe", "croc", "board", "fish"])
+				q.lines = ["gu_guess_" + q.unit]
+				q.key = "%d %s" % [q.n, q.pic]
+			3:
+				q.kind = "sense"
+				var t: Array = one(r, REAL)
+				q.thing = t[0]
+				var word: String = {"in": "%d inches", "ft": "%d feet"}[t[2]] % t[1]
+				var off: String = {"in": "%d feet", "ft": "%d inches"}[t[2]] % t[1]
+				var far: String = {"in": "%d inches", "ft": "%d feet"}[t[2]] % (t[1] * 10 if t[1] < 11 else t[1] / 10)
+				q.answers = answers(r, word, [off, far])
+				q.right = q.answers.find(word)
+				q.lines = ["gu_sense_" + q.thing]
+				q.key = q.thing
+			4:
+				q.kind = "units"
+				q.std = ["2.MD.2"]
+				q.n = r.randi_range(2, 4)
+				q.pic = one(r, ["canoe", "croc", "board", "fish"])
+				q.answers = ["bigger", "smaller", "the same"]
+				q.right = 0
+				if i % 2:
+					# Now from inches to feet
+					q.right = 1
+				q.from = "ft" if i % 2 == 0 else "in"
+				q.lines = ["gu_units_" + q.from]
+				q.key = "%d %s %s" % [q.n, q.pic, q.from]
+			5, 6:
+				q.kind = "longer"
+				q.std = ["2.MD.4"]
+				var a := r.randi_range(5, 10 if level == 5 else 7)
+				var b := r.randi_range(2, a - 1)
+				q.pics = mix(r, ["pencil", "crayon", "spoon", "brush", "feather", "worm"]).slice(0, 2)
+				q.long = [a, b]
+				q.from = [0, 0] if level == 5 else [r.randi_range(1, 4), r.randi_range(1, 5)]
+				q.n = a - b
+				q.answers = answers(r, q.n, mix(r, [a, b, q.n + 1, q.n - 1]).filter(func(v): return v > 0))
+				q.right = q.answers.find(q.n)
+				q.lines = ["gu_longer", "wo_b_" + q.pics[0]]
+				q.key = "%d %d %s" % [a, b, q.from]
+		return q)
+
+# ---------------------------------------------------------------- Number Line Leap
+static func leap(level: int, salt := 0) -> Array:
+	return rounds("leap", level, salt, 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "find", top = 100, std = ["2.MD.6"], feet = false}
+		match level:
+			1:
+				q.top = 20
+				q.n = [r.randi_range(1, 9), r.randi_range(11, 14), r.randi_range(16, 19), r.randi_range(2, 19)][i]
+				if q.n % 5 == 0: q.n += 1
+			2: q.n = r.randi_range(1, 9) * 10 if i < 2 else r.randi_range(1, 8) * 10 + 5
+			3, 4, 6:
+				var b := r.randi_range(1, 4) * 10 + r.randi_range(1, 6)
+				if i == 0: b = r.randi_range(1, 4) * 10
+				var minus: bool = level == 4 or level == 6 and i % 2 == 0
+				var a := r.randi_range(b + 8, 98) if minus else r.randi_range(8, 98 - b)
+				q.merge({kind = "jump", a = a, b = b, sign = -1 if minus else 1, n = a - b if minus else a + b}, true)
+				q.feet = level == 6
+				var n: int = q.n
+				q.answers = answers(r, n, mix(r, [n + 10, n - 10, n + 1, n - 1]).filter(func(v): return v > 0 and v <= 100))
+				q.right = q.answers.find(n)
+				if level == 6: q.std = ["2.MD.5"]
+			5:
+				var a := r.randi_range(4, 60)
+				var d := r.randi_range(1, 3) * 10 + r.randi_range(1, 6)
+				if i == 0: d = r.randi_range(2, 4) * 10
+				q.merge({kind = "far", a = a, b = d, sign = 1, n = a + d}, true)
+				q.answers = answers(r, d, mix(r, [d + 10, d - 10, d + 1, d - 1]).filter(func(v): return v > 0))
+				q.right = q.answers.find(d)
+		match q.kind:
+			"find":
+				q.lines = ["le_find", "n_%d" % q.n]
+				q.key = str(q.n)
+			"jump":
+				q.lines = ["le_rope" if q.sign < 0 else "le_road", "n_%d" % q.a, "le_cut" if q.sign < 0 else "le_more", "n_%d" % q.b, "le_feet"] if q.feet else ["le_start", "n_%d" % q.a, "le_fwd" if q.sign > 0 else "le_back", "n_%d" % q.b]
+				q.key = "%d%+d" % [q.a, q.b * q.sign]
+			"far":
+				q.lines = ["le_far", "n_%d" % q.a, "le_to", "n_%d" % q.n]
+				q.key = "%d %d" % [q.a, q.n]
+		return q)
+
+# ---------------------------------------------------------------- Day and Night Clock
+## What we do, when, and its picture. Times are minutes since midnight. Only things that every family does on the same side of noon.
+const DAILY := [["rooster", 360, "rooster"], ["sunup", 390, "sun"], ["wake", 420, "bed"], ["breakfast", 450, "pancake"], ["schoolbus", 480, "bus"], ["school", 510, "school"],
+	["busback", 930, "bus"], ["play", 960, "ball"], ["dinner", 1080, "pizza"], ["teeth", 1170, "toothbrush"], ["story", 1185, "book"], ["bed", 1200, "asleep"], ["stars", 1260, "star"], ["owl", 1290, "owl"]]
+static func day(level: int, salt := 0) -> Array:
+	return rounds("day", level, salt, [5, 5, 4, 4, 3, 5][level - 1], func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "half", std = ["2.MD.7"]}
+		match level:
+			1, 2:
+				var pool: Array = (DAILY.filter(func(d): return d[1] < 720) if r.randf() < 0.5 else DAILY.filter(func(d): return d[1] >= 720))
+				var d: Array = one(r, pool)
+				q.merge({v = d[1], id = d[0], pic = d[2], pm = d[1] >= 720, sky = level == 1, lines = ["dy_%s" % d[0], "tis_%d" % (d[1] % 720), "dy_half"]})
+				q.key = d[0]
+			3:
+				var d: Array = one(r, DAILY)
+				var v: int = clampi(d[1] + r.randi_range(-2, 2) * 5, 300, 1410)
+				q.merge({kind = "set", v = v, id = d[0], pic = d[2], pm = v >= 720, lines = ["dy_%s" % d[0], "dy_set", "tis_%d" % (v % 720), "dy_pm" if v >= 720 else "dy_am"]}, true)
+				q.key = str(v)
+			4:
+				q.kind = "noon"
+				var noon: bool = i % 2 == 0
+				if i > 1:
+					# The other way round: which time is it at noon?
+					q.answers = mix(r, ["12:00 a.m.", "12:00 p.m."])
+					q.right = q.answers.find("12:00 p.m." if noon else "12:00 a.m.")
+					q.lines = ["dy_when_noon" if noon else "dy_when_mid"]
+				else:
+					q.answers = mix(r, ["noon", "midnight"])
+					q.right = q.answers.find("noon" if noon else "midnight")
+					q.lines = ["dy_twelve", "dy_pm" if noon else "dy_am", "dy_which"]
+				q.v = 720 if noon else 0
+				q.pm = noon
+				q.turned = i > 1
+				q.key = "%s %d" % [noon, i]
+			5:
+				q.kind = "order"
+				var four: Array = mix(r, range(DAILY.size())).filter(func(k): return not DAILY[k][0] in ["busback", "rooster", "sunup", "story"]).slice(0, 4)
+				q.items = four
+				q.order = four.duplicate()
+				q.order.sort()
+				q.lines = ["dy_order"]
+				q.key = str(q.order)
+			6:
+				q.kind = "later"
+				var hours := 1 if i < 3 else 2
+				var v: int = [one(r, [660, 675, 705]), r.randi_range(8, 10) * 60 + 30, r.randi_range(1, 9) * 60 + 720, r.randi_range(0, 3) * 15 + 630, r.randi_range(1, 3) * 60 + 720][i]
+				if i % 2 and i < 3: v = 690
+				var to := v + hours * 60
+				q.v = v
+				q.to = to
+				q.hours = hours
+				var bad: Array = [to + 720 if to < 720 else to - 720, v - hours * 60, to + 60]
+				q.answers = answers(r, when(to), bad.map(func(x): return when(x)))
+				q.right = q.answers.find(when(to))
+				q.lines = ["tis_%d" % (v % 720), "dy_pm" if v >= 720 else "dy_am", "dy_later_%d" % hours]
+				q.key = "%d %d" % [v, hours]
+		return q)
+
+static func when(v: int) -> String:
+	v = posmod(v, 1440)
+	return "%d:%02d %s" % [(v / 60 + 11) % 12 + 1, v % 60, "p.m." if v >= 720 else "a.m."]
+
+static func say_when(v: int) -> Array:
+	v = posmod(v, 1440)
+	return ["tis_%d" % (v % 720), "dy_pm" if v >= 720 else "dy_am"]
