@@ -63,7 +63,7 @@ func shop_test() -> void:
 
 func book_test() -> void:
 	await to_hub()
-	await press(func(q): return q.size.y == 112 and middle(q).x > app.screen.size.x * 0.75, "the sticker book")
+	await press(func(q): return "Stickers" in q.get_meta("drawn", []), "the sticker book")
 	await until("book")
 	for k in ["numbers", "siren", "blocky", "family"]:
 		var i: int = ["numbers", "siren", "blocky", "family"].find(k)
@@ -112,7 +112,7 @@ func journey_test() -> void:
 	app.open("menu")
 	await until("hub")
 	if save.cfg.has_section_key("fam", "day"): save.cfg.erase_section_key("fam", "day")
-	var trip := func(q): return q.size.y == 112 and middle(q).x < app.screen.size.x * 0.5
+	var trip := func(q): return q.size.y == 112 and middle(q).x < app.screen.size.x * 0.4
 	app.open("menu")
 	await until("hub")
 	await frames(3)

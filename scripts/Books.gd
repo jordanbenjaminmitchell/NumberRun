@@ -119,6 +119,7 @@ func finish() -> void:
 	if stars(n) == 0: Save.earn(5)
 	Save.cfg.set_value("books", str(n), maxi(got, stars(n)))
 	Save.write()
+	Save.path_break("book")
 	Sound.play("win")
 	Sound.say(["bk_end"])
 	for k in 5: burst(Vector2(size.x * (k + 0.5) / 5, 200))

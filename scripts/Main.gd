@@ -1,13 +1,14 @@
 extends Control
 ## Switches between screens, and keeps track of today's journey.
 const SCREENS := {menu = "Menu", map = "Map", run = "Run", paint = "Paint", shop = "Shop", settings = "Settings", grown = "Grown", duo = "Duo", puzzle = "Puzzle",
-	mega = "Mega", collect = "Collect", frac = "Frac", meas = "Meas", players = "Players", battle = "Battle", arena = "Arena", shapes = "Shapes", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers", act = "Act"}
+	mega = "Mega", collect = "Collect", frac = "Frac", meas = "Meas", players = "Players", battle = "Battle", arena = "Arena", shapes = "Shapes", times = "Times", make = "Maker", daily = "Daily", stickers = "Stickers", act = "Act", path = "Path"}
 const PLAYING := ["run", "duo", "puzzle", "mega", "collect", "times", "frac", "meas", "battle", "shapes", "act"]
 var app: Node = null     # the home screen for all three games, when opened from there
 var screen: Control
 var where := "menu"
 var mode := "num"
-var tour := false        # true while playing a stop on today's journey
+var tour := false        # true while playing a stop on today's journey, or on the path
+var trail := false       # true while playing a stop on the path
 var secs := 0.0
 
 func _ready() -> void:
@@ -24,16 +25,20 @@ func open(name: String, data := {}) -> void:
 	Art.tidy_pics()
 	where = name
 	tour = data.get("tour", false)
+	trail = tour and data.get("trail", false)
 	Art.outfit = {}
 	Sound.names = name != "duo"
-	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "make", "stickers", "arena", "players"]: Sound.tune("meadow")
+	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "path", "make", "stickers", "arena", "players"]: Sound.tune("meadow")
 	mode = data.get("mode", mode)
 	screen = load("res://scripts/k2/%s.gd" % Levels.act(mode, data.get("level", 1)) if name == "act" else "res://scripts/%s.gd" % SCREENS[name]).new()
 	screen.set("main", self)
 	if name == "act": screen.mode = mode
-	for k in data: if k != "tour": screen.set(k, data[k])
+	for k in data: if not k in ["tour", "trail"]: screen.set(k, data[k])
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
+
+## Where a stop goes when it is over.
+func tour_home() -> void: open("path" if trail else "daily")
 
 func _process(d: float) -> void:
 	if where in PLAYING:

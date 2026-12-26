@@ -31,6 +31,7 @@ func _ready() -> void:
 	top.add_child(reader)
 	get_window().size_changed.connect(fit_town)
 	Save.stop_done.connect(func(n: int): tell("stop", str(n)))
+	Save.path_break_done.connect(func(): tell("path", ""))
 	Save.fam_sticker.connect(func(id: String): tell("sticker", id))
 	show_screen("intro", preload("res://scripts/Intro.gd").new())
 
@@ -135,37 +136,40 @@ func tell(kind: String, what: String) -> void:
 
 ## A strip of paper slides in from the top. Tapping it goes where it says, and it leaves by itself.
 func next_note() -> void:
-	note = null
-	if news.is_empty(): return
+	# An old strip that is still sliding away must not wipe out a new one
+	if note != null or news.is_empty(): return
 	var n: Array = news.pop_front()
 	var stop: bool = n[0] == "stop"
 	var all := stop and int(n[1]) >= 3
 	var wide := get_viewport().get_visible_rect().size.x
 	var w := minf(500, wide - 150)
 	# Among shop shelves and menus it only tells the news, down where nothing is in the way
-	var low := not where in GAMES
+	var path: bool = n[0] == "path"
+	var low := not where in GAMES and not path
 	var tall := get_viewport().get_visible_rect().size.y
-	var b := Btn.make(Rect2((wide - w) / 2, tall + 20 if low else -130.0, w, 92), "", "", Color("4e7f4b") if stop else Color("7a3e5d"), func():
+	var b := Btn.make(Rect2((wide - w) / 2, tall + 20 if low else -130.0, w, 92), "", "", Color("4e7f4b") if stop else Color("c4472d") if path else Color("7a3e5d"), func():
 		if where == "loading": return
 		news.clear()
 		close_note()
-		open("prize" if all else "menu"))
+		if path: play("numbers", "path")
+		else: open("prize" if all else "menu"))
 	b.draw_more = func(q: Btn, c: Vector2):
 		if stop:
 			for i in 3: Art.star(q, Vector2(50 + i * 46, c.y), 21, i < int(n[1]))
+		elif path: preload("res://scripts/Act.gd").pin(q, "e_gift", Vector2(60, c.y), 70)
 		else: Fam.fit(q, Fam.sticker(n[1]), Vector2(60, c.y), Vector2(76, 76))
 		var x := 178.0 if stop else 124.0
-		var words := "Open your prize!" if all else "Next stop" if stop else "Family sticker!"
+		var words := "Open your prize!" if all else "Next stop" if stop else "Back to my path" if path else "Family sticker!"
 		var sz := 40
 		while sz > 20 and Art.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w - x - 84: sz -= 1
 		Art.text(q, words, Vector2((x + w - 72) / 2, c.y), sz, Art.CREAM)
-		if stop: q.glyph_named("next", Vector2(w - 46, c.y), 20)
+		if stop or path: q.glyph_named("next", Vector2(w - 46, c.y), 20)
 	note = b
 	# A finger that is already on its way to something else must not land on this
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var id := b.get_instance_id()
 	# A sticker can come in the middle of a level, and a tap must never throw the child out of it
-	if stop and not low: get_tree().create_timer(0.9).timeout.connect(func(): if note and note.get_instance_id() == id: note.mouse_filter = Control.MOUSE_FILTER_STOP)
+	if (stop or path) and not low: get_tree().create_timer(0.9).timeout.connect(func(): if note and note.get_instance_id() == id: note.mouse_filter = Control.MOUSE_FILTER_STOP)
 	veil.get_parent().add_child(b)
 	var tw := b.create_tween()
 	tw.tween_property(b, "position:y", tall - 100 if low else 8.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -173,7 +177,7 @@ func next_note() -> void:
 	tw.tween_callback(close_note)
 	# Let the game finish its own cheer first
 	await get_tree().create_timer(2.2).timeout
-	if is_instance_valid(b) and note == b: Sound.add([("fam_stop" + n[1]) if stop else "fs_new"])
+	if is_instance_valid(b) and note == b: Sound.add([("fam_stop" + n[1]) if stop else "path_step" if path else "fs_new"])
 
 func close_note() -> void:
 	if note == null: return

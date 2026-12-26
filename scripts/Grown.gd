@@ -1,7 +1,8 @@
 extends Control
-## For grown-ups: this week, which facts are solid, and family cheers.
+## For grown-ups: how each child is doing on their path, this week, which facts are solid, and family cheers.
 var main
-var tab := "week"
+var tab := "path"
+var about := 0             # whose path is shown
 var recording := -1
 var left := 0.0
 var note := ""
@@ -28,14 +29,14 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("settings")))
-	for i in 5:
-		var id: String = ["week", "facts", "standards", "cheers", "players"][i]
-		var b := Btn.make(Rect2(size.x / 2 - 488 + i * 214, 24, 204, 84), "", ["This week", "Facts", "Standards", "Cheers", "Players"][i], Color("2f5d8a") if tab == id else Color("8d867b"), func():
+	for i in 6:
+		var id: String = ["path", "week", "facts", "standards", "cheers", "players"][i]
+		var b := Btn.make(Rect2(size.x / 2 - 488 + i * 180, 24, 172, 84), "", ["My Path", "This week", "Facts", "Standards", "Cheers", "Players"][i], Color("2f5d8a") if tab == id else Color("8d867b"), func():
 			tab = id
 			note = ""
 			sure = 0
 			build.call_deferred())
-		b.size_px = 30
+		b.size_px = 27
 		b.picked = tab == id
 		add_child(b)
 	if tab == "cheers":
@@ -49,6 +50,7 @@ func build() -> void:
 					Sound.erase_cheer(i)
 					build.call_deferred()))
 	if tab == "players": build_players()
+	if tab == "path": build_path()
 	if tab == "standards":
 		for i in 4:
 			var b := Btn.make(Rect2(size.x / 2 - 570, 132 + i * 96, 150, 84), "", ["Grade K", "Grade 1", "Grade 2", "Reading"][i], Color("7a3e5d") if grade == i else Color("8d867b"), func():
@@ -58,6 +60,126 @@ func build() -> void:
 			b.picked = grade == i
 			add_child(b)
 	queue_redraw()
+
+# ---------------------------------------------------------------- my path
+func path_card() -> Rect2: return Rect2(size.x / 2 - 408, 132, 978, size.y - 168)
+
+func build_path() -> void:
+	if not about in Save.players(): about = Save.who
+	var list := Save.players()
+	for i in list.size():
+		var id: int = list[i]
+		var b := Btn.make(Rect2(size.x / 2 - 570, 132 + i * 104, 150, 92), "", "", Color("7a3e5d") if about == id else Color("8d867b"), func():
+			about = id
+			note = ""
+			build.call_deferred())
+		b.picked = about == id
+		b.set_meta("read", Save.name_of(id))
+		b.draw_more = func(q: Btn, c: Vector2):
+			Art.number(q, Save.face(id), Vector2(30, c.y + 20), 40)
+			var s := Save.name_of(id)
+			var sz := 27
+			while sz > 12 and Art.read.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > 88: sz -= 1
+			Art.text(q, s, Vector2(98, c.y), sz, Art.CREAM)
+		add_child(b)
+	var c := Save.file_of(about)
+	if not Way.started(c): return
+	var r := path_card()
+	for i in 3:
+		var s: String = Way.STRANDS[i]
+		for k in 2:
+			var b := Btn.make(Rect2(r.end.x - 156 + k * 70, r.position.y + 164 + i * 86, 62, 62), "", ["\u2212", "+"][k], Color(["8a5a3a", "4e7f4b"][k]), func():
+				var f := Save.file_of(about)
+				Way.set_skill(f, s, Way.skill(f, s) + [-0.8, 0.8][k])
+				f.set_value("path", "now", {})
+				Save.keep_file(about, f)
+				note = "The next stops will be %s." % ["easier", "harder"][k]
+				build.call_deferred())
+			b.size_px = 40
+			b.set_meta("read", ["Easier", "Harder"][k])
+			add_child(b)
+	var copy := Btn.make(Rect2(r.end.x - 226, r.end.y - 96, 206, 76), "", "Copy as text", Color("2f5d8a"), func():
+		DisplayServer.clipboard_set(path_words(about))
+		note = "Copied! Paste it into a message."
+		queue_redraw())
+	copy.size_px = 27
+	add_child(copy)
+
+## The name of a standard in plain words.
+static func plain(code: String) -> String:
+	for g in STANDARDS: if g.has(code): return g[code]
+	return code
+
+func path_sum(id: int) -> Dictionary:
+	var c := Save.file_of(id)
+	var days := Save.week(c)
+	var out := Way.week(c, days[0].date)
+	out.days = 0
+	out.secs = 0
+	out.tries = 0
+	out.right = 0
+	for d in days:
+		if d.size() > 2: out.days += 1
+		for k in ["secs", "tries", "right"]: out[k] += d.get(k, 0)
+	return out
+
+## The same page as a short message.
+func path_words(id: int) -> String:
+	var c := Save.file_of(id)
+	var w := path_sum(id)
+	var out := "%s this week: %d %s on My Path, %d %s of play, %d minutes.\n" % [Save.name_of(id), w.stops, "stop" if w.stops == 1 else "stops", w.days, "day" if w.days == 1 else "days", int(round(w.secs / 60.0))]
+	if w.learned.size(): out += "Learned: %s.\n" % ", ".join(w.learned.map(plain))
+	if w.working.size(): out += "Practicing: %s.\n" % ", ".join(w.working.map(plain))
+	for s in Way.STRANDS: out += "%s: %s.\n" % [Way.STRAND_NAMES[s], Way.grade(Way.skill(c, s))]
+	return out
+
+func draw_path() -> void:
+	var r := path_card()
+	Art.panel(self, r, Art.CREAM)
+	var c := Save.file_of(about)
+	var who := Save.name_of(about)
+	if not Way.started(c):
+		Art.text(self, "%s has not opened My Path yet." % who, r.get_center() - Vector2(0, 24), 34, Art.INK)
+		Art.text(self, "It starts with one question, and then finds the right level by itself.", r.get_center() + Vector2(0, 28), 25, Color("6b6257"))
+		return
+	var w := path_sum(about)
+	Art.text(self, who + " this week", r.position + Vector2(r.size.x / 2, 34), 34, Color("7a3e5d"))
+	var facts := [[str(w.stops), "stop" if w.stops == 1 else "stops"], [str(w.days), "day" if w.days == 1 else "days"], [str(int(round(w.secs / 60.0))), "minutes"], ["%d%%" % int(round(100.0 * w.right / w.tries)) if w.tries else "0%", "right first time"]]
+	for i in 4:
+		var p := r.position + Vector2(130 + i * 240, 84)
+		Art.text(self, facts[i][0], p, 42, Art.INK)
+		Art.text(self, facts[i][1], p + Vector2(0, 34), 22, Color("6b6257"))
+	draw_line(r.position + Vector2(24, 144), Vector2(r.end.x - 24, r.position.y + 144), Color("d8cbb0"), 3)
+	# Where each strand is, on a road from kindergarten to grade 2
+	for i in 3:
+		var s: String = Way.STRANDS[i]
+		var y := r.position.y + 174 + i * 86
+		var v := Way.skill(c, s)
+		words_at(Way.STRAND_NAMES[s], Vector2(r.position.x + 440, y), 23, Art.INK)
+		var bar := Rect2(r.position.x + 440, y + 18, 350, 16)
+		for g in 3: draw_rect(Rect2(bar.position.x + g * bar.size.x / 3, bar.position.y, bar.size.x / 3 - 4, 16), Color("e3d7bd"))
+		for g in 3: draw_rect(Rect2(bar.position.x + g * bar.size.x / 3, bar.position.y, (bar.size.x / 3 - 4) * clampf(v / 4 - g, 0, 1), 16), Color("4e7f4b"))
+		words_at(Way.grade(v), Vector2(r.position.x + 440, y + 49), 20, Color("6b6257"))
+	# What is new and what needs work
+	var lists := [["Learned this week", w.learned, Color("4e7f4b"), "Three right in a row counts as learned."], ["Practicing now", w.working, Color("b55a1c"), "Nothing needs practice right now."]]
+	var top := r.position.y + 170
+	var tall := (r.end.y - top - 16) / 2
+	for i in 2:
+		var y := top + i * tall
+		words_at("%s: %d" % [lists[i][0], lists[i][1].size()], Vector2(r.position.x + 28, y), 25, lists[i][2])
+		var fits := int((tall - 34) / 28)
+		if lists[i][1].is_empty(): words_at(lists[i][3], Vector2(r.position.x + 28, y + 32), 19, Color("6b6257"))
+		for k in mini(lists[i][1].size(), fits):
+			var more: bool = k == fits - 1 and lists[i][1].size() > fits
+			words_at("and %d more" % (lists[i][1].size() - k) if more else plain(lists[i][1][k]), Vector2(r.position.x + 28, y + 32 + k * 28), 21, Art.INK)
+	var line := r.end.y - 68
+	var n: Dictionary = Way.get_(c, "now", {})
+	var next: String = note
+	if next == "" and n.has("mode"): next = "Next: %s, level %d" % [Levels.PLACES[n.mode][(int(n.level) - 1) / 6][1], (int(n.level) - 1) % 6 + 1]
+	elif next == "" and n.has("what"): next = "Next: " + ("a story book" if n.what == "book" else "a reading rescue")
+	elif next == "": next = "%d stops so far" % Way.total(c)
+	words_at(next, Vector2(r.position.x + 440, line), 21, Color("7a3e5d"))
+	words_at("Minus is easier, plus is harder.", Vector2(r.position.x + 440, line + 30), 19, Color("6b6257"))
 
 func build_players() -> void:
 	var list := Save.players()

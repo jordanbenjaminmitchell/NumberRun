@@ -95,7 +95,7 @@ func _ready() -> void:
 	talk(lines)
 
 func to_map() -> void:
-	if main.tour: main.open("daily")
+	if main.tour: main.tour_home()
 	elif not custom.is_empty(): main.open("make", {edit = custom_i})
 	else: main.open("map", {mode = mode, page = (level - 1) / 6})
 

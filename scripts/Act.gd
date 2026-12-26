@@ -78,7 +78,7 @@ func build() -> void:
 
 
 func to_map() -> void:
-	if main.tour: main.open("daily")
+	if main.tour: main.tour_home()
 	else: main.open("map", {mode = mode_id(), page = (level - 1) / 6})
 
 

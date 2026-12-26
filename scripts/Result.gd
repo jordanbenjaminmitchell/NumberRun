@@ -7,8 +7,9 @@ static func open(host: Control, at: Vector2, stars: int, to_map: Callable, again
 	var custom: bool = host.get("custom") is Dictionary and not host.custom.is_empty()
 	var tour: bool = main.tour
 	if tour:
-		Save.daily_step()
-		to_map = func(): main.open("daily")
+		if main.trail: Save.path_stop(stars)
+		else: Save.daily_step()
+		to_map = main.tour_home
 	if tour or custom: next = to_map
 	var box := Control.new()
 	box.size = Vector2(700, 380)

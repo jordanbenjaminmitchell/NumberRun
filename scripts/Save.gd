@@ -228,6 +228,8 @@ func add_stars(mode: String, level: int, n: int) -> void:
 	earn(maxi(1, n - before))
 	if n > before: cfg.set_value("stars", Levels.star_key(mode, level), n)
 	log_day("levels")
+	Way.learn(cfg, mode, level, n)
+	Way.saw(cfg, mode, level, n)
 	# The activities count every question. The older worlds count a level at a time.
 	if Levels.act(mode, level) == "": note_std(Levels.standards(mode, level), n > 1)
 	write()
@@ -301,9 +303,7 @@ func facts() -> Dictionary:
 
 ## solid: at least 3 answers with the last 3 right. shaky: a miss in the last 3. Otherwise new.
 static func grade(a: Array) -> String:
-	var tail := a.slice(-3)
-	if tail.has(0): return "shaky"
-	return "solid" if a.size() >= 3 else "new"
+	return Way.state(a)
 
 ## Every question also counts for the standards it practices, such as "2.NBT.4".
 func note_std(codes: Array, right: bool) -> void:
@@ -312,6 +312,10 @@ func note_std(codes: Array, right: bool) -> void:
 		a.append(int(right))
 		if a.size() > 6: a.pop_front()
 		cfg.set_value("std", c, a)
+		# The day it became solid, for the weekly page
+		if grade(a) == "solid":
+			if not cfg.has_section_key("stdsolid", c): cfg.set_value("stdsolid", c, today())
+		elif cfg.has_section_key("stdsolid", c): cfg.erase_section_key("stdsolid", c)
 
 func std(c: String) -> Array:
 	return cfg.get_value("std", c, [])
@@ -347,13 +351,13 @@ func log_day(what: String, n := 1) -> void:
 	cfg.set_value("days", today(), d)
 
 ## The last seven days, oldest first: [{date, weekday, tries, right, levels, secs}]
-func week() -> Array:
+func week(c := cfg) -> Array:
 	var out: Array = []
 	var noon := int(Time.get_unix_time_from_datetime_string(today() + "T12:00:00"))
 	for i in range(6, -1, -1):
 		var at := Time.get_datetime_dict_from_unix_time(noon - i * 86400)
 		var key := "%04d-%02d-%02d" % [at.year, at.month, at.day]
-		var d: Dictionary = cfg.get_value("days", key, {}).duplicate()
+		var d: Dictionary = c.get_value("days", key, {}).duplicate()
 		d.date = key
 		d.weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][at.weekday]
 		out.append(d)
@@ -401,6 +405,38 @@ func daily_step() -> void:
 	d.done = mini(5, d.done + 1)
 	cfg.set_value("daily", "now", d)
 	write()
+
+# ---------------------------------------------------------------- my path
+signal path_break_done
+## A stop on the path was finished with this many stars.
+func path_stop(got: int) -> void:
+	Way.finish(cfg, got, today())
+	write()
+
+## A story book or a reading rescue counts when the path is waiting for one, however the child got there.
+func path_break(what: String) -> void:
+	var n: Dictionary = Way.get_(cfg, "now", {})
+	if n.get("kind", "") != "break" or n.what != what: return
+	path_stop(3)
+	path_break_done.emit()
+
+## The end of a trip: five stars and a sticker.
+func path_chest() -> String:
+	if not Way.treat(cfg): return ""
+	var id: String = sticker_offer("path-%d-" % Way.leg(cfg))[0]
+	Way.next_leg(cfg)
+	give_sticker(id)
+	earn(5)
+	return id
+
+## The file of any player, for the grown-ups page.
+func file_of(id: int) -> ConfigFile:
+	if id == who: return cfg
+	var c := ConfigFile.new()
+	read_file(c, save_path(id))
+	return c
+
+func keep_file(id: int, c: ConfigFile) -> void: write_file(c, save_path(id))
 
 # ---------------------------------------------------------------- stickers
 const STICKERS := ["pizza", "donut", "rainbow", "crown", "butterfly", "trophy", "sun", "moon", "star", "rocket", "barn", "tree", "boat", "kite", "lolly", "snowman", "clock", "flower", "fish", "apple", "cactus", "frog",
@@ -458,6 +494,7 @@ func fam_add(what: String) -> void:
 	cfg.set_value("fam", what, fam_count(what) + 1)
 	write()
 	fam_check()
+	path_break(what)
 
 func take_prize(id: String) -> void:
 	var d := fam_day()

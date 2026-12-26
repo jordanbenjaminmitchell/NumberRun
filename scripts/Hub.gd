@@ -37,17 +37,21 @@ func build() -> void:
 		b.add_child(win)
 		cards.append(win)
 	var full := w * 3 + gap * 2
-	var jw := full * 0.46
+	var jw := full * 0.38
 	var trip := Btn.make(Rect2(left, mid, jw, 112), "", "", Color("e9b23b"), next_stop)
 	trip.draw_more = func(q: Btn, c: Vector2): journey(q, c)
 	add_child(trip)
-	var sw := (full - jw - 48) / 3
+	var pw := full * 0.2
+	var way := Btn.make(Rect2(left + jw + 16, mid, pw, 112), "", "", Color("c4472d"), func(): main.play("numbers", "path"))
+	way.draw_more = func(q: Btn, c: Vector2): preload("res://scripts/Menu.gd").way_card(q, c, pw)
+	add_child(way)
+	var sw := (full - jw - pw - 64) / 3
 	for i in 3:
-		var b := Btn.make(Rect2(left + jw + 16 + i * (sw + 16), mid, sw, 112), "", "", Color(["4e7f4b", "b98147", "7a3e5d"][i]), func(): main.open(["books", "shop", "book"][i]))
+		var b := Btn.make(Rect2(left + jw + pw + 32 + i * (sw + 16), mid, sw, 112), "", "", Color(["4e7f4b", "b98147", "7a3e5d"][i]), func(): main.open(["books", "shop", "book"][i]))
 		b.draw_more = func(q: Btn, c: Vector2):
 			var many := 3
 			for k in many: Fam.fit(q, [[Art.pic("k_redhat"), Art.pic("e_book"), Art.pic("e_rocket")], [Art.pic("hat_wizard"), Fam.pic("res://siren/art/helicopter.png"), Fam.pic("res://blocky/assets/art/block_3.png")], [Art.pic("sticker_b_town"), Art.pic("sticker_fam_trio"), Art.pic("sticker_rocket")]][i][k], Vector2(c.x + (k - 1) * sw * 0.29, c.y - 18), Vector2(sw * 0.3, 58))
-			Art.text(q, ["Books", "Shop", "Stickers"][i], Vector2(c.x, c.y + 32), 36, Art.CREAM)
+			Art.text(q, ["Books", "Shop", "Stickers"][i], Vector2(c.x, c.y + 32), fit(["Books", "Shop", "Stickers"][i], sw - 24, 36), Art.CREAM)
 		add_child(b)
 	var me := Btn.make(Rect2(left, size.y - 116, 300, 88), "", "", Color("2a7f7a"), func(): main.open("players"))
 	me.draw_more = func(q: Btn, c: Vector2):
@@ -107,10 +111,10 @@ func journey(q: Btn, c: Vector2) -> void:
 	for i in 3:
 		var p := from + Vector2(i * gap, 0)
 		var on: bool = Save.STOPS[i] in d.done
-		q.draw_colored_polygon(Art.snipped(p, 40, 18), Color("4e7f4b") if on else Color("fbf3e0"))
+		q.draw_colored_polygon(Art.snipped(p, minf(40, gap * 0.45), 18), Color("4e7f4b") if on else Color("fbf3e0"))
 		match i:
-			0: Art.number(q, Save.face(), p + Vector2(0, 23), 46)
-			1: Fam.fit(q, Fam.pic("res://siren/art/fire_truck.png"), p, Vector2(58, 58))
+			0: Art.number(q, Save.face(), p + Vector2(0, 21), 42)
+			1: Fam.fit(q, Fam.pic("res://siren/art/fire_truck.png"), p, Vector2(1, 1) * minf(58, gap * 0.68))
 			2: Fam.fit(q, Fam.pic("res://blocky/assets/art/block_1.png"), p, Vector2(40, 46))
 		if on: q.draw_polyline(PackedVector2Array([p + Vector2(8, -24), p + Vector2(18, -13), p + Vector2(38, -38)]), Color("c4472d"), 8, true)
 	var end := from + Vector2(gap * 3, 0)

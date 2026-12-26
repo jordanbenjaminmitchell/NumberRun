@@ -50,6 +50,16 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**1.11.0:** My Path, a trail of their own for every child.
+
+- **It finds the right level.** The game looks at what each player has mastered or missed and picks what comes next. Three stars jump ahead, a hard time steps back a little, and what was missed comes back for practice.
+- **Five stops, then a present:** something new, some practice, a story book or a reading rescue, something new again, and a big one. The present has a sticker and five stars.
+- **One tap to switch players,** and everybody's path stays where it was. The arrow button swaps a stop for something else.
+- **For grown-ups:** hold the Grown-ups button in Settings to see each child's week: what they learned, what they are practicing and where they are from kindergarten to grade 2. Plus and minus make the path harder or easier, and one button copies the page as a text message.
+- **Every place now says its name out loud.**
+
+![My Path](docs/my-path.png)
+
 **1.10.0:** The last five math activities, with 30 new levels. All 28 from the [K to 2 math plan](docs/k2-math-plan.md) are now in the game.
 
 - **True or False:** a machine prints a number sentence. Pull true or false, and a scale shows both sides. The last level fixes the sentences that are wrong.

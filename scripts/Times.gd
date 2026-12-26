@@ -81,7 +81,7 @@ func task_words() -> String:
 	return "%d %s %d = ?" % [a, TIMES, b]
 
 func to_map() -> void:
-	if main.tour: main.open("daily")
+	if main.tour: main.tour_home()
 	else: main.open("map", {mode = "times", page = (level - 1) / 6})
 
 func clear_box() -> void:

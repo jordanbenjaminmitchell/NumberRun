@@ -40,14 +40,18 @@ func build() -> void:
 		b.size_px = 28
 		add_child(b)
 	var d := Save.daily()
-	var day := Btn.make(Rect2(size.x - 48 - 300, 226, 300, 150), "", "", Color("e9b23b"), func(): main.open("daily"))
+	var day := Btn.make(Rect2(size.x - 48 - 300, 248, 300, 130), "", "", Color("e9b23b"), func(): main.open("daily"))
 	day.draw_more = func(q: Btn, c: Vector2):
-		Art.text(q, "Today's", c - Vector2(0, 42), 36, Art.INK)
-		Art.text(q, "Journey", c - Vector2(0, 6), 40, Art.INK)
+		Art.text(q, "Today's", c - Vector2(0, 38), 32, Art.INK)
+		Art.text(q, "Journey", c - Vector2(0, 5), 36, Art.INK)
 		for i in 5:
-			var p := c + Vector2((i - 2) * 40, 40)
+			var p := c + Vector2((i - 2) * 40, 36)
 			q.draw_colored_polygon(Art.snipped(p, 15, 10), Color("4e7f4b") if i < d.done else Color("fbf3e0"))
 	add_child(day)
+	var way := Btn.make(Rect2(size.x - 48 - 300, 128, 300, 110), "", "", Color("c4472d"), func(): main.open("path"))
+	way.draw_more = func(q: Btn, c: Vector2):
+		way_card(q, Vector2(c.x, c.y), q.size.x)
+	add_child(way)
 	var top: int = Save.cfg.get_value("add", "best", 1)
 	var up := Btn.make(Rect2(48, 226, 200, 150), "", "", Color("c4472d"), func(): main.open("collect"))
 	up.draw_more = func(q: Btn, c: Vector2):
@@ -85,6 +89,17 @@ func build() -> void:
 			b.queue_redraw())
 		add_child(b)
 		i += 1
+
+## A road with five stops and a present. The home screen shows the same one.
+static func way_card(q: Btn, c: Vector2, w: float) -> void:
+	var sz := 40
+	while sz > 18 and Art.font.get_string_size("My Path", HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w - 40: sz -= 1
+	Art.text(q, "My Path", Vector2(c.x, c.y - 20), sz, Art.CREAM)
+	var gap := (w - 70) / 5.0
+	var at := Way.at(Save.cfg)
+	q.draw_line(Vector2(35, c.y + 26), Vector2(w - 48, c.y + 26), Color("f3e2bd"), 10)
+	for i in 5: q.draw_colored_polygon(Art.snipped(Vector2(35 + i * gap, c.y + 26), 13, 10), Color("e9b23b") if i < at else Art.CREAM)
+	preload("res://scripts/Act.gd").pin(q, "e_gift", Vector2(35 + 5 * gap, c.y + 22), 42)
 
 func _process(d: float) -> void:
 	t += d * (0.5 if Art.calm() else 1.0)

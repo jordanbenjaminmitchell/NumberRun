@@ -591,7 +591,7 @@ func keep_on(tries: int, try: Callable, ok: Callable) -> bool:
 
 func numbers_test() -> void:
 	await enter_numbers()
-	for name in ["menu", "shop", "paint", "settings", "daily", "stickers", "make", "duo"]:
+	for name in ["menu", "shop", "paint", "settings", "daily", "path", "stickers", "make", "duo"]:
 		await press_all("numbers " + name, func():
 			if app.where != "numbers": await enter_numbers()
 			m.open(name), func(): return m.screen)

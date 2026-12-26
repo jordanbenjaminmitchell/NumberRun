@@ -39,7 +39,7 @@ func read_all() -> void:
 	await until("numbers")
 	await look("menu")
 	var m = app.screen
-	for w in ["settings", "daily", "arena", "duo", "make", "shapes", "stickers", "paint", "mega", "collect"]:
+	for w in ["settings", "daily", "path", "arena", "duo", "make", "shapes", "stickers", "paint", "mega", "collect"]:
 		m.open(w)
 		await look(w)
 	for i in 4:
