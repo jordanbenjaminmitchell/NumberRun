@@ -46,3 +46,10 @@ for bar in range(bars):
         if n and bar >= 2: x = t(.3); put(m, at, .11 * (np.sin(2 * np.pi * hz(n) * x) + .3 * np.sin(4 * np.pi * hz(n) * x)) * np.exp(-x * 8) * np.minimum(1, x * 200))
 m[:R] += m[L:]; save("tmp", m[:L], .6)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out / "tmp.wav"), "-c:a", "libvorbis", "-q:a", "3", str(out / "music_disco.ogg")], check=True); (out / "tmp.wav").unlink()
+# the town: a xylophone note (C), a big clock, a duck, and a car horn
+x = t(.9); save("ding", sum(a * np.sin(2 * np.pi * 523.25 * f * x) * np.exp(-x * d) for f, a, d in ((1, 1, 5), (3, .35, 11), (6.2, .12, 24))) * np.minimum(1, x * 900), .5)
+x = t(1.9); save("bong", sum(a * np.sin(2 * np.pi * 196 * f * x) * np.exp(-x * d) for f, a, d in ((1, 1, 2.2), (2.02, .5, 3.4), (2.98, .35, 5), (4.1, .2, 8))) * np.minimum(1, x * 400), .5)
+b = np.zeros(int(R * .5))
+for i in range(2): x = t(.17); f = np.linspace(330, 250, len(x)); put(b, i * .2, low(np.tanh(4 * np.sin(ph(f)) + 2 * np.sin(ph(f * 2.02))), .45) * np.sin(np.pi * x / .17) ** .5)
+save("quack", b, .34)
+x = t(.5); save("honk", low(np.tanh(2 * (np.sin(2 * np.pi * 392 * x) + np.sin(2 * np.pi * 494 * x))), .35) * np.minimum(1, x * 60) * np.minimum(1, (.5 - x) * 20) * ((x < .18) | (x > .24)), .34)

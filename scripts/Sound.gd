@@ -37,7 +37,7 @@ func _ready() -> void:
 	add_child(voice)
 	add_child(music)
 	voice.finished.connect(_next)
-	for n in ["jump", "plus", "minus", "tap", "bump", "win", "thud", "knock", "coin", "boing", "dizzy", "giggle", "chomp", "burp", "splash", "toot", "pop", "whoosh", "clap", "cluck", "sparkle", "squeak", "trade"]:
+	for n in ["jump", "plus", "minus", "tap", "bump", "win", "thud", "knock", "coin", "boing", "dizzy", "giggle", "chomp", "burp", "splash", "toot", "pop", "whoosh", "clap", "cluck", "sparkle", "squeak", "trade", "ding", "bong", "quack", "honk"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = load("res://sfx/%s.wav" % n)
 		p.volume_db = -5

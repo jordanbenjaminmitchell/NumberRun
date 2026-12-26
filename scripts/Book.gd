@@ -3,7 +3,7 @@ extends Control
 const Fam := preload("res://scripts/Fam.gd")
 const COLORS := {numbers = "4e7f4b", siren = "c4472d", blocky = "2f5d8a", family = "7a3e5d"}
 const PICS := {numbers = "res://art/sticker_star.png", siren = "res://siren/art/fire_truck.png", blocky = "res://blocky/assets/art/block_1.png", family = "res://art/sticker_fam_trio.png"}
-const HOW := {fam_trio = "Play all three games in one day", fam_trips = "Finish 5 big journeys", fam_math = "Finish 5 math rescues", fam_mathpro = "Finish 20 math rescues", fam_read = "Finish 5 reading rescues", fam_words = "Learn 50 words", fam_shop = "Buy something for all three games", fam_stars = "Earn 100 stars", fam_book = "Get 5 stickers from every game", fam_crew = "Say hello to 7 friends in Siren City"}
+const HOW := {fam_trio = "Play all three games in one day", fam_trips = "Finish 5 big journeys", fam_math = "Finish 5 math rescues", fam_mathpro = "Finish 20 math rescues", fam_read = "Finish 5 reading rescues", fam_words = "Learn 50 words", fam_shop = "Buy something for all three games", fam_stars = "Earn 100 stars", fam_book = "Get 5 stickers from every game", fam_crew = "Say hello to 7 friends in Siren City", fam_town = "Put up 6 buildings in town"}
 var main
 var tab := "family"
 var first := 0

@@ -31,6 +31,17 @@ func read_all() -> void:
 		app.screen.tab = k
 		app.screen.build()
 		await look("book")
+	# The town: walking, choosing, decorating, and inside a house
+	save.earn(200)
+	app.open("town")
+	await look("town")
+	for st in ["pick", "deco", "walk"]:
+		app.screen.state = st
+		app.screen.build()
+		if app.screen.door: app.screen.door.visible = true
+		await look("town " + st)
+	app.visit(1)
+	await look("house")
 	app.open("prize")
 	await look("prize")
 	app.open("players")

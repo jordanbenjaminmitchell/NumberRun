@@ -154,6 +154,7 @@ func add_player(face_n: int, name: String) -> int:
 func remove_player(id: int) -> void:
 	if id == 1 or not people.has_section(str(id)): return
 	if id == who: switch_to(1)
+	Town.bank(Town.earned_by(id))
 	people.erase_section(str(id))
 	if FileAccess.file_exists(own_name(id)): DirAccess.remove_absolute(ProjectSettings.globalize_path(own_name(id)))
 	write_file(people, LIST)
@@ -174,7 +175,7 @@ func to_code() -> String:
 	# The other two games keep one small file each
 	var more := {}
 	for f in OTHERS: if FileAccess.file_exists(folder() + f): more[f] = FileAccess.get_file_as_string(folder() + f)
-	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), call = call_of(), all = all, more = more})
+	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), call = call_of(), all = all, more = more, town = Town.pack()})
 	var small := raw.compress(FileAccess.COMPRESSION_DEFLATE)
 	var letters := Marshalls.raw_to_base64(small)
 	return "NJ1.%d.%s.%s" % [raw.size(), letters, ("%d" % raw.size() + letters).md5_text().left(6)]
@@ -214,6 +215,7 @@ func from_code(text: String) -> int:
 			if not more.get(f) is String or not JSON.parse_string(more[f]) is Dictionary: continue
 			var out := FileAccess.open(folder(id) + f, FileAccess.WRITE)
 			if out: out.store_string(more[f])
+	Town.unpack(d.get("town"))
 	return id
 
 func write() -> void:
@@ -519,7 +521,7 @@ func greet_friend(id: String) -> void:
 	fam_check()
 
 ## Stickers that need the whole family of games. Any that are due are handed out here.
-const FAM := ["fam_trio", "fam_trips", "fam_math", "fam_mathpro", "fam_read", "fam_words", "fam_shop", "fam_stars", "fam_book", "fam_crew"]
+const FAM := ["fam_trio", "fam_trips", "fam_math", "fam_mathpro", "fam_read", "fam_words", "fam_shop", "fam_stars", "fam_book", "fam_crew", "fam_town"]
 var town_have := 0         # stickers in the other two books, filled in by the sticker book
 var blocky_have := 0
 
@@ -549,6 +551,7 @@ func fam_progress(id: String) -> Array:
 			var mine := STICKERS.filter(func(s): return s in stickers()).size()
 			return [mini(5, mine) + mini(5, town_have) + mini(5, blocky_have), 15]
 		"fam_crew": return [mini(7, friends().size()), 7]
+		"fam_town": return [mini(6, Town.built().size() - Town.work().size()), 6]
 	return [0, 1]
 
 func fam_check() -> void:

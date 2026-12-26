@@ -1,7 +1,7 @@
 extends Control
 const Fam := preload("res://scripts/Fam.gd")
-## The home screen: three paper windows, one for each game.
-const GAMES := [["numbers", "Number Journey", "4e7f4b"], ["blocky", "Blocky Blaster", "2f5d8a"], ["siren", "Siren City", "c4472d"]]
+## The home screen: four paper windows, one for each game and one for the town they build together.
+const GAMES := [["numbers", "Number Journey", "4e7f4b"], ["blocky", "Blocky Blaster", "2f5d8a"], ["siren", "Siren City", "c4472d"], ["town", "Our Town", "b0476a"]]
 var main
 var t := 0.0
 var cards: Array = []
@@ -16,16 +16,22 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	cards.clear()
-	var gap := 26.0
-	var w := minf(440, (size.x - 96 - gap * 2) / 3)
+	var gap := 20.0
+	var w := minf(360, (size.x - 80 - gap * 3) / 4)
 	var low := size.y - 116      # the bottom row
 	var mid := low - 128         # the big journey, the shop and the stickers
 	var h := mid - 16 - 136
-	var left := size.x / 2 - (w * 3 + gap * 2) / 2
-	for i in 3:
+	var left := size.x / 2 - (w * 4 + gap * 3) / 2
+	# All four names in one size
+	var sz := 42
+	for g in GAMES: sz = mini(sz, fit(g[1], w - 24, 42))
+	for i in 4:
 		var g: Array = GAMES[i]
 		var b := Btn.make(Rect2(left + i * (w + gap), 136, w, h), "", "", Color(g[2]), func(): choose(g[0]))
-		b.draw_more = func(q: Btn, c: Vector2): Art.text(q, g[1], Vector2(c.x, q.size.y - 38 + (c.y - (q.size.y - 7) / 2)), fit(g[1], w - 30, 42), Art.CREAM)
+		b.draw_more = func(q: Btn, c: Vector2):
+			q.drawn(g[1])
+			var wd := Art.font.get_string_size(g[1], HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+			q.draw_string(Art.font, Vector2(c.x - wd / 2, q.size.y - 38 + (c.y - (q.size.y - 7) / 2) + sz * 0.33), g[1], HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Art.CREAM)
 		add_child(b)
 		# The picture sits in a cut-out window, so nothing spills over the frame
 		var win := Control.new()
@@ -36,7 +42,7 @@ func build() -> void:
 		win.draw.connect(scene.bind(g[0], win))
 		b.add_child(win)
 		cards.append(win)
-	var full := w * 3 + gap * 2
+	var full := w * 4 + gap * 3
 	var jw := full * 0.38
 	var trip := Btn.make(Rect2(left, mid, jw, 112), "", "", Color("e9b23b"), next_stop)
 	trip.draw_more = func(q: Btn, c: Vector2): journey(q, c)
@@ -58,7 +64,7 @@ func build() -> void:
 		Art.number(q, Save.face(), Vector2(46, c.y + 28), 56)
 		Art.text(q, Save.name_of(), Vector2(182, c.y), fit(Save.name_of(), 190, 34), Art.CREAM)
 	add_child(me)
-	var right := left + w * 3 + gap * 2
+	var right := left + full
 	# Whose name the voice says, in all three games
 	var from := left + 316
 	var room := right - 404 - from
@@ -151,7 +157,9 @@ func choose(game: String) -> void:
 	set_process_input(false)
 	for b in get_children(): if b is Btn: b.disabled = true
 	await get_tree().create_timer(1.0 if Save.on("voice") else 0.1).timeout
-	if is_inside_tree() and main: main.play(game)
+	if not is_inside_tree() or main == null: return
+	if game == "town": main.open("town")
+	else: main.play(game)
 
 func fit(s: String, w: float, sz: int) -> int:
 	while sz > 16 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w: sz -= 1
@@ -210,6 +218,20 @@ func scene(game: String, win: Control) -> void:
 			var tx: Texture2D = keep("res://siren/art/fire_truck.png")
 			var w := h * tx.get_width() / tx.get_height()
 			win.draw_texture_rect(tx, Rect2(s.x / 2 - w / 2, g + 46 - h - absf(sin(t * 9)) * 3, w, h), false)
+
+		"town":
+			var g := s.y - 50
+			Art.scenery(win, s, 300, "meadow", g)
+			win.draw_rect(Rect2(0, g + 6, s.x, 60), Color("d3c8b0"))
+			# The newest things that were built, or the first ones to come
+			var up := Town.built()
+			up = (up.slice(-3) if up.size() >= 3 else ["house1", "fire", "tower"]).filter(func(q): return q != "")
+			for i in up.size():
+				var tx: Texture2D = Art.pic({wheel = "t_wheel"}.get(up[i], Town.KINDS[up[i]][2]))
+				var h := minf(s.y * [0.5, 0.66, 0.54][i % 3], s.x * 0.44 * tx.get_height() / tx.get_width())
+				var wd := h * tx.get_width() / tx.get_height()
+				win.draw_texture_rect(tx, Rect2(s.x * [0.24, 0.76, 0.5][i % 3] - wd / 2, g + 8 - h, wd, h), false)
+			Art.runner(win, "num", Save.face(), Vector2(s.x * 0.5 + sin(t * 0.7) * s.x * 0.3, g + 34), s.y * 0.26, t * 8)
 
 ## Pictures vanish from the screen if nobody holds on to them.
 func keep(path: String) -> Texture2D:

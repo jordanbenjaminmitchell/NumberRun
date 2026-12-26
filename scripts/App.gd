@@ -12,6 +12,7 @@ var ticks := 60
 var veil := ColorRect.new()
 var reader := Reader.new()
 var stale := false        # the finger on the glass belongs to a screen that is gone
+var in_town := false      # whatever is open was opened from town, so going home goes back there
 var shape := "numbers"    # the game the window is set up for
 
 func _ready() -> void:
@@ -43,16 +44,37 @@ func open(name: String, data := {}) -> void:
 				var to := after
 				after = ""
 				play(to)
+			elif in_town and not where in ["town", "room"]:
+				in_town = false
+				open("town")
 			else:
+				in_town = false
 				leave_game()
 				show_screen("hub", preload("res://scripts/Hub.gd").new())
 		"shop", "book", "prize", "books":
 			leave_game()
 			show_screen(name, load("res://scripts/%s.gd" % {shop = "Shop", book = "Book", books = "Books", prize = "Prize"}[name]).new())
+		"town":
+			leave_game()
+			show_screen("town", load("res://scripts/TownView.gd").new())
 		"players":
 			after = data.get("back", "")
 			leave_game()
 			show_screen("players", preload("res://scripts/Players.gd").new())
+
+## Out of town and into one of the games, a book or the shop.
+func from_town(to: String, first := "") -> void:
+	in_town = true
+	if to in GAMES: play(to, first)
+	else:
+		open(to)
+
+## Inside somebody's house.
+func visit(id: int) -> void:
+	leave_game()
+	var room: Node = load("res://scripts/Room.gd").new()
+	room.house = id
+	show_screen("room", room)
 
 ## Call this when a screen changes. If a finger is still down, it must not also press what appears underneath it.
 func let_go() -> void:
@@ -223,4 +245,5 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree(): return
 	match where:
 		"hub": get_tree().quit()
-		"shop", "book", "books", "prize", "players": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe
+		"room": open.call_deferred("town")
+		"shop", "book", "books", "prize", "players", "town": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

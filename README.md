@@ -2,7 +2,7 @@
 
 # Mitchell Fam Games
 
-Three games for young kids in one app: Number Journey, Blocky Blaster and Siren City. One home screen, one set of players, one star wallet.
+Three games for young kids in one app: Number Journey, Blocky Blaster and Siren City. One home screen, one set of players, one star wallet, and one town that the whole family builds.
 
 **[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
@@ -13,12 +13,14 @@ Three games for young kids in one app: Number Journey, Blocky Blaster and Siren 
 | **[Number Journey](docs/number-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories and share pizzas across twelve paper worlds. | ![Number Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
+| **Our Town:** every star from all three games helps to put up houses, a fire station, a big wheel and more. Walk around, go inside, and play in it together. | ![Our Town](docs/our-town.png) |
 
 ## What they share
 
 - **Players:** up to four, each with their own stars, stickers, paint jobs and saved games in all three.
 - **Stars:** every game pays into one wallet, and the Number Journey shop spends them.
 - **Music and voice:** switched once, for everything.
+- **Our Town:** built by everybody, with the stars from all three games.
 - **Story books:** six of them, read out loud, starring the player.
 - **Moving to a new phone:** one code in the grown-ups page brings a player and all three games.
 
@@ -49,6 +51,19 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**1.12.0:** Our Town, the fourth window on the home screen. The whole family builds it together.
+
+- **Stars build it.** Every star that anybody earns in any of the three games also counts for the town. Building never takes a star out of a wallet.
+- **16 buildings,** from houses with your names on them to a fire station, a block tower and a rocket. Pick one, then tap with the hammer to put it up.
+- **Everything can be played with:** ride the fire truck, the big wheel and the rocket, stack ten blocks, feed the ducks, eat five scoops of ice cream, or play the music bars.
+- **Two can walk at once,** each with their own buttons in a corner, and ride together.
+- **Go inside the houses.** Jump on the bed, take a bath, empty the fridge, paint the walls. Anybody can be picked up, and more than one finger works.
+- **Doors to the games:** the school opens My Path, the library has the books, and the fire station leads to Siren City. Going home brings you back to town.
+- **Decorate** with trees, lamps, benches and more. It gets dark in the evening, and the windows light up.
+- **A new family sticker** for six buildings.
+
+![Inside a house](docs/our-town-house.png)
 
 **1.11.0:** My Path, a trail of their own for every child.
 
