@@ -217,7 +217,7 @@ func read_save():
 	for sc in all_scenarios:
 		if completed_ids.has(sc["id"]) and not has_sticker("town",sc["vehicle_type"]):profile.stickers.append("town:"+str(sc["vehicle_type"]))
 
-## Two names were recorded. Everybody else is Captain.
+## Two names were recorded into whole lines. Everybody else is Captain, with their own name said first.
 func read_name():
 	kid=Save.name_of()
 	custom_name=kid

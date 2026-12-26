@@ -177,7 +177,7 @@ L |= dict(rr_pick="Reading rescues! Pick a job to do.", rr_done="You read the wo
   fs_fam_read="Finish five reading rescues.", fs_fam_words="Learn fifty words.")
 NAMED |= dict(rr_pick="Reading rescues! Pick a job to do, {k}.", rr_done="You read the words and saved the day, {k}!")
 # Words on their own are said in full, not the short way they get inside a sentence
-SAID = dict(a="ˈʌ", the="ðˈʌ", an="ˈæn", to="tˈu", live="lˈɪv", use="jˈuz", your="jˈʊɹ", our="ˈWəɹ", myself="mˌIsˈɛlf", times="tˈImz", close="klˈOs", **{"with": "wˈɪθ"})
+SAID = dict(a="ˈʌ", the="ðˈʌ", an="ˈæn", to="tˈu", live="lˈɪv", lives="lˈɪvz", use="jˈuz", your="jˈʊɹ", our="ˈWəɹ", myself="mˌIsˈɛlf", times="tˈImz", close="klˈOs", **{"with": "wˈɪθ"})
 for k, s in NAMED.items():
     assert k == "hey" or k in L, k
     for i, n in KIDS.items(): L[f"{k}_{i}"] = s.replace("{k}", n)
@@ -253,6 +253,28 @@ L |= dict(mk_level="Pick a level!", mk_find="Find the house that says,", mk_tens
   rs2_little="Pop the little letter that matches!", rs2_middle="What sound is in the middle?", rs2_team="Some letters work as a team. Which team is missing?", rs2_rhyme="Load up everything that rhymes with,", rs2_norhyme="That does not rhyme with,", rs2_family="Look at how each word ends. Which truck does it go in?", rs2_nofamily="Look at the last two letters.", rs2_beats="Clap the word! How many beats does it have?", rs2_nobeats="Say it slowly, and clap each beat.", rs2_vowel="Listen to the middle. Does it sound like,", rs2_or="or like,", rs2_novowel="Say it slowly. Listen to the middle again.",
   rs2_when="Did it already happen, or is it happening right now?", rs2_nowhen="Look at the end. E D means it already happened. I N G means it is happening now.", rs2_many="Is it just one, or more than one?", rs2_nomany="Think about it. Can you have just one of those?", rs2_change="Change,", rs2_into="into,", rs2_quiet_e="The E at the end is quiet, and it makes the other vowel say its own name!", rs2_listen="Listen to the word again:", rs2_nogroup="That one does not belong. Look again!", rs2_readit="Read the word, then find its picture!", rs2_sound_it="Say each sound, then put them together!",
   rs2_opposite="What is the opposite of,", rs2_whatami="What am I?", rs2_makes="Put them together. What word does it make?", rs2_again="Try another one!", rs2_lookback="Look back at the story.")
+# Storybooks (tools/books.py). A page about the child has four recordings: Liam, Ezra, "My friend", and the rest of the sentence, to go after any other name.
+BOOKS = json.loads((pathlib.Path(__file__).parents[1] / "data/books.json").read_text())
+import re as _re
+for n, b in enumerate(BOOKS):
+    L[f"bt_{n}"] = L["ba_" + _re.sub("[^a-z]+", "_", b["name"].lower())] = b["name"] + "."
+    for i, p in enumerate(b["pages"]):
+        t = p["text"]; L[f"bq_{n}_{i}"] = p["ask"]
+        if "{k}" in t:
+            for c, k in (("liam", "Liam"), ("ezra", "Ezra"), ("friend", "My friend")): L[f"bk_{n}_{i}_{c}"] = t.replace("{k}", k)
+            L[f"bk_{n}_{i}_rest"] = t.replace("{k} ", "")
+        else: L[f"bk_{n}_{i}"] = t
+        for w in _re.sub(r"[^a-z' ]", "", t.lower().replace("{k}", "")).replace("'", "").split(): L.setdefault("wd_" + w, w + ".")
+        if not p["pics"]:
+            for a in p["answers"]: L["ba_" + _re.sub("[^a-z]+", "_", a.lower()).strip("_")] = a.rstrip(".") + "."
+        else:
+            for a in p["answers"]: L.setdefault("wd_" + a, a + ".")
+L |= dict(bk_shelf="Story books! Pick one, and we will read it together.", bk_star="Who is in the story?", bk_end="The end! You read the whole book!", bk_look="Look at the page again.", ui_books="Books", ui_story_books="Story books", ui_the_end="The end", ui_read_it_again="Read it again")
+# Everybody except Liam and Ezra hears the same stories about Lemur and Eagle
+for k in [k for k in L if k.startswith(("sm_", "rd_"))] + ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]:
+    if k in L and _re.search("Liam|Ezra|liam|ezra", L[k]): L[k + "_pal"] = _re.sub("Liam|liam", "Lemur", _re.sub("Ezra|ezra", "Eagle", L[k]))
+# Where a name goes when it is a recording of its own (scripts/Sound.gd)
+(pathlib.Path(__file__).parents[1] / "data/name_lines.json").write_text(json.dumps({k: "hi" if k in ("hey", "fam_pick") else "after" if _re.search(r"\{k\}[.!?]$", s) else "before" for k, s in NAMED.items()}, separators=(",", ":")))
 def load(folder):
     import types; sys.modules.setdefault("spacy_curated_transformers", types.ModuleType("spacy_curated_transformers"))
     import onnxruntime as ort
@@ -263,12 +285,13 @@ def load(folder):
 def make(g, v, k, speed=None):
     import re, numpy as np, lameenc
     s = L[k]; ph = alone(k[3:], g(s)[0]) if k.startswith("wd_") else g(s)[0].replace("ænd ɹˈɛd", "ænd ɹˈid"); ph = ph.replace("ɹijˈus.", "ɹijˈuz.").replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
+    if k.endswith("_rest") and not re.search(r"[.!?] \w", s): return save(k, *lone(v, ph, .92, len(s) * .036))
     if k.startswith(("wd_", "lt_", "n_", "ui_", "rs_", "ls_", "le_", "rr_")) and not re.search(r"[.!?] \w", s): return save(k, *lone(v, ph, {"wd_own": .86, "wd_he": .74}.get(k, .8) if k.startswith("wd_") or k == "lt_k" else .86 if len(s.split()) < 4 else .92))
     # Very short lines need a little more time to be clear
     a, sr = v.create(ph, voice="af_heart", speed=speed or ({"fw_2_6": 1.0, "fp_2_6": 1.18, "fp_3_6": 1.12, "fm_3_6": 1.0, "fm_4_6": 1.0, "ft_2": 1.0, "ft_3": 1.0, "ft_6": 1.0, "cup_6": 1.0, "we_2": .96, "we_6": 1.06, "we_60": .96, "we_80": .96} | {f"fn_{a}_6": 1.0 for a in range(2, 6)} | {"color_2_6": .9, "color_3_6": .94, "color_4_6": 1.0, "color_5_6": .94, "fam_pick_liam": .84, "m_million_liam": .84}).get(k) or (.8 if k.startswith(("wd_", "lt_")) else .88 if len(s.split()) < 3 or k.startswith("rs_") else .94), is_phonemes=True)
     loud = np.flatnonzero(np.abs(a) > .012); a = a[max(0, loud[0] - int(sr * .03)):loud[-1] + int(sr * (.05 if s[-1] == "," else .12))]
     save(k, a, sr)
-def lone(v, ph, speed):
+def lone(v, ph, speed, least=0):
     """One word by itself starts with a stray sound, so it is said after "Ready?" and cut out in the pause."""
     import numpy as np
     for lead, hush in [(q, h) for h in (.015, .03, .05) for q in ("ɹˈɛdi? ", "ɹˈɛdi! ", "ɹˈɛdi. ", "ðˈɪs wˈʌn. ")]:
@@ -286,6 +309,7 @@ def lone(v, ph, speed):
                         if np.abs(q).max() > .02 and hiss < .6: break
                         n -= 1
                     end = (n + (7 if ph.strip(" .!?:")[-1] in "dbɡ" else 2)) * w    # a final d needs its little tap
+                if (end - i * w) / sr < least: break    # cut in a later pause: try another start
                 return a[i * w - int(sr * .05):end], sr
             run = 0
     raise ValueError("no pause before " + ph)

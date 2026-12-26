@@ -19,9 +19,14 @@ Three games for young kids in one app: Number Journey, Blocky Blaster and Siren 
 - **Players:** up to four, each with their own stars, stickers, paint jobs and saved games in all three.
 - **Stars:** every game pays into one wallet, and the Number Journey shop spends them.
 - **Music and voice:** switched once, for everything.
+- **Story books:** six of them, read out loud, starring the player.
 - **Moving to a new phone:** one code in the grown-ups page brings a player and all three games.
 
 There are no ads, accounts or tracking, and nothing to buy with money. Everything works offline.
+
+## Names
+
+To teach the voice another name, add it to `NAMES` in `tools/names.py` and run the script. It makes three recordings: one to go in front of a sentence, one for cheers, and one to say hi.
 
 ## Build
 
@@ -34,6 +39,7 @@ godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
 godot --headless --fixed-fps 60 --script tests/read.gd
+godot --headless --fixed-fps 60 --script tests/books.gd
 godot --headless --fixed-fps 60 --script tests/k2.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
 godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
@@ -43,6 +49,17 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**1.8.0:** Story books, and any name.
+
+- **Six story books** on the home screen, two each for kindergarten, grade 1 and grade 2. The words light up as they are read, every word can be tapped to hear it, and pictures bounce. Each page asks one question about the story.
+- **The child in the story** is Liam or Ezra, or whoever is playing, drawn as their own number.
+- **Any name:** type one, and it shows in all three games. The voice can say more than 600 names in cheers and stories.
+- **A name that the voice does not know** can be recorded by a grown-up with one button. The recording stays on the device. Without one, the voice leaves the name out, and never says a wrong one.
+- **For everybody else,** the number stories, reading stories and Blocky crew are about Lemur and Eagle. Liam and Ezra keep everything they had.
+- **Standards page:** four more reading standards.
+
+![A story book](docs/story-book.png)
 
 **1.7.0:** Four new activities for facts and shapes, with 24 new levels.
 

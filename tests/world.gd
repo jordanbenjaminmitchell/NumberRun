@@ -34,7 +34,7 @@ func drive_to(goal: Vector3) -> void:
 func shop_test() -> void:
 	await to_hub()
 	save.earn(5000)
-	await press(func(q): return q.size.y == 112 and absf(middle(q).x - app.screen.size.x * 0.66) < 60, "the shop")
+	await press(func(q): return "Shop" in q.get_meta("drawn", []), "the shop")
 	await until("shop")
 	var all: Array = app.screen.all_items()
 	check(all.size() >= 90, "%d things in the shop" % all.size())

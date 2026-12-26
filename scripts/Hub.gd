@@ -37,17 +37,17 @@ func build() -> void:
 		b.add_child(win)
 		cards.append(win)
 	var full := w * 3 + gap * 2
-	var jw := full * 0.54
+	var jw := full * 0.46
 	var trip := Btn.make(Rect2(left, mid, jw, 112), "", "", Color("e9b23b"), next_stop)
 	trip.draw_more = func(q: Btn, c: Vector2): journey(q, c)
 	add_child(trip)
-	var sw := (full - jw - 32) / 2
-	for i in 2:
-		var b := Btn.make(Rect2(left + jw + 16 + i * (sw + 16), mid, sw, 112), "", "", Color(["b98147", "7a3e5d"][i]), func(): main.open(["shop", "book"][i]))
+	var sw := (full - jw - 48) / 3
+	for i in 3:
+		var b := Btn.make(Rect2(left + jw + 16 + i * (sw + 16), mid, sw, 112), "", "", Color(["4e7f4b", "b98147", "7a3e5d"][i]), func(): main.open(["books", "shop", "book"][i]))
 		b.draw_more = func(q: Btn, c: Vector2):
 			var many := 3
-			for k in many: Fam.fit(q, [[Art.pic("hat_wizard"), Fam.pic("res://siren/art/helicopter.png"), Fam.pic("res://blocky/assets/art/block_3.png")], [Art.pic("sticker_b_town"), Art.pic("sticker_fam_trio"), Art.pic("sticker_rocket")]][i][k], Vector2(c.x + (k - 1) * sw * 0.29, c.y - 18), Vector2(sw * 0.3, 58))
-			Art.text(q, ["Shop", "Stickers"][i], Vector2(c.x, c.y + 32), 36, Art.CREAM)
+			for k in many: Fam.fit(q, [[Art.pic("k_redhat"), Art.pic("e_book"), Art.pic("e_rocket")], [Art.pic("hat_wizard"), Fam.pic("res://siren/art/helicopter.png"), Fam.pic("res://blocky/assets/art/block_3.png")], [Art.pic("sticker_b_town"), Art.pic("sticker_fam_trio"), Art.pic("sticker_rocket")]][i][k], Vector2(c.x + (k - 1) * sw * 0.29, c.y - 18), Vector2(sw * 0.3, 58))
+			Art.text(q, ["Books", "Shop", "Stickers"][i], Vector2(c.x, c.y + 32), 36, Art.CREAM)
 		add_child(b)
 	var me := Btn.make(Rect2(left, size.y - 116, 300, 88), "", "", Color("2a7f7a"), func(): main.open("players"))
 	me.draw_more = func(q: Btn, c: Vector2):
@@ -82,12 +82,15 @@ func build() -> void:
 const KID_PICS := {liam = "res://blocky/assets/art/pilot_0.png", ezra = "res://blocky/assets/art/pilot_1.png"}
 func face_row(q: Btn, c: Vector2) -> void:
 	var who := Save.call_of()
-	var kids: Array = {both = ["liam", "ezra"], none = []}.get(who, [who])
+	var kids: Array = {both = ["liam", "ezra"], none = [], name = []}.get(who, [who])
 	for i in kids.size():
 		var tx := keep(KID_PICS[kids[i]])
 		var s := tx.get_size() * minf(70.0 / tx.get_height(), 70.0 / tx.get_width())
 		q.draw_texture_rect(tx, Rect2(Vector2(48 + i * 56, c.y) - s / 2, s), false)
 	var words: String = preload("res://scripts/Settings.gd").talk_words()
+	if who == "name":
+		Art.number(q, Save.face(), Vector2(46, c.y + 26), 52)
+		kids = ["name"]
 	var x := 16.0 + kids.size() * 56 + (14 if kids.size() else 0)
 	Art.text(q, words, Vector2((x + q.size.x - 12) / 2, c.y), fit(words, q.size.x - x - 24, 34), Art.CREAM)
 

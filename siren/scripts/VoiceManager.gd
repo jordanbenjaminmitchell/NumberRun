@@ -3,6 +3,8 @@ var player=AudioStreamPlayer.new()
 var beep=AudioStreamPlayer.new()
 var serial=0
 var muted=false
+var lead=""          # the player's own name, said before a line that calls them Captain
+var led_at=-99999
 func toggle_mute():
 	muted=not Save.toggle("voice")
 	stop()
@@ -42,8 +44,11 @@ func stop():
 	MusicManager.set_duck("voice", false)
 func named(template:String, fallback:String=""):
 	var name_key=GameManager.spoken_name()
+	lead="name_hi" if template.begins_with("Welcome") else "name_first"
 	speak(template.replace("{kid}",name_key),fallback.replace("{kid}",name_key))
 func speak(words:String, fallback:String=""):
+	var own=lead
+	lead=""
 	stop()
 	if Sound.label:Sound.hush()
 	if muted:return
@@ -65,5 +70,15 @@ func speak(words:String, fallback:String=""):
 		beep.play()
 		await get_tree().create_timer(0.19).timeout
 		if serial!=current:return
+	if own!="" and Save.call_of()=="name" and Time.get_ticks_msec()-led_at>6000:
+		led_at=Time.get_ticks_msec()
+		var clip=Sound.clip_of(own)
+		if clip!="":
+			player.stream=AudioStreamWAV.load_from_file(ProjectSettings.globalize_path(clip)) if clip.begins_with("user://") else load("res://voice/%s.mp3"%clip)
+			if player.stream:
+				player.play()
+				await player.finished
+				if serial!=current:return
+				MusicManager.set_duck("voice",true)
 	player.stream=load(path)
 	player.play()

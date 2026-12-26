@@ -17,7 +17,9 @@ func build() -> void:
 			 ["To 100", "4e7f4b", "silver", go.call("big", "big")], ["To 1,000", "8a5a3a", "k_ship", go.call("thou", "thou")], ["Partners", "b0476a", "e_mirrorball", go.call("lab", "lab")], ["Stories", "c4472d", "e_book", go.call("story", "stories")], ["Times", "7a3e5d", "basket", go.call("times", "times")], ["Puzzles", "57879a", "pan", go.call("puz", "puzzles")]]],
 		["Shapes and Measure", "d9692a", [["Clocks", "d9692a", "sticker_clock", go.call("clock", "clocks")], ["Fractions", "b0476a", "sticker_pizza", go.call("frac", "shapes")], ["Measure", "8a5a3a", "tool_ruler", go.call("meas", "measure")], ["Shape Lab", "4e7f4b", "buddy_meadow", go.call("spot", "spot")], ["Shapes", "57879a", "sticker_star", func(): main.open("shapes")]]],
 		["Play", "4e7f4b", [["Battle", "c4472d", "monster_space_dizzy", func(): main.open("arena")], ["Big Number", "4a4e8a", "sticker_rocket", func(): main.open("mega")], ["2 Players", "2f5d8a", "sticker_b_meadow", func(): main.open("duo")],
-			["Build", "5d6b3a", "box", func(): main.open("make")], ["Paint", "4e7f4b", "sticker_flower", func():
+			["Build", "5d6b3a", "box", func(): main.open("make")], ["Books", "2a7f7a", "e_book", func():
+				if main.app: main.app.open("books")
+				else: main.open("menu")], ["Paint", "4e7f4b", "sticker_flower", func():
 				main.open("paint")
 				Sound.say(["paint"])], ["Shop", "b98147", "hat_wizard", func():
 				if main.app: main.app.open("shop")

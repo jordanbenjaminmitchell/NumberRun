@@ -756,7 +756,7 @@ func players_test(main, save) -> void:
 	art.paint["4"].fill(Color.RED)
 	art.keep("4")
 	var two: int = save.add_player(5, "  Christopher J  ")
-	check(two == 2 and save.name_of(2) == "Christophe" and save.face(2) == 5, "player two %s" % save.name_of(2))
+	check(two == 2 and save.name_of(2) == "Christopher J" and save.face(2) == 5, "player two %s" % save.name_of(2))
 	save.switch_to(2)
 	check(save.wallet() == 0 and save.stars("num", 1) == 0 and not save.facts().has("6+7"), "a new player starts fresh")
 	check(art.paint["4"].get_pixel(200, 200).a == 0, "a new player has clean numbers")

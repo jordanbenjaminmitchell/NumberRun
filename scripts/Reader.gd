@@ -91,6 +91,7 @@ static func lines(words: String) -> Array:
 	if have("ui_" + s): return ["ui_" + s]
 	if have("wd_" + s): return ["wd_" + s]
 	if have("sn_" + s): return ["sn_" + s]
+	if have("ba_" + s): return ["ba_" + s]
 	var sum := counted(words)
 	if not sum.is_empty(): return sum
 	# Counts and prices next to a name are left out

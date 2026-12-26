@@ -45,9 +45,9 @@ func open(name: String, data := {}) -> void:
 			else:
 				leave_game()
 				show_screen("hub", preload("res://scripts/Hub.gd").new())
-		"shop", "book", "prize":
+		"shop", "book", "prize", "books":
 			leave_game()
-			show_screen(name, load("res://scripts/%s.gd" % {shop = "Shop", book = "Book", prize = "Prize"}[name]).new())
+			show_screen(name, load("res://scripts/%s.gd" % {shop = "Shop", book = "Book", books = "Books", prize = "Prize"}[name]).new())
 		"players":
 			after = data.get("back", "")
 			leave_game()
@@ -219,4 +219,4 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree(): return
 	match where:
 		"hub": get_tree().quit()
-		"shop", "book", "prize", "players": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe
+		"shop", "book", "books", "prize", "players": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

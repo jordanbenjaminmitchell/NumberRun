@@ -71,7 +71,7 @@ func run() -> void:
 			root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 		elif r < 0.93: root.size = sizes[rng.randi() % sizes.size()]
 		elif r < 0.945 and app.where != "loading" : app.open("menu")
-		elif r < 0.955 and app.where in ["hub", "shop", "book", "prize"]: app.open(["shop", "book", "prize"][rng.randi() % 3])
+		elif r < 0.955 and app.where in ["hub", "shop", "book", "books", "prize"]: app.open(["shop", "book", "books", "prize"][rng.randi() % 4])
 		elif r < 0.965 and app.where == "hub": app.play(["numbers", "blocky", "siren"][rng.randi() % 3])
 		elif r < 0.985 and app.where == "numbers":
 			var names: Array = app.screen.SCREENS.keys()
@@ -82,7 +82,7 @@ func run() -> void:
 				app.screen.open("act", {mode = one[0], level = one[1] + rng.randi() % 6})
 			else: app.screen.open(go, {mode = mode, level = rng.randi_range(1, 24)} if go in ["run", "puzzle", "times", "frac", "meas", "battle"] else {mode = mode} if go == "map" else {})
 		else: await frames(rng.randi_range(1, 40))
-		check(app.where in ["intro", "hub", "shop", "book", "prize", "players", "loading", "numbers", "blocky", "siren"], "somewhere unknown: " + app.where)
+		check(app.where in ["intro", "hub", "shop", "book", "books", "prize", "players", "loading", "numbers", "blocky", "siren"], "somewhere unknown: " + app.where)
 	for i in 600:
 		if app.where != "loading": break
 		await process_frame

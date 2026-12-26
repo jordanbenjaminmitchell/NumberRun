@@ -30,7 +30,7 @@ func run() -> void:
 	for f in DirAccess.get_files_at("res://voice"):
 		var k := f.trim_suffix(".import").trim_suffix(".remap").trim_suffix(".mp3")
 		# Words on buttons and words to read can end in a name too
-		if k.begins_with("ui_") or k.begins_with("wd_"): continue
+		if k.begins_with("ui_") or k.begins_with("wd_") or k.begins_with("bk_"): continue
 		for c in ["liam", "ezra", "both"]: if k.ends_with("_" + c): names[k.trim_suffix("_" + c)] = true
 	check(names.size() >= 60, "%d lines know a name" % names.size())
 	for k in names:
@@ -69,6 +69,8 @@ func run() -> void:
 		gm.read_save()
 		check(gm.spoken_name() == "Liam", "Siren City knows " + n)
 	save.enlist(1, 1, "Grandpa")
+	check(save.call_of() == "name", "Grandpa has a name too")
+	save.enlist(1, 1, "Zyler")
 	check(save.call_of() == "none" and gm.has_method("read_name"), "no made up names")
 
 	# ---- the setting on the home screen

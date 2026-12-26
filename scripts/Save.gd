@@ -49,9 +49,11 @@ func paint_path(n: String) -> String:
 	return folder() + "paint/%s.png" % n
 
 func enlist(id: int, face: int, name: String) -> void:
-	var fresh := name.strip_edges().left(10)
+	var fresh := name.strip_edges().left(16)
 	# A new name also changes what the voice says
-	if fresh != str(people.get_value(str(id), "name", "")) and people.has_section_key(str(id), "call"): people.erase_section_key(str(id), "call")
+	if fresh != str(people.get_value(str(id), "name", "")):
+		if people.has_section_key(str(id), "call"): people.erase_section_key(str(id), "call")
+		if FileAccess.file_exists(own_name(id)): DirAccess.remove_absolute(ProjectSettings.globalize_path(own_name(id)))
 	people.set_value(str(id), "face", clampi(face, 1, 9))
 	people.set_value(str(id), "name", fresh)
 	write_file(people, LIST)
@@ -69,22 +71,58 @@ func name_of(id := who) -> String:
 	return n if n != "" else "Player %d" % id
 
 # ---------------------------------------------------------------- who the voice talks to
-const CALLS := ["liam", "ezra", "both", "none"]
-const CALL_NAMES := {liam = "Liam", ezra = "Ezra", both = "Liam and Ezra", none = "No name"}
+const CALLS := ["name", "liam", "ezra", "both", "none"]
+const CALL_NAMES := {liam = "Liam", ezra = "Ezra", both = "Liam and Ezra", name = "My name", none = "No name"}
 
 ## Which name the voice says: liam, ezra, both or none. Someone called Liam is Liam until the setting says otherwise.
 func call_of(id := who) -> String:
 	var c := str(people.get_value(str(id), "call", ""))
-	if c in CALLS: return c
+	if c in CALLS and (c != "name" or can_say(id)): return c
 	var n := str(people.get_value(str(id), "name", "")).strip_edges().to_lower()
-	return n if n in ["liam", "ezra"] else "none"
+	return n if n in ["liam", "ezra"] else "name" if can_say(id) else "none"
+
+# ---- names that are not Liam or Ezra
+var bank := {}
+const PLAIN := {"a": "\u00e0\u00e1\u00e2\u00e3\u00e4\u00e5", "c": "\u00e7", "e": "\u00e8\u00e9\u00ea\u00eb", "i": "\u00ec\u00ed\u00ee\u00ef", "n": "\u00f1", "o": "\u00f2\u00f3\u00f4\u00f5\u00f6", "u": "\u00f9\u00fa\u00fb\u00fc", "y": "\u00fd\u00ff"}
+
+## A name the way the recordings spell it: "Zo\u00eb " is zoe.
+static func plain(n: String) -> String:
+	var out := ""
+	for c in n.strip_edges().to_lower():
+		for k in PLAIN: if c in PLAIN[k]: c = k
+		if c >= "a" and c <= "z": out += c
+	return out
+
+## The recorded name of a player, or nothing.
+func said_name(id := who) -> String:
+	if bank.is_empty(): bank = JSON.parse_string(FileAccess.get_file_as_string("res://data/names.json"))
+	var k := plain(str(people.get_value(str(id), "name", "")))
+	return k if bank.has(k) and not k in ["liam", "ezra"] else ""
+
+## A name that a grown-up recorded on this device.
+func own_name(id := who) -> String: return "user://name_%d.wav" % id
+
+func can_say(id := who) -> bool:
+	return said_name(id) != "" or str(people.get_value(str(id), "name", "")) != "" and FileAccess.file_exists(own_name(id))
+
+## The way the recordings spell a typed name, or nothing when nobody recorded it.
+func known(n: String) -> String:
+	if bank.is_empty(): said_name()
+	return plain(n) if bank.has(plain(n)) else ""
+
+## True for everybody except Liam and Ezra. Then the stories are about Lemur and Eagle, in the same pictures.
+func pals() -> bool: return call_of() in ["none", "name"]
+
+func cast(s: String) -> String:
+	return s.replace("Liam", "Lemur").replace("Ezra", "Eagle") if pals() else s
 
 func set_call(c: String) -> void:
 	people.set_value(str(who), "call", c)
 	write_file(people, LIST)
 
 func next_call() -> String:
-	set_call(CALLS[(CALLS.find(call_of()) + 1) % CALLS.size()])
+	var list := CALLS.filter(func(c): return c != "name" or can_say())
+	set_call(list[(list.find(call_of()) + 1) % list.size()])
 	return call_of()
 
 ## True until somebody has said who is playing.
@@ -117,6 +155,7 @@ func remove_player(id: int) -> void:
 	if id == 1 or not people.has_section(str(id)): return
 	if id == who: switch_to(1)
 	people.erase_section(str(id))
+	if FileAccess.file_exists(own_name(id)): DirAccess.remove_absolute(ProjectSettings.globalize_path(own_name(id)))
 	write_file(people, LIST)
 	clear_folder(id)
 

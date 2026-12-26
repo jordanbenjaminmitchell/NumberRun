@@ -270,7 +270,9 @@ static func _read(l: int, r: RandomNumberGenerator) -> Dictionary:
 		var cards := scenes_for(r, s)
 		return {toy = "read", key = s.text, lines = [s.text], says = ["rs_%d" % i], scenes = mix(r, cards), answer = cards[0], ask = ["rs_%d" % i, "rr_goes"], words = "Which picture goes with it?", won = ["rs_%d" % i], word = s.get("what", "ball")}
 	var set_of: Array = data()[["who", "why", "order"][l - 3]]
-	var q: Dictionary = one(r, set_of)
+	var q: Dictionary = one(r, set_of).duplicate()
+	q.lines = q.lines.map(func(x): return Save.cast(x))
+	q.ask = Save.cast(q.ask)
 	var pics: bool = l == 3
 	var says: Array = q.say.map(func(i): return "rd_%d" % int(i))
 	return {toy = "read", key = q.ask, lines = q.lines, says = says, question = q.ask, choices = choices(r, q.right, q.wrong), answer = q.right, pics = pics, ask = says + ["rd_%d" % int(q.ask_say)], words = q.ask, won = [say(q.right)] if pics or int(q.right_say) < 0 else ["rd_%d" % int(q.right_say)],

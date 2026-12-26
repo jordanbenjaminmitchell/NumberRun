@@ -13,7 +13,13 @@ var card := ""               # the number card on the stage
 var clap_t := 0.0
 var kids := {liam = load("res://blocky/assets/art/pilot_0.png"), ezra = load("res://blocky/assets/art/pilot_1.png")}
 
-func recipe() -> Array: return Kit.story((level - 1) % 6 + 1, salt)
+func recipe() -> Array:
+	var out: Array = Kit.story((level - 1) % 6 + 1, salt)
+	if not Save.pals(): return out
+	return out.map(func(s):
+		var c: Dictionary = s.duplicate()
+		c.text = s.text.map(func(x): return Save.cast(x))
+		return c)
 func fact() -> String: return "story problems"
 func words() -> String:
 	if step < 0: return "Story time!"

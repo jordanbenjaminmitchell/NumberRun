@@ -1209,7 +1209,7 @@ func words_on(act: String, arg: Variant) -> String:
 	var onoff := func(k: String, first := true): return " On" if bool(st.get(k, first)) else " Off"
 	match act:
 		"pick_mode": return ["Kids Adventure", "Score Attack", "Cosmic Rush", "Boss Rush"][int(arg)]
-		"start_pilot": return String(CardCatalog.PILOTS[int(arg)].get("name", "")).get_slice(" ", 0)
+		"start_pilot": return String(CardCatalog.get_pilot_info(int(arg)).get("name", "")).get_slice(" ", 0)
 		"toggle_music": return "Music" + onoff.call("music")
 		"toggle_sfx": return "Sound Effects" + onoff.call("sfx")
 		"toggle_beacon": return "Rescue Beacon" + onoff.call("beacon_sfx")

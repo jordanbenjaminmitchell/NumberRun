@@ -53,7 +53,7 @@ func build() -> void:
 	talk.size_px = 34
 
 static func talk_words() -> String:
-	return {liam = "Talk to Liam", ezra = "Talk to Ezra", both = "Talk to both", none = "Say no name"}[Save.call_of()]
+	return {name = "Talk to " + Save.name_of(), liam = "Talk to Liam", ezra = "Talk to Ezra", both = "Talk to both", none = "Say no name"}[Save.call_of()]
 
 func _process(d: float) -> void:
 	if held >= 0:

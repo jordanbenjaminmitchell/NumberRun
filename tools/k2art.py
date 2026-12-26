@@ -99,6 +99,18 @@ def pot(s): s.cut([(18, 34), (102, 34), (90, 124), (30, 124)], "c9705a", step=40
 def hook(s): s.cut(ribbon([(70, 0), (70, 96)], 9), "59606e", step=40, wob=.8, shadow=SOFT); s.cut(rbox(40, 84, 60, 30, 8), YELLOW, step=30, wob=1, shadow=SOFT); s.crayon([(70, 112), (70, 140), (92, 160), (80, 184), (52, 182), (44, 162)], 13, "59606e", 1, 0)
 @pic(220, 220)
 def snowball(s): s.cut(oval(110, 110, 96, n=40), "f6f3ea", step=22, wob=2, shadow=DEEP); s.cut(curve([(40, 130), (90, 170), (160, 160), (196, 110), (186, 160), (130, 200), (70, 188)]), "d5e2e0", step=20, wob=1.4, shadow=None)
+@pic(520, 260)
+def bridge(s):
+    s.cut(curve([(6, 246), (60, 150), (150, 92), (260, 74), (370, 92), (460, 150), (514, 246), (430, 250), (392, 196), (330, 160), (260, 150), (190, 160), (128, 196), (90, 250)]), "8d867b", step=26, wob=2, shadow=DEEP)
+    for k in range(13): a = math.pi * (k + .5) / 13; x, y = 260 - math.cos(a) * 218, 246 - math.sin(a) * 134; s.cut(oval(x, y, 19, 13, n=10), ("a8a093", "7a7368", "b9b1a3")[k % 3], step=9, wob=1.2, shadow=SOFT)
+    s.cut(curve([(4, 160), (120, 72), (260, 44), (400, 72), (516, 160), (508, 176), (396, 94), (260, 68), (124, 94), (12, 176)]), "a8713f", step=26, wob=1.6, shadow=DEEP)
+    for x, y in ((40, 122), (130, 58), (260, 34), (390, 58), (480, 122)): s.cut(box(x - 8, y - 32, 16, 52), "7a4e2c", step=40, wob=1, shadow=SOFT)
+    s.cut(ribbon([(40, 96), (130, 34), (260, 10), (390, 34), (480, 96)], 10), "b98147", step=30, wob=1.2, shadow=SOFT)
+@pic(300, 220)
+def redhat(s):
+    s.cut(oval(150, 172, 142, 34, n=26), "a63a2a", step=20, wob=1.6, shadow=DEEP)
+    s.cut(curve([(68, 172), (72, 70), (106, 26), (150, 40), (196, 24), (230, 70), (234, 172), (150, 192)]), "c4472d", step=22, wob=1.8, shadow=DEEP)
+    s.cut(curve([(66, 132), (150, 152), (236, 132), (236, 164), (150, 184), (66, 164)]), YELLOW, step=22, wob=1.2, shadow=SOFT); s.cut(curve([(110, 60), (122, 46), (132, 60), (118, 104), (104, 100)]), "d8694f", step=14, wob=.8, shadow=None)
 if __name__ == "__main__":
     for n in sys.argv[1:] or P: w, h, f = P[n]; s = Sheet(w, h, seed_of(n)); f(s); s.img().save(OUT / f"k_{n}.png")
     print(len(P))
