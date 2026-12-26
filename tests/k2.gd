@@ -49,7 +49,7 @@ func questions() -> void:
 			if spots.size(): check(spots.size() >= (3 if not act in ["Day", "Guess"] else 2) and spots.values().max() < many * 0.7, "%s %d: the answer moves around %s" % [act, level, spots])
 	for l in lines: check(have(l), "no recording for %s, in %s" % [l, lines[l]])
 	# Every line named in the code
-	var find := RegEx.create_from_string("\"((?:mo|wo|gu|le|dy|fl|bx|sc|ci|ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb)_[a-z0-9_]+)\"")
+	var find := RegEx.create_from_string("\"((?:mo|wo|gu|le|dy|fl|bx|sc|ci|ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb|tf|fg|hc|cl|tl)_[a-z0-9_]+)\"")
 	for f in DirAccess.get_files_at("res://scripts/k2"):
 		if not f.ends_with(".gd"): continue
 		for m in find.search_all(FileAccess.get_file_as_string("res://scripts/k2/" + f)):
@@ -273,6 +273,40 @@ func true_day(id: String, _level: int, r: Dictionary) -> void:
 		"half", "set": must(r.pm == (r.v >= 720) and r.v % 5 == 0, id + " half")
 		"later": must(r.answers[r.right] == Kit.when(r.v + r.hours * 60), id + " later")
 		"order": for i in range(1, 4): must(Kit.DAILY[r.order[i]][1] > Kit.DAILY[r.order[i - 1]][1], id + " order")
+
+func true_truth(id: String, level: int, r: Dictionary) -> void:
+	var a: int = Kit.side_value(r.lhs)
+	var b: int = Kit.side_value(r.rhs)
+	must(r.yes == (a == b) and maxi(a, b) <= 20 and mini(a, b) >= 0, id + " truth")
+	if r.kind == "fix": must(a != b and r.rhs[0] + r.answers[r.right] == a and not r.answers.has(r.rhs[2]), id + " fix")
+	for x in r.lhs + r.rhs: if x is int: must(x >= 0 and x <= 20, id + " numbers")
+
+func true_flip(id: String, level: int, r: Dictionary) -> void:
+	must(sum(r.nums) == r.n and r.answers[r.right] == r.n and r.n <= (10 if level == 1 else 20) and r.nums.min() > 0, id + " sum")
+	if level == 2 or level == 3: must(r.nums[0] != r.nums[1], id + " one is bigger")
+	if r.kind == "three":
+		var easy := 0
+		for i in 3: for j in i: if r.nums[i] == r.nums[j] or r.nums[i] + r.nums[j] == 10: easy += 1
+		must(easy == 1, id + " has one easy pair, not %d" % easy)
+
+func true_hop(id: String, level: int, r: Dictionary) -> void:
+	must(r.n == r.a + r.by and (not r.has("answers") or r.answers[r.right] == r.n) and r.a > 0 and r.n > 0 and maxi(r.a, r.n) <= (100 if level < 6 else 999), id + " hop")
+	if level == 3: must(r.n / 10 > r.a / 10, id + " crosses a ten")
+
+func true_clue(id: String, _level: int, r: Dictionary) -> void:
+	if r.kind == "help": return
+	var fit: Array = r.set_.filter(func(k): return r.clues.all(func(c): return Kit.fits(c, k)))
+	must(fit == [r.target], id + " leaves %s, not only %s" % [fit, r.target])
+	for c in r.clues: must(Kit.clue_text(c).length() > 5 and have("cl_" + c.replace(" ", "_")), id + " clue " + c)
+	must(have("sn_" + r.target), id + " name")
+
+func true_tile(id: String, _level: int, r: Dictionary) -> void:
+	must(r.n == r.rows * r.cols, id + " tiles")
+	if r.kind == "two":
+		var b: int = r.other[0] * r.other[1]
+		must(b != r.n and (r.big == 0) == (r.n > b), id + " bigger floor")
+	else: must(r.answers[r.right] == r.n, id + " answer")
+	if r.kind == "rug": must(r.rug[0] > 0 and r.rug[1] > 0 and r.rug[0] + r.rug[2] <= r.cols and r.rug[1] + r.rug[3] <= r.rows, id + " rug")
 
 # ---------------------------------------------------------------- playing with a finger
 func act_now():
@@ -751,6 +785,115 @@ func do_guess(a, wrong: bool) -> void:
 	if wrong:
 		await press(a, (a.q.right + 1) % 3)
 		await calm(a, ["play"])
+	await press(a, a.q.right)
+
+func do_truth(a, wrong: bool) -> void:
+	await frames(50)
+	tidy(a, "truth answers")
+	if a.q.kind == "fix":
+		if wrong:
+			await press(a, (a.q.right + 1) % 3)
+			await calm(a)
+		await press(a, a.q.right)
+		return
+	if wrong:
+		await press(a, int(a.q.yes))
+		await calm(a)
+		check(a.shown, "the scale shows why")
+	await press(a, int(not a.q.yes))
+
+func do_flip(a, wrong: bool) -> void:
+	match a.q.kind:
+		"spin": await press(a, 0)
+		"big":
+			var i: int = a.q.nums.find(a.q.nums.max())
+			if wrong:
+				await at(a, a.foot(1 - i) - Vector2(0, 60))
+				await calm(a)
+			await at(a, a.foot(i) - Vector2(0, 60))
+		"three":
+			await at(a, a.foot(0) - Vector2(0, 40))
+			await at(a, a.foot(0) - Vector2(0, 40))
+			check(a.picks.is_empty(), "a second tap puts it back")
+			await at(a, a.foot(0) - Vector2(0, 40))
+			await at(a, a.foot(2) - Vector2(0, 40))
+	if not await hold(func(): return a.stage == "ask", "the blocks are ready"): return
+	await frames(4)
+	tidy(a, "flip answers")
+	if wrong and a.q.kind != "big":
+		await press(a, (a.q.right + 1) % 3)
+		await calm(a)
+	await no_card(a)
+	await press(a, a.q.right)
+
+func do_hop(a, wrong: bool) -> void:
+	match a.q.kind:
+		"tap":
+			if wrong:
+				await at(a, a.cell(a.q.a + (1 if a.q.a % 10 else -1)).get_center())
+				await calm(a)
+			await at(a, a.cell(a.q.n).get_center())
+		"hops":
+			tidy(a, "hop buttons")
+			if wrong:
+				await named(a, "Done")
+				await calm(a)
+				await hold(func(): return a.hop_t >= 1, "the frog goes back")
+			for k in absi(a.q.by) / 10 + absi(a.q.by) % 10:
+				await press(a, (0 if a.q.by > 0 else 1) if k < absi(a.q.by) / 10 else 3)
+				await hold(func(): return a.hop_t >= 1, "the frog lands")
+			check(a.frog == a.q.n, "the frog is at %d, not %d" % [a.frog, a.q.n])
+			await no_card(a)
+			await named(a, "Done")
+		_:
+			tidy(a, "hop answers")
+			if wrong:
+				await press(a, (a.q.right + 1) % 3)
+				await calm(a)
+			await press(a, a.q.right)
+
+func do_clue(a, wrong: bool) -> void:
+	if a.q.kind == "help":
+		tidy(a, "clue answers")
+		if wrong:
+			await press(a, (a.q.right + 1) % 3)
+			await calm(a)
+		await press(a, a.q.right)
+		return
+	if wrong:
+		await at(a, a.spot(a.q.set_.find(a.q.target)))
+		await calm(a)
+		check(a.out.is_empty(), "the one who hides is not crossed off")
+	for guard in 8:
+		if a.stage != "play": break
+		var list: Array = a.left(a.at_c)
+		if not check(list.size() > 0, "%s: clue %d crosses something off" % [a.q.key, a.at_c]): return
+		await at(a, a.spot(list[0]))
+		await frames(3)
+
+func do_tile(a, wrong: bool) -> void:
+	match a.q.kind:
+		"lay":
+			var f: Rect2 = a.floor_()
+			var s: float = a.side()
+			await touch(a, f.position + Vector2(s, s) / 2, true)
+			for x in range(1, a.q.cols): await slide(a, f.position + Vector2(x + 0.5, 0.5) * s)
+			await touch(a, f.position + Vector2(a.q.cols - 0.5, 0.5) * s, false)
+			check(a.laid.size() == a.q.cols, "a finger lays a row of %d, not %d" % [a.q.cols, a.laid.size()])
+			for y in range(1, a.q.rows): for x in a.q.cols: await at(a, f.position + Vector2(x + 0.5, y + 0.5) * s)
+		"draw": for m in a.marks(): await at(a, m[2])
+		"two":
+			if wrong:
+				await at(a, a.floor_(1 - a.q.big).get_center())
+				await calm(a)
+			await at(a, a.floor_(a.q.big).get_center())
+			return
+	if not await hold(func(): return a.stage == "ask", "the floor is done"): return
+	await frames(4)
+	tidy(a, "tile answers")
+	if wrong:
+		await press(a, (a.q.right + 1) % 3)
+		await calm(a)
 	await press(a, a.q.right)
 
 func do_leap(a, wrong: bool) -> void:

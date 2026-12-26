@@ -10,7 +10,7 @@ A cut-paper math adventure for young kids. You are the number. Run into a piece 
 
 ## What's inside
 
-There are 312 levels across twelve paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
+There are 342 levels across twelve paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
 
 ![Beast battle](battle.png)
 
@@ -36,6 +36,11 @@ There are 312 levels across twelve paper worlds, each with its own music, weathe
 | **Toy Room**, the sixth place in Measure: sort, then count. | ![Toy Room](toy-room.png) |
 | **Crocodile River:** his mouth turns into the sign. | ![Crocodile River](crocodile.png) |
 | **Partners:** odd and even on the dance floor. | ![Dance Floor](dance-floor.png) |
+| **True or False**, in Partners: what the equal sign means. | ![True or False](true-or-false.png) |
+| **Flip and Group**, in Partners: add in any order. | ![Flip and Group](flip-and-group.png) |
+| **Hundred Chart Hop**, the fourth place in To 1,000: ten more and ten less. | ![Hundred Chart Hop](hundred-chart-hop.png) |
+| **Shape Detective**, in Shape Lab: cross shapes off, clue by clue. | ![Shape Detective](shape-detective.png) |
+| **Tile the Floor**, in Shape Lab: rows and columns of equal squares. | ![Tile the Floor](tile-the-floor.png) |
 | **Dollar Store**, the second place in Stories: pay with coins and bills. | ![Dollar Store](dollar-store.png) |
 | **Number Line Leap**, the third place in To 1,000. | ![Number Line Leap](number-line-leap.png) |
 | **Day and Night**, the fifth place in Clocks: a.m. and p.m. | ![Day and Night](day-and-night.png) |

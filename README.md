@@ -50,6 +50,17 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**1.10.0:** The last five math activities, with 30 new levels. All 28 from the [K to 2 math plan](docs/k2-math-plan.md) are now in the game.
+
+- **True or False:** a machine prints a number sentence. Pull true or false, and a scale shows both sides. The last level fixes the sentences that are wrong.
+- **Flip and Group:** spin the blocks around and nothing changes. Start with the bigger number, or join the easy pair first.
+- **Hundred Chart Hop:** a frog hops ten more, ten less and one more. Later the chart is folded away, and then it goes up to 999.
+- **Shape Detective:** cross shapes off, clue by clue, until one is left. One level asks which clue does not matter.
+- **Tile the Floor:** lay tiles, draw the lines, look under a rug, and count by rows.
+- **Three new Remember cards** for these ideas.
+
+![Shape Detective](docs/shape-detective.png)
+
 **1.9.0:** Money, length and time, with 30 new levels.
 
 - **Dollar Store:** paper coins at their real sizes, and bills up to $20. Pay for toys, find another way to pay, and see if there is enough in the purse.

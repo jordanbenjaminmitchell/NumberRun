@@ -1105,3 +1105,278 @@ static func when(v: int) -> String:
 static func say_when(v: int) -> Array:
 	v = posmod(v, 1440)
 	return ["tis_%d" % (v % 720), "dy_pm" if v >= 720 else "dy_am"]
+
+# ---------------------------------------------------------------- True or False Machine
+static func side_value(s: Array) -> int: return s[0] if s.size() == 1 else s[0] + (s[2] if s[1] == "+" else -s[2])
+static func say_side(s: Array) -> Array:
+	return s.map(func(x): return "n_%d" % x if x is int else ("tf_plus" if x == "+" else "tf_minus"))
+
+static func truth(level: int, salt := 0) -> Array:
+	return rounds("truth", level, salt, 5, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var top: int = [6, 10, 10, 10, 20, 20][level - 1]
+		var yes := r.randf() < 0.5
+		var a := r.randi_range(1, top - 2)
+		var b := r.randi_range(1, mini(9, top - a))
+		var n := a + b
+		var off: int = one(r, [1, -1, 2] if level < 5 else [1, -1, 10, -10])
+		if n + off < 1 or n + off > 20: off = 1 if n < 20 else -1
+		var wrong := 0 if yes else off
+		var q := {kind = "judge", std = ["1.OA.7"], yes = yes}
+		match level:
+			1:
+				q.lhs = [a, "+", b]
+				q.rhs = [n + wrong]
+			2:
+				if i % 3 == 1:
+					q.lhs = [n]
+					q.rhs = [n + wrong]
+				else:
+					q.lhs = [n + wrong]
+					q.rhs = [a, "+", b]
+			3:
+				if i % 2:
+					q.lhs = [n, "\u2212", b]
+					q.rhs = [maxi(0, a + wrong)]
+				else:
+					q.lhs = [maxi(0, a + wrong)]
+					q.rhs = [n, "\u2212", b]
+				if a + wrong < 0: q.yes = false
+			4, 5, 6:
+				if level > 4:
+					a = r.randi_range(5, 9)
+					b = r.randi_range(4, 9)
+					n = a + b
+				elif n < 4:
+					a += 2
+					n = a + b
+				var c := r.randi_range(1, n - 1)
+				if level > 4 and i % 2 == 0 and n > 10: c = 10
+				if c == a or c == b: c = a - 1 if a > 1 else a + 1
+				var d: int = n - c + (0 if yes else one(r, [1, -1]) if n - c > 1 else 1)
+				if level == 6: d = n - c + (one(r, [1, -1, 2]) if n - c > 1 else 1)
+				q.lhs = [a, "+", b]
+				q.rhs = [c, "+", d]
+		q.yes = side_value(q.lhs) == side_value(q.rhs)
+		q.key = " ".join((q.lhs + ["="] + q.rhs).map(func(x): return str(x)))
+		q.lines = say_side(q.lhs) + ["tf_same"] + say_side(q.rhs) + ["tf_ask"]
+		if level == 6:
+			# The last number is wrong. Which one makes both sides the same?
+			q.kind = "fix"
+			q.n = side_value(q.lhs) - q.rhs[0]
+			q.answers = answers(r, q.n, mix(r, [q.n + 1, q.n - 1, side_value(q.lhs), q.lhs[2]]).filter(func(v): return v > 0 and v != q.rhs[2]))
+			q.right = q.answers.find(q.n)
+			q.lines = ["tf_fix"] + say_side(q.lhs) + ["tf_same", "n_%d" % q.rhs[0], "tf_plus", "tf_what"]
+		return q)
+
+# ---------------------------------------------------------------- Flip and Group
+static func flip(level: int, salt := 0) -> Array:
+	return rounds("flip", level, salt, 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "spin", std = ["1.OA.3"]}
+		var a := 0
+		var b := 0
+		match level:
+			1:
+				a = r.randi_range(1, 6)
+				b = r.randi_range(1, 10 - a)
+				if a == b: b = b + 1 if a + b < 10 else b - 1
+				q.lines = ["fg_spin"]
+			2:
+				q.kind = "big"
+				a = r.randi_range(1, 4)
+				b = r.randi_range(7, 9 if i else 8)
+				if r.randf() < 0.3:
+					a = r.randi_range(8, 9)
+					b = r.randi_range(2, 5)
+				q.lines = ["n_%d" % a, "tf_plus", "n_%d" % b, "fg_start"]
+			3:
+				q.kind = "know"
+				a = r.randi_range(6, 9)
+				b = r.randi_range(2, 5)
+				q.lines = ["n_%d" % a, "tf_plus", "n_%d" % b, "fg_is", "n_%d" % (a + b), "fg_so", "n_%d" % b, "tf_plus", "n_%d" % a, "fg_whatis"]
+			4, 5, 6:
+				q.kind = "three"
+				q.std = ["1.OA.2", "1.OA.3"]
+				a = r.randi_range(2, 8)
+				var c := r.randi_range(1, 9)
+				b = 10 - a
+				q.easy = "ten"
+				if level == 5 or level == 6 and i % 2:
+					a = r.randi_range(2, 5)
+					b = a
+					q.easy = "double"
+				while c == a or c == b or a + c == 10 or b + c == 10 or a + b + c > 20: c = r.randi_range(1, 9)
+				q.nums = mix(r, [a, b, c])
+				q.n = a + b + c
+				q.lines = (["fg_story"] if level == 6 else ["fg_three"]) + ["n_%d" % q.nums[0], "tf_plus", "n_%d" % q.nums[1], "tf_plus", "n_%d" % q.nums[2], "fg_pick"]
+				q.key = str(q.nums)
+		if level < 4:
+			q.nums = [a, b]
+			q.n = a + b
+			q.key = "%d %d" % [a, b]
+		var n: int = q.n
+		q.answers = answers(r, n, mix(r, [n + 1, n - 1, n + 2, n - 2]).filter(func(v): return v > 0))
+		q.right = q.answers.find(n)
+		return q)
+
+# ---------------------------------------------------------------- Hundred Chart Hop
+static func hop(level: int, salt := 0) -> Array:
+	return rounds("hop", level, salt, 5 if level < 3 else 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "tap", std = ["1.NBT.5"], a = 0, by = 0}
+		match level:
+			1, 2:
+				q.by = 10 if i % 2 == 0 else -10
+				q.a = r.randi_range(1, 89) if q.by > 0 else r.randi_range(12, 100)
+				if level == 2: q.kind = "blind"
+				q.lines = ["hc_more" if q.by > 0 else "hc_less", "n_%d" % q.a]
+			3:
+				q.kind = "hops"
+				q.std = ["1.NBT.4"]
+				q.by = r.randi_range(3, 9)
+				q.a = r.randi_range(1, 8) * 10 + r.randi_range(11 - q.by, 9)
+				q.lines = ["hc_from", "n_%d" % q.a, "hc_add", "n_%d" % q.by]
+			4:
+				q.kind = "hops"
+				q.std = ["1.NBT.4"]
+				q.by = r.randi_range(2, 5) * 10
+				q.a = r.randi_range(11, 99 - q.by)
+				q.lines = ["hc_from", "n_%d" % q.a, "hc_add", "n_%d" % q.by]
+			5:
+				q.kind = "hops"
+				q.std = ["1.NBT.6"]
+				q.a = r.randi_range(4, 10) * 10
+				q.by = -r.randi_range(2, q.a / 10 - 1) * 10
+				q.lines = ["hc_from", "n_%d" % q.a, "hc_take", "n_%d" % -q.by]
+			6:
+				q.kind = "blocks"
+				q.std = ["2.NBT.8"]
+				q.by = [10, 100, -10, -100][i]
+				q.a = r.randi_range(2, 8) * 100 + r.randi_range(1, 8) * 10 + r.randi_range(0, 9)
+				if i == 0 and r.randf() < 0.4: q.a = q.a / 100 * 100 + 90 + q.a % 10
+				q.lines = ["hc_%s" % {10: "more", 100: "more100", -10: "less", -100: "less100"}[q.by]] + say_num(q.a)
+		q.n = q.a + q.by
+		var n: int = q.n
+		q.answers = answers(r, n, mix(r, [q.a - q.by, q.a + signi(q.by), q.a + signi(q.by) * (100 if absi(q.by) == 10 else 10)] if q.kind == "blocks" else [n + q.by, q.a - q.by, q.a + signi(q.by), n + 1]).filter(func(v): return v > 0 and v < 1000 and (v <= 100 or q.kind == "blocks")))
+		q.right = q.answers.find(n)
+		# On the open chart the frog shows the answer, so there is nothing to pick
+		if q.kind in ["tap", "hops"]:
+			q.erase("answers")
+			q.erase("right")
+		q.key = "%d%+d" % [q.a, q.by]
+		return q)
+
+# ---------------------------------------------------------------- Shape Detective
+## What is true about each shape. Rounded solids have no count of faces here, because books do not agree about them.
+const FORMS := {circle = {flat = true, sides = 0}, oval = {flat = true, sides = 0}, triangle = {flat = true, sides = 3}, right_triangle = {flat = true, sides = 3}, square = {flat = true, sides = 4, box = true, same = true}, rectangle = {flat = true, sides = 4, box = true},
+	rhombus = {flat = true, sides = 4, same = true}, trapezoid = {flat = true, sides = 4}, parallelogram = {flat = true, sides = 4}, kite = {flat = true, sides = 4}, pentagon = {flat = true, sides = 5, same = true}, hexagon = {flat = true, sides = 6, same = true}, octagon = {flat = true, sides = 8, same = true},
+	cube = {faces = 6, edges = 12, corners = 8, squares = true}, rectangular_prism = {faces = 6, edges = 12, corners = 8}, square_pyramid = {faces = 5, edges = 8, corners = 5}, triangular_prism = {faces = 5, edges = 9, corners = 6}, triangular_pyramid = {faces = 4, edges = 6, corners = 4},
+	sphere = {roll = true}, cone = {roll = true, point = true}, cylinder = {roll = true}}
+## Does a clue fit a shape? Clues look like "sides 4", "flat", "solid", "not square".
+static func fits(clue: String, k: String) -> bool:
+	var f: Dictionary = FORMS[k]
+	var p := clue.split(" ")
+	match p[0]:
+		"flat": return f.get("flat", false)
+		"solid": return not f.get("flat", false)
+		"box", "same", "roll", "point", "squares": return f.get(p[0], false)
+		"not": return k != p[1]
+		"fewer": return f.get("sides", 99) < int(p[1])
+	return f.get(p[0], -1) == int(p[1])
+
+static func clue_text(c: String) -> String:
+	var p := c.split(" ")
+	match p[0]:
+		"flat": return "I am flat."
+		"solid": return "I am solid."
+		"box": return "All my corners are square."
+		"same": return "All my sides are the same length."
+		"roll": return "I can roll."
+		"point": return "I have just one point."
+		"squares": return "All my faces are squares."
+		"fewer": return "I have fewer than %s sides." % p[1]
+		"not": return "I am not a %s." % p[1].replace("_", " ")
+	return "I have %s %s." % [p[1] if p[1] != "0" else "no", p[0]]
+
+static func clue(level: int, salt := 0) -> Array:
+	return rounds("clue", level, salt, 4 if level != 4 else 5, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var q := {kind = "find", std = ["1.G.1"]}
+		if level == 4:
+			q.kind = "help"
+			var k: String = one(r, ["triangle", "square", "rectangle", "hexagon", "pentagon"])
+			var tint: String = one(r, ["red", "blue", "green"])
+			var bad: String = one(r, ["It is %s." % tint, "It is big.", "It is little.", "It points up." if k == "triangle" else "It is turned."])
+			var n: int = FORMS[k].sides
+			q.shape = k
+			q.tint = tint
+			q.answers = answers(r, bad, ["It has %d sides." % n, "It has %d corners." % n])
+			q.right = q.answers.find(bad)
+			q.lines = ["cl_help_" + k]
+			q.key = k + bad
+			return q
+		var set_: Array = []
+		var clues: Array = []
+		match level:
+			1:
+				q.std = ["K.G.4"]
+				var n: int = one(r, [3, 4, 5, 6, 0])
+				clues = ["sides %d" % n]
+				set_ = [one(r, {3: ["triangle", "right_triangle"], 4: ["square", "rectangle", "trapezoid"], 5: ["pentagon"], 6: ["hexagon"], 0: ["circle"]}[n])]
+				for m in mix(r, [0, 3, 4, 5, 6, 8]): if m != n and set_.size() < 5: set_.append(one(r, {3: ["triangle"], 4: ["square", "rectangle", "rhombus"], 5: ["pentagon"], 6: ["hexagon"], 8: ["octagon"], 0: ["circle"]}[m]))
+			2:
+				q.std = ["K.G.4", "K.G.3"]
+				var o: Array = one(r, [[["flat", "sides 4"], "rectangle", ["triangle", "circle", "cube", "rectangular_prism", "hexagon"]], [["solid", "roll"], "sphere", ["circle", "oval", "cube", "square_pyramid", "rectangle"]], [["flat", "sides 3"], "triangle", ["square_pyramid", "cone", "square", "circle", "pentagon"]],
+					[["solid", "point"], "cone", ["triangle", "kite", "cylinder", "cube", "sphere"]], [["solid", "faces 6"], "cube", ["square", "sphere", "cone", "square_pyramid", "rectangle"]], [["flat", "sides 0"], "circle", ["sphere", "cone", "square", "triangle", "cube"]]])
+				clues = o[0]
+				set_ = [o[1]] + mix(r, o[2])
+			3:
+				var o: Array = one(r, [[["sides 4", "same"], "rhombus", ["rectangle", "trapezoid", "triangle", "pentagon", "hexagon"]], [["sides 4", "box"], "rectangle", ["rhombus", "trapezoid", "triangle", "kite", "octagon"]], [["fewer 5", "same"], "square", ["rectangle", "trapezoid", "kite", "pentagon", "hexagon"]],
+					[["box", "not square"], "rectangle", ["square", "rhombus", "parallelogram", "triangle", "hexagon"]], [["same", "not square"], "rhombus", ["square", "rectangle", "kite", "trapezoid", "parallelogram"]]])
+				clues = o[0]
+				set_ = [o[1]] + mix(r, o[2])
+			5:
+				var o: Array = one(r, [[["faces 6", "squares"], "cube", ["rectangular_prism", "square_pyramid", "triangular_prism", "triangular_pyramid"]], [["faces 5", "corners 5"], "square_pyramid", ["cube", "triangular_prism", "rectangular_prism", "triangular_pyramid"]],
+					[["faces 5", "edges 9"], "triangular_prism", ["cube", "square_pyramid", "rectangular_prism", "triangular_pyramid"]], [["corners 4"], "triangular_pyramid", ["cube", "square_pyramid", "rectangular_prism", "triangular_prism"]], [["edges 12", "not cube"], "rectangular_prism", ["cube", "square_pyramid", "triangular_prism", "triangular_pyramid"]]])
+				clues = o[0]
+				set_ = [o[1]] + mix(r, o[2])
+				q.std = ["2.G.1", "K.G.4"]
+			6:
+				var o: Array = one(r, [[["flat", "sides 4", "box", "not square"], "rectangle", ["cube", "pentagon", "rhombus", "square", "hexagon"]], [["flat", "same", "not square"], "rhombus", ["cube", "square", "rectangle", "kite", "trapezoid"]], [["solid", "faces 6", "squares"], "cube", ["square", "rectangular_prism", "triangular_prism", "hexagon", "sphere"]],
+					[["flat", "fewer 6", "sides 5"], "pentagon", ["hexagon", "cube", "square", "octagon", "triangle"]], [["flat", "sides 4", "same", "box"], "square", ["rhombus", "rectangle", "cube", "pentagon", "kite"]], [["flat", "sides 6"], "hexagon", ["pentagon", "octagon", "cube", "square", "rectangular_prism"]]])
+				clues = o[0]
+				set_ = [o[1]] + mix(r, o[2])
+				q.std = ["2.G.1"]
+		q.target = set_[0]
+		q.set_ = mix(r, set_)
+		q.clues = clues
+		# Turned and stretched, so that looks do not give it away
+		q.turn = q.set_.map(func(k): return 0.0 if level < 3 or not FORMS[k].get("flat", false) else r.randf_range(-0.6, 0.6))
+		q.lines = ["cl_who", "cl_" + clues[0].replace(" ", "_"), "cl_tapnot"]
+		q.key = str(clues)
+		return q)
+
+# ---------------------------------------------------------------- Tile the Floor
+static func tile(level: int, salt := 0) -> Array:
+	return rounds("tile", level, salt, 4 if level != 1 else 3, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var rows := r.randi_range(1, 2) if level == 1 else r.randi_range(2, 4)
+		var cols := r.randi_range(2, 4) if level == 1 else r.randi_range(3, 5)
+		if level == 1 and i > 0: rows = 2
+		if level >= 4: rows = r.randi_range(3, 4)
+		var n := rows * cols
+		var q := {kind = {1: "lay", 2: "lay", 3: "draw", 4: "edge", 5: "rug", 6: "two"}[level], rows = rows, cols = cols, n = n, std = ["2.G.2"], key = "%d %d" % [rows, cols]}
+		q.answers = answers(r, n, mix(r, [n + cols, n - cols, rows + cols, n + 1, n - 1]).filter(func(v): return v > 1))
+		q.right = q.answers.find(n)
+		q.lines = [{lay = "tl_lay", draw = "tl_draw", edge = "tl_edge", rug = "tl_rug", two = "tl_two"}[q.kind]]
+		if level == 5:
+			# The rug leaves at least one whole row and one whole column to see
+			q.rug = [r.randi_range(1, cols - 2), r.randi_range(1, rows - 2), 2, 2] if rows > 3 else [r.randi_range(1, cols - 2), 1, 2, 1]
+		if level == 6:
+			var r2 := r.randi_range(2, 4)
+			var c2 := r.randi_range(2, 6)
+			while r2 * c2 == n or absi(r2 * c2 - n) > 6 or r2 == rows and c2 == cols:
+				r2 = r.randi_range(2, 4)
+				c2 = r.randi_range(2, 6)
+			q.other = [r2, c2]
+			q.big = 0 if n > r2 * c2 else 1
+			q.erase("answers")
+			q.erase("right")
+			q.key += " %d %d" % [r2, c2]
+		return q)

@@ -138,21 +138,26 @@ const PLACES := {
 		["farm", "Hen House", "Parts of ten", "The hen hid her eggs from Corvin."],
 		["town", "Fact Birds", "Facts by heart", "Every fact you know sets a paper bird free."],
 		["space", "Mystery Box", "Find the missing number", "Longshanks hid a number in the box."],
-		["meadow", "Dance Floor", "Odd and even", "Everybody needs a partner. Bramble wants to dance too!"]],
+		["meadow", "Dance Floor", "Odd and even", "Everybody needs a partner. Bramble wants to dance too!"],
+		["town", "True or False", "What = means", "Tick-Tock built a machine, and it makes mistakes. Catch them!"],
+		["snow", "Flip and Group", "Add in any order", "Shag stacks blocks the hard way. Show him an easy one!"]],
 	spot = [
 		["snow", "Hide and Seek", "Above, below, behind", "Bunny is hiding. Can you find her?"],
 		["farm", "Stick and Clay", "Build any shape", "Corvin says it can not be done. Show him!"],
-		["candy", "Block City", "Small shapes make big ones", "Cake Grump knocked the city down. Build it again!"]],
+		["candy", "Block City", "Small shapes make big ones", "Cake Grump knocked the city down. Build it again!"],
+		["snow", "Shape Detective", "Follow the clues", "Shag hid in a crowd of shapes. Find him!"],
+		["candy", "Tile the Floor", "Rows and columns", "Cake Grump wants a new floor. No gaps!"]],
 	story = [
 		["town", "Story Theater", "Math stories", "The curtain is going up. Every story hides a number."],
 		["town", "Dollar Store", "Coins and dollars", "The store is open! Tick-Tock runs the cash register."]],
 	thou = [
 		["ocean", "Hundreds Harbor", "Numbers to 1,000", "Load the ship and let it sail."],
 		["farm", "Trading Post", "Trade to add and take away", "Corvin trades ten of these for one of those."],
-		["meadow", "Number Line Leap", "Jump by tens and ones", "Help Frog leap past Bramble."]],
+		["meadow", "Number Line Leap", "Jump by tens and ones", "Help Frog leap past Bramble."],
+		["space", "Hundred Chart Hop", "Ten more, ten less", "Help Frog hop past Longshanks."]],
 }
 ## Places with an activity of their own: scripts/k2/<name>.gd. Stars are saved under that name, so places can change order.
-const ACTS := {clock = ["", "", "", "", "Day"], meas = ["", "", "", "", "Garden", "Clean", "Worms", "Guess"], count = ["Tally", "Trace", "Plates", "Road", "Tens", "Croc"], lab = ["Eggs", "Flash", "Box", "Dance"], spot = ["Where", "Sticks", "City"], story = ["Story", "Store"], thou = ["Harbor", "Trade", "Leap"]}
+const ACTS := {clock = ["", "", "", "", "Day"], meas = ["", "", "", "", "Garden", "Clean", "Worms", "Guess"], count = ["Tally", "Trace", "Plates", "Road", "Tens", "Croc"], lab = ["Eggs", "Flash", "Box", "Dance", "Truth", "Flip"], spot = ["Where", "Sticks", "City", "Clue", "Tile"], story = ["Story", "Store"], thou = ["Harbor", "Trade", "Leap", "Hop"]}
 
 ## The activity at a level, or nothing for the worlds that share one screen.
 static func act(mode: String, level: int) -> String:

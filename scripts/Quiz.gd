@@ -12,10 +12,10 @@ static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {})
 		"frac": return frac(page, r)
 		"meas": return measure(page, r) if page < 4 else graphs(r) if page < 6 else measure(0, r)
 		"count": return [nexts, nexts, bigger, nexts, teen, bigger][page].call(page, r)
-		"lab": return missing(0, r) if page == 0 else num(r.randi_range(0, 1), r, shaky) if page == 1 else missing(r.randi_range(1, 2), r) if page == 2 else pairs(r)
+		"lab": return missing(0, r) if page == 0 else num(r.randi_range(0, 1), r, shaky) if page == 1 else missing(r.randi_range(1, 2), r) if page == 2 else pairs(r) if page == 3 else missing(0, r) if page == 4 else num(1, r, shaky)
 		"spot": return frac(1, r)
 		"story": return missing(r.randi_range(0, 2), r) if page == 0 else big(3, r)
-		"thou": return harbor(r) if page == 0 else trade(r) if page == 1 else big(1, r)
+		"thou": return harbor(r) if page == 0 else trade(r) if page == 1 else big(1 if page == 2 else 0, r)
 	return num(page, r, shaky)
 
 static func pack(text: String, lines: Array, choices: Array, right: Variant, draw: String, fact: String, why: String, why_lines: Array) -> Dictionary:

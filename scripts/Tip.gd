@@ -8,7 +8,7 @@ const SAY := {
 	groups = "Times means equal groups", clock = "Short hand, long hand", tens = "Tens first, then ones", more = "Start big, count on", less = "Take away: count back", same = "Both sides are the same",
 	compare = "Start with the biggest place", partners = "Two by two", places = "Every place has a job", trade = "Ten of these make one of those", bars = "Count, then match",
 	each = "One touch, one number", match = "Extras mean more", hop = "Count on, hop by hop", teen = "Ten and some more", splits = "Many ways to make it", alike = "What is the same?", fits = "Match the sides",
-	coins = "Every coin has its worth", ends = "Line up the ends", units = "Inches are small, feet are long", line = "Tens first, then ones", ampm = "a.m. and p.m."}
+	coins = "Every coin has its worth", ends = "Line up the ends", units = "Inches are small, feet are long", line = "Tens first, then ones", ampm = "a.m. and p.m.", flip = "Any order, same answer", chart = "Down is 10 more, up is 10 less", rows = "Count by rows"}
 const WIDE := 680.0
 const TALL := 372.0
 var host: Control
@@ -378,6 +378,26 @@ func picture(c: Vector2) -> void:
 				note("+10" if i < 2 else "+1", Vector2(x + w / 2, y - w / 2 - 22), Color("b55a1c") if i < 2 else Color("1f6b67"), 28 if i < 2 else 20)
 				x += w
 			note("23 = 10 + 10 + 3", c + Vector2(0, 76), Art.INK, 32)
+		"flip":
+			for s in 2: for i in 5:
+				draw_rect(Rect2(c.x - 236 + s * 266 + i * 42, c.y - 30, 39, 39), ONE if (i < 2) == (s == 0) and s == 0 or s == 1 and i >= 3 else TWO)
+			Art.text(self, "=", c + Vector2(0, -10), 56, Art.INK)
+			note("2 + 3", c + Vector2(-131, 48), Art.INK, 40)
+			note("3 + 2", c + Vector2(135, 48), Art.INK, 40)
+		"chart":
+			for y in 3: for x in 5:
+				var n := 23 + y * 10 + x
+				var b := Rect2(c.x - 170 + x * 68, c.y - 84 + y * 56, 66, 54)
+				draw_rect(b, Color("f6d68a") if n == 35 else Color("cfe3dc") if n in [25, 45, 34, 36] else Color("efe3c6"))
+				note(str(n), b.get_center(), Art.INK, 30)
+			for v in [Vector2(0, -1), Vector2(0, 1)]: arrow(Vector2(c.x + 28, c.y) + v * 14, Vector2(c.x + 28, c.y) + v * 44, Color("c4472d"))
+			note("10 less", c + Vector2(244, -56), Color("b55a1c"), 28)
+			note("10 more", c + Vector2(244, 56), Color("1f6b67"), 28)
+		"rows":
+			for y in 3:
+				for x in 4: draw_rect(Rect2(c.x - 130 + x * 50, c.y - 84 + y * 50, 47, 47), ONE if (x + y) % 2 else Color("e9b23b"))
+				note(str((y + 1) * 4), Vector2(c.x + 104, c.y - 60 + y * 50), Color("4e7f4b"), 38)
+			note("4, 8, 12", c + Vector2(0, 88), Art.INK, 32)
 		"ampm":
 			for s in 2:
 				var m := c + Vector2(-150 + s * 300, -16)
