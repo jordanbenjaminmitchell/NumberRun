@@ -37,6 +37,7 @@ Open `project.godot` with Godot 4.8. ABC 123 Journey lives in `scripts`, `art` a
 ```sh
 godot --headless --import
 godot --headless --fixed-fps 60 --script tests/app.gd
+godot --headless --fixed-fps 60 --script tests/garden.gd
 godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
@@ -55,6 +56,20 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.2.0:** My Garden, and learning you can trust.
+
+![My Garden](docs/garden.png)
+
+- **My Garden:** every skill is a plant. It grows from a seed to a flower when the child gets it right on different days, and to a golden pot when it is still known weeks later. Plants get thirsty when it is time to check again. The garden is on My Path, and thirsty plants also turn up as stops.
+- **Known means known:** a skill now takes eight tries on at least two days with no more than one miss, and then it is asked again after 3 days, a week, three weeks and two months. Three right in a row used to be enough. Older green marks need one more day of proof.
+- **Every skill can be practiced by itself:** all 128 math and reading skills have three quick questions of their own, in 335 different ways.
+- **No credit for help:** a hint, a second try, or a story that was read aloud no longer counts as knowing a word or a fact. Stars are the same as before.
+- **Firefly Words** always has a few words that start with the same letter, so the first letter is not enough.
+- **Ladder rescues** are not always about a cat: a monkey, a parrot, a teddy bear, a balloon, a duck, a ball or a robot may need help too. Liam asked for it.
+- **Safer saves:** a player who drops off the list comes back, the copy of a save is never replaced by a damaged file, Blocky Blaster keeps a copy too, and moving a player to the same phone twice does not make extra stars.
+- **Blocky Blaster** loads new boards faster, is lighter on the phone, and no longer uses the phone's own voice. If the game ever stops by itself, the board is drawn a simpler way next time, and the grown-ups page has a short problem report to copy.
+- **The microphone is gone.** The app no longer asks for it. Cheers and names from older versions still play.
 
 **2.1.1:** Liam asked for it: Liam Lemur is now **Liam Lion**, with a carved mane and a tail with a tuft, and the corgi is now a small black puppy in a pumpkin mask. He changed in all the games, in every mood and dance, and the stories say Lion too.
 

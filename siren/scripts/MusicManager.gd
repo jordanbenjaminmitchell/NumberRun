@@ -64,7 +64,7 @@ func _save_pref() -> void:
 	if Save.on("music") != enabled:
 		Save.toggle("music")
 	Save.people.set_value("siren", "track", track_index)
-	Save.people.save(Save.LIST)
+	Save.keep_list()
 
 
 func current_name() -> String:

@@ -2,7 +2,7 @@ extends "res://siren/scripts/Mission.gd"
 ## Math rescues: fires to put out, trucks to load, buses to fill, ladders to climb and clocks to set.
 const MathKit = preload("res://siren/scripts/MathKit.gd")
 const KINDS := ["house", "tank", "load", "crew", "ladder", "clock"]
-const ABOUT := {house = ["police_car", "Find the House"], tank = ["fire_truck", "Put Out the Fire"], load = ["dump_truck", "Load the Truck"], crew = ["ambulance", "Give a Ride"], ladder = ["fire_truck", "Climb to the Cat"], clock = ["mail_truck", "Mail on Time"]}
+const ABOUT := {house = ["police_car", "Find the House"], tank = ["fire_truck", "Put Out the Fire"], load = ["dump_truck", "Load the Truck"], crew = ["ambulance", "Give a Ride"], ladder = ["fire_truck", "Ladder Rescue"], clock = ["mail_truck", "Mail on Time"]}
 const LEVELS := MathKit.LEVELS
 const PACK := "math"
 const PICK := "mr_pick"
@@ -628,7 +628,7 @@ func draw_compare() -> void:
 	if state in ["won", "end"]: sum_at("%d \u2212 %d = %d" % [q.big, q.small, q.answer], Rect2(size.x / 2 - 220, 146, 440, 80), GREEN)
 	elif q.slips: help("pick%d" % q.choices.find(q.answer))
 
-# ---------------------------------------------------------------- the cat on the building
+# ---------------------------------------------------------------- somebody, or something, high up on the building
 var plan := {}
 var walk := 0.0
 var going := false
@@ -655,7 +655,7 @@ func draw_floors() -> void:
 		Art.panel(self, Rect2(x - 180, y + 10, 108, tall - 18), GOLD if hole else CREAM)
 		Art.text(self, "?" if open else str(q.first + i), Vector2(x - 126, y + tall / 2), 44, INK)
 		for k in 2: draw_rect(Rect2(x - 40 + k * 112, y + 14, 88, tall - 28), Color("8fc0c4"))
-		if hole: Fam.fit(self, Fam.pic("res://siren/art/128008.png"), Vector2(x + 60, y + tall / 2 + (0.0 if Art.calm() else sin(t * 5) * 3)), Vector2(tall, tall) * 0.9)
+		if hole: Fam.fit(self, Fam.pic("res://art/e_%s.png" % q.who), Vector2(x + 60, y + tall / 2 + (0.0 if Art.calm() else sin(t * 5) * 3)), Vector2(tall, tall) * 0.9)
 	# The ladder goes up when the floor is found
 	var up := clampf(anim * 0.9, 0, 1) if state in ["won", "end"] else 0.0
 	var foot := Vector2(x - 330, gy - 60)
@@ -761,7 +761,7 @@ func draw_climb() -> void:
 	Art.panel(self, Rect2(tag.x - 30, tag.y - 21, 60, 42), RED)
 	Art.text(self, str(q.goal), tag, 30, CREAM)
 	var over: bool = state in ["won", "end"]
-	Fam.fit(self, Fam.pic("res://siren/art/128008.png"), goal + Vector2(54 if over else 0, -40 - (0.0 if Art.calm() else absf(sin(t * 4)) * 6)), Vector2(78, 78))
+	Fam.fit(self, Fam.pic("res://art/e_%s.png" % q.who), goal + Vector2(54 if over else 0, -40 - (0.0 if Art.calm() else absf(sin(t * 4)) * 6)), Vector2(78, 78))
 	# The plan as jumps. The first climbs show them, later ones only after a miss.
 	var way := 1 if q.goal > q.start else -1
 	if job.level < 2 or q.slips or going or state in ["won", "end"]:

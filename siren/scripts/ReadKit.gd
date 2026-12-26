@@ -47,7 +47,7 @@ static func alike(a: String, b: String) -> float:
 	return n
 
 ## Other words to choose from: easy to tell apart at first, look-alikes later.
-static func others(r: RandomNumberGenerator, w: String, n: int, close: bool, from: Array) -> Array:
+static func others(r: RandomNumberGenerator, w: String, n: int, close: bool, from: Array, more := []) -> Array:
 	var pool := mix(r, from.filter(func(x): return not same_sound(x, w)))
 	if close:
 		pool.sort_custom(func(a, b): return alike(w, a) > alike(w, b))
@@ -57,6 +57,16 @@ static func others(r: RandomNumberGenerator, w: String, n: int, close: bool, fro
 	for x in pool:
 		if out.size() == n: break
 		if not out.any(func(o): return same_sound(o, x)): out.append(x)
+	# At least two that start with the same letter, or the first letter would give the word away
+	if out.size() and w.length() > 1:
+		var twins := mix(r, (from + more).filter(func(x): return x.length() > 1 and key(x)[0] == key(w)[0] and not same_sound(x, w)))
+		twins.sort_custom(func(a, b): return int(from.has(a)) > int(from.has(b)))
+		var have := out.filter(func(x): return key(x)[0] == key(w)[0])
+		for x in twins:
+			if have.size() >= mini(2, n - 1): break
+			if have.any(func(o): return same_sound(o, x)): continue
+			have.append(x)
+		out = (have + out.filter(func(x): return not have.has(x) and not have.any(func(o): return same_sound(o, x)))).slice(0, n)
 	return out
 
 ## Three rounds, never two of the same.

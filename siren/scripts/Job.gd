@@ -77,6 +77,7 @@ func win(lines: Array) -> void:
 		game.math_solved()
 
 func hand(at: Vector2) -> void:
+	if state == "play" and get("q") is Dictionary: get("q")["helped"] = true
 	var lift := 0.0 if Art.calm() else absf(sin(t * 4)) * 18
 	# The picture points up, so turn it over to point at the button below
 	draw_set_transform(at - Vector2(0, 50 + lift), PI)

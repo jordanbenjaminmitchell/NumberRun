@@ -29,7 +29,7 @@ func choose(i: int) -> void:
 	if put.size() == q.parts.size() or only_one():
 		clear_box()
 		Sound.play("ding")
-		load("res://siren/scripts/ReadJob.gd").sure(q.word)
+		if fresh and not q.ghost: load("res://siren/scripts/ReadJob.gd").sure(q.word)
 		cheer(["rr_spells", say(q.word)], 3.0)
 	controls()
 func _process(d: float) -> void:

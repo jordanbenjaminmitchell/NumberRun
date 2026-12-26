@@ -45,7 +45,7 @@ static func stars() -> int:
 
 static func earned_by(id: int) -> int:
 	var c := Save.file_of(id)
-	return c.get_value("fam", "earned", c.get_value("shop", "stars", 0))
+	return maxi(0, c.get_value("fam", "earned", c.get_value("shop", "stars", 0)) - c.get_value("fam", "moved", 0))
 
 ## Somebody left the game. What they gave to the town stays.
 static func bank(n: int) -> void: set_("bank", get_("bank", 0) + n)
@@ -132,7 +132,7 @@ static func shift(i: int, x: float) -> void:
 	set_("deco", d)
 
 # ---------------------------------------------------------------- moving to another phone
-static func pack() -> Dictionary: return {lots = lots(), work = work(), deco = deco(), best = get_("best", 0), towers = get_("towers", 0)}
+static func pack() -> Dictionary: return {lots = lots(), work = work(), deco = deco(), best = get_("best", 0), towers = get_("towers", 0), left = stars()}
 
 ## A town that comes with a player is only used where nothing has been built yet.
 static func unpack(d: Variant) -> void:

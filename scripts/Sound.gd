@@ -10,8 +10,6 @@ var away := false
 var fx := {}
 var missing: Array = []
 var cheer := AudioStreamPlayer.new()
-var mic := AudioStreamPlayer.new()
-var recorder := AudioEffectRecord.new()
 var names := true          # off while two people share one screen
 var named_at := -99999     # when a name was last said
 const ALWAYS := ["hey", "fam_pick", "hello", "bb_go", "daily", "dailyall"]
@@ -27,12 +25,6 @@ func _ready() -> void:
 	AudioServer.add_bus_effect(bus, fix)
 	AudioServer.set_bus_effect_enabled(bus, 0, false)
 	voice.bus = "Voice"
-	AudioServer.add_bus()
-	AudioServer.set_bus_name(bus + 1, "Mic")
-	AudioServer.set_bus_mute(bus + 1, true)
-	AudioServer.add_bus_effect(bus + 1, recorder)
-	mic.bus = "Mic"
-	add_child(mic)
 	add_child(cheer)
 	add_child(voice)
 	add_child(music)
@@ -178,7 +170,7 @@ func play(n: String, pitch := 1.0) -> void:
 	fx[n].pitch_scale = pitch
 	fx[n].play()
 
-## Family cheers: up to three short recordings, kept on this device.
+## Family cheers: recordings from before version 2.2. Nothing new is recorded, but the ones that are here still play.
 func cheer_path(i: int) -> String:
 	return "user://cheer_%d.wav" % i
 
@@ -197,26 +189,6 @@ func play_cheer(i := -1) -> bool:
 	cheer.play()
 	return true
 
-func start_recording() -> bool:
-	if OS.get_name() == "Android" and not OS.get_granted_permissions().has("android.permission.RECORD_AUDIO"):
-		OS.request_permission("RECORD_AUDIO")
-		return false
-	hush()
-	music.stop()
-	mic.stream = AudioStreamMicrophone.new()
-	mic.play()
-	recorder.set_recording_active(true)
-	return true
-
-## A grown-up says a name that the voice does not know. It stays on this device.
-func stop_name(id: int) -> void:
-	recorder.set_recording_active(false)
-	var r := recorder.get_recording()
-	mic.stop()
-	mic.stream = null
-	if r: trim(r).save_to_wav(Save.own_name(id))
-	refresh()
-
 ## Plays a name that was recorded here.
 func play_own(id: int) -> void:
 	var s := AudioStreamWAV.load_from_file(ProjectSettings.globalize_path(Save.own_name(id))) if FileAccess.file_exists(Save.own_name(id)) else null
@@ -224,32 +196,6 @@ func play_own(id: int) -> void:
 	hush()
 	cheer.stream = s
 	cheer.play()
-
-## Cuts off the quiet before and after the word.
-static func trim(r: AudioStreamWAV) -> AudioStreamWAV:
-	if r.format != AudioStreamWAV.FORMAT_16_BITS: return r
-	var step := 4 if r.stereo else 2
-	var n := r.data.size() / step
-	var loud := 0
-	for i in range(0, n, 8): loud = maxi(loud, absi(r.data.decode_s16(i * step)))
-	var from := -1
-	var to := 0
-	for i in range(0, n, 8): if absi(r.data.decode_s16(i * step)) > maxi(300, loud / 9):
-		if from < 0: from = i
-		to = i
-	if from < 0: return r
-	var pad := r.mix_rate / 12
-	r.data = r.data.slice(maxi(0, from - pad) * step, mini(n, to + pad * 2) * step)
-	return r
-
-func stop_recording(i: int) -> void:
-	recorder.set_recording_active(false)
-	var r := recorder.get_recording()
-	mic.stop()
-	mic.stream = null
-	if r: r.save_to_wav(cheer_path(i))
-	refresh()
-	play_cheer(i)
 
 func erase_cheer(i: int) -> void:
 	if has_cheer(i): DirAccess.remove_absolute(ProjectSettings.globalize_path(cheer_path(i)))

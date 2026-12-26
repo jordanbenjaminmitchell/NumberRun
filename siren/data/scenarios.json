@@ -16,7 +16,37 @@
         0,
         -14
       ],
-      "pic": "🐈"
+      "pic": "🐈",
+      "others": [
+        {
+          "title": "Monkey up a Tall Tree",
+          "dispatch_script": "A silly monkey climbed way up a tall tree, and now he can't get down! Send a big ladder!",
+          "wrong_vehicle_hint": "Good try! We need a tall ladder to reach that monkey!",
+          "celebration_line": "Ooh ooh, ah ah! The monkey gives you a big hug!",
+          "pic": "🐵"
+        },
+        {
+          "title": "Parrot in the Treetop",
+          "dispatch_script": "A bright green parrot flew into the treetop, and she is scared to fly home! Send a big ladder!",
+          "wrong_vehicle_hint": "Good try! We need a tall ladder to reach that parrot!",
+          "celebration_line": "Squawk! The parrot says thank you!",
+          "pic": "🦜"
+        },
+        {
+          "title": "Teddy Bear in a Tree",
+          "dispatch_script": "Oh no! Somebody threw a teddy bear way up into a tree! Can a big ladder bring him home?",
+          "wrong_vehicle_hint": "Good try! We need a tall ladder to reach that teddy bear!",
+          "celebration_line": "Hooray! Teddy is home in time for bed!",
+          "pic": "🧸"
+        },
+        {
+          "title": "Balloon Stuck in a Tree",
+          "dispatch_script": "A birthday balloon floated away and got stuck in a tree! The party needs it back! Send a big ladder!",
+          "wrong_vehicle_hint": "Good try! We need a tall ladder to reach that balloon!",
+          "celebration_line": "Happy birthday! The balloon is back at the party!",
+          "pic": "🎈"
+        }
+      ]
     },
     {
       "id": 2,
@@ -33,7 +63,33 @@
         0,
         -12
       ],
-      "pic": "🐱"
+      "pic": "🐱",
+      "others": [
+        {
+          "title": "Duck on the Roof",
+          "dispatch_script": "Quack! A duck landed on a roof, and she forgot how to get down! Who has a ladder?",
+          "wrong_vehicle_hint": "Let's grab the truck with the super tall ladder!",
+          "action_prompt": "HOLD TO RAISE LADDER!",
+          "celebration_line": "Quack quack! The duck is back at her pond!",
+          "pic": "🦆"
+        },
+        {
+          "title": "Ball on the Roof",
+          "dispatch_script": "Goal! Oops! The soccer ball bounced all the way up onto the roof! Who has a ladder?",
+          "wrong_vehicle_hint": "Let's grab the truck with the super tall ladder!",
+          "action_prompt": "HOLD TO RAISE LADDER!",
+          "celebration_line": "Great save! Now the game can go on!",
+          "pic": "⚽"
+        },
+        {
+          "title": "Robot on the Roof",
+          "dispatch_script": "Beep boop! A little robot climbed up to clean the roof, and its battery ran out! Who has a ladder?",
+          "wrong_vehicle_hint": "Let's grab the truck with the super tall ladder!",
+          "action_prompt": "HOLD TO RAISE LADDER!",
+          "celebration_line": "Beep beep! The robot is all charged up!",
+          "pic": "🤖"
+        }
+      ]
     },
     {
       "id": 3,

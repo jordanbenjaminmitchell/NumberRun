@@ -5,7 +5,7 @@ var pop_t := 0.0
 func recipe() -> Array: return Kit.bubbles((level - 1) % 6 + 1, salt)
 func fact() -> String: return "letter sounds"
 func words() -> String:
-	if q.at < 0: return "Pop the sound you hear"
+	if q.at < 0: return "Pop the sound you hear" if Save.on("voice") else "Which letter is missing?"
 	return "What sound comes first?" if q.at == 0 else "What sound is in the middle?" if q.at == 1 and level % 6 == 5 else "What sound comes last?"
 func fresh_round() -> void:
 	popped = -1
@@ -48,6 +48,9 @@ func draw_bubbles() -> void:
 		if done:
 			pic(self, q.word, c - Vector2(0, 40 + hop()), 150)
 			spell(c + Vector2(0, 104), q.word, q.word.find(q.answers[q.right]))
+		elif not Save.on("voice"):
+			pic(self, q.word, c - Vector2(0, 40), 150)
+			spell(c + Vector2(0, 104), q.word, q.word.find(q.answers[q.right]), true)
 		else:
 			for k in 3: draw_arc(c + Vector2(20, 14), 70 + k * 26 + fposmod(t * 20, 26) * (0.0 if Art.calm() else 1.0), -0.7, 0.7, 14, Color("2a7f7a", 0.8 - k * 0.25), 8, true)
 			ear(self, c + Vector2(-34, 14), 2.6)

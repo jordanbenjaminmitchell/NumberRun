@@ -47,7 +47,8 @@ static func fresh_job(pack: String, kind: String, l: int, rounds: Array) -> Dict
 ## Each round counts for its standard: right only when the first try was right.
 static func round_done(j: Dictionary) -> void:
 	var r: Dictionary = j.rounds[j.at]
-	Save.note_std(r.std if r.std is Array else [r.std], r.slips == 0)
+	# The hand pointed at the answer: that is practice, not proof
+	if r.slips or not r.get("helped", false): Save.note_std(r.std if r.std is Array else [r.std], r.slips == 0)
 
 static func stars_won(j: Dictionary) -> int:
 	return 3 if j.slips == 0 else 2 if j.slips <= 2 else 1

@@ -180,19 +180,23 @@ static func _crew(l: int, r: RandomNumberGenerator, i: int) -> Dictionary:
 	q.won = ["n_%d" % q.answer]
 	return q
 
+## Who needs the ladder. A different one every round.
+const HIGH := ["cat", "monkey", "kite", "teddy", "penguin", "balloon", "owl", "robot", "dinosaur", "squirrel"]
+
 static func _ladder(l: int, r: RandomNumberGenerator, i: int) -> Dictionary:
+	var who: String = HIGH[(r.randi() % 3 + i * 3) % HIGH.size()]
 	match l:
 		0:
 			var a := r.randi_range(1, 26)
 			if i == 1: a = r.randi_range(1, 2) * 10 - 2     # over a ten
 			var gap := 3 if i < 2 else 2
-			return {toy = "floors", key = str(a), first = a, gap = gap, answer = a + gap, choices = three(r, a + gap, [a + gap - 1 if gap == 2 else a + gap + 1, a + gap + 10, a + gap + 2], 1), words = "Which floor is the cat on?", ask = ["mk_floor"] + range(gap).map(func(k): return "n_%d" % (a + k)), won = ["n_%d" % (a + gap)]}
+			return {toy = "floors", who = who, key = str(a), first = a, gap = gap, answer = a + gap, choices = three(r, a + gap, [a + gap - 1 if gap == 2 else a + gap + 1, a + gap + 10, a + gap + 2], 1), words = "Which floor is the %s on?" % who, ask = ["mk_floor"] + range(gap).map(func(k): return "n_%d" % (a + k)), won = ["n_%d" % (a + gap)]}
 		5:
 			var a := r.randi_range(4, 9) * 5 + r.randi_range(0, 4) if i else r.randi_range(9, 20)
 			var b := r.randi_range(4, a - 3)
 			if i: b = r.randi_range(12, a - 6)
 			return {toy = "feet", key = "%d-%d" % [a, b], long = a, short = b, answer = a - b, choices = three(r, a - b, [a + b, a - b + 10, a - b - 1, a - b + 1], 1, false), words = "How many feet longer?", ask = ["mk_ladders", "n_%d" % a, "mk_and", "n_%d" % b, "mk_feet"], won = ["n_%d" % (a - b), "ui_feet"]}
-	var q := {toy = "climb", steps = [1]}
+	var q := {toy = "climb", who = who, steps = [1]}
 	match l:
 		1:
 			q.goal = r.randi_range(5, 10)
@@ -225,8 +229,8 @@ static func _ladder(l: int, r: RandomNumberGenerator, i: int) -> Dictionary:
 	q.answer = q.goal - q.start
 	q.key = "%d-%d" % [q.start, q.goal]
 	q.words = "Climb from %d to %d" % [q.start, q.goal]
-	q.ask = ["mk_you", "n_%d" % q.start, "mk_cat", "n_%d" % q.goal, "mk_up" if q.goal > q.start else "mk_down"]
-	q.won = ["n_%d" % absi(q.answer), "mk_steps"]
+	q.ask = ["mk_you", "n_%d" % q.start, "mk_on_" + who, "n_%d" % q.goal, "mk_up" if q.goal > q.start else "mk_down"]
+	q.won = ["n_%d" % absi(q.answer), "mk_got_" + who]
 	return q
 
 ## What happens when, so morning and night make sense.

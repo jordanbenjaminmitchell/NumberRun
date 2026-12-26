@@ -372,7 +372,7 @@ static func glow(level: int, salt := 0) -> Array:
 		var pool : Array = rk().pool_for(level - 1).filter(func(w): return w.length() > 1)
 		var w: String = one(r, pool)
 		var q := {kind = "glow", key = w, word = w, lines = ["gw_catch", say(w)], std = ["RF.K.3c" if level < 3 else "RF.1.3g" if level < 5 else "RF.2.3f"]}
-		return ask(r, q, w, rk().others(r, w, 4, level in [4, 6], pool), 4 if level < 4 else 5))
+		return ask(r, q, w, rk().others(r, w, 4, level in [4, 6], pool, rk().pool_for(5)), 4 if level < 4 else 5))
 
 # ---------------------------------------------------------------- Two Baskets
 static func swipe(level: int, salt := 0) -> Array:
@@ -595,7 +595,7 @@ static func storytime(level: int, salt := 0) -> Array:
 	for n in two:
 		var s: Dictionary = data().tales[n]
 		for a in s.asks:
-			var q := {kind = "storytime", tale = n, how = "ask", ask_text = a.q, key = a.say, lines = [a.say], std = [a.std], pics = a.pics, voices = {}}
+			var q := {kind = "storytime", tale = n, how = "ask", ask_text = a.q, key = a.say, lines = [a.say], std = [a.std] + (["RL.2.1"] if a.std == "RL.2.3" else []), pics = a.pics, voices = {}}
 			for k in 3: q.voices[a.answers[k]] = a.voices[k]
 			out.append(ask(r, q, a.answers[0], [a.answers[1], a.answers[2]]))
 		if s.order.size():

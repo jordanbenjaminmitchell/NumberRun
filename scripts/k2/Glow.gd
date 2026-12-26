@@ -5,7 +5,7 @@ var fly := 9.0
 var from := Vector2.ZERO
 func recipe() -> Array: return Kit.glow((level - 1) % 6 + 1, salt)
 func fact() -> String: return "sight words"
-func words() -> String: return "Catch the word you hear" if stage == "play" else q.word
+func words() -> String: return q.word if stage != "play" else "Catch the word you hear" if Save.on("voice") else "Catch  %s" % q.word
 func jar() -> Vector2: return Vector2(left() + 100, ground - 100)
 func bug_at(i: int) -> Vector2:
 	var n: int = q.answers.size()

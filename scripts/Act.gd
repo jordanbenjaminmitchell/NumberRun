@@ -27,6 +27,7 @@ var beast_at := Vector2.ZERO
 var shots: Array = []
 var fresh := true         # no slip yet in this round
 var chosen := -1
+var focus := ""           # one skill, when it is asked about in My Garden
 var streak := 0           # rounds in a row that were right the first time
 
 ## Every activity changes some of these.
@@ -47,14 +48,17 @@ func begin(i: int) -> void:
 func _ready() -> void:
 	rng.randomize()
 	place = Levels.world(mode_id(), level)
-	boss = Levels.boss(level)
+	boss = Levels.boss(level) and focus == ""
 	if boss: beast = Beast.make(place)
-	rounds = recipe()
+	rounds = recipe() if focus == "" else gathered()
 	Sound.tune(place)
 	resized.connect(build)
 	begin(0)
 	Sound.say((["boss"] if boss else []) + ask_lines())
 
+
+## Only the rounds about one skill.
+func gathered() -> Array: return Focus.gather(self, focus)
 
 func setup(i: int) -> void:
 	round_i = i
@@ -78,7 +82,8 @@ func build() -> void:
 
 
 func to_map() -> void:
-	if main.tour: main.tour_home()
+	if focus != "" and not main.trail: main.open("patch")
+	elif main.tour: main.tour_home()
 	else: main.open("map", {mode = mode_id(), page = (level - 1) / 6})
 
 
@@ -135,7 +140,9 @@ func win() -> void:
 	anim = 0
 	clear_box()
 	var stars := 3 if slips == 0 else (2 if slips < 3 else 1)
-	Save.add_stars(mode_id(), level, stars)
+	# A few questions in the garden are not a whole level
+	if focus == "": Save.add_stars(mode_id(), level, stars)
+	else: Save.watered(focus, stars)
 	Sound.play("win")
 	Sound.say(["win%d" % (rng.randi() % 4)] + Battle.ending(self))
 	if not Art.calm():
@@ -144,6 +151,9 @@ func win() -> void:
 
 
 func finish(stars: int) -> void:
+	if focus != "":
+		main.open("patch", {grew = focus, trail_on = main.trail})
+		return
 	if Battle.follows(self, mode_id(), stars): return
 	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open(Levels.screen(mode_id(), level), {mode = mode_id(), level = level, salt = salt + 1}), func():
 		if level % 6: main.open(Levels.screen(mode_id(), level + 1), {mode = mode_id(), level = level + 1})
@@ -197,7 +207,8 @@ func pass_time(d: float) -> void:
 	match stage:
 		"pause":
 			wait -= d
-			if wait <= 0: next()
+			# Let the voice finish, also when it talks slowly
+			if wait <= 0 and (Sound.quiet() or wait < -2.5): next()
 		"win": wait += d
 	if box: for b in box.get_children(): b.queue_redraw()
 	queue_redraw()

@@ -127,7 +127,7 @@ func run() -> void:
 	await hold(func(): return town.player.stream.resource_path.ends_with("Welcome, Captain!".md5_text() + ".mp3"), "and goes on", 6)
 	town.stop()
 
-	# ---- a name that a grown-up recorded
+	# ---- a name that a grown-up recorded in an older version still plays
 	var tone := AudioStreamWAV.new()
 	tone.format = AudioStreamWAV.FORMAT_16_BITS
 	tone.mix_rate = 22050
@@ -135,10 +135,8 @@ func run() -> void:
 	bytes.resize(22050 * 2 * 2)
 	for i in range(18000, 26000): bytes.encode_s16(i * 2, int(9000 * sin(i * 0.2)))
 	tone.data = bytes
-	var cut = snd.trim(tone)
-	check(cut.data.size() / 2 > 8000 and cut.data.size() / 2 < 16000, "quiet is cut off, %d" % [cut.data.size() / 2])
 	save.enlist(save.who, 4, "Zyler")
-	cut.save_to_wav(save.own_name())
+	tone.save_to_wav(save.own_name())
 	check(save.call_of() == "name" and snd.clip_of("name_cheer") == save.own_name(), "Zyler has a recording")
 	hush()
 	snd.say(["yes0"])

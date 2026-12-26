@@ -18,6 +18,7 @@ var a := 1
 var b := 1
 var n := 1
 var slips := 0
+var noted := -1
 var round_i := 0
 var t := 0.0
 var wait := 0.0
@@ -240,7 +241,9 @@ func answer(v: int) -> void:
 	var x := groups()
 	var y := each()
 	var right := v == x * y
-	Save.note(TimesKit.fact(x, y), right)
+	# Only the first answer says something about knowing it, and only without a peek
+	if noted != round_i and not peek: Save.note(TimesKit.fact(x, y), right)
+	noted = round_i
 	if not right:
 		slips += 1
 		Sound.play("bump")

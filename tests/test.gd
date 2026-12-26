@@ -1163,9 +1163,11 @@ func daily_test(main, save) -> void:
 	var w: Array = save.week()
 	check(w.size() == 7 and w[6].date == save.today(), "the week ends today, %s" % w[6].date)
 	for i in 6: check(w[i].date < w[i + 1].date, "days in order")
+	var K = load("res://scripts/Know.gd")
+	for i in 3: K.note(save.cfg, "6×6", true, "knowfact", K.now() - 1)
 	for i in 3: save.note("6×6", true)
 	check(save.newly_solid().has("6×6"), "newly solid")
-	save.note("6×6", false)
+	for i in 2: save.note("6×6", false)
 	check(not save.newly_solid().has("6×6") and save.shaky().has("6×6"), "a miss makes it shaky again")
 	check(save.week()[6].tries >= 4 and save.week()[6].right >= 3 and save.week()[6].levels > 0, "today is logged")
 	for tab in ["week", "facts", "cheers"]:

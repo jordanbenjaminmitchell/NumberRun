@@ -45,10 +45,11 @@ func world() -> String: return WORLDS[Way.leg(Save.cfg) % WORLDS.size()]
 
 func lines() -> Array:
 	if stop.kind == "break": return ["path_" + stop.what]
+	if stop.has("focus"): return ["path_garden"]
 	var name := "ui_" + Reader.slug(place()[1])
 	return ["path_" + stop.kind] + ([name] if Reader.have(name) else [])
 
-func place() -> Array: return Levels.PLACES[stop.mode][(stop.level - 1) / 6]
+func place() -> Array: return ["", "My Garden", load("res://scripts/Grown.gd").plain(stop.focus)] if stop.has("focus") else Levels.PLACES[stop.mode][(stop.level - 1) / 6]
 
 func title() -> String:
 	var n := str(Save.people.get_value(str(Save.who), "name", "")).strip_edges()
@@ -96,6 +97,17 @@ func build() -> void:
 	var other := Btn.make(Rect2(size.x / 2 - 470, size.y - 128, 128, 108), "again", "", Color("8a5a3a"), change)
 	other.set_meta("read", "Something else")
 	add_child(other)
+	var dry := Know.waiting(Save.cfg).size()
+	var patch := Btn.make(Rect2(size.x / 2 - 616, size.y - 128, 134, 108), "", "", Color("4e7f4b"), func(): main.open("patch"))
+	patch.set_meta("read", "My Garden")
+	patch.draw_more = func(q: Btn, c: Vector2):
+		Act.stand(q, "g_pot1", c + Vector2(-20, 44), 42)
+		Act.stand(q, "e_tulip", c + Vector2(-20, 10), 62)
+		Act.pin(q, "g_can", c + Vector2(34, 4), 56)
+		if dry:
+			Act.pin(q, "g_drop", Vector2(q.size.x - 14, 12), 50)
+			Art.text(q, str(mini(dry, 99)), Vector2(q.size.x - 14, 18), 20, Color.WHITE)
+	add_child(patch)
 
 ## Everybody who plays here. One tap goes to their own path.
 func faces() -> void:
@@ -173,7 +185,8 @@ func card(i: int) -> Btn:
 			"again" when not now: q.glyph_named("again", up, 28)
 			_:
 				if now:
-					if stop.mode == "num": Art.text(q, "+3", up, 44, Art.CREAM)
+					if stop.has("focus"): Act.pin(q, "g_can", up, 84)
+					elif stop.mode == "num": Art.text(q, "+3", up, 44, Art.CREAM)
 					else: Act.pin(q, LOOK[stop.mode][0], up, 78)
 				else: Art.text(q, "?", up, 72, Art.CREAM)
 		Art.text(q, KIND_WORDS[kind], c + Vector2(0, 50), 28, Art.CREAM)
@@ -185,6 +198,9 @@ func go() -> void:
 	if stop.kind == "break":
 		if stop.what == "book": main.app.open("books")
 		else: main.app.play("siren", "open_read")
+		return
+	if stop.has("focus"):
+		main.open(stop.screen, {mode = stop.mode, level = stop.level, salt = stop.salt, focus = stop.focus, tour = true, trail = true})
 		return
 	main.open(Levels.screen(stop.mode, stop.level), {mode = stop.mode, level = stop.level, salt = stop.salt, tour = true, trail = true})
 
@@ -284,4 +300,4 @@ func trail() -> void:
 		big = place()[1]
 		small = place()[2]
 	Art.text(self, big, r.position + Vector2(r.size.x / 2, 36), fit(big, r.size.x - 40, 42), Art.INK)
-	Art.text(self, small, r.position + Vector2(r.size.x / 2, 76), 27, Color("7a3e5d"))
+	Art.text(self, small, r.position + Vector2(r.size.x / 2, 76), fit(small, r.size.x - 30, 27), Color("7a3e5d"))

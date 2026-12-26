@@ -1,10 +1,8 @@
 extends Control
-## For grown-ups: how each child is doing on their path, this week, which facts are solid, and family cheers.
+## For grown-ups: how each child is doing on their path, this week, which facts are known, and all the players.
 var main
 var tab := "path"
 var about := 0             # whose path is shown
-var recording := -1
-var left := 0.0
 var note := ""
 var sure := 0
 var grade := 0
@@ -28,9 +26,11 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("settings")))
-	for i in 6:
-		var id: String = ["path", "week", "facts", "standards", "cheers", "players"][i]
-		var b := Btn.make(Rect2(size.x / 2 - 488 + i * 180, 24, 172, 84), "", ["My Path", "This week", "Facts", "Standards", "Cheers", "Players"][i], Color("2f5d8a") if tab == id else Color("8d867b"), func():
+	var tabs := ["path", "week", "facts", "standards"] + (["cheers"] if range(3).any(Sound.has_cheer) else []) + ["players"]
+	if not tab in tabs: tab = "path"
+	for i in tabs.size():
+		var id: String = tabs[i]
+		var b := Btn.make(Rect2(size.x / 2 - 488 + (i + (6 - tabs.size()) / 2.0) * 180, 24, 172, 84), "", {path = "My Path", week = "This week", facts = "Facts", standards = "Standards", cheers = "Cheers", players = "Players"}[id], Color("2f5d8a") if tab == id else Color("8d867b"), func():
 			tab = id
 			note = ""
 			sure = 0
@@ -42,8 +42,7 @@ func build() -> void:
 		for i in 3:
 			var x := size.x / 2 - 440 + i * 310
 			var y := size.y / 2 - 20
-			add_child(Btn.make(Rect2(x, y, 250, 100), "mic", "Stop" if recording == i else "Record", Color("c4472d") if recording == i else Color("7a3e5d"), func(): record(i)))
-			if Sound.has_cheer(i) and recording < 0:
+			if Sound.has_cheer(i):
 				add_child(Btn.make(Rect2(x, y + 112, 120, 90), "next", "", Color("4e7f4b"), func(): Sound.play_cheer(i)))
 				add_child(Btn.make(Rect2(x + 130, y + 112, 120, 90), "trash", "", Color("8d867b"), func():
 					Sound.erase_cheer(i)
@@ -128,7 +127,9 @@ func path_words(id: int) -> String:
 	var w := path_sum(id)
 	var out := "%s this week: %d %s on My Path, %d %s of play, %d minutes.\n" % [Save.name_of(id), w.stops, "stop" if w.stops == 1 else "stops", w.days, "day" if w.days == 1 else "days", int(round(w.secs / 60.0))]
 	if w.learned.size(): out += "Learned: %s.\n" % ", ".join(w.learned.map(plain))
-	if w.working.size(): out += "Practicing: %s.\n" % ", ".join(w.working.map(plain))
+	if w.working.size(): out += "Practicing: %s.\n" % ", ".join(w.working.slice(0, 8).map(plain))
+	if w.waiting.size(): out += "Time to check again: %s.\n" % ", ".join(w.waiting.slice(0, 8).map(plain))
+	out += "Known so far: %d of %d skills tried.\n" % [w.known, w.seen]
 	for s in Way.STRANDS: out += "%s: %s.\n" % [Way.STRAND_NAMES[s], Way.grade(Way.skill(c, s))]
 	return out
 
@@ -160,9 +161,9 @@ func draw_path() -> void:
 		for g in 3: draw_rect(Rect2(bar.position.x + g * bar.size.x / 3, bar.position.y, (bar.size.x / 3 - 4) * clampf(v / 4 - g, 0, 1), 16), Color("4e7f4b"))
 		words_at(Way.grade(v), Vector2(r.position.x + 440, y + 45), 19, Color("6b6257"))
 	# What is new and what needs work
-	var lists := [["Learned this week", w.learned, Color("4e7f4b"), "Three right in a row counts as learned."], ["Practicing now", w.working, Color("b55a1c"), "Nothing needs practice right now."]]
+	var lists := [["Learned this week", w.learned, Color("4e7f4b"), "It takes proof on two different days."], ["Practicing now", w.working, Color("b55a1c"), "Nothing needs practice right now."]]
 	var top := r.position.y + 170
-	var tall := (r.end.y - top - 16) / 2
+	var tall := (r.end.y - top - 34) / 2
 	for i in 2:
 		var y := top + i * tall
 		words_at("%s: %d" % [lists[i][0], lists[i][1].size()], Vector2(r.position.x + 28, y), 25, lists[i][2])
@@ -177,7 +178,9 @@ func draw_path() -> void:
 	if next == "" and n.has("mode"): next = "Next: %s, level %d" % [Levels.PLACES[n.mode][(int(n.level) - 1) / 6][1], (int(n.level) - 1) % 6 + 1]
 	elif next == "" and n.has("what"): next = "Next: " + ("a story book" if n.what == "book" else "a reading rescue")
 	elif next == "": next = "%d stops so far" % Way.total(c)
-	words_at(next, Vector2(r.position.x + 440, line), 21, Color("7a3e5d"))
+	if note == "" and n.has("focus"): next = "Next: %s, in My Garden" % plain(n.focus)
+	words_at(next, Vector2(r.position.x + 440, line), 21, Color("7a3e5d"), 300)
+	if w.waiting.size(): words_at("Time to check again: %d, in My Garden" % w.waiting.size(), Vector2(r.position.x + 28, r.end.y - 24), 19, Color("2f5d8a"))
 	words_at("Minus is easier, plus is harder.", Vector2(r.position.x + 440, line + 30), 19, Color("6b6257"))
 
 func build_players() -> void:
@@ -209,6 +212,15 @@ func build_players() -> void:
 	for b in [copy, paste]:
 		b.size_px = 30
 		add_child(b)
+	# Only there when something went wrong
+	if Crumbs.stops().size():
+		var tell := Btn.make(Rect2(size.x / 2 - 170, size.y - 112, 340, 84), "", "Copy problem report", Color("8d867b"), func():
+			DisplayServer.clipboard_set("%s" % "\n".join(Crumbs.stops()))
+			DisplayServer.clipboard_set(Crumbs.report())
+			note = "Copied! The game stopped by itself, and this says where. Paste it to whoever looks after the game."
+			queue_redraw())
+		tell.size_px = 28
+		add_child(tell)
 
 func draw_players() -> void:
 	var list := Save.players()
@@ -223,29 +235,6 @@ func draw_players() -> void:
 	if note != "":
 		Art.panel(self, Rect2(size.x / 2 - 560, 504, 1120, 78), Color("f6d68a"))
 		Art.text(self, note, Vector2(size.x / 2, 543), 28, Art.INK)
-
-func record(i: int) -> void:
-	if recording >= 0:
-		finish()
-	elif Sound.start_recording():
-		recording = i
-		left = 4.0
-		build.call_deferred()
-
-func finish() -> void:
-	var i := recording
-	recording = -1
-	Sound.stop_recording(i)
-	build.call_deferred()
-
-func _process(d: float) -> void:
-	if recording >= 0:
-		left -= d
-		queue_redraw()
-		if left <= 0: finish()
-
-func _exit_tree() -> void:
-	if recording >= 0: Sound.stop_recording(recording)
 
 static func words(k: String) -> String:
 	var s := k.replace("-", "\u2212")
@@ -295,7 +284,7 @@ func draw_week() -> void:
 		Art.text(self, facts[i][1], p + Vector2(0, 38), 22, Art.INK)
 	var low := Rect2(side.position.x, side.end.y + 18, 460, size.y - side.end.y - 54)
 	var half := (low.size.y - 16) / 2
-	fact_box(Rect2(low.position, Vector2(460, half)), "New this week: solid", Save.newly_solid(), Color("4e7f4b"), "Three right in a row makes a fact solid.")
+	fact_box(Rect2(low.position, Vector2(460, half)), "Learned this week", Save.newly_solid(), Color("4e7f4b"), "Four right in a row, on two days.")
 	fact_box(Rect2(low.position + Vector2(0, half + 16), Vector2(460, half)), "Practice next", Save.shaky().keys(), Color("b55a1c"), "Nothing shaky right now.")
 
 func fact_box(r: Rect2, title: String, list: Array, c: Color, empty: String) -> void:
@@ -323,29 +312,32 @@ func draw_standards() -> void:
 	var rows := int(ceil(list.size() / 2.0))
 	var h := (r.size.y - 74) / rows
 	var i := 0
-	var tally := {solid = 0, shaky = 0, new = 0}
+	var tally := {strong = 0, solid = 0, close = 0, shaky = 0, new = 0, none = 0}
 	for code in list:
-		var a: Array = Save.std(code)
-		var g := Save.grade(a) if a.size() else ""
+		var g := Know.state(Save.cfg, code)
+		var dry := Know.thirsty(Save.cfg, code)
 		var p := r.position + Vector2(20 + (i / rows) * 484, 60 + (i % rows + 0.5) * h)
-		var c: Color = {solid = Color("4e7f4b"), shaky = Color("b55a1c"), new = Color("2f5d8a")}.get(g, Color("cbbfa9"))
-		if g != "": tally[g] += 1
+		var c: Color = {strong = Color("b98a1e"), solid = Color("4e7f4b"), close = Color("6f9f55"), shaky = Color("b55a1c"), new = Color("2f5d8a")}.get(g, Color("cbbfa9"))
+		tally[g] += 1
 		draw_colored_polygon(Art.snipped(p + Vector2(12, 0), 11, 12), c)
-		if g == "solid": draw_polyline(PackedVector2Array([p + Vector2(6, 0), p + Vector2(11, 5), p + Vector2(18, -6)]), Art.CREAM, 3, true)
+		if Know.known(g): draw_polyline(PackedVector2Array([p + Vector2(6, 0), p + Vector2(11, 5), p + Vector2(18, -6)]), Art.CREAM, 3, true)
 		words_at(code, p + Vector2(32, 0), 21, Color("7a3e5d"))
-		words_at(list[code], p + Vector2(124, 0), 21, Art.INK if g != "" else Color("6b6257"))
-		if g != "": words_at({solid = "solid", shaky = "practice", new = "started"}[g], p + Vector2(390, 0), 19, c)
+		words_at(list[code], p + Vector2(124, 0), 21, Art.INK if g != "none" else Color("6b6257"), 256 if g != "none" else 350)
+		if g != "none": words_at("ask again" if dry else {strong = "for good", solid = "known", close = "nearly", shaky = "practice", new = "not sure"}[g], p + Vector2(388, 0), 18, c)
 		i += 1
-	Art.text(self, "%d solid,  %d to practice,  %d started" % [tally.solid, tally.shaky, tally.new], r.position + Vector2(r.size.x / 2, 32), 28, Art.INK)
+	Art.text(self, "%d known,  %d nearly,  %d to practice,  %d not sure yet" % [tally.solid + tally.strong, tally.close, tally.shaky, tally.new], r.position + Vector2(r.size.x / 2, 32), 28, Art.INK)
 
-func words_at(s: String, p: Vector2, sz: int, c: Color) -> void:
+func words_at(s: String, p: Vector2, sz: int, c: Color, wide := 0.0) -> void:
+	while wide > 0 and sz > 13 and Art.read.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > wide: sz -= 1
 	draw_string(Art.read, p + Vector2(0, sz * 0.35), s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c)
 
 func draw_facts() -> void:
 	var all: Dictionary = Save.facts()
 	var got := {solid = [], shaky = [], new = []}
-	for k in all: got[Save.grade(all[k])].append(k)
-	var titles := [["solid", "Solid", "Last 3 right", Color("4e7f4b")], ["shaky", "Needs practice", "Comes back more often", Color("b55a1c")], ["new", "Just started", "Fewer than 3 tries", Color("2f5d8a")]]
+	for k in all:
+		var g := Know.state(Save.cfg, k, Know.FACTS)
+		got["solid" if Know.known(g) else "shaky" if g == "shaky" or Save.grade(all[k]) == "shaky" else "new"].append(k)
+	var titles := [["solid", "Known", "4 right in a row, on 2 days", Color("4e7f4b")], ["shaky", "Needs practice", "Comes back more often", Color("b55a1c")], ["new", "Not sure yet", "Too few tries to tell", Color("2f5d8a")]]
 	var h := size.y - 168
 	var rows := int((h - 112) / 38)
 	for i in 3:
@@ -365,5 +357,5 @@ func draw_facts() -> void:
 
 func draw_cheers() -> void:
 	Art.panel(self, Rect2(size.x / 2 - 500, 150, 1000, 130), Art.CREAM)
-	Art.text(self, "Record your voice for when a level is won.", Vector2(size.x / 2, 190), 32, Art.INK)
-	Art.text(self, "Up to 4 seconds each. They stay on this device." if recording < 0 else "Recording... %d" % int(ceil(left)), Vector2(size.x / 2, 240), 27, Art.INK if recording < 0 else Color("c4472d"))
+	Art.text(self, "These play when a level is won.", Vector2(size.x / 2, 190), 32, Art.INK)
+	Art.text(self, "Hear one, or throw it away.", Vector2(size.x / 2, 240), 27, Art.INK)

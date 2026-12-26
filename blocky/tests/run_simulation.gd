@@ -62,6 +62,7 @@ func _test_assets_fonts_and_scene() -> void:
 	_check(CraftTextures.navy_paper != null, "navy_paper generated")
 	_check(CraftTextures.kraft_cardboard != null, "kraft_cardboard generated")
 	_check(CraftTextures.notebook_paper != null, "notebook_paper generated")
+	CraftTextures.get_wood_variant(3, 0)
 	_check(CraftTextures.wood_variants.size() == 4 and (CraftTextures.wood_variants[0] as Array).size() == 6, "6 wood variants per color (24 total)")
 	_check(CraftTextures.art_logo != null, "logo_blocky_blaster.png loaded")
 	_check(CraftTextures.art_saturn != null, "prop_saturn.png loaded")

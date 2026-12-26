@@ -303,14 +303,17 @@ func _normalize_loaded_game_dicts() -> void:
 				r_ints.append(int(v))
 			run["build"] = r_ints
 
+## What a save file holds, or nothing when it is missing or damaged.
+static func _read_save(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var json := JSON.new()
+	return json.data if json.parse(FileAccess.get_file_as_string(path)) == OK and json.data is Dictionary else null
+
 func _load_save() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
-		return
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
-	f.close()
+	var parsed: Variant = _read_save(SAVE_PATH)
+	if parsed == null:
+		parsed = _read_save(SAVE_PATH + ".bak")
 	if typeof(parsed) == TYPE_DICTIONARY:
 		var pd: Dictionary = parsed
 		var found_ids: Array = []
@@ -344,6 +347,9 @@ func _write_save() -> void:
 	f.flush()
 	var ok := f.get_error() == OK
 	f.close()
+	# The last good save stays beside the new one
+	if ok and _read_save(SAVE_PATH) != null:
+		DirAccess.copy_absolute(SAVE_PATH, SAVE_PATH + ".bak")
 	if not ok or DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH) != OK:
 		notify("Couldn’t save this turn. Check free space.")
 
@@ -384,7 +390,7 @@ func notify(msg: String) -> void:
 	toast_timer = 2.0
 	_mark_dirty()
 
-## Stickers are read by the same voice as everything else. Very old stickers fall back to the phone's own voice.
+## Stickers are read by the same voice as everything else. Every sticker has a recording, so the phone's own voice is never used.
 func _speak(text: String, cid: int = -1) -> void:
 	if not bool(save_data.get("settings", {}).get("tts", true)):
 		return
@@ -397,12 +403,6 @@ func _speak(text: String, cid: int = -1) -> void:
 		card_voice.stream = load(clip)
 		card_voice.play()
 		return
-	if DisplayServer.get_name() == "headless":
-		return
-	var voices := DisplayServer.tts_get_voices_for_language("en")
-	if not voices.is_empty():
-		DisplayServer.tts_stop()
-		DisplayServer.tts_speak(text, voices[0], 60, 1.0, 1.0)
 
 func _trigger_pilot_quip(force: bool = false) -> void:
 	var p_idx := clampi(int(run.get("pilot", 0)), 0, CardCatalog.PILOTS.size() - 1)

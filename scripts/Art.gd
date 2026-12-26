@@ -101,6 +101,7 @@ func shadow(ci: CanvasItem, p: Vector2, w: float, a := 1.0) -> void:
 
 ## A pointed star cut from yellow paper, with a little shadow.
 func star(ci: CanvasItem, p: Vector2, r: float, on := true) -> void:
+	if r < 2: return
 	ci.draw_colored_polygon(Btn.star(p + Vector2(1, r * 0.1), r), Color(0.13, 0.09, 0.12, 0.28))
 	ci.draw_colored_polygon(Btn.star(p, r), Color("e9b23b") if on else Color("c9bfa8"))
 

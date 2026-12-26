@@ -5,10 +5,10 @@ extends RefCounted
 ## die-cut stickers, 9 studio-photographed stationery fasteners, hand-torn kraft cardboard UI pieces,
 ## and matte chalk-painted beechwood grain textures) plus clean non-striped craft textures.
 
-static var navy_paper: ImageTexture = null
-static var kraft_cardboard: ImageTexture = null
-static var notebook_paper: ImageTexture = null
-static var wood_textures: Array[ImageTexture] = []
+static var navy_paper: Texture2D = null
+static var kraft_cardboard: Texture2D = null
+static var notebook_paper: Texture2D = null
+static var wood_textures: Array = []
 static var wood_variants: Array = []   # [color_idx][0..5] -> ImageTexture
 
 static var art_logo: Texture2D = null
@@ -63,12 +63,17 @@ static func _load_png(res_path: String) -> Texture2D:
 			return ImageTexture.create_from_image(img)
 	return null
 
+## Papers that used to be worked out dot by dot while the game waited. tools/bake_blocky.gd draws them once and for all.
+static func baked(n: String, make: Callable) -> Texture2D:
+	var p := "res://blocky/assets/art/baked/%s.png" % n
+	return load(p) if ResourceLoader.exists(p) else make.call()
+
 static func ensure_loaded() -> void:
 	if navy_paper != null:
 		return
-	navy_paper = _make_navy_paper()
-	kraft_cardboard = _make_kraft_cardboard()
-	notebook_paper = _make_notebook_paper()
+	navy_paper = baked("navy_paper", _make_navy_paper)
+	kraft_cardboard = baked("kraft_cardboard", _make_kraft_cardboard)
+	notebook_paper = baked("notebook_paper", _make_notebook_paper)
 
 	art_logo = _load_png("res://blocky/assets/art/logo_blocky_blaster.png")
 	art_saturn = _load_png("res://blocky/assets/art/prop_saturn.png")
@@ -117,15 +122,6 @@ static func ensure_loaded() -> void:
 		"torn_hills_strip": _load_png("res://blocky/assets/art/ui/torn_hills_strip.png")
 	}
 
-	wood_textures.clear()
-	wood_variants.clear()
-	for c in range(WOOD_BASE.size()):
-		var vars: Array[ImageTexture] = []
-		for v in range(6):
-			vars.append(_make_wood_tex(WOOD_BASE[c], c * 17 + v * 31, v >= 4))
-		wood_variants.append(vars)
-		wood_textures.append(vars[0])
-
 ## Paints the player's own design onto the four block colors. Only does work when the design has changed.
 static var dressed := ""
 static func dress(design: String) -> void:
@@ -161,6 +157,11 @@ static func _plain(t: Texture2D) -> Image:
 static func get_wood_variant(color_idx: int, cell_seed: int) -> ImageTexture:
 	ensure_loaded()
 	var c := posmod(color_idx, WOOD_BASE.size())
+	# Only made when the painted wood is missing
+	while wood_variants.size() <= c:
+		var row: Array = []
+		for v in 6: row.append(_make_wood_tex(WOOD_BASE[wood_variants.size()], wood_variants.size() * 17 + v * 31, v >= 4))
+		wood_variants.append(row)
 	var vars: Array = wood_variants[c]
 	return vars[posmod(cell_seed, vars.size())]
 

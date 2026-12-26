@@ -17,6 +17,12 @@ var shape := "numbers"    # the game the window is set up for
 
 func _ready() -> void:
 	add_to_group("app")
+	Crumbs.open()
+	var tick := Timer.new()
+	tick.wait_time = 3
+	tick.autostart = true
+	tick.timeout.connect(crumb)
+	add_child(tick)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	# Siren City steers with touches that no button wanted. If this screen caught them, nothing could drive.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -95,6 +101,14 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouse or e is InputEventScreenTouch or e is InputEventScreenDrag: get_viewport().set_input_as_handled()
 	if e is InputEventMouseButton and not e.pressed: set_deferred("stale", false)
 
+var opened := 0
+## Leaves a note of what is open, for after a crash.
+func crumb() -> void:
+	var what := where
+	if where == "blocky" and screen: what += " " + str(screen.view)
+	elif where == "numbers" and screen: what += " " + str(screen.where)
+	Crumbs.at(what, (Time.get_ticks_msec() - opened) / 1000)
+
 func show_screen(name: String, s: Node) -> void:
 	let_go()
 	drop()
@@ -107,7 +121,9 @@ func show_screen(name: String, s: Node) -> void:
 	s.set("main", self)
 	s.set("app", self)
 	if s is Control: s.set_anchors_preset(Control.PRESET_FULL_RECT)
+	opened = Time.get_ticks_msec()
 	add_child(s)
+	crumb.call_deferred()
 	fade()
 
 func drop() -> void:
@@ -249,9 +265,14 @@ func leave_game() -> void:
 	Sound.come_back()
 
 func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE: Crumbs.clear()
+		NOTIFICATION_APPLICATION_RESUMED: if is_inside_tree(): crumb()
 	# The games listen for the back swipe themselves
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree(): return
 	match where:
-		"hub": get_tree().quit()
+		"hub":
+			Crumbs.clear()
+			get_tree().quit()
 		"room", "work": open.call_deferred("town")
 		"shop", "book", "books", "prize", "players", "town": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

@@ -148,6 +148,18 @@ func get_mode_vehicles() -> Array:
 		return ["excavator", "bulldozer", "dump_truck", "crane","skycrane_helicopter"]
 	return ["fire_truck", "police_car", "ambulance", "tow_truck","mail_truck","fire_helicopter","police_helicopter","medevac_helicopter","sar_helicopter","helicopter"]
 
+## Some jobs have a few stories, so it is not always a cat in the tree. Never the same one twice in a row.
+var told := {}
+func another(sc: Dictionary) -> Dictionary:
+	if not sc.has("others"): return sc
+	var n: int = sc.others.size() + 1
+	var i: int = randi() % n
+	if i == told.get(sc.id, -1): i = (i + 1 + randi() % (n - 1)) % n
+	told[sc.id] = i
+	var out := sc.duplicate()
+	if i: out.merge(sc.others[i - 1], true)
+	return out
+
 func pick_next_scenario() -> Dictionary:
 	var pool: Array = []
 	for s in all_scenarios:
@@ -160,7 +172,7 @@ func pick_next_scenario() -> Dictionary:
 				pool.append(s)
 	if pool.is_empty():
 		return {}
-	current_scenario = pool[randi() % pool.size()]
+	current_scenario = another(pool[randi() % pool.size()])
 	scenario_loaded.emit(current_scenario)
 	return current_scenario
 
@@ -343,7 +355,7 @@ func next_turn_name()->String:
 func toggle_turn_taking()->void:
 	turn_taking=not turn_taking
 	Save.people.set_value("siren","turns",turn_taking)
-	Save.people.save(Save.LIST)
+	Save.keep_list()
 func advance_turn()->String:
 	choose(next_turn())
 	return kid
@@ -386,7 +398,7 @@ const DECALS := [
 func pick_scenario_by_id(sid: int) -> Dictionary:
 	for s in all_scenarios:
 		if int(s.get("id", -1)) == sid:
-			current_scenario = s
+			current_scenario = another(s)
 			scenario_loaded.emit(current_scenario)
 			return current_scenario
 	return pick_next_scenario()

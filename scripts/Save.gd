@@ -12,10 +12,25 @@ var who := 1
 
 func _ready() -> void:
 	read_file(people, LIST)
+	find_lost()
 	if not people.has_section("1"): enlist(1, 1, "")
 	who = people.get_value("now", "id", 1)
 	if not people.has_section(str(who)): who = 1
 	open_save()
+
+## Somebody whose things are here but who is missing from the list gets their place back.
+func find_lost() -> void:
+	for i in range(1, MOST + 1):
+		if people.has_section(str(i)) or not FileAccess.file_exists(save_path(i)): continue
+		var c := ConfigFile.new()
+		read_file(c, save_path(i))
+		enlist(i, int(c.get_value("me", "face", i)), str(c.get_value("me", "name", "")))
+		if str(c.get_value("me", "call", "")) in CALLS:
+			people.set_value(str(i), "call", c.get_value("me", "call"))
+			keep_list()
+
+## The list of players, always written the safe way.
+func keep_list() -> void: write_file(people, LIST)
 
 func open_save() -> void:
 	cfg = ConfigFile.new()
@@ -27,13 +42,20 @@ func open_save() -> void:
 		cfg.set_value("shop", "stars", n)
 
 ## Written beside the old file and then swapped in, so a dead battery in the middle can not wipe anything.
+## The copy is only replaced by a file that is known to be good.
 static func write_file(c: ConfigFile, path: String) -> void:
 	if c.save(path + ".tmp") != OK: return
-	if FileAccess.file_exists(path): DirAccess.copy_absolute(path, path + ".bak")
-	DirAccess.rename_absolute(path + ".tmp", path)
+	if FileAccess.file_exists(path):
+		if not fine.has(path):
+			var old := ConfigFile.new()
+			fine[path] = old.load(path) == OK and not old.get_sections().is_empty()
+		if fine[path]: DirAccess.copy_absolute(path, path + ".bak")
+	if DirAccess.rename_absolute(path + ".tmp", path) == OK: fine[path] = not c.get_sections().is_empty()
+static var fine := {}
 
 ## Falls back to the copy from just before when a file is damaged.
 static func read_file(c: ConfigFile, path: String) -> void:
+	fine.erase(path)
 	if c.load(path) == OK and not c.get_sections().is_empty(): return
 	c.clear()
 	if c.load(path + ".bak") != OK: c.clear()
@@ -205,6 +227,11 @@ func from_code(text: String) -> int:
 			fresh.set_value(s, k, d.all[s][k])
 	var id := add_player(int(d.get("face", 1)), str(d.get("name", "")))
 	if id == 0: return 0
+	# The stars came from another phone, so they are not new for this town
+	var town_was := Town.stars()
+	var before := Town.built().is_empty()
+	var had: int = int(fresh.get_value("fam", "earned", fresh.get_value("shop", "stars", 0)))
+	fresh.set_value("fam", "moved", had)
 	fresh.save(save_path(id))
 	if d.get("call") is String and d.call in CALLS and d.call != call_of(id):
 		people.set_value(str(id), "call", d.call)
@@ -216,9 +243,17 @@ func from_code(text: String) -> int:
 			var out := FileAccess.open(folder(id) + f, FileAccess.WRITE)
 			if out: out.store_string(more[f])
 	Town.unpack(d.get("town"))
+	# A town that moves in brings the stars it had left, once
+	var town: Dictionary = d.town if d.get("town") is Dictionary else {}
+	if before and town.get("left") is int: Town.bank(maxi(0, maxi(clampi(town.left, 0, Town.GIFT + 999999), town_was) - Town.stars()))
+	elif before: Town.bank(maxi(0, Town.GIFT + had - town_was))
 	return id
 
 func write() -> void:
+	# A copy of who this is, in case the list of players is ever lost
+	cfg.set_value("me", "name", str(people.get_value(str(who), "name", "")))
+	cfg.set_value("me", "face", face())
+	cfg.set_value("me", "call", str(people.get_value(str(who), "call", "")))
 	write_file(cfg, save_path())
 
 func stars(mode: String, level: int) -> int:
@@ -233,7 +268,8 @@ func add_stars(mode: String, level: int, n: int) -> void:
 	Way.learn(cfg, mode, level, n)
 	Way.saw(cfg, mode, level, n)
 	# The activities count every question. The older worlds count a level at a time.
-	if Levels.act(mode, level) == "": note_std(Levels.standards(mode, level), n > 1)
+	# Two stars means a few misses, which says nothing for sure, so only a clean level or a hard one counts.
+	if Levels.act(mode, level) == "" and n != 2: note_std(Levels.standards(mode, level), n > 2)
 	write()
 
 func wallet() -> int:
@@ -286,15 +322,13 @@ func next_pace() -> String:
 
 ## Practice notes: the last 6 answers for each fact, such as "8+5" -> [1, 0, 1].
 func note(fact: String, right: bool) -> void:
+	Know.note(cfg, fact, right, Know.FACTS)
 	var a: Array = cfg.get_value("facts", fact, []).duplicate()
 	a.append(int(right))
 	if a.size() > 6: a.pop_front()
 	cfg.set_value("facts", fact, a)
 	log_day("tries")
 	if right: log_day("right")
-	if grade(a) == "solid":
-		if not cfg.has_section_key("solid", fact): cfg.set_value("solid", fact, today())
-	elif cfg.has_section_key("solid", fact): cfg.erase_section_key("solid", fact)
 	write()
 
 func facts() -> Dictionary:
@@ -303,21 +337,18 @@ func facts() -> Dictionary:
 		for k in cfg.get_section_keys("facts"): out[k] = cfg.get_value("facts", k)
 	return out
 
-## solid: at least 3 answers with the last 3 right. shaky: a miss in the last 3. Otherwise new.
+## How the last few answers went, which picks the next questions. What a child really knows is in Know.gd.
 static func grade(a: Array) -> String:
 	return Way.state(a)
 
 ## Every question also counts for the standards it practices, such as "2.NBT.4".
 func note_std(codes: Array, right: bool) -> void:
 	for c in codes:
+		Know.note(cfg, c, right)
 		var a: Array = cfg.get_value("std", c, []).duplicate()
 		a.append(int(right))
 		if a.size() > 6: a.pop_front()
 		cfg.set_value("std", c, a)
-		# The day it became solid, for the weekly page
-		if grade(a) == "solid":
-			if not cfg.has_section_key("stdsolid", c): cfg.set_value("stdsolid", c, today())
-		elif cfg.has_section_key("stdsolid", c): cfg.erase_section_key("stdsolid", c)
 
 func std(c: String) -> Array:
 	return cfg.get_value("std", c, [])
@@ -365,13 +396,10 @@ func week(c := cfg) -> Array:
 		out.append(d)
 	return out
 
-## Facts that became solid in the last seven days.
+## Facts that became known in the last seven days.
 func newly_solid() -> Array:
-	var out: Array = []
-	if not cfg.has_section("solid"): return out
 	var first: String = week()[0].date
-	for k in cfg.get_section_keys("solid"): if cfg.get_value("solid", k) >= first: out.append(k)
-	return out
+	return facts().keys().filter(func(k): return Know.known(Know.state(cfg, k, Know.FACTS)) and Know.since(cfg, k, Know.FACTS) >= first)
 
 # ---------------------------------------------------------------- today's journey
 ## The first level without stars, or the last one.
@@ -417,6 +445,13 @@ signal path_break_done
 func path_stop(got: int) -> void:
 	Way.finish(cfg, got, today())
 	write()
+
+## A plant in My Garden got its water. On the path that was the stop.
+func watered(code: String, got: int) -> void:
+	log_day("watered")
+	fam_tick("numbers")
+	if Way.get_(cfg, "now", {}).get("focus", "") == code: path_stop(got)
+	else: write()
 
 ## A story book or a reading rescue counts when the path is waiting for one, however the child got there.
 func path_break(what: String) -> void:

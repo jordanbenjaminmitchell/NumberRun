@@ -31,16 +31,17 @@ static func make(kind: String, l := -1, salt := -1) -> Dictionary:
 static func done(j: Dictionary) -> void: finish_job(j, KINDS)
 func kinds() -> Array: return KINDS
 
-## The words that were read right the first time.
+## The words that were read right the first time, without help. Words in a story that was read aloud do not count.
 static func learn(r: Dictionary) -> void:
-	if r.slips: return
+	if r.slips or r.get("helped", false): return
 	var list: Array = []
 	match r.toy:
 		"drive", "spell": list = [r.word]
 		"pick": list = [r.answer] if r.get("hidden", false) or not r.get("pics", false) else []
-		"read": for s in r.lines: list += pieces(s)
 		"sort": if not r.pics: list = r.items.map(func(x): return x.w)
-	for w in list: sure(w)
+	var once := {}
+	for w in list: once[w] = true
+	for w in once: sure(w)
 
 static func pieces(s: String) -> Array:
 	var out: Array = []
@@ -101,7 +102,7 @@ static func crate(on: CanvasItem, r: Rect2, w: String, px := 54, c := Color("b98
 
 static func round_done(j: Dictionary) -> void:
 	learn(j.rounds[j.at])
-	Save.note_std([j.rounds[j.at].std], j.rounds[j.at].slips == 0)
+	if j.rounds[j.at].slips or not j.rounds[j.at].get("helped", false): Save.note_std([j.rounds[j.at].std], j.rounds[j.at].slips == 0)
 
 func good(lines: Array, secs := 2.6) -> void:
 	learn(q)

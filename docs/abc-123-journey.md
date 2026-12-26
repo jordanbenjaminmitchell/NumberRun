@@ -82,7 +82,7 @@ There are 420 levels across sixteen maps, each with its own music, weather and g
 
 ## For grown-ups
 
-Hold the Grown-ups button in Settings for six pages: My Path, this week, which facts are solid or need practice, every K to 2 math standard and the reading ones the rescues teach, family cheers you can record for when a level is won, and players. The players page can also copy a short code that brings one player's progress to a new phone. The microphone is only used while recording. Everything stays on the device unless you copy a code and send it yourself.
+Hold the Grown-ups button in Settings for five pages: My Path, this week, which facts are known or need practice, every K to 2 math standard and the reading ones, and players. A skill counts as known after eight tries on at least two days with no more than one miss, and then it is asked again after 3 days, a week, three weeks and two months. The players page can also copy a short code that brings one player's progress to a new phone. Everything stays on the device unless you copy a code and send it yourself.
 
 ![This week](week.png)
 

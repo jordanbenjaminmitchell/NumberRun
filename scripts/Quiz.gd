@@ -291,6 +291,25 @@ static func measure(page: int, r: RandomNumberGenerator) -> Dictionary:
 	q.pic = {show = ["ruler", "dial", "jug", "thermo"][page], n = n, pic = o.get("pic", ""), top = o.get("top", 10), unit = "lb"}
 	return q
 
+## The picture that goes with a question, on a card of its own.
+static func scene(ci: CanvasItem, p: Dictionary, c: Vector2) -> void:
+	match p.show:
+		"bars", "squares", "rows": Art.panel(ci, Rect2(c - Vector2(330, 120), Vector2(660, 240)), Art.CREAM)
+		_: Art.panel(ci, Rect2(c - Vector2(170, 122), Vector2(340, 244)), Art.CREAM)
+	match p.show:
+		"clock": Art.clock(ci, c, 100, p.v, true, false)
+		"bars": two_bars(ci, p, c + Vector2(-30, 8))
+		"model": Geo.model(ci, p.food, c, 94.0 if p.food == "circle" else 60.0, range(int(p.b)).map(func(i): return i < p.a))
+		"rows":
+			var cell: float = minf(46, 208.0 / p.a)
+			for y in int(p.a): for k in int(p.d): Art.ball(ci, c + Vector2(k + 0.5 - p.d / 2.0, y + 0.5 - p.a / 2.0) * cell, cell * 0.38, Color(["e07a2f", "3f74a3"][y % 2]))
+		"squares":
+			var w := 62.0
+			var x: float = c.x - w * p.n / 2.0
+			Gauge.lying(ci, p.pic, x, c.y - 8, w * p.n, 92)
+			for i in int(p.n): Geo.cut(ci, PackedVector2Array([Vector2(x + i * w + 2, c.y + 22), Vector2(x + i * w + w - 2, c.y + 22), Vector2(x + i * w + w - 2, c.y + 78), Vector2(x + i * w + 2, c.y + 78)]), Color("57a69a") if i % 2 == 0 else Color("2a7f7a"), 4)
+		_: Gauge.small(ci, p, c)
+
 ## What a choice looks like. r is about half its height.
 static func paint(ci: CanvasItem, c: Vector2, draw: String, v: Variant, r: float) -> void:
 	match draw:
@@ -304,6 +323,10 @@ static func paint(ci: CanvasItem, c: Vector2, draw: String, v: Variant, r: float
 			if ci is Btn: ci.set_meta("read", v)
 			var tx := Art.pic("e_" + v)
 			var z := tx.get_size() * r * 1.85 / maxf(tx.get_width(), tx.get_height())
+			ci.draw_texture_rect(tx, Rect2(c - z / 2, z), false)
+		"tool":
+			var tx := Art.pic("tool_" + v)
+			var z := tx.get_size() * r * 1.8 / maxf(tx.get_width(), tx.get_height())
 			ci.draw_texture_rect(tx, Rect2(c - z / 2, z), false)
 		"degrees": Art.text(ci, "%d\u00b0" % v, c, int(r * 1.0), Color.WHITE, 8)
 		"cents": Art.text(ci, "%d\u00a2" % v, c, int(r * 1.0), Color.WHITE, 8)

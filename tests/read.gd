@@ -162,7 +162,7 @@ func jobs_test() -> void:
 	RJ.learn({toy = "spell", slips = 1, word = "dog"})
 	check(RJ.times_read("dog") == 0, "a miss does not count")
 	RJ.learn({toy = "read", slips = 0, lines = ["We go up.", "I see!"]})
-	check(["we", "go", "up", "I", "see"].all(func(w): return RJ.times_read(w) == 1), "every word of a sentence counts")
+	check(["we", "go", "up", "I", "see"].all(func(w): return RJ.times_read(w) == 0), "a sentence that is read aloud teaches no words by itself")
 	g.open_read()
 	await frames(2)
 	await press_town("open_words")

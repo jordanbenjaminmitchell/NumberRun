@@ -3,8 +3,7 @@ extends Control
 var main
 var making := false
 var first := false        # typing the very first name goes on to the games
-var taping := -1.0        # seconds left while a grown-up says a name
-var know: Btn             # hear the name, or record it
+var know: Btn             # hear the name
 var note := ""
 var editing := 0
 var face := 2
@@ -154,7 +153,7 @@ func own_id() -> int:
 	if FileAccess.file_exists(Save.own_name(0)): return 0
 	return editing if editing and typed.text.strip_edges() == people_name() and FileAccess.file_exists(Save.own_name(editing)) else -1
 
-## Under the name: can the voice say it? If not, a grown-up can.
+## Under the name: can the voice say it?
 func name_row() -> void:
 	if know and is_instance_valid(know): know.queue_free()
 	know = null
@@ -166,32 +165,19 @@ func name_row() -> void:
 		return
 	var slug := Save.known(n)
 	var can := slug != "" or own_id() >= 0
-	note = "The voice can say %s!" % n if can else "The voice does not know %s yet. A grown-up can say it." % n
-	if taping > 0: note = "Say the name now!"
-	know = Btn.make(Rect2(size.x / 2 - 130, 612, 260, 92), "voice" if can else "mic", "Hear it" if can else "Stop" if taping > 0 else "Record", Color("7a3e5d") if can else Color("c4472d"), func():
+	note = "The voice can say %s!" % n if can else "The voice does not know %s yet, so it will just say hi." % n
+	if not can: return queue_redraw()
+	know = Btn.make(Rect2(size.x / 2 - 130, 612, 260, 92), "voice", "Hear it", Color("7a3e5d"), func():
 		if slug != "": Sound.say(["names/%s_hi" % slug])
-		elif own_id() >= 0: Sound.play_own(own_id())
-		elif taping > 0: stop_tape()
-		elif Sound.start_recording():
-			taping = 3.0
-			name_row.call_deferred())
+		else: Sound.play_own(own_id()))
 	know.size_px = 36
 	add_child(know)
 	queue_redraw()
 
-func stop_tape() -> void:
-	taping = -1
-	Sound.stop_name(0)
-	Sound.play_own(0)
-	name_row.call_deferred()
-
 func drop_tape() -> void:
-	if taping > 0:
-		taping = -1
-		Sound.stop_name(0)
 	if FileAccess.file_exists(Save.own_name(0)): DirAccess.remove_absolute(ProjectSettings.globalize_path(Save.own_name(0)))
 
-## The new recording belongs to a player from now on.
+## A recording from an older version belongs to a player from now on.
 func keep_tape(id: int) -> void:
 	if FileAccess.file_exists(Save.own_name(0)) and Save.known(typed.text) == "": DirAccess.rename_absolute(ProjectSettings.globalize_path(Save.own_name(0)), ProjectSettings.globalize_path(Save.own_name(id)))
 
@@ -200,7 +186,6 @@ func people_name() -> String:
 
 func save_it() -> void:
 	if not (making or editing): return
-	if taping > 0: stop_tape()
 	if editing:
 		Save.enlist(editing, face, typed.text)
 		keep_tape(editing)
@@ -225,9 +210,6 @@ func close() -> void:
 
 func _process(d: float) -> void:
 	t += d
-	if taping > 0:
-		taping -= d
-		if taping <= 0: stop_tape()
 	for b in get_children(): if b is Btn: b.queue_redraw()
 	queue_redraw()
 

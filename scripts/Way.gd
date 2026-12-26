@@ -47,7 +47,7 @@ static func stars(c: ConfigFile, mode: String, level: int) -> int: return c.get_
 
 static func get_(c: ConfigFile, k: String, fallback: Variant) -> Variant: return c.get_value("path", k, fallback)
 
-## solid: at least 3 answers with the last 3 right. shaky: a miss in the last 3. Otherwise new.
+## How the last few answers went. This only helps to pick the next questions: what a child knows is in Know.gd.
 static func state(a: Array) -> String:
 	var tail := a.slice(-3)
 	if tail.has(0): return "shaky"
@@ -128,7 +128,7 @@ static func keep(c: ConfigFile, n: Dictionary) -> Dictionary:
 	c.set_value("path", "now", n)
 	return n
 
-static func choose(c: ConfigFile, kind: String, shun := "") -> Dictionary:
+static func choose(c: ConfigFile, kind: String, shun := "", garden := true) -> Dictionary:
 	var l := leg(c)
 	match kind:
 		"break":
@@ -139,6 +139,13 @@ static func choose(c: ConfigFile, kind: String, shun := "") -> Dictionary:
 				return keep(c, {kind = "break", what = "book", book = best})
 			return keep(c, {kind = "break", what = "read"})
 		"again":
+			# A thirsty plant comes first. When nothing is thirsty, the garden and whole levels take turns.
+			var code := Focus.next(c) if garden else ""
+			if code != "" and (Know.thirsty(c, code) or l % 2 == 1):
+				var w := Focus.pick(c, code)
+				w.merge({kind = "again", why = code})
+				Focus.remember(c, w)
+				return keep(c, w)
 			var a := practice(c, shun)
 			if not a.is_empty(): return keep(c, a)
 			# Nothing needs practice, so the strand that is furthest behind gets a turn
@@ -194,7 +201,7 @@ static func practice(c: ConfigFile, shun := "") -> Dictionary:
 	var low := 1e9
 	var weak := {}
 	if c.has_section("std"):
-		for code in c.get_section_keys("std"): if state(c.get_value("std", code)) == "shaky": weak[code] = true
+		for code in c.get_section_keys("std"): if Know.state(c, code) == "shaky" or state(c.get_value("std", code)) == "shaky": weak[code] = true
 	for mode in BANDS:
 		for level in range(1, Levels.count(mode) + 1):
 			var k := key(mode, level)
@@ -219,6 +226,7 @@ static func swap(c: ConfigFile) -> Dictionary:
 	var n: Dictionary = get_(c, "now", {})
 	if n.is_empty() or treat(c): return n
 	if n.kind == "break": return choose(c, "again")
+	if n.has("focus"): return choose(c, "again", "", false)
 	return choose(c, KINDS[at(c)] if KINDS[at(c)] != "break" else "again", key(n.mode, n.level))
 
 ## The level that the path is waiting for was won, even if the child leaves before the star card.
@@ -234,7 +242,7 @@ static func finish(c: ConfigFile, got: int, day: String) -> void:
 	var n: Dictionary = get_(c, "now", {})
 	if n.is_empty() or treat(c): return
 	var recent: Array = get_(c, "recent", []).duplicate()
-	if n.kind != "break":
+	if n.kind != "break" and not n.has("focus"):
 		recent.append(key(n.mode, n.level))
 		if recent.size() > 8: recent.pop_front()
 	c.set_value("path", "recent", recent)
@@ -253,14 +261,18 @@ static func next_leg(c: ConfigFile) -> void:
 	c.set_value("path", "marks", [])
 	c.set_value("path", "now", {})
 
-## The last seven days for grown-ups: stops, what became solid, what needs practice.
+## The last seven days for grown-ups: stops, what became known, what is being practiced, and what is waiting to be checked again.
 static func week(c: ConfigFile, first: String) -> Dictionary:
-	var out := {stops = 0, learned = [], working = []}
+	var out := {stops = 0, learned = [], working = [], waiting = Know.waiting(c), known = 0, seen = 0}
 	var days: Dictionary = get_(c, "log", {})
 	for d in days: if d >= first: out.stops += days[d]
 	if c.has_section("std"):
 		for code in c.get_section_keys("std"):
-			var g := state(c.get_value("std", code))
-			if g == "shaky": out.working.append(code)
-			elif g == "solid" and c.get_value("stdsolid", code, "") >= first: out.learned.append(code)
+			var g := Know.state(c, code)
+			out.seen += 1
+			if Know.known(g):
+				out.known += 1
+				if Know.since(c, code) >= first: out.learned.append(code)
+			elif g == "shaky": out.working.push_front(code)
+			elif g == "close": out.working.append(code)
 	return out

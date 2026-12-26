@@ -135,7 +135,7 @@ L |= dict(sh_wear="Pick something to wear!", sh_rider="Who gets to ride on the t
   fam_day="Today's big journey! One stop in every game.", fam_stop1="You finished a stop! Two more to go.", fam_stop2="Two stops done! One more to go.", fam_stop3="You finished the big journey! Open your prize!", fam_prize="Pick a sticker to keep!", fam_done="The big journey is done for today. See you tomorrow!")
 for k, s in dict(m_meadow="Bramble", m_ocean="Old Crab", m_candy="Cake Grump", m_space="Longshanks", m_town="Tick Tock", m_snow="Shag the yeti", m_farm="Corvin the crow", c_mako="Mako", c_omi="Omi", c_opi="Opi", c_lizzy="Lizzy", c_nova="Nova the space cat").items(): L["fr_" + k] = f"{s} says hi!"
 # Math rescues
-L |= dict(mr_pick="Math rescues! Pick a job to do.", mr_call_tank="The fire truck is out of water! Drive to the yellow circle.", mr_call_load="Somebody needs rocks! Drive to the yellow circle.", mr_call_crew="People need a ride! Drive to the yellow circle.", mr_call_ladder="A cat is stuck up high! Drive to the yellow circle.", mr_call_clock="The mail has to go out on time! Drive to the yellow circle.",
+L |= dict(mr_pick="Math rescues! Pick a job to do.", mr_call_tank="The fire truck is out of water! Drive to the yellow circle.", mr_call_load="Somebody needs rocks! Drive to the yellow circle.", mr_call_crew="People need a ride! Drive to the yellow circle.", mr_call_ladder="Somebody needs a tall ladder! Drive to the yellow circle.", mr_call_clock="The mail has to go out on time! Drive to the yellow circle.",
   mr_tank="Fill up the water tank!", mr_spill="Too much! Some water spilled out. Try again.", mr_trucks="Put the same number of rocks in every truck.", mr_count="Let's count them together.", mr_left="How many are left?", mr_climb="How many more steps up?", mr_over="Too far! Let's climb again.", mr_short="Not high enough. Let's climb again!",
   mr_clock="Set the clock, so the mail goes out on time!", mr_early="Not that time yet. Look at both hands.", mr_not="Not that one! Look at the number.", mr_done="You used math to save the day!")
 for n in range(3, 21): L[f"mr_load_{n}"] = f"Load {num(n)} rocks into the truck!"
@@ -317,6 +317,19 @@ for n, b in enumerate(BOOKS):
         else:
             for a in p["answers"]: L.setdefault("wd_" + a, a + ".")
 L |= dict(bk_shelf="Story books! Pick one, and we will read it together.", bk_star="Who is in the story?", bk_end="The end! You read the whole book!", bk_look="Look at the page again.", ui_books="Books", ui_story_books="Story books", ui_the_end="The end", ui_read_it_again="Read it again")
+# My Garden: the name of every skill, a few new questions, and how the plants are doing
+_say = {"What = means": "What the equal sign means.", "Letter teams: sh, ch": "Letter teams, like in ship and chip.", "More, fewer, the same": "More, less, or the same."}
+for _k, _n in _re.findall(r'"((?:K|1|2|RF|RL|RI|L)\.[A-Za-z0-9.]+)": "([^"]+)"', (Path(__file__).parents[1] / "scripts/Grown.gd").read_text()):
+    L.setdefault("ui_" + _re.sub("[^a-z0-9]+", "_", _n.lower().replace("&", " and ").replace("'", "")).strip("_"), _say.get(_n, _n + "."))
+L |= dict(ui_my_garden="My Garden", ui_to_water="To water", ui_water_it="Water it", ui_adding="Adding", ui_go_on="Go on", ui_ladder_rescue="Ladder Rescue")
+L["fn_2_2"] = "Two halves"
+for _w in "cat monkey kite teddy penguin balloon owl robot dinosaur squirrel".split(): L["mk_on_" + _w] = f"The {_w} is on step,"; L["mk_got_" + _w] = f"steps! Hello, {_w}!" if _w not in ("kite", "balloon") else f"steps! You got the {_w}!"
+L |= dict(gd_hi="Welcome to your garden! The droopy plants are thirsty.", gd_any="Welcome to your garden! Pick a plant, and water it.", gd_empty="This is your garden. Play a little, and plants will grow here.",
+  gd_grow="It is growing! Water it again another day.", gd_close="Look, a bud! It is almost a flower.", gd_wilt="This one needs more water. We will try again.", gd_known="It is a flower! You really know this one.", gd_strong="A golden pot! You still know it, after all this time.",
+  path_garden="Let's water a plant in your garden!",
+  wq_ruler="Which one tells how long something is?", wq_scale="Which one tells how heavy something is?", wq_cup="Which one tells how much something holds?", wq_thermo="Which one tells how hot or cold it is?",
+  wy_ruler="A ruler tells how long.", wy_scale="A scale tells how heavy.", wy_cup="A cup tells how much it holds.", wy_thermo="A thermometer tells how hot or cold.",
+  wq_heavier="Which one is heavier?", wq_lighter="Which one is lighter?", wq_squares="How many squares long is it?")
 # Everybody except Liam and Ezra hears the same stories about Lion and Eagle
 for k in [k for k in L if k.startswith(("sm_", "rd_"))] + ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]:
     if k in L and _re.search("Liam|Ezra|liam|ezra", L[k]): L[k + "_pal"] = _re.sub("Liam|liam", "Lion", _re.sub("Ezra|ezra", "Eagle", L[k]))

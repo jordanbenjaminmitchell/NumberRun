@@ -37,8 +37,8 @@ var _wedge_meshes: Dictionary = {} # half_mode 1..4 -> ArrayMesh
 
 var _last_board_id: int = -1
 var _last_board_size: int = -1
-var _grid_tex: ImageTexture = null
-var _plain_kraft_tex: ImageTexture = null
+var _grid_tex: Texture2D = null
+var _plain_kraft_tex: Texture2D = null
 
 # Calibrated top-down 2.5D tabletop camera (~17.5 deg pitch) revealing chunky ~18% painted 3D front walls!
 const CAM_Y := 16.0
@@ -64,7 +64,9 @@ func _ready() -> void:
 	viewport = SubViewport.new()
 	viewport.transparent_bg = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	viewport.msaa_3d = Viewport.MSAA_4X
+	# After a crash in here the board is drawn the plain way, in case the phone could not take it
+	var easy: bool = Crumbs.careful
+	viewport.msaa_3d = Viewport.MSAA_DISABLED if easy else Viewport.MSAA_2X
 	add_child(viewport)
 
 	world_root = Node3D.new()
@@ -95,7 +97,8 @@ func _ready() -> void:
 	key_light = DirectionalLight3D.new()
 	key_light.light_color = Color("#fff5e6")
 	key_light.light_energy = 0.54
-	key_light.shadow_enabled = true
+	key_light.shadow_enabled = not easy
+	if easy: key_light.light_energy = 1.25     # without shadows the light is added up another way and looks darker
 	key_light.shadow_blur = 2.6
 	key_light.shadow_bias = 0.020
 	key_light.shadow_normal_bias = 0.032
@@ -185,7 +188,7 @@ func _init_materials_and_meshes() -> void:
 	_ice_shell_mat.emission_energy_multiplier = 0.18
 	_ice_shell_mesh = _build_beveled_cube(CUBE_GAP * 1.045, CUBE_H * 1.08, CUBE_GAP * 1.045, 0.085)
 
-	_plain_kraft_tex = _make_plain_kraft_texture()
+	_plain_kraft_tex = CraftTextures.baked("plain_kraft", _make_plain_kraft_texture)
 	_outer_kraft_mat = StandardMaterial3D.new()
 	_outer_kraft_mat.albedo_texture = _plain_kraft_tex
 	_outer_kraft_mat.roughness = 0.96
@@ -395,7 +398,7 @@ func _rebuild_board_geometry(geo: BoardGeo) -> void:
 	outer_mat_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	board_root.add_child(outer_mat_inst)
 
-	_grid_tex = _make_pencil_grid_texture(geo)
+	_grid_tex = CraftTextures.baked("grid_%d" % geo.id, _make_pencil_grid_texture.bind(geo))
 	_floor_mat = StandardMaterial3D.new()
 	_floor_mat.albedo_texture = _grid_tex
 	_floor_mat.roughness = 0.96

@@ -37,7 +37,6 @@ func _ready():
 func busy()->bool:
 	return player.playing or beep.playing
 func stop():
-	if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):DisplayServer.tts_stop()
 	serial+=1
 	player.stop()
 	beep.stop()
@@ -55,11 +54,6 @@ func speak(words:String, fallback:String=""):
 	var path="res://siren/voice/"+words.md5_text()+".mp3"
 	if not ResourceLoader.exists(path):
 		if fallback!="":
-			if DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-				var voices=DisplayServer.tts_get_voices_for_language("en")
-				if not voices.is_empty():
-					DisplayServer.tts_speak(words,voices[0])
-					return
 			speak(fallback)
 			return
 		push_warning("Missing voice: "+words)
