@@ -27,7 +27,7 @@
 [ext_resource type="Texture2D" path="res://blocky/crew/Liam/M_sleeping.png" id="M_sleeping"]
 [ext_resource type="Texture2D" path="res://blocky/crew/Liam/M_blinking.png" id="M_blinking"]
 [ext_resource type="Texture2D" path="res://blocky/crew/Liam/M_celebrating.png" id="M_celebrating"]
-[ext_resource type="Texture2D" path="res://blocky/crew/Liam/Corgi.png" id="Corgi"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Liam/Puppy.png" id="Puppy"]
 [node name="Liam" type="Node2D"]
 script = ExtResource("script")
 [node name="Rig" type="Node2D" parent="."]
@@ -100,7 +100,7 @@ visible = true
 [node name="Head" type="Sprite2D" parent="Rig/Body"]
 texture = ExtResource("Head")
 position = Vector2(0, -355)
-offset = Vector2(0, -116)
+offset = Vector2(0, -115)
 rotation = 0
 z_as_relative = false
 z_index = 8
@@ -147,7 +147,7 @@ z_index = 13
 visible = true
 [node name="M_neutral" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_neutral")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -155,7 +155,7 @@ z_index = 14
 visible = true
 [node name="M_happy" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_happy")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -163,7 +163,7 @@ z_index = 15
 visible = false
 [node name="M_excited" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_excited")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -171,7 +171,7 @@ z_index = 16
 visible = false
 [node name="M_laughing" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_laughing")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -179,7 +179,7 @@ z_index = 17
 visible = false
 [node name="M_concentrating" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_concentrating")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -187,7 +187,7 @@ z_index = 18
 visible = false
 [node name="M_surprised" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_surprised")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -195,7 +195,7 @@ z_index = 19
 visible = false
 [node name="M_worried" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_worried")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -203,7 +203,7 @@ z_index = 20
 visible = false
 [node name="M_sad" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_sad")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -211,7 +211,7 @@ z_index = 21
 visible = false
 [node name="M_determined" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_determined")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -219,7 +219,7 @@ z_index = 22
 visible = false
 [node name="M_sleeping" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_sleeping")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -227,7 +227,7 @@ z_index = 23
 visible = false
 [node name="M_blinking" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_blinking")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -235,14 +235,14 @@ z_index = 24
 visible = false
 [node name="M_celebrating" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_celebrating")
-position = Vector2(1.5, 17)
+position = Vector2(0, -8)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
 z_index = 25
 visible = false
-[node name="Corgi" type="Sprite2D" parent="."]
-texture = ExtResource("Corgi")
+[node name="Puppy" type="Sprite2D" parent="."]
+texture = ExtResource("Puppy")
 position = Vector2(353, 15)
 offset = Vector2(0, -154.5)
 rotation = 0

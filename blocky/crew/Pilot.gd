@@ -6,7 +6,7 @@ extends Node2D
 ##  - Crisp 18 FPS stop-motion animation quantization inside a 60 FPS game loop
 ##  - Natural periodic auto-blinking (0.11s blink restoring prior mood)
 ##  - Dynamic piece-tracking head & eye look-at while dragging
-##  - Character-specific secondary motion (Liam's corgi hop & goggle adjust,
+##  - Character-specific secondary motion (Liam's puppy hop & goggle adjust,
 ##    Ezra's scarf flutter, helmet beacon pulse & celebration liftoff,
 ##    Omi's 8-tentacle staggered waves, worry curl & pencil/goggle wiggle)
 ##  - Grounded tabletop contact shadow that responds to jumps & liftoffs
@@ -40,19 +40,19 @@ var _look_target: Vector2 = Vector2.ZERO
 
 # Character-specific flourish timers
 var _confused_timer: float = 0.0
-var _corgi_hop_timer: float = 0.0
-var _corgi_idle_hop_cd: float = 2.6
-var _corgi_ear_twitch_cd: float = 1.9
-var _corgi_ear_twitch_t: float = 0.0
-var _corgi_ear_twitch_side: float = 1.0
-var _corgi_mat: ShaderMaterial = null
+var _puppy_hop_timer: float = 0.0
+var _puppy_idle_hop_cd: float = 2.6
+var _puppy_ear_twitch_cd: float = 1.9
+var _puppy_ear_twitch_t: float = 0.0
+var _puppy_ear_twitch_side: float = 1.0
+var _puppy_mat: ShaderMaterial = null
 var _liftoff_timer: float = 0.0
 var _beacon_excited_timer: float = 0.0
 var _idle_quirk_timer: float = 5.5
 var _idle_quirk_active: float = 0.0
 
 # Cached optional character nodes (zero hardcoding - covers all 7 cast rigs!)
-var _corgi: Sprite2D = null
+var _puppy: Sprite2D = null
 var _goggles: Sprite2D = null
 var _specs: Sprite2D = null
 var _tail: Sprite2D = null
@@ -71,7 +71,7 @@ var _beacon_flare: Node2D = null
 var _beacon_flare_mat: Array[Polygon2D] = []
 var _curls: Array[Sprite2D] = []
 var _curl_base_rot: Array[float] = []
-var _corgi_base_pos: Vector2 = Vector2(281, 15)
+var _puppy_base_pos: Vector2 = Vector2(281, 15)
 var _goggles_base_y: float = -364.5
 var _specs_base_y: float = 0.0
 var _pencil_base_rot: float = 0.0
@@ -87,10 +87,10 @@ func _ready() -> void:
 	player.callback_mode_process = AnimationPlayer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	player.animation_finished.connect(_finished)
 
-	_corgi = get_node_or_null("Corgi") as Sprite2D
-	if _corgi != null:
-		_corgi_base_pos = _corgi.position
-		_setup_articulated_corgi()
+	_puppy = get_node_or_null("Puppy") as Sprite2D
+	if _puppy != null:
+		_puppy_base_pos = _puppy.position
+		_setup_articulated_puppy()
 	_goggles = head.get_node_or_null("Goggles") as Sprite2D
 	if _goggles != null:
 		_goggles_base_y = _goggles.position.y
@@ -186,7 +186,7 @@ func cancel_timers() -> void:
 	_confused_timer = 0.0
 	_liftoff_timer = 0.0
 	_beacon_excited_timer = 0.0
-	_corgi_hop_timer = 0.0
+	_puppy_hop_timer = 0.0
 	energy_scale = 1.0
 
 func trigger_reaction(clip: String, mood: String, duration: float = 0.0, energy: float = 1.0, liftoff: bool = false, beacon_sec: float = 0.0) -> void:
@@ -197,16 +197,16 @@ func trigger_reaction(clip: String, mood: String, duration: float = 0.0, energy:
 		_liftoff_timer = maxf(_liftoff_timer, 1.25)
 	if beacon_sec > 0.0:
 		_beacon_excited_timer = maxf(_beacon_excited_timer, beacon_sec)
-	if _corgi != null and (clip == "place" or clip == "celebrate" or clip == "dance" or clip == "victory"):
-		_corgi_hop_timer = maxf(_corgi_hop_timer, 0.65 if clip == "place" else 1.8)
+	if _puppy != null and (clip == "place" or clip == "celebrate" or clip == "dance" or clip == "victory"):
+		_puppy_hop_timer = maxf(_puppy_hop_timer, 0.65 if clip == "place" else 1.8)
 	set_expression(mood)
 	play_animation(clip)
 
 func trigger_confused() -> void:
 	_confused_timer = 0.60
 	set_expression("surprised")
-	if _corgi != null:
-		_corgi_hop_timer = 0.45
+	if _puppy != null:
+		_puppy_hop_timer = 0.45
 
 func set_worried_state(is_worried: bool) -> void:
 	if _worried_state == is_worried:
@@ -258,22 +258,22 @@ func _process(delta: float) -> void:
 		if _confused_timer <= 0.0 and _return_timer <= 0.0:
 			set_expression("worried" if _worried_state else "neutral")
 
-	if _corgi_hop_timer > 0.0:
-		_corgi_hop_timer = maxf(0.0, _corgi_hop_timer - delta)
-	if _corgi != null:
-		if _corgi_ear_twitch_t > 0.0:
-			_corgi_ear_twitch_t = maxf(0.0, _corgi_ear_twitch_t - delta)
+	if _puppy_hop_timer > 0.0:
+		_puppy_hop_timer = maxf(0.0, _puppy_hop_timer - delta)
+	if _puppy != null:
+		if _puppy_ear_twitch_t > 0.0:
+			_puppy_ear_twitch_t = maxf(0.0, _puppy_ear_twitch_t - delta)
 		else:
-			_corgi_ear_twitch_cd -= delta
-			if _corgi_ear_twitch_cd <= 0.0:
-				_corgi_ear_twitch_cd = randf_range(1.6, 3.4)
-				_corgi_ear_twitch_t = 0.42
-				_corgi_ear_twitch_side = -1.0 if randf() < 0.5 else 1.0
-		if _corgi_hop_timer <= 0.0 and cur_anim == "idle":
-			_corgi_idle_hop_cd -= delta
-			if _corgi_idle_hop_cd <= 0.0:
-				_corgi_idle_hop_cd = randf_range(3.0, 5.4)
-				_corgi_hop_timer = 0.58
+			_puppy_ear_twitch_cd -= delta
+			if _puppy_ear_twitch_cd <= 0.0:
+				_puppy_ear_twitch_cd = randf_range(1.6, 3.4)
+				_puppy_ear_twitch_t = 0.42
+				_puppy_ear_twitch_side = -1.0 if randf() < 0.5 else 1.0
+		if _puppy_hop_timer <= 0.0 and cur_anim == "idle":
+			_puppy_idle_hop_cd -= delta
+			if _puppy_idle_hop_cd <= 0.0:
+				_puppy_idle_hop_cd = randf_range(3.0, 5.4)
+				_puppy_hop_timer = 0.58
 	if _liftoff_timer > 0.0:
 		_liftoff_timer = maxf(0.0, _liftoff_timer - delta)
 	if _beacon_excited_timer > 0.0:
@@ -339,7 +339,7 @@ func _apply_secondary_motion() -> void:
 		var u := _confused_timer / 0.60
 		head.rotation += sin(u * TAU * 2.5) * 0.22 * u
 
-	# 3. Liam-specific: Goggles bounce & occasional adjust + independent Corgi hop & head tilt!
+	# 3. Liam-specific: Goggles bounce & occasional adjust + independent Puppy hop & head tilt!
 	if _goggles != null:
 		var g_off := 0.0
 		if is_party:
@@ -356,8 +356,8 @@ func _apply_secondary_motion() -> void:
 	if _tail != null and is_party:
 		_tail.rotation += sin(_sm_time * 11.0 * energy_scale) * 0.22
 
-	if _corgi != null:
-		# Lively independent Corgi motion: breathing, ear twitches, head tilts, eager look-tracking, & joyful hops!
+	if _puppy != null:
+		# Lively independent Puppy motion: breathing, ear twitches, head tilts, eager look-tracking, & joyful hops!
 		var breath_wave := sin(_sm_time * 4.4)
 		var hop_y := 0.0
 		var scoot_x := 0.0
@@ -370,9 +370,9 @@ func _apply_secondary_motion() -> void:
 		var ear_r := sin(_sm_time * 3.8 + 0.65) * 0.08
 
 		# Cute independent ear twitch quirk
-		if _corgi_ear_twitch_t > 0.0:
-			var tw := sin((_corgi_ear_twitch_t / 0.42) * PI) * sin(_sm_time * 28.0) * 0.24
-			if _corgi_ear_twitch_side < 0.0:
+		if _puppy_ear_twitch_t > 0.0:
+			var tw := sin((_puppy_ear_twitch_t / 0.42) * PI) * sin(_sm_time * 28.0) * 0.24
+			if _puppy_ear_twitch_side < 0.0:
 				ear_l += tw
 			else:
 				ear_r -= tw
@@ -384,7 +384,7 @@ func _apply_secondary_motion() -> void:
 			ear_l = 0.22 * cu
 			ear_r = -0.18 * cu
 			tilt = 0.10 * cu
-		elif is_party or _corgi_hop_timer > 0.0:
+		elif is_party or _puppy_hop_timer > 0.0:
 			var f := (11.2 * energy_scale) if is_party else 9.6
 			var s_raw := sin(_sm_time * f)
 			var wave := absf(s_raw)
@@ -409,22 +409,22 @@ func _apply_secondary_motion() -> void:
 			sx = 1.06 - breath_wave * 0.03
 		elif _look_active:
 			# Eagerly watching the dragged piece - ears perk straight up & head tilts toward it!
-			var ldir := (to_local(_look_target) - (_corgi_base_pos + Vector2(0, -160))).normalized()
+			var ldir := (to_local(_look_target) - (_puppy_base_pos + Vector2(0, -160))).normalized()
 			head_tilt = clampf(ldir.x * 0.26, -0.26, 0.26)
 			ear_l = 0.18 + sin(_sm_time * 9.0) * 0.05
 			ear_r = -0.18 - sin(_sm_time * 9.0) * 0.05
 			sy = 1.05 + absf(sin(_sm_time * 7.0)) * 0.04
 			sx = 0.96 - absf(sin(_sm_time * 7.0)) * 0.03
 
-		_corgi.position = _corgi_base_pos + Vector2(scoot_x, hop_y)
-		_corgi.rotation = tilt
-		_corgi.scale = Vector2(sx, sy)
-		if _corgi_mat != null:
-			_corgi_mat.set_shader_parameter("head_tilt", head_tilt)
-			_corgi_mat.set_shader_parameter("head_bob", head_bob)
-			_corgi_mat.set_shader_parameter("ear_l", ear_l)
-			_corgi_mat.set_shader_parameter("ear_r", ear_r)
-			_corgi_mat.set_shader_parameter("breath", breath_wave * 0.035)
+		_puppy.position = _puppy_base_pos + Vector2(scoot_x, hop_y)
+		_puppy.rotation = tilt
+		_puppy.scale = Vector2(sx, sy)
+		if _puppy_mat != null:
+			_puppy_mat.set_shader_parameter("head_tilt", head_tilt)
+			_puppy_mat.set_shader_parameter("head_bob", head_bob)
+			_puppy_mat.set_shader_parameter("ear_l", ear_l)
+			_puppy_mat.set_shader_parameter("ear_r", ear_r)
+			_puppy_mat.set_shader_parameter("breath", breath_wave * 0.035)
 
 	# 4. Ezra-specific: Scarf follow-through flutter, helmet rescue beacon pulse, & celebration liftoff!
 	if _scarf != null:
@@ -574,10 +574,10 @@ func _setup_ezra_beacon_flare() -> void:
 		ray.color = Color(1.0, 0.62, 0.24, 0.38)
 		holder.add_child(ray)
 
-func _setup_articulated_corgi() -> void:
-	if _corgi == null or _corgi.texture == null or DisplayServer.get_name() == "headless":
+func _setup_articulated_puppy() -> void:
+	if _puppy == null or _puppy.texture == null or DisplayServer.get_name() == "headless":
 		return
-	var tex: Texture2D = _corgi.texture
+	var tex: Texture2D = _puppy.texture
 	var sz := tex.get_size()
 	if sz.x < 4.0 or sz.y < 4.0:
 		return
@@ -643,7 +643,7 @@ void vertex() {
 		p = mix(p, piv + rot2(p - piv, ear_r), w_er);
 	}
 
-	// 3. Independent puppy head tilt & bob above the blue denim collar (uv.y < 0.58)
+	// 3. Independent puppy head tilt & bob above the orange collar (uv.y < 0.58)
 	float w_head = smoothstep(0.60, 0.45, uv.y);
 	if (w_head > 0.001) {
 		vec2 neck = (vec2(0.50, 0.56) - vec2(0.5)) * sprite_size;
@@ -659,21 +659,21 @@ void vertex() {
 	VERTEX = p;
 }
 """
-	_corgi_mat = ShaderMaterial.new()
-	_corgi_mat.shader = sh
-	_corgi_mat.set_shader_parameter("sprite_size", sz)
+	_puppy_mat = ShaderMaterial.new()
+	_puppy_mat.shader = sh
+	_puppy_mat.set_shader_parameter("sprite_size", sz)
 
 	var mi := MeshInstance2D.new()
-	mi.name = "ArticulatedCorgiMesh"
+	mi.name = "ArticulatedPuppyMesh"
 	mi.mesh = amesh
 	mi.texture = tex
-	mi.material = _corgi_mat
-	mi.position = _corgi.offset
+	mi.material = _puppy_mat
+	mi.position = _puppy.offset
 	mi.z_as_relative = false
-	mi.z_index = _corgi.z_index
-	_corgi.add_child(mi)
-	# Hide flat Sprite2D quad cleanly while keeping _corgi transform for hops & shadow!
-	_corgi.texture = null
+	mi.z_index = _puppy.z_index
+	_puppy.add_child(mi)
+	# Hide flat Sprite2D quad cleanly while keeping _puppy transform for hops & shadow!
+	_puppy.texture = null
 
 func _draw() -> void:
 	# Soft grounded tabletop contact shadow beneath boots/tentacles (shrinks gently during jumps/liftoff!)
@@ -681,10 +681,10 @@ func _draw() -> void:
 	var s_fac := clampf(1.0 - lift / 280.0, 0.55, 1.0)
 	var a_fac := clampf(0.36 - lift / 650.0, 0.14, 0.36)
 	_draw_ellipse(Vector2(0.0, 8.0), 210.0 * s_fac, 36.0 * s_fac, Color(0.04, 0.05, 0.08, a_fac))
-	if _corgi != null and _corgi.visible:
-		var c_lift := maxf(0.0, _corgi_base_pos.y - _corgi.position.y)
+	if _puppy != null and _puppy.visible:
+		var c_lift := maxf(0.0, _puppy_base_pos.y - _puppy.position.y)
 		var cs := clampf(1.0 - c_lift / 180.0, 0.55, 1.0)
-		_draw_ellipse(Vector2(_corgi.position.x, 12.0), 92.0 * cs, 22.0 * cs, Color(0.04, 0.05, 0.08, 0.34 * cs))
+		_draw_ellipse(Vector2(_puppy.position.x, 12.0), 92.0 * cs, 22.0 * cs, Color(0.04, 0.05, 0.08, 0.34 * cs))
 
 func _draw_ellipse(center: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := PackedVector2Array()

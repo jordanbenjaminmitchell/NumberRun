@@ -54,6 +54,10 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.1.1:** Liam asked for it: Liam Lemur is now **Liam Lion**, with a carved mane and a tail with a tuft, and the corgi is now a small black puppy in a pumpkin mask. He changed in all the games, in every mood and dance, and the stories say Lion too.
+
+![Liam Lion and his puppy](docs/liam-lion.png)
+
 **2.1.0:** a picture overhaul, jobs in Our Town, and real ladders.
 
 - **465 new pictures.** Every animal, person, food, toy, building, truck, sign and button picture is now cut out of paper shapes for this app. No emoji are left anywhere.
@@ -131,7 +135,7 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 - **The child in the story** is Liam or Ezra, or whoever is playing, drawn as their own number.
 - **Any name:** type one, and it shows in all three games. The voice can say more than 600 names in cheers and stories.
 - **A name that the voice does not know** can be recorded by a grown-up with one button. The recording stays on the device. Without one, the voice leaves the name out, and never says a wrong one.
-- **For everybody else,** the number stories, reading stories and Blocky crew are about Lemur and Eagle. Liam and Ezra keep everything they had.
+- **For everybody else,** the number stories, reading stories and Blocky crew are about Lion and Eagle. Liam and Ezra keep everything they had.
 - **Standards page:** four more reading standards.
 
 ![A story book](docs/story-book.png)

@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bx44au6fk6r4g"
-path="res://.godot/imported/Corgi.png-0de7993eb0d42e689d9973ea2192db04.ctex"
+uid="uid://dnj2g84hd53ta"
+path="res://.godot/imported/Puppy.png-fbc34e2b0f8ce5c58798dde58fa0bb2f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://blocky/crew/Liam/Corgi.png"
-dest_files=["res://.godot/imported/Corgi.png-0de7993eb0d42e689d9973ea2192db04.ctex"]
+source_file="res://blocky/crew/Liam/Puppy.png"
+dest_files=["res://.godot/imported/Puppy.png-fbc34e2b0f8ce5c58798dde58fa0bb2f.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.92
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

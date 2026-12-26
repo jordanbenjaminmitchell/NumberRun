@@ -130,7 +130,7 @@ static func get_pilot_info(idx: int, use_nova_alt: bool = false) -> Dictionary:
 	if ci == 5 and use_nova_alt:
 		return SLOT5_NOVA_ALT
 	var p: Dictionary = PILOTS[ci]
-	# Liam and Ezra play as themselves. For anybody else they are Lemur and Eagle.
+	# Liam and Ezra play as themselves. For anybody else they are Lion and Eagle.
 	# The rules can also run without the rest of the app, and then there are no players.
 	var save: Node = Engine.get_main_loop().root.get_node_or_null("Save")
 	if ci < 2 and save and save.pals():

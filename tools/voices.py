@@ -317,9 +317,9 @@ for n, b in enumerate(BOOKS):
         else:
             for a in p["answers"]: L.setdefault("wd_" + a, a + ".")
 L |= dict(bk_shelf="Story books! Pick one, and we will read it together.", bk_star="Who is in the story?", bk_end="The end! You read the whole book!", bk_look="Look at the page again.", ui_books="Books", ui_story_books="Story books", ui_the_end="The end", ui_read_it_again="Read it again")
-# Everybody except Liam and Ezra hears the same stories about Lemur and Eagle
+# Everybody except Liam and Ezra hears the same stories about Lion and Eagle
 for k in [k for k in L if k.startswith(("sm_", "rd_"))] + ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]:
-    if k in L and _re.search("Liam|Ezra|liam|ezra", L[k]): L[k + "_pal"] = _re.sub("Liam|liam", "Lemur", _re.sub("Ezra|ezra", "Eagle", L[k]))
+    if k in L and _re.search("Liam|Ezra|liam|ezra", L[k]): L[k + "_pal"] = _re.sub("Liam|liam", "Lion", _re.sub("Ezra|ezra", "Eagle", L[k]))
 # Where a name goes when it is a recording of its own (scripts/Sound.gd)
 (pathlib.Path(__file__).parents[1] / "data/name_lines.json").write_text(json.dumps({k: "hi" if k in ("hey", "fam_pick") else "after" if _re.search(r"\{k\}[.!?]$", s) else "before" for k, s in NAMED.items()}, separators=(",", ":")))
 def load(folder):

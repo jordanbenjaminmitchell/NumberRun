@@ -110,11 +110,11 @@ func known(n: String) -> String:
 	if bank.is_empty(): said_name()
 	return plain(n) if bank.has(plain(n)) else ""
 
-## True for everybody except Liam and Ezra. Then the stories are about Lemur and Eagle, in the same pictures.
+## True for everybody except Liam and Ezra. Then the stories are about Lion and Eagle, in the same pictures.
 func pals() -> bool: return call_of() in ["none", "name"]
 
 func cast(s: String) -> String:
-	return s.replace("Liam", "Lemur").replace("Ezra", "Eagle") if pals() else s
+	return s.replace("Liam", "Lion").replace("Ezra", "Eagle") if pals() else s
 
 func set_call(c: String) -> void:
 	people.set_value(str(who), "call", c)

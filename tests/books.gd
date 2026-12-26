@@ -112,7 +112,7 @@ func run() -> void:
 				check(not "Liam" in save.cast(s.text[i]) and not "Ezra" in save.cast(s.text[i]), "and read it")
 		for w in ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]: check(snd.clip_of(w).ends_with("_pal"), w)
 		var Cards = load("res://blocky/scripts/core/CardCatalog.gd")
-		check(Cards.get_pilot_info(0).name == "Lemur" and Cards.get_pilot_info(1).name == "Eagle", "the crew has other names")
+		check(Cards.get_pilot_info(0).name == "Lion" and Cards.get_pilot_info(1).name == "Eagle", "the crew has other names")
 	save.enlist(save.who, 1, "Liam")
 	check(load("res://blocky/scripts/core/CardCatalog.gd").get_pilot_info(0).name == "Liam" and save.cast("Liam has") == "Liam has" and snd.clip_of("ui_liam") == "ui_liam", "Liam keeps everything")
 
