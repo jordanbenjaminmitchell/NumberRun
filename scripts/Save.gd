@@ -396,6 +396,9 @@ func daily() -> Dictionary:
 	d = {date = today(), done = 0, sticker = false, plan = [
 		{go = "run", mode = "num", level = pick.call("num")}, {go = "puzzle", mode = "puz", level = pick.call("puz")}, {mode = third, level = pick.call(third)},
 		{mode = fourth, level = pick.call(fourth)}, {mode = last, level = pick.call(last)}]}
+	# One of the five is always reading
+	var read: String = Levels.READING[rng.randi() % 4]
+	d.plan[1 + rng.randi() % 3] = {mode = read, level = pick.call(read)}
 	for s in d.plan: s.go = Levels.screen(s.mode, s.level)
 	for s in d.plan: s.salt = rng.randi_range(100, 90000)
 	cfg.set_value("daily", "now", d)

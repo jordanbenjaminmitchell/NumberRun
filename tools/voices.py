@@ -126,7 +126,7 @@ L |= dict(measure="Let's measure!", longest="Tap the longest one!", shortest="Ta
   tempq="What temperature is it?", wearq="Look at the temperature. What should you wear?", wearno="Is that hot, or cold? Look again.", brr="Brr! Bundle up!", hot="It's hot out! Get your shades!", gmost="Which one has the most?", gleast="Which one has the fewest?", graphno="Look at the graph again, and count.",
   tool_long="Which tool tells how long it is?", tool_heavy="Which tool tells how heavy it is?", tool_hold="Which tool tells how much it holds?", tool_hot="Which tool tells how hot it is?", toolno="That tool measures something else.", rulertool="A ruler!", scaletool="A scale!", cuptool="A measuring cup!", thermotool="A thermometer!")
 L |= dict(story_meas_1="Welcome to Ruler Ranch! Corvin mixed up all the rulers. Help Chick measure!", story_meas_2="Sweet Scales! Cake Grump keeps saying everything is heavy. Let's weigh it!", story_meas_3="Pour Bay! Old Crab spilled all the cups. Fill them up for Octopus.", story_meas_4="Weather Mountain! Shag wants to know everything about today. Let's find out!")
-L |= dict(fam_intro="A Mitchell Fam Game!", fam_pick="Pick a game!", fam_numbers="Number Journey!", fam_blocky="Blocky Blaster!", fam_siren="Siren City!")
+L |= dict(fam_intro="A Mitchell Fam Game!", fam_pick="Pick a game!", fam_numbers="A, B, C, one, two, three, Journey!", fam_blocky="Blocky Blaster!", fam_siren="Siren City!")
 L |= dict(whoplays="Who is playing?", newplayer="A new player! Pick your number.", hello="Let's go!")
 # One big world: the shared shop, sticker book, big journey and friends in town
 L |= dict(sh_wear="Pick something to wear!", sh_rider="Who gets to ride on the truck?", sh_puff="What comes out behind the truck?", sh_block="Pick new blocks for Blocky Blaster!", sh_sky="Pick a place for Blocky Blaster!",
@@ -182,11 +182,37 @@ L |= dict(rr_pick="Reading rescues! Pick a job to do.", rr_done="You read the wo
   rr_that="That word is", rr_this="This is", rr_thats="That is the letter", rr_need="Now we need the letter", rr_almost="Not that one. Listen again.", rr_spells="That spells", rr_loaded="All the words are on the truck!",
   fs_fam_read="Finish five reading rescues.", fs_fam_words="Learn fifty words.")
 NAMED |= dict(rr_pick="Reading rescues! Pick a job to do, {k}.", rr_done="You read the words and saved the day, {k}!")
+# The reading world (see abc.py and letter_sounds.py)
+import abc_words as _abc
+L |= _abc.SAY; L |= {"wd_" + w: L.get("wd_" + w, w) for w in _abc.WORDS}
+L |= dict(tn_find="Find the letter", tn_little="Find the little letter", tn_match="Which little letter goes with big", tn_next="Which letter comes next?", tn_miss="Which letter is missing?", tn_order="Tap the letters in A, B, C order.", tn_no="Say the letters in order, and listen.", tn_go="All aboard!",
+  sw_big="Write the big letter", sw_little="Write the little letter", sw_hear="Write the little letter that says",
+  bb_which="Which letter says", bb_team="Which two letters say", bb_like="Like in", bb_first="What sound comes first in", bb_last="What sound comes last in", bb_mid="What sound is in the middle of", bb_says="says",
+  ry_which="Which one rhymes with", ry_not="Which one does not rhyme?", ry_put="Put the sounds together. What word is it?", ry_say="Say this word:", ry_change="Now change the sound", ry_to="to", ry_all="Find all the words that rhyme with", ry_yes="rhymes with", ry_ends="Rhymes sound the same at the end.",
+  dr_tap="Tap the drum once for each beat in", dr_sound="Tap the drum once for each sound in", dr_which="Which one has this many beats?", dr_beats="Clap it with me, and count the beats.", dr_sounds="Say it slowly. Listen for each sound.",
+  gl_ride="Slide down the word, and say each sound.", gl_which="What word did you read?", gl_e="The E at the end is quiet. It makes the other letter say its name.",
+  ck_make="Bake this word:", ck_change="Change the word", ck_into="into", ck_next="Listen for the next sound.", ck_quiet="Do not forget the quiet E at the end.",
+  gw_catch="Catch the word",
+  sp_first="Which sound does it start with?", sp_family="Look at the end of the word. Which basket does it go in?", sp_vowel="Which one does the middle sound like?", sp_when="Is it happening now, or did it already happen?", sp_many="Is it just one, or more than one?", sp_thing="Is it a thing, or something you do?", sp_no="Try the other basket.",
+  sl_build="Tap the words in order, to make a sentence.", sl_cap="A sentence starts with a big letter.", sl_end="The word with the mark goes at the end.", sl_mark="Does it need a period, or a question mark?", sl_askm="It asks something, so it needs a question mark.", sl_tellm="It tells something, so it needs a period.", sl_join="Which word fits in the middle?", sl_right="Which one is written the right way?", sl_fix="Look for a big letter at the start, and a mark at the end.",
+  do_read="Read it. Then do it!", do_help="Let's read it together.",
+  mn_opp="The word monster wants the opposite of", mn_same="The word monster wants a word that means the same as", mn_two="Put the two words together. What do they make?", mn_yum="Yum!", mn_yuck="Yuck! Not that one.",
+  mg_0="The word monster only wants toy animals!", mg_1="The word monster only wants food!", mg_2="The word monster only wants things you wear!", mg_3="The word monster only wants things that go!", mg_4="The word monster only wants things that make music!", mg_5="The word monster only wants things in the sky!", mg_6="The word monster only wants things with wheels!", mg_7="The word monster only wants parts of the body!",
+  ty_read="Read along with me!", ty_order="What happened first? Tap the pictures in order.", ty_look="Let's look back at the story.",
+  abc="Letters!", ear="Sounds and rhymes!", word="Words!", tale="Let's read!",
+  story_train="Welcome to the Alphabet Train! Every letter needs a seat.", story_sand="Sand Letters! Draw in the wet sand before Old Crab does.", story_bubbles="Sound Bubbles! Listen, and pop the letter that makes the sound.", story_rhyme="Rhyme Rockets! Words that rhyme make them fly.", story_drum="Welcome to the Beat Band! Every word has a beat.",
+  story_slide="Word Slide! Go down the word, one sound at a time.", story_bake="Cookie Words! Bake a word, one letter at a time.", story_glow="Shh! The fireflies are carrying words tonight.", story_swipe="Two Baskets! Corvin mixed up all the words. Let's sort them.",
+  story_silly="Silly Sentences! Tick Tock dropped all the words. Put them back in order.", story_doit="Read and Do! Read what it says, and make it happen.", story_monster="This is the word monster. He is always hungry!", story_storytime="It's story time! Sit down with me, and read along.",
+  tip_first="Say the word slowly, and listen to the very first sound.", tip_rhyme="Rhymes sound the same at the end. Cat, hat, bat.", tip_beats="Clap the word. Every clap is one beat. Rab, bit.", tip_blend="Say each sound, then say them fast, all together.", tip_quiet="The quiet E makes the other letter say its name.", tip_sentence="A sentence starts with a big letter and ends with a mark.", tip_abc="Sing the alphabet song in your head.")
+L |= {"pt_" + x: x for p in json.loads(Path(__file__).resolve().parents[1].joinpath("siren/data/reading.json").read_text())["parts"] for x in p}
 # Words on their own are said in full, not the short way they get inside a sentence
 SAID = dict(a="ˈʌ", the="ðˈʌ", an="ˈæn", to="tˈu", live="lˈɪv", lives="lˈɪvz", use="jˈuz", your="jˈʊɹ", our="ˈWəɹ", myself="mˌIsˈɛlf", times="tˈImz", close="klˈOs", **{"with": "wˈɪθ"})
 for k, s in NAMED.items():
     assert k == "hey" or k in L, k
     for i, n in KIDS.items(): L[f"{k}_{i}"] = s.replace("{k}", n)
+# The end of a word, said by itself
+RIME = dict(at="ˈæt", an="ˈæn", og="ˈɔɡ", ox="ˈɑks", ig="ˈɪɡ", ed="ˈɛd", en="ˈɛn", et="ˈɛt", eg="ˈɛɡ", eb="ˈɛb", un="ˈʌn", us="ˈʌs", ug="ˈʌɡ", up="ˈʌp", ock="ˈɑk", ing="ˈɪŋ", oat="ˈOt", ee="ˈi", ar="ˈɑɹ", oon="ˈun")
+PART = dict(rab="ɹˈæb", cil="sˈəl", et="ˈɪt", mon="mˈʌn", tur="tˈɜɹ", tle="tˈəl", rot="ɹˈət", spi="spˈI", der="dˈɜɹ", ro="ɹˈO", bot="bˈɑt", mag="mˈæɡ", le="lˈɛ")
 def alone(w, ph):
     import re
     if w in SAID: return SAID[w]
@@ -298,6 +324,8 @@ def load(folder):
 def make(g, v, k, speed=None):
     import re, numpy as np, lameenc
     s = L[k]; ph = alone(k[3:], g(s)[0]) if k.startswith("wd_") else g(s)[0].replace("ænd ɹˈɛd", "ænd ɹˈid"); ph = ph.replace("ɹijˈus.", "ɹijˈuz.").replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
+    if k.startswith("pt_"): return save(k, *lone(v, PART.get(s) or alone(s, g(s)[0]), .8))
+    if k.startswith("rm_"): return save(k, *lone(v, RIME[k[3:]], .8))
     if k.endswith("_rest") and not re.search(r"[.!?] \w", s): return save(k, *lone(v, ph, .92, len(s) * .036))
     if k.startswith(("wd_", "lt_", "n_", "ui_", "rs_", "ls_", "le_", "rr_")) and not re.search(r"[.!?] \w", s): return save(k, *lone(v, ph, {"wd_own": .86, "wd_he": .74}.get(k, .8) if k.startswith("wd_") or k == "lt_k" else .86 if len(s.split()) < 4 else .92))
     # Very short lines need a little more time to be clear

@@ -60,7 +60,7 @@ static func cube(q: CanvasItem, kind: String, color: int, r: Rect2) -> void:
 	q.draw_texture_rect(pic("res://blocky/assets/art/block_%d.png" % color), Rect2(r.position, Vector2(r.size.x, r.size.y * 1.21)), false)
 	if kind != "": q.draw_texture_rect(block_face(kind, color), r, false)
 
-## A Number Journey world after dark, so Blocky's light blocks and words stay easy to see.
+## A ABC 123 Journey world after dark, so Blocky's light blocks and words stay easy to see.
 const DUSK := Color(0.42, 0.5, 0.68)
 static func night(q: CanvasItem, world: String, r: Rect2) -> void:
 	var sky := pic("res://art/%s_sky.png" % world)
@@ -95,7 +95,7 @@ static func parade(q: CanvasItem, t: float, ground: float, wide: float, h := 110
 	q.draw_set_transform(Vector2.ZERO)
 
 # ---------------------------------------------------------------- one sticker book
-const TABS := [["numbers", "Number Journey"], ["siren", "Siren City"], ["blocky", "Blocky Blaster"], ["family", "Family"]]
+const TABS := [["numbers", "ABC 123 Journey"], ["siren", "Siren City"], ["blocky", "Blocky Blaster"], ["family", "Family"]]
 const TOWN_PAGES := ["town", "dino", "moon", "bay", "train"]
 
 static func _file(name: String) -> Dictionary:

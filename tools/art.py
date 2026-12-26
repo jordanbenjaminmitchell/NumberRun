@@ -25,7 +25,7 @@ def cutout(m, color, border=10, brush=1.0, seed=1, back=CREAM, shadow=(3, 5, 4, 
     s.put(A, s.paint(color, 0, 0, m.width, m.height, brush), 0, 0, None if border else shadow); return s
 if doing("digits"):
     boxes = {}
-    for d in [*"0123456789", "clock"]:
+    for d in [*"0123456789", "clock", *"ABC"]:
         m = glyph(d, 640) if d != "clock" else None
         if d != "clock":
             b = m.getbbox(); k = 438 / (b[3] - b[1]); m = glyph(d, int(640 * k)); b = m.getbbox(); c = Image.new("L", (512, 512), 0); c.paste(m.crop(b), ((512 - b[2] + b[0]) // 2, (506 - b[3] + b[1]) // 2)); m = c
@@ -50,7 +50,7 @@ if doing("ui"):
     s.img().convert("RGB").save(OUT / "desk.png")
     # The title is cut out letter by letter
     T = Sheet(1700, 300, 12); pal = [RED, BLUE, GREEN, ORANGE, PLUM, "2a7f7a", "b0476a", YELLOW]; F = ImageFont.truetype(FONT, 168); x = 34; r = random.Random(5)
-    for i, ch in enumerate("Number Journey"):
+    for i, ch in enumerate("ABC 123 Journey"):
         if ch == " ": x += 46; continue
         m = Image.new("L", (240, 300), 0); ImageDraw.Draw(m).text((120, 178), ch, font=F, fill=255, anchor="ms"); b = m.getbbox(); m = m.rotate(r.uniform(-6, 6), Image.BICUBIC, center=(120, 130)); q = cutout(m, pal[i % 8], 10, 1.1, i); T.lay(q, x - b[0], 30 + r.uniform(-9, 9)); x += b[2] - b[0] + 9
     im = T.img(); save(im.crop(im.getbbox()), "title")

@@ -6,6 +6,9 @@ const SCRAPS := ["c4472d", "e9b23b", "2f5d8a", "4e7f4b", "fbf3e0", "b0476a"]
 const NAMES := ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "clock"]
 const BASE := {"0": "7a3e5d", "1": "c4472d", "2": "2f6f8f", "3": "4e7f4b", "4": "e07a2f", "5": "b0476a",
 	"6": "2a7f7a", "7": "d99a2b", "8": "4a4e8a", "9": "8a5a3a", "clock": "fbf3e0"}
+## Letters walk along with the numbers in the reading world.
+const LETTERS := ["A", "B", "C"]
+const HUES := {"A": "2f6f9f", "B": "e07a2f", "C": "4e7f4b"}
 const S := 512
 const FULL := Rect2i(0, 0, S, S)
 const PLUS := Color("2f5d8a")
@@ -28,10 +31,13 @@ var tex := {}
 
 func _ready() -> void:
 	boxes = JSON.parse_string(FileAccess.get_file_as_string("res://art/boxes.json"))
-	for n in NAMES:
+	for n in NAMES + LETTERS:
 		masks[n] = _img("res://art/mask_%s.png" % n)
 		edges[n] = _img("res://art/edge_%s.png" % n)
 		gloss[n] = _img("res://art/gloss_%s.png" % n)
+	for n in LETTERS:
+		paint[n] = Image.create_empty(S, S, false, Image.FORMAT_RGBA8)
+		compose(n)
 	load_paint()
 
 ## Each player has painted their own numbers.
@@ -89,7 +95,7 @@ func _img(path: String) -> Image:
 ## Bake the paint into the picture used everywhere in the game.
 func compose(n: String) -> void:
 	var c := Image.create_empty(S, S, false, Image.FORMAT_RGBA8)
-	c.fill(Color(BASE[n]))
+	c.fill(Color(BASE[n] if BASE.has(n) else HUES[n]))
 	c.blend_rect(paint[n], FULL, Vector2i.ZERO)
 	var out := Image.create_empty(S, S, false, Image.FORMAT_RGBA8)
 	out.blit_rect_mask(c, masks[n], FULL, Vector2i.ZERO)
@@ -185,15 +191,17 @@ func panel(ci: CanvasItem, r: Rect2, color: Color, _radius := 0, _border := 0, l
 		cards[key] = b
 	ci.draw_style_box(cards[key], r)
 
-func number_width(v: int, h: float) -> float:
+func number_width(v: int, h: float) -> float: return signs_width(str(v), h)
+func signs_width(s: String, h: float) -> float:
 	var w := 0.0
-	for ch in str(v): w += (boxes[ch][2] - boxes[ch][0]) * h / 456.0
-	return w - (str(v).length() - 1) * h * 0.05
+	for ch in s: w += (boxes[ch][2] - boxes[ch][0]) * h / 456.0
+	return w - (s.length() - 1) * h * 0.05
 
 ## Painted number standing on the point "foot".
-func number(ci: CanvasItem, v: int, foot: Vector2, h: float) -> void:
-	var x := foot.x - number_width(v, h) / 2
-	for ch in str(v):
+func number(ci: CanvasItem, v: int, foot: Vector2, h: float) -> void: signs(ci, str(v), foot, h)
+func signs(ci: CanvasItem, s: String, foot: Vector2, h: float) -> void:
+	var x := foot.x - signs_width(s, h) / 2
+	for ch in s:
 		var b: Array = boxes[ch]
 		var w: float = (b[2] - b[0]) * h / 456.0
 		ci.draw_texture_rect_region(tex[ch], Rect2(x, foot.y - h, w, h), Rect2(b[0], b[1], b[2] - b[0], b[3] - b[1]))
@@ -240,7 +248,8 @@ func runner(ci: CanvasItem, mode: String, v: float, foot: Vector2, h: float, pha
 	var body := foot - Vector2(0, leg + bob)
 	var digital := mode == "digital"
 	if digital: mode = "clock"
-	var w := h * 0.9 if mode == "clock" else number_width(int(v), h)
+	var who: String = LETTERS[int(v) % 3] if mode == "abc" else str(int(v))
+	var w := h * 0.9 if mode == "clock" else signs_width(who, h)
 	var spread := minf(w * 0.2, 26 * k)
 	var kind := wearing("shoes")
 	var sc := Color(SHOES.get(kind, "c4472d"))
@@ -254,7 +263,7 @@ func runner(ci: CanvasItem, mode: String, v: float, foot: Vector2, h: float, pha
 		var shoe := foot + Vector2(side * spread + sw * 24 * k, -up - (12 * k if air else 0.0))
 		ci.draw_line(hip, shoe + Vector2(0, -9 * k), INK, 7 * k, true)
 		ci.draw_texture_rect(pic("shoe" if SHOES.has(kind) else "shoe_" + kind), Rect2(shoe + Vector2(-22, -26) * k, Vector2(51, 34) * k), false, sc if SHOES.has(kind) else Color.WHITE)
-		var sh := body + Vector2(side * w * 0.3, -h * 0.42)
+		var sh := body + Vector2(side * w * (0.06 if who == "1" and mode != "clock" else 0.3), -h * 0.42)
 		var hand := body + Vector2(side * (w / 2 + 20 * k), -h * 0.42 + (-34.0 if air or happy else 20.0 - sw * 16) * k)
 		ci.draw_line(sh, hand, INK, 6.5 * k, true)
 		ci.draw_texture_rect(pic("mitt"), Rect2(hand - Vector2(15, 14) * k, Vector2(30, 30) * k), false)
@@ -264,7 +273,7 @@ func runner(ci: CanvasItem, mode: String, v: float, foot: Vector2, h: float, pha
 		if digital: text(ci, Levels.show("clock", int(round(v))), body - Vector2(0, h * 0.42), int(h * 0.3), INK)
 		eye = body - Vector2(0, h * 0.97)
 	else:
-		number(ci, int(v), body, h)
+		signs(ci, who, body, h)
 	for side in [-1, 1]:
 		ci.draw_texture_rect(pic("eye_happy" if happy else "eye"), Rect2(eye + Vector2(side * 14.5 - 19, -19) * k, Vector2(38, 38) * k), false)
 	on_face(ci, wearing("face"), eye, k)

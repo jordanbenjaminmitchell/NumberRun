@@ -1,6 +1,6 @@
 extends Control
 ## A plain card while a game is being set up.
-const NAMES := {numbers = "Number Journey", blocky = "Blocky Blaster", siren = "Siren City"}
+const NAMES := {numbers = "ABC 123 Journey", blocky = "Blocky Blaster", siren = "Siren City"}
 const COLORS := {numbers = "4e7f4b", blocky = "2f5d8a", siren = "c4472d"}
 var game := "numbers"
 

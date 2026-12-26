@@ -86,14 +86,14 @@ func run() -> void:
 		heard.append(said())
 	check(heard == ["hey_ezra", "hey_both", "hey_none", "hey_liam"], "the setting goes round, %s" % [heard])
 
-	# ---- Number Journey
+	# ---- ABC 123 Journey
 	await tap(middle(app.screen.cards[0]))
 	await until("numbers")
 	m = app.screen
 	for line in ["win0", "yes1", "bwin", "shapestar"]:
 		snd.named_at = -99999
 		snd.say([line])
-		check(said() == line + "_liam", "Number Journey says %s with a name, %s" % [line, said()])
+		check(said() == line + "_liam", "ABC 123 Journey says %s with a name, %s" % [line, said()])
 	snd.say(["yes1"])
 	check(said() == "yes1", "but not in every sentence")
 	m.open("duo")
@@ -108,7 +108,7 @@ func run() -> void:
 		if q.label == "Talk to Liam":
 			await tap(middle(q))
 			break
-	check(was == "liam" and save.call_of() == "ezra", "Number Journey's settings change it too")
+	check(was == "liam" and save.call_of() == "ezra", "ABC 123 Journey's settings change it too")
 
 	# ---- Blocky Blaster
 	app.open("menu")
@@ -178,7 +178,7 @@ func run() -> void:
 		check(m.screen.is_inside_tree() and m.where != k and m.screen.get_parent() == m, "swiping back from %s, now %s" % [k, m.where])
 	m.open("menu")
 	await swipe()
-	check(app.where == "hub" and app.screen.is_inside_tree(), "swiping back from Number Journey")
+	check(app.where == "hub" and app.screen.is_inside_tree(), "swiping back from ABC 123 Journey")
 
 	# ---- a dead battery in the middle of saving
 	save.earn(50)

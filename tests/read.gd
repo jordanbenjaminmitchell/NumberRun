@@ -58,7 +58,7 @@ func read_all() -> void:
 		m.open("settings")
 		await look("settings")
 		save.next_call()
-	for i in 3:
+	for i in 4:
 		m.open("menu")
 		m.screen.tab = i
 		m.screen.build()
@@ -199,7 +199,7 @@ func reader_test() -> void:
 	while R.reading() and Time.get_ticks_msec() < by:
 		if snd.now != "": heard_now[snd.now] = true
 		await process_frame
-	for w in ["ui_number_journey", "ui_blocky_blaster", "ui_siren_city", "ui_big_journey_today", "ui_shop", "ui_stickers", "ui_talk_to_liam"]: check(heard_now.has(w), "the home screen reads %s, heard %s" % [w, heard_now.keys()])
+	for w in ["ui_abc_123_journey", "ui_blocky_blaster", "ui_siren_city", "ui_big_journey_today", "ui_shop", "ui_stickers", "ui_talk_to_liam"]: check(heard_now.has(w), "the home screen reads %s, heard %s" % [w, heard_now.keys()])
 	R.start()
 	await frames(20)
 	check(R.reading(), "reads again")

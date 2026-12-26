@@ -155,9 +155,30 @@ const PLACES := {
 		["farm", "Trading Post", "Trade to add and take away", "Corvin trades ten of these for one of those."],
 		["meadow", "Number Line Leap", "Jump by tens and ones", "Help Frog leap past Bramble."],
 		["space", "Hundred Chart Hop", "Ten more, ten less", "Help Frog hop past Longshanks."]],
+	# The reading world
+	abc = [
+		["town", "Alphabet Train", "Letters, big and little", "Every letter needs a seat. All aboard!"],
+		["ocean", "Sand Letters", "Write your letters", "Write in the wet sand before Old Crab does."]],
+	ear = [
+		["ocean", "Sound Bubbles", "What letters say", "Listen, and pop the letter that makes the sound."],
+		["space", "Rhyme Rockets", "Words that rhyme", "Rhymes make the rocket fly past Longshanks."],
+		["candy", "Beat Band", "Beats and sounds in words", "Cake Grump has no beat. Show him how!"]],
+	word = [
+		["snow", "Word Slide", "Sound it out", "Slide down the word, one sound at a time."],
+		["candy", "Cookie Words", "Spell it", "Bake a word before Cake Grump eats the letters."],
+		["meadow", "Firefly Words", "Words to know by sight", "Shh! The fireflies carry words tonight."],
+		["farm", "Two Baskets", "Sort the words", "Corvin mixed up all the words. Sort them!"]],
+	tale = [
+		["town", "Silly Sentences", "Build a sentence", "Tick-Tock dropped the words. Hang them up again!"],
+		["candy", "Read and Do", "Read it, then do it", "Read what the note says, and make it happen."],
+		["space", "Word Monster", "What words mean", "He is always hungry, and he only eats words."],
+		["meadow", "Story Time", "Short stories", "Read along, and see what happens."]],
 }
 ## Places with an activity of their own: scripts/k2/<name>.gd. Stars are saved under that name, so places can change order.
-const ACTS := {clock = ["", "", "", "", "Day"], meas = ["", "", "", "", "Garden", "Clean", "Worms", "Guess"], count = ["Tally", "Trace", "Plates", "Road", "Tens", "Croc"], lab = ["Eggs", "Flash", "Box", "Dance", "Truth", "Flip"], spot = ["Where", "Sticks", "City", "Clue", "Tile"], story = ["Story", "Store"], thou = ["Harbor", "Trade", "Leap", "Hop"]}
+const ACTS := {clock = ["", "", "", "", "Day"], meas = ["", "", "", "", "Garden", "Clean", "Worms", "Guess"], count = ["Tally", "Trace", "Plates", "Road", "Tens", "Croc"], lab = ["Eggs", "Flash", "Box", "Dance", "Truth", "Flip"], spot = ["Where", "Sticks", "City", "Clue", "Tile"], story = ["Story", "Store"], thou = ["Harbor", "Trade", "Leap", "Hop"],
+	abc = ["Train", "Sand"], ear = ["Bubbles", "Rhyme", "Drum"], word = ["Slide", "Bake", "Glow", "Swipe"], tale = ["Silly", "Doit", "Monster", "Storytime"]}
+## The maps where reading is learned. The others are math.
+const READING := ["abc", "ear", "word", "tale"]
 
 ## The activity at a level, or nothing for the worlds that share one screen.
 static func act(mode: String, level: int) -> String:

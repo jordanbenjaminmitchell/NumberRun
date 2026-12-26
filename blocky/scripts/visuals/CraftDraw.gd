@@ -572,7 +572,7 @@ static func draw_cosmos_backdrop(ci: CanvasItem, vp: Vector2, show_sky_props: bo
 		ci.draw_texture_rect(CraftTextures.navy_paper, Rect2(Vector2.ZERO, vp), true)
 
 	if place != "":
-		# A world from Number Journey, after dark
+		# A world from ABC 123 Journey, after dark
 		load("res://scripts/Fam.gd").night(ci, place, Rect2(Vector2.ZERO, vp))
 		show_sky_props = false
 	if show_sky_props and CraftTextures.art_bg_hills != null:

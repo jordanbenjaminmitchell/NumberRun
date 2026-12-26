@@ -13,6 +13,9 @@ func build() -> void:
 		main.open("map", {mode = m})
 		Sound.say([line])
 	var tabs := [
+		["Reading", "7a3e5d", [["Letters", "c4472d", "r_engine", go.call("abc", "abc")], ["Sounds", "2f5d8a", "e_drum", go.call("ear", "ear")], ["Words", "4e7f4b", "r_jar", go.call("word", "word")], ["Read", "7a3e5d", "r_monster", go.call("tale", "tale")], ["Books", "2a7f7a", "e_book", func():
+				if main.app: main.app.open("books")
+				else: main.open("menu")]]],
 		["Numbers", "2f5d8a", [["Counting", "2a7f7a", "e_duck", go.call("count", "count")], ["Numbers", "2f5d8a", "sticker_star", go.call("num", "numbers")],
 			 ["To 100", "4e7f4b", "silver", go.call("big", "big")], ["To 1,000", "8a5a3a", "k_ship", go.call("thou", "thou")], ["Partners", "b0476a", "e_mirrorball", go.call("lab", "lab")], ["Stories", "c4472d", "e_book", go.call("story", "stories")], ["Times", "7a3e5d", "basket", go.call("times", "times")], ["Puzzles", "57879a", "pan", go.call("puz", "puzzles")]]],
 		["Shapes and Measure", "d9692a", [["Clocks", "d9692a", "sticker_clock", go.call("clock", "clocks")], ["Fractions", "b0476a", "sticker_pizza", go.call("frac", "shapes")], ["Measure", "8a5a3a", "tool_ruler", go.call("meas", "measure")], ["Shape Lab", "4e7f4b", "buddy_meadow", go.call("spot", "spot")], ["Shapes", "57879a", "sticker_star", func(): main.open("shapes")]]],
@@ -25,8 +28,8 @@ func build() -> void:
 				if main.app: main.app.open("shop")
 				else: main.open("shop")
 				Sound.say(["shop"])]]]]
-	for i in 3:
-		var b := Btn.make(Rect2(size.x / 2 - 480 + [0, 300, 700][i], size.y - 232, [290, 390, 260][i], 76), "", tabs[i][0], Color(tabs[i][1]) if tab == i else Color("8d867b"), func():
+	for i in 4:
+		var b := Btn.make(Rect2(size.x / 2 - 540 + [0, 240, 480, 860][i], size.y - 232, [230, 230, 370, 220][i], 76), "", tabs[i][0], Color(tabs[i][1]) if tab == i else Color("8d867b"), func():
 			tab = i
 			build.call_deferred())
 		b.size_px = 32
@@ -119,9 +122,10 @@ func _draw() -> void:
 	var beat := fmod(t, 1.8)
 	var hop := sin(PI * clampf(beat / 0.6, 0, 1)) * 34
 	var n := int(t / 1.8) % 20 + 1
-	Art.shadow(self, Vector2(size.x * 0.27, g + 4), 190 - hop)
-	Art.shadow(self, Vector2(size.x * 0.55, g + 4), 180)
-	if Save.buddy() != "": Art.buddy(self, Vector2(size.x * 0.415, g - absf(sin(t * 5)) * 22), Save.buddy(), 104)
-	Art.trail(self, Vector2(size.x * 0.27, g - hop), 200, t * 9)
-	Art.runner(self, "num", n, Vector2(size.x * 0.27, g - hop), 200, t * 9, hop > 4)
-	Art.runner(self, "clock", 180 + floorf(t) * 5, Vector2(size.x * 0.55, g), 176, t * 9 + 1)
+	# A letter, a number and a clock are on the way together
+	for x in [0.255, 0.4, 0.585]: Art.shadow(self, Vector2(size.x * x, g + 4), 160 - (hop if x == 0.4 else 0.0))
+	if Save.buddy() != "": Art.buddy(self, Vector2(size.x * 0.488, g - absf(sin(t * 5)) * 22), Save.buddy(), 96)
+	Art.trail(self, Vector2(size.x * 0.4, g - hop), 178, t * 9)
+	Art.runner(self, "abc", int(t / 1.8), Vector2(size.x * 0.255, g), 168, t * 9 + 2)
+	Art.runner(self, "num", n, Vector2(size.x * 0.4, g - hop), 178, t * 9, hop > 4)
+	Art.runner(self, "clock", 180 + floorf(t) * 5, Vector2(size.x * 0.585, g), 162, t * 9 + 1)

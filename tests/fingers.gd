@@ -572,7 +572,7 @@ func blocky_test() -> void:
 	await frames(120)
 	check(app.where == "hub", "leaving Blocky does not open another game")
 
-# ---------------------------------------------------------------- Number Journey
+# ---------------------------------------------------------------- ABC 123 Journey
 var m
 func enter_numbers() -> void:
 	await to_hub()

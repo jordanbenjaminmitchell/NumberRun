@@ -17,9 +17,8 @@ const STANDARDS := [
 	{"2.OA.1": "Two-step stories", "2.OA.2": "Facts within 20 by heart", "2.OA.3": "Odd and even", "2.OA.4": "Equal rows", "2.NBT.1": "Hundreds, tens and ones", "2.NBT.2": "Count by 5s, 10s, 100s", "2.NBT.3": "Read numbers to 1,000", "2.NBT.4": "Compare three-digit numbers", "2.NBT.5": "Add and subtract to 100", "2.NBT.6": "Add four numbers", "2.NBT.7": "Add and subtract to 1,000",
 	"2.NBT.8": "10 or 100 more or less", "2.NBT.9": "Say why it works", "2.MD.1": "Use a ruler", "2.MD.2": "Two units, same thing", "2.MD.3": "Estimate length", "2.MD.4": "How much longer", "2.MD.5": "Length stories", "2.MD.6": "Number line", "2.MD.7": "Time to five minutes", "2.MD.8": "Money", "2.MD.9": "Line plots", "2.MD.10": "Picture and bar graphs",
 	"2.G.1": "Shapes from clues", "2.G.2": "Rows of squares", "2.G.3": "Halves, thirds, fourths"},
-	{"RF.K.1d": "Know every letter", "RF.K.2a": "Rhymes", "RF.K.2b": "Beats in a word", "RF.K.2c": "Word families", "RF.K.2d": "First and last sounds", "RF.K.2e": "Change one sound", "RF.K.3a": "A sound for each letter", "RF.K.3b": "Short vowels", "RF.K.3c": "First sight words", "RF.K.4": "First sentences", "L.K.1e": "In, on, under", "L.K.2d": "Spell simple words", "L.K.5a": "Sort into groups", "L.K.5b": "Opposites",
-	"RF.1.2a": "Short or long vowel", "RF.1.2b": "Blend sounds", "RF.1.3a": "Letter teams: sh, ch", "RF.1.3b": "Sound out a word", "RF.1.3c": "Quiet e, vowel teams", "RF.1.3e": "Two-part words", "RF.1.3f": "Words with -ed, -ing", "RF.1.3g": "Grade 1 sight words", "RF.1.4a": "Read and understand", "RL.K.1": "Questions about a story", "RL.K.3": "Who and where in a story", "RL.1.1": "Who and what", "RL.1.3": "What a story is about", "L.1.5b": "Words from clues",
-	"RF.2.3f": "Grade 2 sight words", "RL.2.1": "Why it happened", "RL.2.3": "What people do about it", "RL.2.5": "First, next, last", "L.2.1b": "Feet, mice, children", "L.2.4b": "Word beginnings", "L.2.4d": "Two words in one"}]
+	{"RF.K.1a": "Words go left to right", "RF.K.1d": "Know every letter", "RF.K.2a": "Rhymes", "RF.K.2b": "Beats in a word", "RF.K.2c": "Word families", "RF.K.2d": "First and last sounds", "RF.K.2e": "Change one sound", "RF.K.3a": "A sound for each letter", "RF.K.3b": "Short vowels", "RF.K.3c": "First sight words", "RF.K.3d": "Look-alike words", "RF.K.4": "First sentences", "L.K.1a": "Write many letters", "L.K.1b": "Things and doings", "L.K.1e": "In, on, under", "L.K.1f": "Build a sentence", "L.K.2a": "Big letter at the start", "L.K.2b": "Period or question mark", "L.K.2d": "Spell simple words", "L.K.5a": "Sort into groups", "L.K.5b": "Opposites", "RL.K.1": "Questions about a story", "RL.K.3": "Who and where in a story", "RI.K.1": "Questions about true facts"},
+	{"RF.1.1a": "What a sentence looks like", "RF.1.2a": "Short or long vowel", "RF.1.2b": "Blend sounds", "RF.1.2d": "Every sound in a word", "RF.1.3a": "Letter teams: sh, ch", "RF.1.3b": "Sound out a word", "RF.1.3c": "Quiet e, vowel teams", "RF.1.3d": "Count beats to read", "RF.1.3e": "Two-part words", "RF.1.3f": "Words with -ed, -ing", "RF.1.3g": "Grade 1 sight words", "RF.1.4a": "Read and understand", "L.1.1a": "Write every letter", "L.1.1c": "One or more than one", "L.1.1e": "Now, or before", "L.1.1g": "And, but, or, because", "L.1.1j": "Longer sentences", "L.1.2b": "Marks at the end", "L.1.2d": "Spell with letter teams", "L.1.5b": "Words from clues", "L.1.5d": "Words that mean the same", "RL.1.1": "Who and what", "RL.1.2": "Tell a story again", "RL.1.3": "What a story is about", "RI.1.1": "Learn from true facts", "RF.2.3a": "Short and long vowels", "RF.2.3b": "More vowel teams", "RF.2.3f": "Grade 2 sight words", "L.2.1b": "Feet, mice, children", "L.2.4b": "Word beginnings", "L.2.4d": "Two words in one", "RL.2.1": "Why it happened", "RL.2.2": "What a story teaches", "RL.2.3": "What people do about it", "RL.2.5": "First, next, last"}]
 
 func _ready() -> void:
 	main.bank_time()
@@ -52,11 +51,11 @@ func build() -> void:
 	if tab == "players": build_players()
 	if tab == "path": build_path()
 	if tab == "standards":
-		for i in 4:
-			var b := Btn.make(Rect2(size.x / 2 - 570, 132 + i * 96, 150, 84), "", ["Grade K", "Grade 1", "Grade 2", "Reading"][i], Color("7a3e5d") if grade == i else Color("8d867b"), func():
+		for i in 5:
+			var b := Btn.make(Rect2(size.x / 2 - 570, 132 + i * 96, 150, 84), "", ["Grade K", "Grade 1", "Grade 2", "Reading K", "Reading 1, 2"][i], Color("7a3e5d") if grade == i else Color("8d867b"), func():
 				grade = i
 				build.call_deferred())
-			b.size_px = 30
+			b.size_px = 30 if i < 3 else 24
 			b.picked = grade == i
 			add_child(b)
 	queue_redraw()
@@ -85,10 +84,10 @@ func build_path() -> void:
 	var c := Save.file_of(about)
 	if not Way.started(c): return
 	var r := path_card()
-	for i in 3:
+	for i in Way.STRANDS.size():
 		var s: String = Way.STRANDS[i]
 		for k in 2:
-			var b := Btn.make(Rect2(r.end.x - 156 + k * 70, r.position.y + 164 + i * 86, 62, 62), "", ["\u2212", "+"][k], Color(["8a5a3a", "4e7f4b"][k]), func():
+			var b := Btn.make(Rect2(r.end.x - 156 + k * 70, r.position.y + 152 + i * 72, 62, 62), "", ["\u2212", "+"][k], Color(["8a5a3a", "4e7f4b"][k]), func():
 				var f := Save.file_of(about)
 				Way.set_skill(f, s, Way.skill(f, s) + [-0.8, 0.8][k])
 				f.set_value("path", "now", {})
@@ -151,15 +150,15 @@ func draw_path() -> void:
 		Art.text(self, facts[i][1], p + Vector2(0, 34), 22, Color("6b6257"))
 	draw_line(r.position + Vector2(24, 144), Vector2(r.end.x - 24, r.position.y + 144), Color("d8cbb0"), 3)
 	# Where each strand is, on a road from kindergarten to grade 2
-	for i in 3:
+	for i in Way.STRANDS.size():
 		var s: String = Way.STRANDS[i]
-		var y := r.position.y + 174 + i * 86
+		var y := r.position.y + 160 + i * 72
 		var v := Way.skill(c, s)
 		words_at(Way.STRAND_NAMES[s], Vector2(r.position.x + 440, y), 23, Art.INK)
 		var bar := Rect2(r.position.x + 440, y + 18, 350, 16)
 		for g in 3: draw_rect(Rect2(bar.position.x + g * bar.size.x / 3, bar.position.y, bar.size.x / 3 - 4, 16), Color("e3d7bd"))
 		for g in 3: draw_rect(Rect2(bar.position.x + g * bar.size.x / 3, bar.position.y, (bar.size.x / 3 - 4) * clampf(v / 4 - g, 0, 1), 16), Color("4e7f4b"))
-		words_at(Way.grade(v), Vector2(r.position.x + 440, y + 49), 20, Color("6b6257"))
+		words_at(Way.grade(v), Vector2(r.position.x + 440, y + 45), 19, Color("6b6257"))
 	# What is new and what needs work
 	var lists := [["Learned this week", w.learned, Color("4e7f4b"), "Three right in a row counts as learned."], ["Practicing now", w.working, Color("b55a1c"), "Nothing needs practice right now."]]
 	var top := r.position.y + 170

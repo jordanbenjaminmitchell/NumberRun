@@ -11,7 +11,7 @@ func table() -> void:
 	# The list of standards by level is written by a tool. It has to match the questions.
 	var kit = load("res://scripts/k2/Kit.gd")
 	var levels := 0
-	var by := {number = 0, add = 0, shape = 0}
+	var by := {number = 0, add = 0, shape = 0, read = 0}
 	for mode in Lv.PLACES:
 		check(W.BANDS.has(mode) and W.BANDS[mode].size() == Lv.pages(mode), "every place in %s sits on the scale" % mode)
 		for level in range(1, Lv.count(mode) + 1):
@@ -24,11 +24,11 @@ func table() -> void:
 			if a == "": check(std.size() == Lv.standards(mode, level).size(), id + " matches Levels")
 			else: for r in kit.call(a.to_lower(), (level - 1) % 6 + 1, 31): for c in r.get("std", []): check(c in std, id + " is missing " + c + ", run tools/path_std.gd")
 			# The scale agrees with the grades of the standards
-			var g: Array = std.map(func(c): return 0 if c[0] == "K" else int(c[0]))
+			var g: Array = std.map(func(c): return 0 if "K" in c else int(c.split(".")[0]) if c[0].is_valid_int() else int(c.split(".")[1]))
 			var d: float = W.hard(mode, level)
 			check(d >= g.min() * 4 - 0.6 and d <= g.max() * 4 + 5.1, "%s sits at %.1f but teaches %s" % [id, d, std])
 			if level % 6 != 1: check(d > W.hard(mode, level - 1), id + " is harder than the one before")
-	check(levels == 342, "all levels are on the path, %d" % levels)
+	check(levels == 420, "all levels are on the path, %d" % levels)
 	for s in by: check(by[s] >= 60, "enough levels in %s, %d" % [s, by[s]])
 
 ## A pretend child: wins easily below what they know, struggles above it, and learns a little from every level.
@@ -75,7 +75,7 @@ func child(start: String, knows: Dictionary, learns: float, seed_n: int, stops: 
 func children() -> void:
 	for sd in 12:
 		for q in [["little", 0.6, 0.02], ["little", 4.5, 0.02], ["middle", 1.5, 0.02], ["middle", 5.0, 0.03], ["big", 8.5, 0.03], ["big", 4.0, 0.02], ["little", 9.0, 0.01], ["middle", 5.0, 0.0]]:
-			var knows := {number = q[1], add = q[1], shape = q[1]}
+			var knows := {number = q[1], add = q[1], shape = q[1], read = q[1]}
 			var r := child(q[0], knows, q[2], sd * 77 + 5, 220, sd % 2 == 0)
 			if r.is_empty(): return
 			var id := "starts %s, knows %.1f" % [q[0], q[1]]
@@ -238,7 +238,7 @@ func screen_test() -> void:
 	m.screen.build()
 	await frames(3)
 	var plus: Array = buttons(m.screen).filter(func(b): return b.get_meta("read", "") == "Harder")
-	check(plus.size() == 3, "three strands")
+	check(plus.size() == 4, "four strands")
 	await tap(middle(plus[0]))
 	await frames(3)
 	check(absf(W.skill(save.file_of(two), "number") - 1.0) < 0.01 and save.who == one, "harder for Ezra only, %s" % W.skill(save.file_of(two), "number"))

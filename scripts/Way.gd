@@ -2,8 +2,8 @@ class_name Way
 ## Picks the next stop on a player's own path, from what they have shown so far.
 ## Every level sits on one scale: 0 to 4 is kindergarten, 4 to 8 is grade 1 and 8 to 12 is grade 2.
 ## Each player has a place on that scale for each strand. It moves up with stars and down after a hard time.
-const STRANDS := ["number", "add", "shape"]
-const STRAND_NAMES := {number = "Counting and place value", add = "Adding and taking away", shape = "Shapes, time and measuring"}
+const STRANDS := ["number", "add", "shape", "read"]
+const STRAND_NAMES := {number = "Counting and place value", add = "Adding and taking away", shape = "Shapes, time and measuring", read = "Letters and reading"}
 ## Where the six levels of every place sit: from the first to the last, or all six.
 const BANDS := {
 	count = [["number", 0.0, 3.0], ["number", 0.4, 3.2], ["number", 0.8, 3.6], ["number", 1.5, 5.3], ["number", 3.0, 5.6], ["number", 4.6, 9.6]],
@@ -17,13 +17,17 @@ const BANDS := {
 	spot = [["shape", 0.0, 1.8], ["shape", 1.8, 3.2, 4.2, 4.5, 7.6, 8.6], ["shape", 2.6, 5.8], ["shape", 2.4, 9.0], ["shape", 8.0, 9.4]],
 	meas = [["shape", 4.6, 8.0], ["shape", 1.2, 3.8], ["shape", 2.4, 4.4], ["shape", 6.0, 8.4], ["shape", 6.0, 10.0], ["shape", 0.6, 3.0], ["shape", 4.2, 5.8], ["shape", 8.2, 10.6]],
 	clock = [["shape", 4.8, 6.6], ["shape", 6.8, 8.6], ["shape", 8.4, 10.0], ["shape", 8.0, 9.0], ["shape", 8.0, 9.6]],
-	frac = [["shape", 5.0, 8.0], ["shape", 1.4, 4.4], ["shape", 4.4, 7.0], ["shape", 8.2, 10.4], ["shape", 9.6, 11.8]]}
-## A path comes in trips of five stops: something new, some practice, a break in another game, something new, and a big one.
+	frac = [["shape", 5.0, 8.0], ["shape", 1.4, 4.4], ["shape", 4.4, 7.0], ["shape", 8.2, 10.4], ["shape", 9.6, 11.8]],
+	abc = [["read", 0.0, 2.8], ["read", 0.3, 3.2]],
+	ear = [["read", 0.6, 1.4, 2.0, 2.8, 3.4, 4.6], ["read", 1.2, 3.8], ["read", 1.0, 1.5, 2.2, 4.6, 5.0, 5.4]],
+	word = [["read", 2.6, 3.4, 4.4, 5.2, 6.2, 7.6], ["read", 2.8, 3.5, 3.9, 5.4, 6.4, 7.0], ["read", 1.8, 3.2, 5.0, 6.0, 8.4, 9.6], ["read", 1.6, 2.4, 3.2, 5.6, 6.6, 7.8]],
+	tale = [["read", 2.4, 3.2, 3.8, 5.2, 6.2, 6.8], ["read", 2.2, 2.8, 3.4, 4.6, 5.4, 6.6], ["read", 1.4, 3.0, 5.0, 6.4, 8.4, 9.4], ["read", 1.8, 2.6, 4.2, 5.6, 8.2, 9.8]]}
+## A path comes in trips of five stops: new math, some practice, a break in another game, new reading, and a big one.
 const KINDS := ["new", "again", "break", "new", "big"]
 const LEG := 5
 const TOP := 12.0
 ## The three places to begin.
-const STARTS := {little = {number = 0.2, add = 1.2, shape = 0.2}, middle = {number = 4.0, add = 4.0, shape = 3.6}, big = {number = 8.0, add = 7.8, shape = 7.6}}
+const STARTS := {little = {number = 0.2, add = 1.2, shape = 0.2, read = 0.2}, middle = {number = 4.0, add = 4.0, shape = 3.6, read = 3.6}, big = {number = 8.0, add = 7.8, shape = 7.6, read = 7.4}}
 
 static var table := {}
 static func standards(mode: String, level: int) -> Array:
@@ -52,10 +56,18 @@ static func state(a: Array) -> String:
 # ---------------------------------------------------------------- how far along a player is
 static func started(c: ConfigFile) -> bool: return c.has_section_key("path", "skill")
 
-static func skill(c: ConfigFile, s: String) -> float: return get_(c, "skill", {}).get(s, 0.0)
+static func skill(c: ConfigFile, s: String) -> float:
+	var all: Dictionary = get_(c, "skill", {})
+	return all.get(s, begin_at(all) if s == "read" else 0.0)
+
+## Somebody whose path began before there was reading on it starts a little below their math.
+static func begin_at(all: Dictionary) -> float:
+	if all.is_empty(): return 0.0
+	return clampf(all.values().reduce(func(a, b): return a + b, 0.0) / all.size() - 1.0, 0.0, TOP)
 
 static func set_skill(c: ConfigFile, s: String, v: float) -> void:
 	var all: Dictionary = get_(c, "skill", {}).duplicate()
+	if s != "read" and not all.is_empty() and not all.has("read"): all.read = begin_at(all)
 	all[s] = clampf(v, 0.0, TOP)
 	c.set_value("path", "skill", all)
 
@@ -133,8 +145,8 @@ static func choose(c: ConfigFile, kind: String, shun := "") -> Dictionary:
 			var low: String = STRANDS[0]
 			for s in STRANDS: if skill(c, s) < skill(c, low): low = s
 			return keep(c, pick(c, low, 0.15, "new", shun))
-		"big": return keep(c, pick(c, STRANDS[(l + 1) % 2], 0.55, "big", shun))
-	return keep(c, pick(c, STRANDS[l % 2] if at(c) == 0 else "shape", 0.2, "new", shun))
+		"big": return keep(c, pick(c, STRANDS[(l + 1) % 4], 0.55, "big", shun))
+	return keep(c, pick(c, STRANDS[l % 3] if at(c) == 0 else "read", 0.2, "new", shun))
 
 static func key(mode: String, level: int) -> String: return "%s %d" % [mode, level]
 static func place(k: String) -> String:

@@ -9,8 +9,12 @@ const SIZES := [Vector2i(2400, 1080), Vector2i(1280, 720), Vector2i(2048, 1536),
 
 func acts() -> Array:
 	var out: Array = []
-	for m in Lv.ACTS: for i in Lv.ACTS[m].size(): if Lv.ACTS[m][i] != "": out.append([Lv.ACTS[m][i], m, i])
+	for m in Lv.ACTS: if mine(m): for i in Lv.ACTS[m].size(): if Lv.ACTS[m][i] != "": out.append([Lv.ACTS[m][i], m, i])
 	return out
+
+## The reading world has a test of its own, tests/abc.gd.
+func mine(m: String) -> bool: return not m in Lv.READING
+func seen_words() -> void: pass
 
 func have(line: String) -> bool:
 	return ResourceLoader.exists("res://voice/%s.mp3" % line) or ResourceLoader.exists("res://voice/%s_liam.mp3" % line)
@@ -46,10 +50,10 @@ func questions() -> void:
 					if r.get("ask") is Dictionary and r.ask.has("answers"): fair(id + " ask", r.ask.answers, r.ask.right)
 					call("true_" + act.to_lower(), id, level, r)
 			done += many
-			if spots.size(): check(spots.size() >= (3 if not act in ["Day", "Guess"] else 2) and spots.values().max() < many * 0.7, "%s %d: the answer moves around %s" % [act, level, spots])
+			if spots.size(): check(spots.size() >= (3 if not act in ["Day", "Guess", "Silly"] else 2) and spots.values().max() < many * 0.7, "%s %d: the answer moves around %s" % [act, level, spots])
 	for l in lines: check(have(l), "no recording for %s, in %s" % [l, lines[l]])
 	# Every line named in the code
-	var find := RegEx.create_from_string("\"((?:mo|wo|gu|le|dy|fl|bx|sc|ci|ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb|tf|fg|hc|cl|tl)_[a-z0-9_]+)\"")
+	var find := RegEx.create_from_string("\"((?:mo|wo|gu|le|dy|fl|bx|sc|ci|ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|sw|bb|ry|dr|gl|ck|gw|sp|sl|mn|ty|cu|wb|tf|fg|hc|cl|tl)_[a-z0-9_]+)\"")
 	for f in DirAccess.get_files_at("res://scripts/k2"):
 		if not f.ends_with(".gd"): continue
 		for m in find.search_all(FileAccess.get_file_as_string("res://scripts/k2/" + f)):
@@ -1104,7 +1108,9 @@ func run() -> void:
 	Kit = load("res://scripts/k2/Kit.gd")
 	Lv = load("res://scripts/Levels.gd")
 	var args := OS.get_cmdline_user_args()
-	if not "play" in args: questions()
+	if not "play" in args:
+		questions()
+		seen_words()
 	if "questions" in args: return finish()
 	save.enlist(1, 1, "Liam")
 	save.set_call("liam")
@@ -1120,7 +1126,7 @@ func run() -> void:
 	for g2 in load("res://scripts/Grown.gd").STANDARDS: for c in g2: known[c] = true
 	for c in save.cfg.get_section_keys("std"): check(known.has(c), "the Standards page knows " + c)
 	for m in Lv.STD: for p in Lv.STD[m]: for c in p: check(known.has(c), "the Standards page knows " + c)
-	check(known.size() == 69 + 35, "%d standards" % known.size())
+	check(known.size() == 69 + 59, "%d standards" % known.size())
 	check(snd.missing.is_empty(), "silent lines %s" % [snd.missing])
 	finish()
 

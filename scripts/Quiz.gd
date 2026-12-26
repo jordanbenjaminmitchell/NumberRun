@@ -1,7 +1,7 @@
 class_name Quiz
 ## Questions for beast battles, taken from the same ideas as the levels just played.
 ## draw says how the choices look: num, cents, clock, face, frac, shape or line.
-const MODES := ["num", "clock", "big", "times", "puz", "frac", "meas", "count", "lab", "story", "thou", "spot"]
+const MODES := ["num", "clock", "big", "times", "puz", "frac", "meas", "count", "lab", "story", "thou", "spot", "abc", "ear", "word", "tale"]
 
 static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {}) -> Dictionary:
 	match mode:
@@ -14,6 +14,10 @@ static func make(mode: String, page: int, r: RandomNumberGenerator, shaky := {})
 		"count": return [nexts, nexts, bigger, nexts, teen, bigger][page].call(page, r)
 		"lab": return missing(0, r) if page == 0 else num(r.randi_range(0, 1), r, shaky) if page == 1 else missing(r.randi_range(1, 2), r) if page == 2 else pairs(r) if page == 3 else missing(0, r) if page == 4 else num(1, r, shaky)
 		"spot": return frac(1, r)
+		"abc": return letter(page, r)
+		"ear": return sound(page, r)
+		"word": return reading(page, r)
+		"tale": return meaning(page, r)
 		"story": return missing(r.randi_range(0, 2), r) if page == 0 else big(3, r)
 		"thou": return harbor(r) if page == 0 else trade(r) if page == 1 else big(1 if page == 2 else 0, r)
 	return num(page, r, shaky)
@@ -159,6 +163,49 @@ static func trade(r: RandomNumberGenerator) -> Dictionary:
 	q.pic = {hint = "rods", a = o.nums[0], d = o.nums[1]}
 	return q
 
+# ---------------------------------------------------------------- the reading world
+## Letters by name: the little one for a big one, or the one that comes next.
+static func letter(page: int, r: RandomNumberGenerator) -> Dictionary:
+	var o: Dictionary = Kit.one(r, Kit.train(3 if page == 1 or r.randf() < 0.5 else 4, r.randi() % 100000))
+	var out: Array = o.answers.slice(0, 3)
+	if not o.answers[o.right] in out: out[r.randi() % 3] = o.answers[o.right]
+	var next: bool = o.how == "row"
+	var w: String = o.want
+	return pack("%s, ?" % ", ".join(o.row.slice(0, 4).map(func(c): return c.to_upper())) if next else "Little %s?" % w.to_upper(), o.lines, out.map(func(c): return c.to_upper()) if next else out, w.to_upper() if next else w, "word", "letters", "That is %s" % (w.to_upper() if next else w), ["lt_" + w])
+
+## The first sound of a word, a rhyme, or how many beats.
+static func sound(page: int, r: RandomNumberGenerator) -> Dictionary:
+	if page == 1:
+		var o: Dictionary = Kit.one(r, Kit.rhyme(1, r.randi() % 100000))
+		return pack("Rhymes with %s?" % o.sign, o.lines, o.answers, o.answers[o.right], "pic", "rhymes", "%s, %s" % [o.sign, o.answers[o.right]], o.won)
+	if page == 2:
+		var o: Dictionary = Kit.one(r, Kit.drum(6, r.randi() % 100000))
+		return pack("%d beat%s?" % [o.n, "" if o.n == 1 else "s"], o.lines, o.answers, o.answers[o.right], "pic", "beats in words", o.word, [Abc.say(o.word), "n_%d" % o.n])
+	var o: Dictionary = Kit.one(r, Kit.bubbles(3, r.randi() % 100000))
+	var out: Array = o.answers.slice(0, 3)
+	var c: String = o.answers[o.right]
+	if not c in out: out[r.randi() % 3] = c
+	var q := pack("_" + o.word.substr(c.length()), o.lines, out, c, "word", "letter sounds", o.word, ["bb_says", "sd_" + o.sound, Abc.say(o.word)])
+	q.why_lines = [Abc.say(o.word)]
+	return q
+
+## Read a word and find its picture, or hear a word and find it written.
+static func reading(page: int, r: RandomNumberGenerator) -> Dictionary:
+	if page == 0:
+		var o: Dictionary = Kit.one(r, Kit.slide(r.randi_range(1, 4), r.randi() % 100000))
+		return pack(o.word, ["rs2_readit"], o.answers, o.word, "pic", "reading words", o.word, [Abc.say(o.word)])
+	var o: Dictionary = Kit.one(r, Kit.glow([1, 2, 3, 4][page], r.randi() % 100000))
+	var out: Array = o.answers.slice(0, 3)
+	if not o.word in out: out[r.randi() % 3] = o.word
+	return pack("Which word?", o.lines, out, o.word, "word", "sight words", o.word, [Abc.say(o.word)])
+
+## Opposites, riddles, and words that mean the same.
+static func meaning(page: int, r: RandomNumberGenerator) -> Dictionary:
+	var l: int = [2, 3, 4, 3][page]
+	var o: Dictionary = Kit.one(r, Kit.monster(l, r.randi() % 100000))
+	var w: String = o.answers[o.right]
+	return pack(o.sign if l == 3 else ("Opposite of %s?" if l == 2 else "Same as %s?") % o.sign, o.lines, o.answers, w, "pic" if l == 3 else "word", "what words mean", w, o.won)
+
 ## Reading a bar graph.
 static func graphs(r: RandomNumberGenerator) -> Dictionary:
 	var o := Kit.garden(4, r.randi() % 100000)[0] as Dictionary
@@ -248,6 +295,16 @@ static func measure(page: int, r: RandomNumberGenerator) -> Dictionary:
 static func paint(ci: CanvasItem, c: Vector2, draw: String, v: Variant, r: float) -> void:
 	match draw:
 		"num": Art.text(ci, str(v), c, int(r * 1.25), Color.WHITE, 8)
+		"word":
+			var px := int(r * 1.3)
+			while px > 16 and Art.read.get_string_size(v, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > r * 3.3: px -= 2
+			if ci is Btn: ci.drawn(v)
+			ci.draw_string(Art.read, c + Vector2(-Art.read.get_string_size(v, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x / 2, px * 0.34), v, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Art.CREAM)
+		"pic":
+			if ci is Btn: ci.set_meta("read", v)
+			var tx := Art.pic("e_" + v)
+			var z := tx.get_size() * r * 1.85 / maxf(tx.get_width(), tx.get_height())
+			ci.draw_texture_rect(tx, Rect2(c - z / 2, z), false)
 		"degrees": Art.text(ci, "%d\u00b0" % v, c, int(r * 1.0), Color.WHITE, 8)
 		"cents": Art.text(ci, "%d\u00a2" % v, c, int(r * 1.0), Color.WHITE, 8)
 		"clock": Art.text(ci, Levels.show("clock", v), c, int(r * 0.9), Color.WHITE, 8)

@@ -78,7 +78,7 @@ func run() -> void:
 			var go: String = names[rng.randi() % names.size()]
 			var mode: String = {puzzle = "puz", times = "times", frac = "frac", meas = "meas"}.get(go, ["num", "clock", "big"][rng.randi() % 3])
 			if go == "act":
-				var one: Array = [["count", 1], ["count", 7], ["count", 13], ["count", 19], ["count", 25], ["count", 31], ["lab", 1], ["lab", 7], ["lab", 13], ["lab", 19], ["spot", 1], ["spot", 7], ["spot", 13], ["clock", 25], ["meas", 37], ["meas", 43], ["story", 7], ["thou", 13], ["meas", 31], ["story", 1], ["thou", 1], ["thou", 7], ["meas", 25], ["lab", 25], ["lab", 31], ["thou", 19], ["spot", 19], ["spot", 25]][rng.randi() % 28]
+				var one: Array = [["count", 1], ["count", 7], ["count", 13], ["count", 19], ["count", 25], ["count", 31], ["lab", 1], ["lab", 7], ["lab", 13], ["lab", 19], ["spot", 1], ["spot", 7], ["spot", 13], ["clock", 25], ["meas", 37], ["meas", 43], ["story", 7], ["thou", 13], ["meas", 31], ["story", 1], ["thou", 1], ["thou", 7], ["meas", 25], ["lab", 25], ["lab", 31], ["thou", 19], ["spot", 19], ["spot", 25], ["abc", 1], ["abc", 7], ["ear", 1], ["ear", 7], ["ear", 13], ["word", 1], ["word", 7], ["word", 13], ["word", 19], ["tale", 1], ["tale", 7], ["tale", 13], ["tale", 19]][rng.randi() % 41]
 				app.screen.open("act", {mode = one[0], level = one[1] + rng.randi() % 6})
 			else: app.screen.open(go, {mode = mode, level = rng.randi_range(1, 24)} if go in ["run", "puzzle", "times", "frac", "meas", "battle"] else {mode = mode} if go == "map" else {})
 		else: await frames(rng.randi_range(1, 40))

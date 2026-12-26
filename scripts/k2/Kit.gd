@@ -1380,3 +1380,18 @@ static func tile(level: int, salt := 0) -> Array:
 			q.erase("right")
 			q.key += " %d %d" % [r2, c2]
 		return q)
+
+# ---------------------------------------------------------------- the reading world, in Abc.gd
+static func train(level: int, salt := 0) -> Array: return Abc.train(level, salt)
+static func sand(level: int, salt := 0) -> Array: return Abc.sand(level, salt)
+static func bubbles(level: int, salt := 0) -> Array: return Abc.bubbles(level, salt)
+static func rhyme(level: int, salt := 0) -> Array: return Abc.rhyme(level, salt)
+static func drum(level: int, salt := 0) -> Array: return Abc.drum(level, salt)
+static func slide(level: int, salt := 0) -> Array: return Abc.slide(level, salt)
+static func bake(level: int, salt := 0) -> Array: return Abc.bake(level, salt)
+static func glow(level: int, salt := 0) -> Array: return Abc.glow(level, salt)
+static func swipe(level: int, salt := 0) -> Array: return Abc.swipe(level, salt)
+static func silly(level: int, salt := 0) -> Array: return Abc.silly(level, salt)
+static func doit(level: int, salt := 0) -> Array: return Abc.doit(level, salt)
+static func monster(level: int, salt := 0) -> Array: return Abc.monster(level, salt)
+static func storytime(level: int, salt := 0) -> Array: return Abc.storytime(level, salt)

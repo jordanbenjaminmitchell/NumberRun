@@ -33,7 +33,7 @@ static func _apply_toon_style(root: Node, leafy := false) -> void:
 						var key: int = base_mat.get_instance_id()
 						if not _toon_mat_cache.has(key):
 							var col: Color = base_mat.albedo_color
-							# The tree models come in mint. Ours are green, like the ones in Number Journey.
+							# The tree models come in mint. Ours are green, like the ones in ABC 123 Journey.
 							if leafy and col.g > col.r and col.g >= col.b: col = Color("4e7f4b") if col.v < 0.8 else Color("5d8a50")
 							var dup := PaperMat.new(col)
 							if base_mat.albedo_texture != null:

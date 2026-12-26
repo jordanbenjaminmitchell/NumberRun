@@ -2,7 +2,7 @@
 
 # Mitchell Fam Games
 
-Three games for young kids in one app: Number Journey, Blocky Blaster and Siren City. One home screen, one set of players, one star wallet, and one town that the whole family builds.
+Three games for young kids in one app: ABC 123 Journey, Blocky Blaster and Siren City. One home screen, one set of players, one star wallet, and one town that the whole family builds.
 
 **[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
@@ -10,7 +10,7 @@ Three games for young kids in one app: Number Journey, Blocky Blaster and Siren 
 
 | | |
 |---|---|
-| **[Number Journey](docs/number-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories and share pizzas across twelve paper worlds. | ![Number Journey](docs/menu.png) |
+| **[ABC 123 Journey](docs/abc-123-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories and share pizzas across twelve paper worlds. | ![ABC 123 Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
 | **Our Town:** every star from all three games helps to put up houses, a fire station, a big wheel and more. Walk around, go inside, and play in it together. | ![Our Town](docs/our-town.png) |
@@ -18,7 +18,7 @@ Three games for young kids in one app: Number Journey, Blocky Blaster and Siren 
 ## What they share
 
 - **Players:** up to four, each with their own stars, stickers, paint jobs and saved games in all three.
-- **Stars:** every game pays into one wallet, and the Number Journey shop spends them.
+- **Stars:** every game pays into one wallet, and the ABC 123 Journey shop spends them.
 - **Music and voice:** switched once, for everything.
 - **Our Town:** built by everybody, with the stars from all three games.
 - **Story books:** six of them, read out loud, starring the player.
@@ -32,7 +32,7 @@ To teach the voice another name, add it to `NAMES` in `tools/names.py` and run t
 
 ## Build
 
-Open `project.godot` with Godot 4.8. Number Journey lives in `scripts`, `art` and `voice`, Siren City in `siren`, and Blocky Blaster in `blocky`. `scripts/App.gd` opens and closes the games, and only one is in memory at a time.
+Open `project.godot` with Godot 4.8. ABC 123 Journey lives in `scripts`, `art` and `voice`, Siren City in `siren`, and Blocky Blaster in `blocky`. `scripts/App.gd` opens and closes the games, and only one is in memory at a time.
 
 ```sh
 godot --headless --import
@@ -43,6 +43,7 @@ godot --headless --fixed-fps 60 --script tests/world.gd
 godot --headless --fixed-fps 60 --script tests/read.gd
 godot --headless --fixed-fps 60 --script tests/books.gd
 godot --headless --fixed-fps 60 --script tests/k2.gd
+godot --headless --fixed-fps 60 --script tests/abc.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
 godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
@@ -51,6 +52,20 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.0.0:** Number Journey is now **ABC 123 Journey**. Reading joins the math in the same game, with its own tab, a new title, and a letter and a number walking together on the home screen.
+
+- **13 new places and 78 levels,** from the first letters to short stories. Letters: Alphabet Train and Sand Letters. Sounds: Sound Bubbles, Rhyme Rockets and Beat Band. Words: Word Slide, Cookie Words, Firefly Words and Two Baskets. Read: Silly Sentences, Read and Do, Word Monster and Story Time.
+- **24 new short stories** with words that light up as they are read. Some are true, some have a lesson.
+- **Letter sounds,** not just letter names. Each one is cut out of a real word.
+- **On My Path.** Every trip now has math and reading, and reading has a level of its own. Kids who already have a path start reading a little below their math.
+- **For grown-ups:** 59 reading and language standards from kindergarten to grade 2, next to the 69 for math.
+- Reading questions in the beast battles, a reading stop in Today's Journey, and seven new Remember cards.
+
+| | |
+|---|---|
+| ![Alphabet Train](docs/alphabet-train.png) | ![Word Slide](docs/word-slide.png) |
+| ![Word Monster](docs/word-monster.png) | ![Story Time](docs/story-time.png) |
 
 **1.12.0:** Our Town, the fourth window on the home screen. The whole family builds it together.
 
@@ -175,10 +190,10 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 - **Big Journey:** one stop in every game each day, with a sticker and five stars at the end.
 - **Visits:** beasts and the Blocky crew live in Siren City, the player's own painted number drives, a rescue truck drives by when a board or a run is won, and the crew cheers on the star card.
 
-**1.1.2:** The voice talks to Liam, Ezra, or both. The app asks who is playing the first time, and the "Talk to" button on the home screen and in every game's settings changes it. 60 lines know each name in Number Journey and Blocky Blaster, on top of the ones Siren City already had, and Blocky Blaster now cheers out loud. Fixed: the back swipe could leave an empty screen, the paint eraser did not erase, a name typed in small letters made Siren City go quiet, Doctor Liam was called Doctor Ezra, saves survive a dead battery, and two slow memory leaks are gone. `tests/names.gd` and `tests/monkey.gd` are new.
+**1.1.2:** The voice talks to Liam, Ezra, or both. The app asks who is playing the first time, and the "Talk to" button on the home screen and in every game's settings changes it. 60 lines know each name in ABC 123 Journey and Blocky Blaster, on top of the ones Siren City already had, and Blocky Blaster now cheers out loud. Fixed: the back swipe could leave an empty screen, the paint eraser did not erase, a name typed in small letters made Siren City go quiet, Doctor Liam was called Doctor Ezra, saves survive a dead battery, and two slow memory leaks are gone. `tests/names.gd` and `tests/monkey.gd` are new.
 
 **1.1.1:** Driving works again in Siren City. The new home screen was catching every touch that was not on a button, so trucks, truck painting, two sticks and the swipe jobs never felt a finger. Also fixed: trucks hop past a stopped car when they get stuck behind it, the whole Siren City screen fits on squarer tablets, and skipping the opening no longer opens a game by accident. Steering now follows the touch itself instead of asking the phone where the pointer is. `tests/fingers.gd` now plays all three games with real touches.
 
-**1.1.0:** One look and one voice. Siren City is now a paper toy town, with cut-paper buildings, water, vehicles, menus and 203 recut pictures, and it fills the whole screen. Blocky Blaster has matching lettering and buttons. Every line in Siren City and the Blocky Blaster stickers are read by the same voice as Number Journey.
+**1.1.0:** One look and one voice. Siren City is now a paper toy town, with cut-paper buildings, water, vehicles, menus and 203 recut pictures, and it fills the whole screen. Blocky Blaster has matching lettering and buttons. Every line in Siren City and the Blocky Blaster stickers are read by the same voice as ABC 123 Journey.
 
 **1.0.0:** All three games in one app, with shared players, stars and settings. Siren City's racing mode is gone, and Super-Truck parts now change how the truck drives around town.

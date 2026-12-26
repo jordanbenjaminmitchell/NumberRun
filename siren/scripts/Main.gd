@@ -1904,7 +1904,7 @@ func setup_town():
 		cone_nodes.append([cn,cp,0.0])
 func set_weather(i):
 	weather=i
-	# Warm paper daylight. The sky colors are the ones from Number Journey.
+	# Warm paper daylight. The sky colors are the ones from ABC 123 Journey.
 	light.light_energy=[0.62,0.34,0.48,0.20,0.58][i]
 	light.light_color=Color(["fff0d2","cfd8da","f2f4f2","8fa0d0","ffd3a2"][i])
 	cam.environment.ambient_light_energy=[0.50,0.52,0.56,0.62,0.50][i]

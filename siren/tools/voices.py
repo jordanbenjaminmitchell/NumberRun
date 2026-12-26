@@ -1,4 +1,4 @@
-"""Makes every spoken line in Siren City with the same voice as Number Journey.
+"""Makes every spoken line in Siren City with the same voice as ABC 123 Journey.
 Usage: python3 siren/tools/voices.py folder/with/kokoro [--missing]   (see tools/voices.py for what it needs)"""
 from pathlib import Path
 import csv, hashlib, json, os, sys

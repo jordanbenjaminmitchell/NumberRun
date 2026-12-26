@@ -97,7 +97,7 @@ func _draw() -> void:
 	if here < 5 or not won:
 		var p: Vector2 = spots[here] + (Vector2(0, -60) if here < 5 else Vector2(-110, 30))
 		Art.shadow(self, p + Vector2(0, 2), 100)
-		Art.runner(self, "clock" if mode == "clock" else "num", 185.0 if mode == "clock" else ({num = 1.0, big = 10.0, puz = 7.0, clock = 1.0, times = 4.0, frac = 2.0, meas = 6.0, count = 8.0, lab = 5.0, story = 3.0, thou = 9.0, spot = 4.0}[mode]), p, 92, t * 6, false, false)
+		Art.runner(self, "clock" if mode == "clock" else "abc" if mode in Levels.READING else "num", 185.0 if mode == "clock" else float(page) if mode in Levels.READING else ({num = 1.0, big = 10.0, puz = 7.0, clock = 1.0, times = 4.0, frac = 2.0, meas = 6.0, count = 8.0, lab = 5.0, story = 3.0, thou = 9.0, spot = 4.0}[mode]), p, 92, t * 6, false, false)
 	var title := Rect2(size.x / 2 - 260, 18, 520, 118)
 	Art.panel(self, title, Color("fbf3e0"), 34, 7)
 	Art.text(self, place()[1], title.position + Vector2(260, 42), 52, Art.INK)

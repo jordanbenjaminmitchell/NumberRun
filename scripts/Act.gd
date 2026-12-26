@@ -312,7 +312,7 @@ func _draw() -> void:
 	if happy:
 		var hop := 0.0 if Art.calm() else absf(sin(wait * 6)) * 40
 		Art.shadow(self, Vector2(size.x / 2, ground + 4), 140 - hop)
-		Art.runner(self, "num", rounds.size(), Vector2(size.x / 2, ground - hop), 150, t * 5, hop > 6, true)
+		Art.runner(self, "abc" if mode_id() in Levels.READING else "num", rounds.size(), Vector2(size.x / 2, ground - hop), 150, t * 5, hop > 6, true)
 	head()
 	for x in bits: Art._scrap(self, x.p, x.p.y * 0.02 + x.r, x.r * 0.8, x.c)
 

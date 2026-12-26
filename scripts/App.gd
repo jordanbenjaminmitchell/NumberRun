@@ -36,7 +36,7 @@ func _ready() -> void:
 	Save.fam_sticker.connect(func(id: String): tell("sticker", id))
 	show_screen("intro", preload("res://scripts/Intro.gd").new())
 
-## The shared screens call this, the same way they do inside Number Journey.
+## The shared screens call this, the same way they do inside ABC 123 Journey.
 func open(name: String, data := {}) -> void:
 	match name:
 		"menu":
@@ -113,7 +113,7 @@ func fade() -> void:
 	veil.modulate.a = 1
 	create_tween().tween_property(veil, "modulate:a", 0.0, 0.3)
 
-## Opens one of the three games. first is the screen to start on, for Number Journey only.
+## Opens one of the three games. first is the screen to start on, for ABC 123 Journey only.
 func play(game: String, first := "", data := {}) -> void:
 	if where == "loading": return
 	leave_game()

@@ -8,7 +8,8 @@ const SAY := {
 	groups = "Times means equal groups", clock = "Short hand, long hand", tens = "Tens first, then ones", more = "Start big, count on", less = "Take away: count back", same = "Both sides are the same",
 	compare = "Start with the biggest place", partners = "Two by two", places = "Every place has a job", trade = "Ten of these make one of those", bars = "Count, then match",
 	each = "One touch, one number", match = "Extras mean more", hop = "Count on, hop by hop", teen = "Ten and some more", splits = "Many ways to make it", alike = "What is the same?", fits = "Match the sides",
-	coins = "Every coin has its worth", ends = "Line up the ends", units = "Inches are small, feet are long", line = "Tens first, then ones", ampm = "a.m. and p.m.", flip = "Any order, same answer", chart = "Down is 10 more, up is 10 less", rows = "Count by rows"}
+	coins = "Every coin has its worth", ends = "Line up the ends", units = "Inches are small, feet are long", line = "Tens first, then ones", ampm = "a.m. and p.m.", flip = "Any order, same answer", chart = "Down is 10 more, up is 10 less", rows = "Count by rows",
+	first = "Listen to the very first sound", rhyme = "Rhymes end the same way", beats = "One clap for every beat", blend = "Say the sounds, then say them fast", quiet = "Quiet e, long sound", sentence = "Big letter first, mark at the end", abc = "Sing the A B C song"}
 const WIDE := 680.0
 const TALL := 372.0
 var host: Control
@@ -403,6 +404,52 @@ func picture(c: Vector2) -> void:
 				var m := c + Vector2(-150 + s * 300, -16)
 				Act.pin(self, ["e_sun", "e_moon"][s], m - Vector2(0, 20), 96)
 				note(["a.m. midnight to noon", "p.m. noon to midnight"][s], m + Vector2(0, 74), [Color("b55a1c"), Color("4a4e8a")][s], 27)
+
+		"first":
+			Act.pin(self, "e_" + ("dog" if other else "sun"), c - Vector2(180, 4), 130)
+			var w := "dog" if other else "sun"
+			for i in 3: tile(w[i], c + Vector2(-10 + i * 104, 0), i == 0)
+			arrow(c + Vector2(-10, 96), c + Vector2(-10, 58), Color("c4472d"))
+		"rhyme":
+			for k in 3:
+				var w: String = ["cat", "hat", "bat"][k]
+				var m := c + Vector2((k - 1) * 200, 0)
+				Act.pin(self, "e_" + w, m - Vector2(0, 38), 92)
+				letters_at([[w[0], Art.INK], ["at", Color("c4472d")]], m + Vector2(0, 50), 60)
+		"beats":
+			Act.pin(self, "e_rabbit", c - Vector2(200, 0), 130)
+			for k in 2:
+				var m := c + Vector2(20 + k * 170, -8)
+				Art.panel(self, Rect2(m - Vector2(76, 48), Vector2(152, 96)), Color("f6d68a"))
+				letters_at([[["rab", "bit"][k], Art.INK]], m, 60)
+				Art.text(self, str(k + 1), m + Vector2(0, 76), 38, Color("c4472d"))
+		"blend":
+			for i in 3: tile("map"[i], c + Vector2(-240 + i * 96, 0), false)
+			arrow(c + Vector2(36, 0), c + Vector2(104, 0), Color("c4472d"))
+			letters_at([["map", Color("c4472d")]], c + Vector2(200, 0), 92)
+		"quiet":
+			for k in 2:
+				var m := c + Vector2(-160 + k * 320, 0)
+				letters_at([[["c", "c"][k], Art.INK], ["a", Color("c4472d")], [["p", "p"][k], Art.INK]] + ([["e", Color("a89c84")]] if k else []), m, 96)
+			arrow(c + Vector2(-50, 0), c + Vector2(40, 0))
+		"sentence":
+			letters_at([["T", Color("c4472d")], ["he cat can nap", Art.INK], [".", Color("c4472d")]], c - Vector2(0, 14), 62)
+		"abc":
+			letters_at([["a b c d e f g h i j k l m", Art.INK]], c - Vector2(0, 38), 46)
+			letters_at([["n o p q r s t u v w x y z", Art.INK]], c + Vector2(0, 32), 46)
+
+func tile(s: String, m: Vector2, hot: bool) -> void:
+	Art.panel(self, Rect2(m - Vector2(44, 46), Vector2(88, 92)), Color("f6d68a"))
+	letters_at([[s, Color("c4472d") if hot else Art.INK]], m, 72)
+
+## Pieces of a word side by side, each in its own color.
+func letters_at(parts: Array, m: Vector2, sz: int) -> void:
+	var w := 0.0
+	for p in parts: w += Art.read.get_string_size(p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	var x := m.x - w / 2
+	for p in parts:
+		draw_string(Art.read, Vector2(x, m.y + sz * 0.34), p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, sz, p[1])
+		x += Art.read.get_string_size(p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 
 func mark(p: Vector2, ok: bool) -> void:
 	if ok: draw_polyline(PackedVector2Array([p + Vector2(-16, 0), p + Vector2(-4, 14), p + Vector2(20, -16)]), Color("4e7f4b"), 10, true)

@@ -1,5 +1,5 @@
 extends Node3D
-## Beasts from Number Journey and the crew from Blocky Blaster live in town. Drive up or honk, and they hop and say hi.
+## Beasts from ABC 123 Journey and the crew from Blocky Blaster live in town. Drive up or honk, and they hop and say hi.
 const Fam = preload("res://scripts/Fam.gd")
 ## Clear spots beside the road where nothing tall stands between them and the camera
 const WHO := [

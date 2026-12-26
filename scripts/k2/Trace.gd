@@ -9,6 +9,12 @@ var roll_t := 0.0
 var lost := 0.0              # how long the finger has been away from the path
 var shake := 0.0
 var show := false            # the hidden number shows after a miss
+# What is drawn on, the groove, what the finger leaves, and what stays when it is right
+var skin := ["8fb3bd", "6f97a3", "f4f8f9", "c4472d", "4e7f4b"]
+
+## The signs to write, and the strokes of each. The letters in the sand change these.
+func signs() -> Array: return Array(str(q.n).split(""))
+func strokes(c: String) -> Array: return Kit.PEN[int(c)]
 
 func recipe() -> Array: return Kit.trace((level - 1) % 6 + 1, salt)
 func fact() -> String: return "writing numbers"
@@ -34,12 +40,12 @@ func tall() -> float: return minf(ground - 190, 520)
 
 func lay_out() -> void:
 	paths.clear()
-	var digits := str(q.n)
+	var digits := signs()
 	var h := tall()
 	var w := h / 1.5
 	var x := left_edge()
-	for k in digits.length():
-		for s in Kit.PEN[int(digits[k])]:
+	for k in digits.size():
+		for s in strokes(digits[k]):
 			var c := Curve2D.new()
 			var pts: Array = s.map(func(p): return Vector2(x + p[0] * w, 176 + p[1] / 1.5 * h))
 			for j in pts.size():
@@ -54,7 +60,7 @@ func lay_out() -> void:
 
 func left_edge() -> float:
 	var w := tall() / 1.5
-	var n := str(q.n).length()
+	var n := signs().size()
 	return size.x * (0.4 if n == 1 else 0.36) - (w * (n + (n - 1) * 0.24)) / 2
 
 func long(k: int) -> float:
@@ -110,6 +116,8 @@ func follow(p: Vector2) -> void:
 		if lost > 9 and p.distance_to(at(stroke, reached)) > sleeve() * 1.8: slip()
 		return
 	lost = 0
+	# A dot is one touch
+	if end < tall() * 0.12: best = end + 1
 	if best > reached:
 		if int(best / 40) != int(reached / 40):
 			Sound.play("tap", 0.8 + randf() * 0.2)
@@ -153,7 +161,7 @@ func ball_at(i: int) -> Vector2:
 func ball() -> float:
 	return minf(82, (size.x - panel_end() - 40) / 5.2)
 
-func panel_end() -> float: return left_edge() + tall() / 1.5 * (str(q.n).length() * 1.24 - 0.24) + pen() * 1.3
+func panel_end() -> float: return left_edge() + tall() / 1.5 * (signs().size() * 1.24 - 0.24) + pen() * 1.3
 
 func _process(d: float) -> void:
 	super(d)
@@ -171,14 +179,15 @@ func _process(d: float) -> void:
 
 func draw_trace() -> void:
 	var w := pen()
-	var r := Rect2(left_edge() - w * 1.3, 176 - w * 0.9, tall() / 1.5 * (str(q.n).length() * 1.24 - 0.24) + w * 2.6, tall() + w * 1.6)
-	Art.panel(self, r, Color("8fb3bd"))
+	var r := Rect2(left_edge() - w * 1.3, 176 - w * 0.9, tall() / 1.5 * (signs().size() * 1.24 - 0.24) + w * 2.6, tall() + w * 1.6)
+	Art.panel(self, r, Color(skin[0]))
 	var off := Vector2(sin(shake * 50) * 8, 0) if shake > 0 else Vector2.ZERO
 	var see: bool = not q.blind or show or stage != "play"
+	guides(r)
 	for k in paths.size():
 		if see:
-			line(paths[k], w + 14, Color("6f97a3"), off)
-			line(paths[k], w, Color("f4f8f9"), off)
+			line(paths[k], w + 14, Color(skin[1]), off)
+			line(paths[k], w, Color(skin[2]), off)
 	for k in paths.size():
 		if k > stroke and stage == "play": continue
 		var pts: PackedVector2Array = paths[k]
@@ -190,7 +199,7 @@ func draw_trace() -> void:
 				pts.append(at(k, f))
 				f += 8
 			pts.append(at(k, reached))
-		line(pts, w * 0.86, Color("c4472d") if stage == "play" else Color("4e7f4b"), off)
+		line(pts, w * 0.86, Color(skin[3]) if stage == "play" else Color(skin[4]), off)
 	if stage == "play" and stroke < paths.size() and (see or reached > 1 or stroke > 0 or anim > 6):
 		# Dots to follow, an arrow for the way, and a big dot to begin
 		var f := reached + 60
@@ -221,3 +230,6 @@ func line(pts: PackedVector2Array, w: float, c: Color, off: Vector2) -> void:
 	for p in pts: moved.append(p + off)
 	draw_polyline(moved, c, w, true)
 	for p in moved: draw_circle(p, w / 2, c)
+
+## Lines to write on.
+func guides(_r: Rect2) -> void: pass
