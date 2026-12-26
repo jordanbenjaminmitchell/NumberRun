@@ -13,7 +13,7 @@ Three games for young kids in one app: ABC 123 Journey, Blocky Blaster and Siren
 | **[ABC 123 Journey](docs/abc-123-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories and share pizzas across twelve paper worlds. | ![ABC 123 Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
-| **Our Town:** every star from all three games helps to put up houses, a fire station, a big wheel and more. Walk around, go inside, and play in it together. | ![Our Town](docs/our-town.png) |
+| **Our Town:** every star from all three games helps to put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
 
 ## What they share
 
@@ -45,6 +45,7 @@ godot --headless --fixed-fps 60 --script tests/books.gd
 godot --headless --fixed-fps 60 --script tests/k2.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
+godot --headless --fixed-fps 60 --script tests/work.gd
 godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
@@ -52,6 +53,18 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.1.0:** a picture overhaul, jobs in Our Town, and real ladders.
+
+- **465 new pictures.** Every animal, person, food, toy, building, truck, sign and button picture is now cut out of paper shapes for this app. No emoji are left anywhere.
+- **Town Jobs.** Build the **Bakery** and the **Post Office**, or go to work at the **Fire Station**. Each has six days of work that need reading and math together: fill an order, find the right house, drive the way it says, put on stamps, raise the ladder, hook up the hose. 180 rounds, each with a math and a reading standard.
+- **Ladders in Siren City.** They have two rails and even rungs, they lean up to a roof, and every number is a rung of its own. The cat rescue raises a ladder that grows as it is pulled.
+- A new family sticker for nine days of work, and room for 18 buildings in town.
+
+| | |
+|---|---|
+| ![Bakery](docs/job-bakery.png) | ![Post Office](docs/job-post.png) |
+| ![Fire Station](docs/job-fire.png) | ![Climb to the Cat](docs/ladder.png) |
 
 **2.0.0:** Number Journey is now **ABC 123 Journey**. Reading joins the math in the same game, with its own tab, a new title, and a letter and a number walking together on the home screen.
 

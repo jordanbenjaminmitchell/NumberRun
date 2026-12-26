@@ -575,16 +575,12 @@ func _build_harbor_funfair(c: Vector3) -> void:
 		toys.part(gond, Vector3(0, -0.15, 0), Vector3(1.45, 0.55, 1.20), "72e1ff") # Gondola windows
 		ferris_gondolas.append(gond)
 	# Floating 3D Carnival Musical Notes rising from the Ferris Wheel when music pops in!
-	var note_glyphs: Array = ["♪", "♫", "♪", "♫", "♪"]
 	var note_cols: Array = ["ffcf44", "ff66b2", "6df3c8", "27b3ff", "fff7db"]
 	for ni in 5:
-		var nl := Label3D.new()
-		nl.text = note_glyphs[ni]
-		nl.font_size = 92
-		nl.outline_size = 18
-		nl.outline_modulate = Color("123557")
-		nl.modulate = Color(note_cols[ni])
-		nl.pixel_size = 0.026
+		var nl := Sprite3D.new()
+		nl.texture = load("res://siren/art/%s.png" % ["127925", "127926"][ni % 2])
+		nl.modulate = Color(note_cols[ni]).lerp(Color.WHITE, 0.55)
+		nl.pixel_size = 0.0125
 		nl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		nl.visible = false
 		nl.position = fw_base + Vector3(0, 12.0, 1.2)
@@ -1060,7 +1056,7 @@ func tick(dt: float, clock: float) -> void:
 		MusicManager.set_carnival_proximity(carnival_strength, dt)
 		var show_notes: bool = MusicManager.enabled and MusicManager.carnival_mix > 0.08
 		for fn in ferris_notes:
-			var nl: Label3D = fn["node"]
+			var nl: Sprite3D = fn["node"]
 			if not is_instance_valid(nl):
 				continue
 			nl.visible = show_notes

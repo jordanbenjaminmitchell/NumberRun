@@ -12,5 +12,6 @@ def aloud(t):
     t = re.sub(r"(\d+)\+", r"\1 or more", t); t = re.sub(r"\+(\d+)", r"\1", t); t = re.sub(r"\(([^)]*)\)", r", \1,", t); t = t.replace("1st", "first").replace("3rd", "third").replace("4th", "fourth").replace("6th", "sixth").replace("%", " percent")
     return re.sub(r" ,|,,", ",", t).replace(",.", ".").replace(", .", ".")
 for k, text in json.loads((root / "data/spoken.json").read_text()).items():
+    if sys.argv[2:] and k not in sys.argv[2:]: continue
     voices.L["card_" + k] = aloud(text); voices.make(g, v, "card_" + k)
 print("DONE")

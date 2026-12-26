@@ -2796,7 +2796,7 @@ func prepare_task():
 	else:task="lift"
 
 	instruction={
-	"ladder":"Drag the ladder along the dotted line.",
+	"ladder":"Pull the ladder up to the top!",
 	"hose":"Sweep the water over every splash target.",
 	"pattern":"Copy the pictures from left to right.",
 	"escort":"Guide the parade along the winding road.",
@@ -2877,7 +2877,12 @@ func prepare_task():
 				var tmp=mem_icons[j];mem_icons[j]=mem_icons[k];mem_icons[k]=tmp
 				path_points.append(Vector2(370+j*180,335))
 			total=2
-		"ladder":anchors=[Vector2(420,394),Vector2(870,213)]
+		"ladder":
+			# The ladder stands beside the parked truck and leans the way there is room
+			var foot:Vector2=on_ui(car.global_position)+Vector2(70*action_side,30)
+			foot=Vector2(clampf(foot.x,200,1010),clampf(foot.y,410,470))
+			var way:float=action_side if foot.x+330*action_side<940 and foot.x+330*action_side>190 else -action_side
+			anchors=[foot,Vector2(foot.x+310*way,206)]
 		"winch":anchors=[Vector2(425,296),Vector2(905,362),Vector2(464,434)]
 		"basket":anchors=[Vector2(570,215),Vector2(835,423),Vector2(1030,217)]
 		"pour":anchors=[Vector2(525,429),Vector2(592,213),Vector2(822,250),Vector2(945,440)]
@@ -3078,6 +3083,17 @@ func scrap(a:Vector2,r:float,c,on:CanvasItem=null):
 	on.draw_colored_polygon(Art.snipped(a,r+6,20),Art.CREAM)
 	on.draw_colored_polygon(Art.snipped(a,r,18),paper(str(c)))
 
+# The rescue ladder slides up, rung by rung, as the finger pulls it to the top.
+func paint_ladder(pulse:float):
+	var from:Vector2=path_points[0]
+	var to:Vector2=path_points.back()
+	var way:float=signf(to.x-from.x)
+	var tip:Vector2=path_points[mini(step,total-1)]
+	for i in range(step,total,2):ui.draw_circle(path_points[i],9,paper(cream))
+	disc(to+Vector2(66*way,-14),60+(pulse if step<total else 0.0),s.pic,yellow)
+	if from.distance_to(tip)>12:Art.ladder(ui,from,tip,70,maxi(1,roundi(from.distance_to(tip)/36.0)),14)
+	disc(tip,44+pulse,"⬆",mint)
+
 func task_draw():
 	var pulse=sin(clock*4)*4
 	if task=="pattern":
@@ -3173,6 +3189,7 @@ func task_draw():
 			if i in hits:pic("⭐",path_points[i].x,path_points[i].y,51)
 			else:disc(path_points[i],48+pulse,"💧" if task=="hose" else "⭐","d2efff" if task=="hose" else "97abbf")
 		label("Slide your finger across the picture",0,607,1280,31)
+	elif task=="ladder":paint_ladder(pulse)
 	else:
 		var line=PackedVector2Array(path_points)
 		ui.draw_polyline(line,paper("153958bd"),36,true)

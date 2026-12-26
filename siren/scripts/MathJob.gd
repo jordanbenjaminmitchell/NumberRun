@@ -37,8 +37,8 @@ static func sample(on: CanvasItem, kind: String, c: Vector2) -> void:
 		"load": for i in 5: Fam.fit(on, Art.pic("w_rock"), c + Vector2((i % 3 - 1) * 50 + (25 if i > 2 else 0), 26 - (i / 3) * 44), Vector2(56, 56))
 		"crew": for i in 4: Fam.fit(on, _person(i), c + Vector2((i % 2 - 0.5) * 66, (i / 2 - 0.5) * 66), Vector2(60, 60), Color.WHITE if i < 3 else Color(1, 1, 1, 0.35))
 		"ladder":
-			for i in 4: on.draw_rect(Rect2(c + Vector2(-72 + i * 36, 50 - i * 26), Vector2(36, 12 + i * 26)), Color("d9692a"))
-			Fam.fit(on, Fam.pic("res://siren/art/128008.png"), c + Vector2(50, -56), Vector2(50, 50))
+			Art.ladder(on, c + Vector2(-52, 40), c + Vector2(34, -38), 30, 5, 8)
+			Fam.fit(on, Fam.pic("res://siren/art/128008.png"), c + Vector2(52, -52), Vector2(54, 54))
 		"clock": Art.clock(on, c, 58, 180.0)
 
 static func _person(i: int) -> Texture2D:
@@ -660,17 +660,10 @@ func draw_floors() -> void:
 	var up := clampf(anim * 0.9, 0, 1) if state in ["won", "end"] else 0.0
 	var foot := Vector2(x - 330, gy - 60)
 	var top := foot.lerp(Vector2(x - 200, gy - (q.gap + 0.5) * tall), 0.2 + 0.8 * up)
-	ladder(foot, top, 34)
+	Art.ladder(self, foot, top, 38, maxi(4, roundi(foot.distance_to(top) / 30)), 8)
 	vehicle("fire_truck", Vector2(x - 390, gy + 14), 300)
 	if up > 0.1: Fam.stand(self, "res://blocky/assets/art/pilot_%d.png" % Fam.kid_pilot(), foot.lerp(top, up) + Vector2(0, 10), 86)
 	if state == "play" and q.slips: help("pick%d" % q.choices.find(q.answer))
-
-func ladder(a: Vector2, b: Vector2, wide: float) -> void:
-	var u := (b - a).normalized()
-	var n := Vector2(-u.y, u.x) * wide / 2
-	for s in [-1, 1]: draw_line(a + n * s, b + n * s, Color("8a5a3a"), 8, true)
-	var many := int(a.distance_to(b) / 26)
-	for i in range(1, many): draw_line(a.lerp(b, i / float(many)) - n, a.lerp(b, i / float(many)) + n, Color("c99a55"), 6, true)
 
 # ---- walking along the ladder
 func start_climb() -> void:
@@ -732,29 +725,43 @@ func move_climb(d: float) -> void:
 				state = "play"
 				build()
 
+# The ladder leans from the street up to a roof. Every rung is a number: one for each, or one for every five when it goes to 100.
 func line_at(v: float) -> Vector2:
-	var a := Vector2(110, floor_y() - 60)
-	var b := Vector2(size.x - 110, floor_y() - 250)
+	var half := 300.0 if q.hi > 10 else 270.0
+	var a := Vector2(size.x / 2 - half, floor_y() - 74)
+	var b := Vector2(size.x / 2 + half, 196)
 	return a.lerp(b, (v - q.lo) / float(q.hi - q.lo))
+
+func rung_step() -> int: return 5 if q.hi == 100 else 1
 
 func draw_climb() -> void:
 	sky()
+	var gy := floor_y()
 	var a := line_at(q.lo)
 	var b := line_at(q.hi)
-	# Two roofs hold the long ladder up
-	for p in [a, b]: draw_rect(Rect2(p.x - 80, p.y + 24, 160, floor_y() - p.y - 20), Color("a8553f"))
-	ladder(a - (b - a).normalized() * 40, b + (b - a).normalized() * 40, 40)
-	var big: bool = q.hi == 100
-	for v in range(q.lo, q.hi + 1):
-		var p := line_at(v)
-		var named: bool = v % 10 == 0 if big else true
-		if big and v % 5: continue
-		draw_line(p - Vector2(0, 16 if named else 9), p + Vector2(0, 16 if named else 9), INK, 5 if named else 3)
-		if named: Art.text(self, str(v), p + Vector2(0, 44), 26 if q.hi > 10 else 34, CREAM if absf(p.x - a.x) < 80 or absf(p.x - b.x) < 80 else INK, 0 if absf(p.x - a.x) < 80 or absf(p.x - b.x) < 80 else 10)
-	var cat := line_at(q.goal)
-	Fam.fit(self, Fam.pic("res://siren/art/128008.png"), cat - Vector2(0, 56 + (0.0 if Art.calm() else absf(sin(t * 4)) * 6)), Vector2(76, 76))
-	Art.panel(self, Rect2(cat.x - 34, cat.y - 148, 68, 48), RED)
-	Art.text(self, str(q.goal), Vector2(cat.x, cat.y - 125), 34, CREAM)
+	var u := (b - a).normalized()
+	var side := Vector2(-u.y, u.x)   # away from the climber, down and to the right
+	var wide := 58.0
+	# The building that holds the ladder up
+	var wall := b.x + 62
+	var deep := minf(250, size.x - 76 - wall)
+	var home := Rect2(wall, b.y + 6, deep, gy - b.y - 6)
+	Art.panel(self, home, Color("c9705a"))
+	for r in int(home.size.y / 92): for c in 2: draw_rect(Rect2(wall + deep * (0.12 + c * 0.43), home.position.y + 34 + r * 92, deep * 0.33, 54), Color("8fc0c4") if (r + c) % 3 else GOLD)
+	Art.panel(self, Rect2(wall - 26, b.y - 18, deep + 52, 34), Color("7a3e5d"))
+	vehicle("fire_truck", Vector2(a.x - 178, gy + 10), 220)
+	var step := rung_step()
+	Art.ladder(self, a, b, wide, (q.hi - q.lo) / step, 58, 2 if step == 5 else (10 if q.hi > 10 else 0))
+	for v in range(q.lo, q.hi + 1, 10 if step == 5 else 1):
+		if v != q.goal or q.hi > 10: Art.text(self, str(v), line_at(v) + side * (wide / 2 + 28), 24 if q.hi > 10 else 34, INK)
+	var goal := line_at(q.goal)
+	var far: bool = q.hi > 10
+	var tag := goal + side * (wide / 2 + (72 if far else 28))
+	if far and q.goal % (10 if step == 5 else 1): draw_line(goal + side * (wide / 2 + 6), tag, RED, 5, true)
+	Art.panel(self, Rect2(tag.x - 30, tag.y - 21, 60, 42), RED)
+	Art.text(self, str(q.goal), tag, 30, CREAM)
+	var over: bool = state in ["won", "end"]
+	Fam.fit(self, Fam.pic("res://siren/art/128008.png"), goal + Vector2(54 if over else 0, -40 - (0.0 if Art.calm() else absf(sin(t * 4)) * 6)), Vector2(78, 78))
 	# The plan as jumps. The first climbs show them, later ones only after a miss.
 	var way := 1 if q.goal > q.start else -1
 	if job.level < 2 or q.slips or going or state in ["won", "end"]:
@@ -765,17 +772,17 @@ func draw_climb() -> void:
 			if v < q.lo or v > q.hi: break
 			var to := line_at(v)
 			var pts := PackedVector2Array()
-			for i in 13: pts.append(from.lerp(to, i / 12.0) - Vector2(0, 18 + sin(PI * i / 12.0) * clampf(absf(to.x - from.x) * 0.5, 12, 60)))
+			for i in 13: pts.append(from.lerp(to, i / 12.0) - side * (wide / 2 + 12 + sin(PI * i / 12.0) * clampf(from.distance_to(to) * 0.5, 12, 56)))
 			draw_polyline(pts, GOLD if s == 1 or q.steps.size() == 1 else Color("d9692a"), 6, true)
 	var hop := 0.0 if Art.calm() or not going else absf(sin(walk * PI)) * 22
-	Fam.stand(self, "res://blocky/assets/art/pilot_%d.png" % Fam.kid_pilot(), line_at(walk) - Vector2(0, 10 + hop), 96)
+	Fam.stand(self, "res://blocky/assets/art/pilot_%d.png" % Fam.kid_pilot(), line_at(walk) + Vector2(-10 if over else 0, 8 - hop), 96)
 	for i in q.steps.size():
 		var s: int = q.steps[i]
 		if not btns.has("less%d" % s) or not is_instance_valid(btns["less%d" % s]): continue
 		var x: float = btns["less%d" % s].position.x
 		Art.panel(self, Rect2(x + 110, size.y - 140, 136, 112), CREAM)
 		Art.text(self, ("+" if way > 0 else "\u2212") + str(plan[s] * s), Vector2(x + 178, size.y - 86), 50, INK)
-	if state in ["won", "end"]: sum_at("%d %s %d = %d" % [q.start, "+" if way > 0 else "\u2212", absi(q.answer), q.goal], Rect2(size.x / 2 - 260, 150, 520, 88), GREEN)
+	if state in ["won", "end"]: sum_at("%d %s %d = %d" % [q.start, "+" if way > 0 else "\u2212", absi(q.answer), q.goal], Rect2(60, 140, 440, 84), GREEN)
 	elif state == "play":
 		var left := absi(q.answer) - planned()
 		if left == 0: help("go")
@@ -794,7 +801,7 @@ func draw_feet() -> void:
 	for i in 2:
 		var n: int = [q.long, q.short][i]
 		var y := gy - 220 + i * 130.0
-		ladder(Vector2(170, y), Vector2(170 + n * k, y), 56)
+		Art.ladder(self, Vector2(170, y), Vector2(170 + n * k, y), 60, n, 0, 10)   # one space between rungs for each foot
 		Art.panel(self, Rect2(36, y - 36, 118, 72), Color(["c4472d", "2f5d8a"][i]))
 		Art.text(self, "%d ft" % n, Vector2(95, y), 36, CREAM)
 	var a := Vector2(170 + q.short * k, gy - 90)

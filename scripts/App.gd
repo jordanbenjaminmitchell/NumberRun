@@ -44,7 +44,7 @@ func open(name: String, data := {}) -> void:
 				var to := after
 				after = ""
 				play(to)
-			elif in_town and not where in ["town", "room"]:
+			elif in_town and not where in ["town", "room", "work"]:
 				in_town = false
 				open("town")
 			else:
@@ -75,6 +75,14 @@ func visit(id: int) -> void:
 	var room: Node = load("res://scripts/Room.gd").new()
 	room.house = id
 	show_screen("room", room)
+
+## A day of work in one of the buildings.
+func work(kind: String) -> void:
+	leave_game()
+	in_town = true
+	var w: Node = load("res://scripts/Work.gd").new()
+	w.kind = kind
+	show_screen("work", w)
 
 ## Call this when a screen changes. If a finger is still down, it must not also press what appears underneath it.
 func let_go() -> void:
@@ -245,5 +253,5 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree(): return
 	match where:
 		"hub": get_tree().quit()
-		"room": open.call_deferred("town")
+		"room", "work": open.call_deferred("town")
 		"shop", "book", "books", "prize", "players", "town": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

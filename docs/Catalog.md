@@ -92,7 +92,7 @@ The full data file retains older entries for save compatibility.
 - **Photo Finish** - Fusing triangles during an active combo adds +4 to your score boost.
 - **Spotlight Streak** - Each Spotlight Gem clear this stage adds +100 bonus points to every clear.
 - **Triangle Foundry** - Every single tray guarantees a matching pair of Triangle Halves.
-- **Wild Spark** - ACTIVE TOOL: Start every stage with 2 Wild Sparks (tap ✨ to turn 20% of regular board blocks into random Special Blocks).
+- **Wild Spark** - ACTIVE TOOL: Start every stage with 2 Wild Sparks (tap Wild Spark to turn 20% of regular board blocks into random Special Blocks).
 
 ## Legendary
 

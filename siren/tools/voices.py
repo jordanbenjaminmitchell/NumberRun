@@ -13,7 +13,7 @@ def add(role: str, text: str) -> None:
 
 # 1. Interactive rescue action prompts
 for task in [
-    "Drag the ladder along the dotted line.",
+    "Pull the ladder up to the top!",
     "Sweep the water over every splash target.",
     "Copy the pictures from left to right.",
     "Guide the parade along the winding road.",

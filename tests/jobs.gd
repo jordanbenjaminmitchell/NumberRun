@@ -93,6 +93,12 @@ func true_floors(id: String, _l: int, q: Dictionary) -> void: must(q.first + q.g
 func true_feet(id: String, _l: int, q: Dictionary) -> void: must(q.long - q.short == q.answer and q.short > 0 and q.long <= 100, "%s %s" % [id, q])
 func true_climb(id: String, _l: int, q: Dictionary) -> void:
 	must(q.goal != q.start and mini(q.goal, q.start) >= q.lo and maxi(q.goal, q.start) <= q.hi and absi(q.answer) % int(q.steps.min()) == 0, "%s %s" % [id, q])
+	# Every number that is written has a rung of its own, evenly spaced, and the ladder is steep enough to be one
+	var j = MJ.new(); j.q = q; j.size = Vector2(1280, 720)
+	var step: int = j.rung_step(); var parts: int = (q.hi - q.lo) / step
+	var a: Vector2 = j.line_at(q.lo); var b: Vector2 = j.line_at(q.hi)
+	for v in range(q.lo, q.hi + 1, 10 if step == 5 else 1): must(j.line_at(v).distance_to(a.lerp(b, (v - q.lo) / step / float(parts))) < 0.01, "%s rung for %d" % [id, v])
+	must((a.y - b.y) / (b.x - a.x) > 0.45, id + " leans up"); j.free()
 func true_clock(id: String, l: int, q: Dictionary) -> void:
 	must(q.goal % int(q.step) == 0 and q.goal >= 60 and q.goal < 780 and (l > 0 or q.goal % 60 == 0), "%s %s" % [id, q])
 func true_tower(id: String, _l: int, q: Dictionary) -> void: must(q.answer == q.time % 720, id)

@@ -1,0 +1,2765 @@
+{
+"bakery": [
+{
+"name": "One order",
+"std": [
+"K.CC.5",
+"RF.K.3c"
+],
+"rounds": [
+{
+"toy": "box",
+"text": "2 pies, please.",
+"want": {
+"pie": 2
+},
+"shelf": [
+"pie",
+"cake"
+],
+"say": "tj_b0_0"
+},
+{
+"toy": "box",
+"text": "3 cakes, please.",
+"want": {
+"cake": 3
+},
+"shelf": [
+"cake",
+"donut"
+],
+"say": "tj_b0_1"
+},
+{
+"toy": "box",
+"text": "4 donuts, please.",
+"want": {
+"donut": 4
+},
+"shelf": [
+"donut",
+"pie"
+],
+"say": "tj_b0_2"
+},
+{
+"toy": "box",
+"text": "5 cookies, please.",
+"want": {
+"cookie": 5
+},
+"shelf": [
+"cookie",
+"cake"
+],
+"say": "tj_b0_3"
+},
+{
+"toy": "box",
+"text": "3 cupcakes, please.",
+"want": {
+"cupcake": 3
+},
+"shelf": [
+"cupcake",
+"pie",
+"donut"
+],
+"say": "tj_b0_4"
+},
+{
+"toy": "box",
+"text": "6 pies, please.",
+"want": {
+"pie": 6
+},
+"shelf": [
+"pie",
+"cookie",
+"cake"
+],
+"say": "tj_b0_5"
+},
+{
+"toy": "box",
+"text": "4 cakes, please.",
+"want": {
+"cake": 4
+},
+"shelf": [
+"cake",
+"cupcake",
+"pie"
+],
+"say": "tj_b0_6"
+},
+{
+"toy": "box",
+"text": "7 donuts, please.",
+"want": {
+"donut": 7
+},
+"shelf": [
+"donut",
+"cookie",
+"pie"
+],
+"say": "tj_b0_7"
+},
+{
+"toy": "box",
+"text": "8 cookies, please.",
+"want": {
+"cookie": 8
+},
+"shelf": [
+"cookie",
+"donut",
+"cake"
+],
+"say": "tj_b0_8"
+},
+{
+"toy": "box",
+"text": "5 cupcakes, please.",
+"want": {
+"cupcake": 5
+},
+"shelf": [
+"cupcake",
+"cookie",
+"cake"
+],
+"say": "tj_b0_9"
+}
+]
+},
+{
+"name": "This and that",
+"std": [
+"K.OA.2",
+"RF.K.4"
+],
+"rounds": [
+{
+"toy": "box",
+"text": "I want 2 cakes and 1 pie.",
+"want": {
+"cake": 2,
+"pie": 1
+},
+"shelf": [
+"cake",
+"pie",
+"donut"
+],
+"total": 3,
+"say": "tj_b1_0"
+},
+{
+"toy": "box",
+"text": "I want 3 donuts and 2 pies.",
+"want": {
+"donut": 3,
+"pie": 2
+},
+"shelf": [
+"donut",
+"pie",
+"cake"
+],
+"total": 5,
+"say": "tj_b1_1"
+},
+{
+"toy": "box",
+"text": "I want 4 pies and 1 cake.",
+"want": {
+"pie": 4,
+"cake": 1
+},
+"shelf": [
+"pie",
+"cake",
+"cookie"
+],
+"total": 5,
+"say": "tj_b1_2"
+},
+{
+"toy": "box",
+"text": "I want 2 cookies and 4 donuts.",
+"want": {
+"cookie": 2,
+"donut": 4
+},
+"shelf": [
+"cookie",
+"donut",
+"pie"
+],
+"total": 6,
+"say": "tj_b1_3"
+},
+{
+"toy": "box",
+"text": "I want 5 cakes and 2 cookies.",
+"want": {
+"cake": 5,
+"cookie": 2
+},
+"shelf": [
+"cake",
+"cookie",
+"cupcake"
+],
+"total": 7,
+"say": "tj_b1_4"
+},
+{
+"toy": "box",
+"text": "I want 3 pies and 3 cakes.",
+"want": {
+"pie": 3,
+"cake": 3
+},
+"shelf": [
+"pie",
+"cake",
+"donut"
+],
+"total": 6,
+"say": "tj_b1_5"
+},
+{
+"toy": "box",
+"text": "I want 1 cupcake and 6 cookies.",
+"want": {
+"cupcake": 1,
+"cookie": 6
+},
+"shelf": [
+"cupcake",
+"cookie",
+"cake"
+],
+"total": 7,
+"say": "tj_b1_6"
+},
+{
+"toy": "box",
+"text": "I want 4 donuts and 4 cakes.",
+"want": {
+"donut": 4,
+"cake": 4
+},
+"shelf": [
+"donut",
+"cake",
+"pie"
+],
+"total": 8,
+"say": "tj_b1_7"
+},
+{
+"toy": "box",
+"text": "I want 6 pies and 3 cookies.",
+"want": {
+"pie": 6,
+"cookie": 3
+},
+"shelf": [
+"pie",
+"cookie",
+"donut"
+],
+"total": 9,
+"say": "tj_b1_8"
+},
+{
+"toy": "box",
+"text": "I want 5 cupcakes and 5 donuts.",
+"want": {
+"cupcake": 5,
+"donut": 5
+},
+"shelf": [
+"cupcake",
+"donut",
+"cookie"
+],
+"total": 10,
+"say": "tj_b1_9"
+}
+]
+},
+{
+"name": "Color cookies",
+"std": [
+"1.OA.6",
+"RF.1.3g"
+],
+"rounds": [
+{
+"toy": "box",
+"text": "Can I get 5 red cookies and 6 blue cookies?",
+"want": {
+"red": 5,
+"blue": 6
+},
+"shelf": [
+"red",
+"blue",
+"green"
+],
+"total": 11,
+"say": "tj_b2_0"
+},
+{
+"toy": "box",
+"text": "Can I get 7 pink cookies and 4 green cookies?",
+"want": {
+"pink": 7,
+"green": 4
+},
+"shelf": [
+"pink",
+"green",
+"blue"
+],
+"total": 11,
+"say": "tj_b2_1"
+},
+{
+"toy": "box",
+"text": "Can I get 8 yellow cookies and 3 red cookies?",
+"want": {
+"yellow": 8,
+"red": 3
+},
+"shelf": [
+"yellow",
+"red",
+"pink"
+],
+"total": 11,
+"say": "tj_b2_2"
+},
+{
+"toy": "box",
+"text": "Can I get 6 blue cookies and 6 pink cookies?",
+"want": {
+"blue": 6,
+"pink": 6
+},
+"shelf": [
+"blue",
+"pink",
+"red"
+],
+"total": 12,
+"say": "tj_b2_3"
+},
+{
+"toy": "box",
+"text": "Can I get 9 green cookies and 4 yellow cookies?",
+"want": {
+"green": 9,
+"yellow": 4
+},
+"shelf": [
+"green",
+"yellow",
+"blue"
+],
+"total": 13,
+"say": "tj_b2_4"
+},
+{
+"toy": "box",
+"text": "Can I get 7 red cookies and 7 green cookies?",
+"want": {
+"red": 7,
+"green": 7
+},
+"shelf": [
+"red",
+"green",
+"yellow"
+],
+"total": 14,
+"say": "tj_b2_5"
+},
+{
+"toy": "box",
+"text": "Can I get 5 pink cookies and 8 blue cookies?",
+"want": {
+"pink": 5,
+"blue": 8
+},
+"shelf": [
+"pink",
+"blue",
+"red"
+],
+"total": 13,
+"say": "tj_b2_6"
+},
+{
+"toy": "box",
+"text": "Can I get 9 yellow cookies and 6 pink cookies?",
+"want": {
+"yellow": 9,
+"pink": 6
+},
+"shelf": [
+"yellow",
+"pink",
+"green"
+],
+"total": 15,
+"say": "tj_b2_7"
+},
+{
+"toy": "box",
+"text": "Can I get 8 blue cookies and 8 red cookies?",
+"want": {
+"blue": 8,
+"red": 8
+},
+"shelf": [
+"blue",
+"red",
+"pink"
+],
+"total": 16,
+"say": "tj_b2_8"
+},
+{
+"toy": "box",
+"text": "Can I get 9 green cookies and 9 yellow cookies?",
+"want": {
+"green": 9,
+"yellow": 9
+},
+"shelf": [
+"green",
+"yellow",
+"blue"
+],
+"total": 18,
+"say": "tj_b2_9"
+}
+]
+},
+{
+"name": "Fill the box",
+"std": [
+"1.OA.8",
+"RF.1.4a"
+],
+"rounds": [
+{
+"toy": "box",
+"text": "This box holds 10. It has 6 pies in it. Fill it up!",
+"want": {
+"pie": 4
+},
+"shelf": [
+"pie"
+],
+"have": 6,
+"room": 10,
+"sum": "6 + 4 = 10",
+"say": "tj_b3_0"
+},
+{
+"toy": "box",
+"text": "This box holds 10. It has 7 donuts in it. Fill it up!",
+"want": {
+"donut": 3
+},
+"shelf": [
+"donut"
+],
+"have": 7,
+"room": 10,
+"sum": "7 + 3 = 10",
+"say": "tj_b3_1"
+},
+{
+"toy": "box",
+"text": "There are 4 cakes in the box. Make it 10.",
+"want": {
+"cake": 6
+},
+"shelf": [
+"cake"
+],
+"have": 4,
+"room": 10,
+"sum": "4 + 6 = 10",
+"say": "tj_b3_2"
+},
+{
+"toy": "box",
+"text": "There are 8 cookies in the box. Make it 12.",
+"want": {
+"cookie": 4
+},
+"shelf": [
+"cookie"
+],
+"have": 8,
+"room": 12,
+"sum": "8 + 4 = 12",
+"say": "tj_b3_3"
+},
+{
+"toy": "box",
+"text": "This box has room for 12. It has 7 cupcakes so far. Put in the rest.",
+"want": {
+"cupcake": 5
+},
+"shelf": [
+"cupcake"
+],
+"have": 7,
+"room": 12,
+"sum": "7 + 5 = 12",
+"say": "tj_b3_4"
+},
+{
+"toy": "box",
+"text": "I have 5 pies. I need 11 for my party. Can you help?",
+"want": {
+"pie": 6
+},
+"shelf": [
+"pie"
+],
+"have": 5,
+"room": 11,
+"sum": "5 + 6 = 11",
+"say": "tj_b3_5"
+},
+{
+"toy": "box",
+"text": "There are 9 donuts in the box. Make it 15.",
+"want": {
+"donut": 6
+},
+"shelf": [
+"donut"
+],
+"have": 9,
+"room": 15,
+"sum": "9 + 6 = 15",
+"say": "tj_b3_6"
+},
+{
+"toy": "box",
+"text": "This box has room for 14. It has 8 cakes so far. Put in the rest.",
+"want": {
+"cake": 6
+},
+"shelf": [
+"cake"
+],
+"have": 8,
+"room": 14,
+"sum": "8 + 6 = 14",
+"say": "tj_b3_7"
+},
+{
+"toy": "box",
+"text": "I have 9 cookies. I need 16 for my class. Can you help?",
+"want": {
+"cookie": 7
+},
+"shelf": [
+"cookie"
+],
+"have": 9,
+"room": 16,
+"sum": "9 + 7 = 16",
+"say": "tj_b3_8"
+},
+{
+"toy": "box",
+"text": "There are 11 cupcakes in the box. Make it 20.",
+"want": {
+"cupcake": 9
+},
+"shelf": [
+"cupcake"
+],
+"have": 11,
+"room": 20,
+"sum": "11 + 9 = 20",
+"say": "tj_b3_9"
+}
+]
+},
+{
+"name": "Trays of ten",
+"std": [
+"1.NBT.2",
+"RF.1.4a"
+],
+"rounds": [
+{
+"toy": "box",
+"text": "We need thirteen pies for the fair.",
+"want": {
+"pie": 13
+},
+"shelf": [
+"pie"
+],
+"tens": true,
+"sum": "1 tens and 3 ones = 13",
+"say": "tj_b4_0"
+},
+{
+"toy": "box",
+"text": "The school needs twenty-four cookies.",
+"want": {
+"cookie": 24
+},
+"shelf": [
+"cookie"
+],
+"tens": true,
+"sum": "2 tens and 4 ones = 24",
+"say": "tj_b4_1"
+},
+{
+"toy": "box",
+"text": "Please make thirty-one donuts for the fire station.",
+"want": {
+"donut": 31
+},
+"shelf": [
+"donut"
+],
+"tens": true,
+"sum": "3 tens and 1 ones = 31",
+"say": "tj_b4_2"
+},
+{
+"toy": "box",
+"text": "Our team has sixteen players. One cake each, please.",
+"want": {
+"cake": 16
+},
+"shelf": [
+"cake"
+],
+"tens": true,
+"sum": "1 tens and 6 ones = 16",
+"say": "tj_b4_3"
+},
+{
+"toy": "box",
+"text": "The library wants twenty-seven cupcakes for story day.",
+"want": {
+"cupcake": 27
+},
+"shelf": [
+"cupcake"
+],
+"tens": true,
+"sum": "2 tens and 7 ones = 27",
+"say": "tj_b4_4"
+},
+{
+"toy": "box",
+"text": "We need forty-five cookies for a very big party.",
+"want": {
+"cookie": 45
+},
+"shelf": [
+"cookie"
+],
+"tens": true,
+"sum": "4 tens and 5 ones = 45",
+"say": "tj_b4_5"
+},
+{
+"toy": "box",
+"text": "There are thirty-eight people on the train. They all want pie!",
+"want": {
+"pie": 38
+},
+"shelf": [
+"pie"
+],
+"tens": true,
+"sum": "3 tens and 8 ones = 38",
+"say": "tj_b4_6"
+},
+{
+"toy": "box",
+"text": "Please make fifty-two donuts before lunch.",
+"want": {
+"donut": 52
+},
+"shelf": [
+"donut"
+],
+"tens": true,
+"sum": "5 tens and 2 ones = 52",
+"say": "tj_b4_7"
+},
+{
+"toy": "box",
+"text": "The whole town is coming! We need sixty-four cupcakes.",
+"want": {
+"cupcake": 64
+},
+"shelf": [
+"cupcake"
+],
+"tens": true,
+"sum": "6 tens and 4 ones = 64",
+"say": "tj_b4_8"
+},
+{
+"toy": "box",
+"text": "Grandma asked for forty-three cookies. She has a lot of friends.",
+"want": {
+"cookie": 43
+},
+"shelf": [
+"cookie"
+],
+"tens": true,
+"sum": "4 tens and 3 ones = 43",
+"say": "tj_b4_9"
+}
+]
+},
+{
+"name": "Busy day",
+"std": [
+"2.OA.1",
+"RF.2.3f"
+],
+"rounds": [
+{
+"toy": "tale",
+"text": "There were 12 pies on the shelf. We sold 5. Then Dad baked 4 more.",
+"ask": "How many pies are there now?",
+"answer": 11,
+"choices": [
+11,
+7,
+21
+],
+"sum": "12 − 5 + 4 = 11",
+"pic": "e_pie",
+"say": "tj_b5_0"
+},
+{
+"toy": "tale",
+"text": "Mom made 20 donuts. The mail team ate 6. The fire team ate 8.",
+"ask": "How many donuts are left?",
+"answer": 6,
+"choices": [
+6,
+14,
+34
+],
+"sum": "20 − 6 − 8 = 6",
+"pic": "e_donut",
+"say": "tj_b5_1"
+},
+{
+"toy": "tale",
+"text": "One tray holds 10 cookies. We filled 3 trays. Then we made 7 more.",
+"ask": "How many cookies did we make?",
+"answer": 37,
+"choices": [
+37,
+20,
+13
+],
+"sum": "30 + 7 = 37",
+"pic": "e_cookie",
+"say": "tj_b5_2"
+},
+{
+"toy": "tale",
+"text": "A cake is 25 cents. A donut is 10 cents. Sam got 1 cake and 2 donuts.",
+"ask": "How many cents did Sam pay?",
+"answer": 45,
+"choices": [
+45,
+35,
+28
+],
+"sum": "25 + 10 + 10 = 45",
+"pic": "e_cake",
+"say": "tj_b5_3"
+},
+{
+"toy": "tale",
+"text": "We had 30 cupcakes. We sold 15 in the morning and 5 after lunch.",
+"ask": "How many cupcakes are left?",
+"answer": 10,
+"choices": [
+10,
+20,
+50
+],
+"sum": "30 − 15 − 5 = 10",
+"pic": "e_cupcake",
+"say": "tj_b5_4"
+},
+{
+"toy": "tale",
+"text": "A pie is 50 cents. Kim has 2 quarters and 1 dime. She gets a pie.",
+"ask": "How many cents does Kim have left?",
+"answer": 10,
+"choices": [
+10,
+60,
+25
+],
+"sum": "60 − 50 = 10",
+"pic": "e_pie",
+"say": "tj_b5_5"
+},
+{
+"toy": "tale",
+"text": "Dad baked 18 rolls. He put 9 in a bag and gave away 4 of the rest.",
+"ask": "How many rolls are not in the bag now?",
+"answer": 5,
+"choices": [
+5,
+9,
+13
+],
+"sum": "18 − 9 − 4 = 5",
+"pic": "e_bread",
+"say": "tj_b5_6"
+},
+{
+"toy": "tale",
+"text": "We made 24 cookies. We put the same number in 2 boxes.",
+"ask": "How many cookies are in one box?",
+"answer": 12,
+"choices": [
+12,
+22,
+26
+],
+"sum": "12 + 12 = 24",
+"pic": "e_cookie",
+"say": "tj_b5_7"
+},
+{
+"toy": "tale",
+"text": "There are 4 rows of donuts. Each row has 5. A dog ate 1!",
+"ask": "How many donuts are left?",
+"answer": 19,
+"choices": [
+19,
+20,
+8
+],
+"sum": "20 − 1 = 19",
+"pic": "e_donut",
+"say": "tj_b5_8"
+},
+{
+"toy": "tale",
+"text": "We need 40 cakes. We made 22 before lunch and 10 after lunch.",
+"ask": "How many more cakes do we need?",
+"answer": 8,
+"choices": [
+8,
+32,
+18
+],
+"sum": "40 − 32 = 8",
+"pic": "e_cake",
+"say": "tj_b5_9"
+}
+]
+}
+],
+"post": [
+{
+"name": "Names and numbers",
+"std": [
+"K.CC.3",
+"RF.K.3d"
+],
+"rounds": [
+{
+"toy": "post",
+"text": "To Sam. House 4.",
+"goal": [
+"Sam",
+4
+],
+"doors": [
+[
+"Sam",
+4
+],
+[
+"Sam",
+6
+],
+[
+"Pam",
+4
+],
+[
+"Tim",
+6
+]
+],
+"say": "tj_p0_0"
+},
+{
+"toy": "post",
+"text": "To Kim. House 2.",
+"goal": [
+"Kim",
+2
+],
+"doors": [
+[
+"Kim",
+2
+],
+[
+"Tim",
+2
+],
+[
+"Kim",
+5
+],
+[
+"Ken",
+5
+]
+],
+"say": "tj_p0_1"
+},
+{
+"toy": "post",
+"text": "To Ben. House 7.",
+"goal": [
+"Ben",
+7
+],
+"doors": [
+[
+"Ben",
+7
+],
+[
+"Ben",
+1
+],
+[
+"Bea",
+7
+],
+[
+"Dan",
+1
+]
+],
+"say": "tj_p0_2"
+},
+{
+"toy": "post",
+"text": "To Max. House 9.",
+"goal": [
+"Max",
+9
+],
+"doors": [
+[
+"Max",
+9
+],
+[
+"Mac",
+9
+],
+[
+"Max",
+6
+],
+[
+"Meg",
+6
+]
+],
+"say": "tj_p0_3"
+},
+{
+"toy": "post",
+"text": "To Dot. House 8.",
+"goal": [
+"Dot",
+8
+],
+"doors": [
+[
+"Dot",
+8
+],
+[
+"Dot",
+3
+],
+[
+"Don",
+8
+],
+[
+"Deb",
+3
+]
+],
+"say": "tj_p0_4"
+},
+{
+"toy": "post",
+"text": "To Ann. House 12.",
+"goal": [
+"Ann",
+12
+],
+"doors": [
+[
+"Ann",
+12
+],
+[
+"Ann",
+2
+],
+[
+"Ana",
+12
+],
+[
+"Dan",
+2
+]
+],
+"say": "tj_p0_5"
+},
+{
+"toy": "post",
+"text": "To Rob. House 15.",
+"goal": [
+"Rob",
+15
+],
+"doors": [
+[
+"Rob",
+15
+],
+[
+"Rob",
+5
+],
+[
+"Bob",
+15
+],
+[
+"Ron",
+5
+]
+],
+"say": "tj_p0_6"
+},
+{
+"toy": "post",
+"text": "To Jill. House 13.",
+"goal": [
+"Jill",
+13
+],
+"doors": [
+[
+"Jill",
+13
+],
+[
+"Bill",
+13
+],
+[
+"Jill",
+3
+],
+[
+"Jack",
+3
+]
+],
+"say": "tj_p0_7"
+},
+{
+"toy": "post",
+"text": "To Pete. House 14.",
+"goal": [
+"Pete",
+14
+],
+"doors": [
+[
+"Pete",
+14
+],
+[
+"Pete",
+4
+],
+[
+"Pat",
+14
+],
+[
+"Meg",
+4
+]
+],
+"say": "tj_p0_8"
+},
+{
+"toy": "post",
+"text": "To Tess. House 16.",
+"goal": [
+"Tess",
+16
+],
+"doors": [
+[
+"Tess",
+16
+],
+[
+"Tess",
+6
+],
+[
+"Jess",
+16
+],
+[
+"Tom",
+6
+]
+],
+"say": "tj_p0_9"
+}
+]
+},
+{
+"name": "Find the house",
+"std": [
+"K.CC.5",
+"RF.K.4"
+],
+"rounds": [
+{
+"toy": "post",
+"text": "Go to the red house. It has 3 windows.",
+"goal": 0,
+"doors": [
+{
+"c": "red",
+"w": 3,
+"has": ""
+},
+{
+"c": "red",
+"w": 1,
+"has": ""
+},
+{
+"c": "blue",
+"w": 3,
+"has": ""
+},
+{
+"c": "green",
+"w": 1,
+"has": ""
+}
+],
+"look": "house",
+"say": "tj_p1_0"
+},
+{
+"toy": "post",
+"text": "Go to the blue house. It has 2 windows.",
+"goal": 0,
+"doors": [
+{
+"c": "blue",
+"w": 2,
+"has": ""
+},
+{
+"c": "blue",
+"w": 4,
+"has": ""
+},
+{
+"c": "red",
+"w": 2,
+"has": ""
+},
+{
+"c": "yellow",
+"w": 4,
+"has": ""
+}
+],
+"look": "house",
+"say": "tj_p1_1"
+},
+{
+"toy": "post",
+"text": "Go to the green house with 4 windows.",
+"goal": 0,
+"doors": [
+{
+"c": "green",
+"w": 4,
+"has": ""
+},
+{
+"c": "green",
+"w": 2,
+"has": ""
+},
+{
+"c": "yellow",
+"w": 4,
+"has": ""
+},
+{
+"c": "blue",
+"w": 2,
+"has": ""
+}
+],
+"look": "house",
+"say": "tj_p1_2"
+},
+{
+"toy": "post",
+"text": "Go to the house with a tree and 1 window.",
+"goal": 0,
+"doors": [
+{
+"c": "blue",
+"w": 1,
+"has": "tree"
+},
+{
+"c": "blue",
+"w": 3,
+"has": "tree"
+},
+{
+"c": "red",
+"w": 1,
+"has": ""
+},
+{
+"c": "green",
+"w": 1,
+"has": "flag"
+}
+],
+"look": "house",
+"say": "tj_p1_3"
+},
+{
+"toy": "post",
+"text": "Go to the yellow house with 5 windows.",
+"goal": 0,
+"doors": [
+{
+"c": "yellow",
+"w": 5,
+"has": ""
+},
+{
+"c": "yellow",
+"w": 3,
+"has": ""
+},
+{
+"c": "green",
+"w": 5,
+"has": ""
+},
+{
+"c": "red",
+"w": 3,
+"has": ""
+}
+],
+"look": "house",
+"say": "tj_p1_4"
+},
+{
+"toy": "post",
+"text": "The house is blue. It has a flag and 2 windows.",
+"goal": 0,
+"doors": [
+{
+"c": "blue",
+"w": 2,
+"has": "flag"
+},
+{
+"c": "blue",
+"w": 2,
+"has": "tree"
+},
+{
+"c": "blue",
+"w": 4,
+"has": "flag"
+},
+{
+"c": "red",
+"w": 2,
+"has": "flag"
+}
+],
+"look": "house",
+"say": "tj_p1_5"
+},
+{
+"toy": "post",
+"text": "The house is not red. It has 3 windows.",
+"goal": 0,
+"doors": [
+{
+"c": "green",
+"w": 3,
+"has": ""
+},
+{
+"c": "red",
+"w": 3,
+"has": ""
+},
+{
+"c": "green",
+"w": 1,
+"has": ""
+},
+{
+"c": "red",
+"w": 5,
+"has": ""
+}
+],
+"look": "house",
+"say": "tj_p1_6"
+},
+{
+"toy": "post",
+"text": "Look for a cat and 4 windows. That is the house!",
+"goal": 0,
+"doors": [
+{
+"c": "yellow",
+"w": 4,
+"has": "cat"
+},
+{
+"c": "yellow",
+"w": 4,
+"has": ""
+},
+{
+"c": "red",
+"w": 2,
+"has": "cat"
+},
+{
+"c": "green",
+"w": 3,
+"has": "cat"
+}
+],
+"look": "house",
+"say": "tj_p1_7"
+},
+{
+"toy": "post",
+"text": "The house has more than 3 windows. It is red.",
+"goal": 0,
+"doors": [
+{
+"c": "red",
+"w": 5,
+"has": ""
+},
+{
+"c": "red",
+"w": 2,
+"has": ""
+},
+{
+"c": "blue",
+"w": 5,
+"has": ""
+},
+{
+"c": "red",
+"w": 3,
+"has": ""
+}
+],
+"look": "house",
+"say": "tj_p1_8"
+},
+{
+"toy": "post",
+"text": "The house has no flag. It is green and has 6 windows.",
+"goal": 0,
+"doors": [
+{
+"c": "green",
+"w": 6,
+"has": ""
+},
+{
+"c": "green",
+"w": 6,
+"has": "flag"
+},
+{
+"c": "green",
+"w": 4,
+"has": ""
+},
+{
+"c": "blue",
+"w": 6,
+"has": ""
+}
+],
+"look": "house",
+"say": "tj_p1_9"
+}
+]
+},
+{
+"name": "Follow the way",
+"std": [
+"K.G.1",
+"RF.1.4a"
+],
+"rounds": [
+{
+"toy": "drive",
+"text": "Go right 3 blocks.",
+"steps": [
+[
+3,
+0
+]
+],
+"say": "tj_p2_0"
+},
+{
+"toy": "drive",
+"text": "Go up 2 blocks.",
+"steps": [
+[
+0,
+-2
+]
+],
+"say": "tj_p2_1"
+},
+{
+"toy": "drive",
+"text": "Go right 2 blocks. Then go up 1 block.",
+"steps": [
+[
+2,
+0
+],
+[
+0,
+-1
+]
+],
+"say": "tj_p2_2"
+},
+{
+"toy": "drive",
+"text": "Go up 3 blocks. Then go right 4 blocks.",
+"steps": [
+[
+0,
+-3
+],
+[
+4,
+0
+]
+],
+"say": "tj_p2_3"
+},
+{
+"toy": "drive",
+"text": "First go right 5 blocks. Next go up 2 blocks.",
+"steps": [
+[
+5,
+0
+],
+[
+0,
+-2
+]
+],
+"say": "tj_p2_4"
+},
+{
+"toy": "drive",
+"text": "Go up 1 block. Go right 4 blocks. Go up 1 more block.",
+"steps": [
+[
+0,
+-1
+],
+[
+4,
+0
+],
+[
+0,
+-1
+]
+],
+"say": "tj_p2_5"
+},
+{
+"toy": "drive",
+"text": "Go right 6 blocks. Oops, that is too far! Go back left 2 blocks.",
+"steps": [
+[
+6,
+0
+],
+[
+-2,
+0
+]
+],
+"say": "tj_p2_6"
+},
+{
+"toy": "drive",
+"text": "Go up 3 blocks. Then go right 2 blocks. Last, go down 1 block.",
+"steps": [
+[
+0,
+-3
+],
+[
+2,
+0
+],
+[
+0,
+1
+]
+],
+"say": "tj_p2_7"
+},
+{
+"toy": "drive",
+"text": "Go right 4 blocks. Go up 3 blocks. Then go left 1 block.",
+"steps": [
+[
+4,
+0
+],
+[
+0,
+-3
+],
+[
+-1,
+0
+]
+],
+"say": "tj_p2_8"
+},
+{
+"toy": "drive",
+"text": "Go up 2 blocks, right 5 blocks, and then down 1 block.",
+"steps": [
+[
+0,
+-2
+],
+[
+5,
+0
+],
+[
+0,
+1
+]
+],
+"say": "tj_p2_9"
+}
+]
+},
+{
+"name": "Stamps",
+"std": [
+"1.OA.6",
+"RF.1.4a"
+],
+"rounds": [
+{
+"toy": "stamps",
+"text": "This card needs 6 cents.",
+"goal": 6,
+"stamps": [
+5,
+1
+],
+"say": "tj_p3_0"
+},
+{
+"toy": "stamps",
+"text": "This card needs 8 cents to get to Grandma.",
+"goal": 8,
+"stamps": [
+5,
+1
+],
+"say": "tj_p3_1"
+},
+{
+"toy": "stamps",
+"text": "A letter to the school needs 11 cents.",
+"goal": 11,
+"stamps": [
+10,
+5,
+1
+],
+"say": "tj_p3_2"
+},
+{
+"toy": "stamps",
+"text": "Send this to the farm. It needs 13 cents.",
+"goal": 13,
+"stamps": [
+10,
+5,
+1
+],
+"say": "tj_p3_3"
+},
+{
+"toy": "stamps",
+"text": "This big card needs 16 cents.",
+"goal": 16,
+"stamps": [
+10,
+5,
+1
+],
+"say": "tj_p3_4"
+},
+{
+"toy": "stamps",
+"text": "Dad sent a long letter. It needs 12 cents.",
+"goal": 12,
+"stamps": [
+10,
+2,
+1
+],
+"say": "tj_p3_5"
+},
+{
+"toy": "stamps",
+"text": "This one goes across the sea! It needs 17 cents.",
+"goal": 17,
+"stamps": [
+10,
+5,
+1
+],
+"say": "tj_p3_6"
+},
+{
+"toy": "stamps",
+"text": "The box has a hat in it. It needs 14 cents.",
+"goal": 14,
+"stamps": [
+10,
+2,
+5
+],
+"say": "tj_p3_7"
+},
+{
+"toy": "stamps",
+"text": "This letter is for the king. It needs 19 cents.",
+"goal": 19,
+"stamps": [
+10,
+5,
+2,
+1
+],
+"say": "tj_p3_8"
+},
+{
+"toy": "stamps",
+"text": "The last box is very heavy. It needs 20 cents.",
+"goal": 20,
+"stamps": [
+10,
+5,
+2,
+1
+],
+"say": "tj_p3_9"
+}
+]
+},
+{
+"name": "Number riddles",
+"std": [
+"1.NBT.2",
+"RF.1.4a"
+],
+"rounds": [
+{
+"toy": "post",
+"text": "My house number has 4 tens and 7 ones.",
+"goal": 47,
+"doors": [
+47,
+74,
+44,
+57
+],
+"look": "door",
+"say": "tj_p4_0"
+},
+{
+"toy": "post",
+"text": "My house number has 6 tens and 2 ones.",
+"goal": 62,
+"doors": [
+62,
+26,
+60,
+52
+],
+"look": "door",
+"say": "tj_p4_1"
+},
+{
+"toy": "post",
+"text": "My number is 10 more than 35.",
+"goal": 45,
+"doors": [
+45,
+36,
+25,
+55
+],
+"look": "door",
+"say": "tj_p4_2"
+},
+{
+"toy": "post",
+"text": "My number is 1 less than 50.",
+"goal": 49,
+"doors": [
+49,
+51,
+40,
+59
+],
+"look": "door",
+"say": "tj_p4_3"
+},
+{
+"toy": "post",
+"text": "My number has 8 tens and no ones.",
+"goal": 80,
+"doors": [
+80,
+8,
+18,
+88
+],
+"look": "door",
+"say": "tj_p4_4"
+},
+{
+"toy": "post",
+"text": "My number is more than 60 and less than 70.",
+"goal": 65,
+"doors": [
+65,
+56,
+75,
+59
+],
+"look": "door",
+"say": "tj_p4_5"
+},
+{
+"toy": "post",
+"text": "My number has 5 ones and 3 tens.",
+"goal": 35,
+"doors": [
+35,
+53,
+33,
+55
+],
+"look": "door",
+"say": "tj_p4_6"
+},
+{
+"toy": "post",
+"text": "My number is 10 less than 92.",
+"goal": 82,
+"doors": [
+82,
+91,
+102,
+93
+],
+"look": "door",
+"say": "tj_p4_7"
+},
+{
+"toy": "post",
+"text": "Both parts of my number are the same. It has 7 tens.",
+"goal": 77,
+"doors": [
+77,
+70,
+17,
+71
+],
+"look": "door",
+"say": "tj_p4_8"
+},
+{
+"toy": "post",
+"text": "My number has 3 ones. It has 6 more tens than ones.",
+"goal": 93,
+"doors": [
+93,
+63,
+39,
+36
+],
+"look": "door",
+"say": "tj_p4_9"
+}
+]
+},
+{
+"name": "Mail math",
+"std": [
+"2.NBT.5",
+"RF.2.3f"
+],
+"rounds": [
+{
+"toy": "tale",
+"text": "The truck has 45 letters. We take 20 to the school.",
+"ask": "How many letters are still in the truck?",
+"answer": 25,
+"choices": [
+25,
+65,
+43
+],
+"sum": "45 − 20 = 25",
+"pic": "e_mail",
+"say": "tj_p5_0"
+},
+{
+"toy": "tale",
+"text": "We got 32 cards today. We got 46 cards yesterday.",
+"ask": "How many cards is that in all?",
+"answer": 78,
+"choices": [
+78,
+14,
+70
+],
+"sum": "32 + 46 = 78",
+"pic": "e_mail",
+"say": "tj_p5_1"
+},
+{
+"toy": "tale",
+"text": "There are 60 boxes. 35 of them are big. The rest are small.",
+"ask": "How many boxes are small?",
+"answer": 25,
+"choices": [
+25,
+95,
+35
+],
+"sum": "60 − 35 = 25",
+"pic": "e_box",
+"say": "tj_p5_2"
+},
+{
+"toy": "tale",
+"text": "The mail truck went 27 miles. Then it went 13 miles more.",
+"ask": "How many miles did it go?",
+"answer": 40,
+"choices": [
+40,
+14,
+30
+],
+"sum": "27 + 13 = 40",
+"pic": "e_truck",
+"say": "tj_p5_3"
+},
+{
+"toy": "tale",
+"text": "Pat had 50 stamps. She used 18 of them.",
+"ask": "How many stamps does Pat have now?",
+"answer": 32,
+"choices": [
+32,
+68,
+42
+],
+"sum": "50 − 18 = 32",
+"pic": "e_mail",
+"say": "tj_p5_4"
+},
+{
+"toy": "tale",
+"text": "One bag has 38 letters in it. The other bag has 25.",
+"ask": "How many more letters are in the first bag?",
+"answer": 13,
+"choices": [
+13,
+63,
+23
+],
+"sum": "38 − 25 = 13",
+"pic": "e_mail",
+"say": "tj_p5_5"
+},
+{
+"toy": "tale",
+"text": "We need 90 stamps. We have 64 so far.",
+"ask": "How many more stamps do we need?",
+"answer": 26,
+"choices": [
+26,
+36,
+74
+],
+"sum": "90 − 64 = 26",
+"pic": "e_mail",
+"say": "tj_p5_6"
+},
+{
+"toy": "tale",
+"text": "Main Street gets 29 letters. Hill Street gets 29 letters too.",
+"ask": "How many letters do both streets get?",
+"answer": 58,
+"choices": [
+58,
+48,
+0
+],
+"sum": "29 + 29 = 58",
+"pic": "e_mailbox",
+"say": "tj_p5_7"
+},
+{
+"toy": "tale",
+"text": "There were 71 boxes in the back room. A truck took 40, and a bike took 1.",
+"ask": "How many boxes are left?",
+"answer": 30,
+"choices": [
+30,
+31,
+41
+],
+"sum": "71 − 41 = 30",
+"pic": "e_box",
+"say": "tj_p5_8"
+},
+{
+"toy": "tale",
+"text": "The dog chased 1 mail carrier on Monday and 2 on Tuesday. On Friday it got 17 treats and ate 9.",
+"ask": "How many treats are left?",
+"answer": 8,
+"choices": [
+8,
+3,
+26
+],
+"sum": "17 − 9 = 8",
+"pic": "e_dog",
+"say": "tj_p5_9"
+}
+]
+}
+],
+"fire": [
+{
+"name": "Gear up",
+"std": [
+"K.CC.5",
+"RF.K.3c"
+],
+"rounds": [
+{
+"toy": "box",
+"text": "Get 1 hat and 2 boots.",
+"want": {
+"hat": 1,
+"boot": 2
+},
+"shelf": [
+"hat",
+"boot",
+"sock"
+],
+"wear": true,
+"say": "tj_f0_0"
+},
+{
+"toy": "box",
+"text": "Get 1 hat and 1 coat.",
+"want": {
+"hat": 1,
+"coat": 1
+},
+"shelf": [
+"coat",
+"hat",
+"mitten"
+],
+"wear": true,
+"say": "tj_f0_1"
+},
+{
+"toy": "box",
+"text": "Get 2 coats and 2 hats.",
+"want": {
+"coat": 2,
+"hat": 2
+},
+"shelf": [
+"hat",
+"coat",
+"boot"
+],
+"wear": true,
+"say": "tj_f0_2"
+},
+{
+"toy": "box",
+"text": "We need 4 boots.",
+"want": {
+"boot": 4
+},
+"shelf": [
+"sock",
+"boot",
+"hat"
+],
+"wear": true,
+"say": "tj_f0_3"
+},
+{
+"toy": "box",
+"text": "Get 3 hats and 1 bell.",
+"want": {
+"hat": 3,
+"bell": 1
+},
+"shelf": [
+"bell",
+"hat",
+"boot"
+],
+"wear": true,
+"say": "tj_f0_4"
+},
+{
+"toy": "box",
+"text": "Get 2 coats and 4 boots.",
+"want": {
+"coat": 2,
+"boot": 4
+},
+"shelf": [
+"boot",
+"hat",
+"coat"
+],
+"wear": true,
+"say": "tj_f0_5"
+},
+{
+"toy": "box",
+"text": "We need 1 bell and 3 lights.",
+"want": {
+"bell": 1,
+"light": 3
+},
+"shelf": [
+"light",
+"bell",
+"coat"
+],
+"wear": true,
+"say": "tj_f0_6"
+},
+{
+"toy": "box",
+"text": "Get 1 light, 1 hat and 2 boots.",
+"want": {
+"light": 1,
+"hat": 1,
+"boot": 2
+},
+"shelf": [
+"boot",
+"light",
+"hat",
+"sock"
+],
+"wear": true,
+"say": "tj_f0_7"
+},
+{
+"toy": "box",
+"text": "Get 2 hats, 2 coats and 4 boots.",
+"want": {
+"hat": 2,
+"coat": 2,
+"boot": 4
+},
+"shelf": [
+"coat",
+"boot",
+"hat",
+"bell"
+],
+"wear": true,
+"say": "tj_f0_8"
+},
+{
+"toy": "box",
+"text": "We need 5 hats. We do not need coats.",
+"want": {
+"hat": 5
+},
+"shelf": [
+"coat",
+"hat"
+],
+"wear": true,
+"say": "tj_f0_9"
+}
+]
+},
+{
+"name": "Up the ladder",
+"std": [
+"K.CC.4",
+"RF.K.4"
+],
+"rounds": [
+{
+"toy": "climb",
+"text": "The cat is on floor 3.",
+"goal": 3,
+"start": 1,
+"pic": "cat",
+"say": "tj_f1_0"
+},
+{
+"toy": "climb",
+"text": "Go up to floor 5!",
+"goal": 5,
+"start": 1,
+"pic": "cat",
+"say": "tj_f1_1"
+},
+{
+"toy": "climb",
+"text": "A dog is on floor 4.",
+"goal": 4,
+"start": 1,
+"pic": "dog",
+"say": "tj_f1_2"
+},
+{
+"toy": "climb",
+"text": "Look! The smoke is on floor 6.",
+"goal": 6,
+"start": 1,
+"pic": "fire",
+"say": "tj_f1_3"
+},
+{
+"toy": "climb",
+"text": "The cat ran up to floor 8.",
+"goal": 8,
+"start": 1,
+"pic": "cat",
+"say": "tj_f1_4"
+},
+{
+"toy": "climb",
+"text": "Can you get the kite? It is on floor 7.",
+"goal": 7,
+"start": 1,
+"pic": "kite",
+"say": "tj_f1_5"
+},
+{
+"toy": "climb",
+"text": "The fire is on the top floor. The top floor is 10.",
+"goal": 10,
+"start": 1,
+"pic": "fire",
+"say": "tj_f1_6"
+},
+{
+"toy": "climb",
+"text": "The bird is not on floor 5. It is on floor 9.",
+"goal": 9,
+"start": 1,
+"pic": "bird",
+"say": "tj_f1_7"
+},
+{
+"toy": "climb",
+"text": "A man on floor 6 needs help.",
+"goal": 6,
+"start": 1,
+"pic": "man",
+"say": "tj_f1_8"
+},
+{
+"toy": "climb",
+"text": "The ball is one floor below floor 8.",
+"goal": 7,
+"start": 1,
+"pic": "ball",
+"say": "tj_f1_9"
+}
+]
+},
+{
+"name": "More floors",
+"std": [
+"1.OA.5",
+"RF.1.4a"
+],
+"rounds": [
+{
+"toy": "climb",
+"text": "You are on floor 3. Go up 4 more floors.",
+"goal": 7,
+"start": 3,
+"pic": "cat",
+"say": "tj_f2_0"
+},
+{
+"toy": "climb",
+"text": "You are on floor 2. Go up 6 more floors.",
+"goal": 8,
+"start": 2,
+"pic": "fire",
+"say": "tj_f2_1"
+},
+{
+"toy": "climb",
+"text": "You are on floor 9. Go down 3 floors.",
+"goal": 6,
+"start": 9,
+"pic": "dog",
+"say": "tj_f2_2"
+},
+{
+"toy": "climb",
+"text": "You are on floor 5. Go up 5 more floors.",
+"goal": 10,
+"start": 5,
+"pic": "cat",
+"say": "tj_f2_3"
+},
+{
+"toy": "climb",
+"text": "You are on floor 10. Go down 6 floors.",
+"goal": 4,
+"start": 10,
+"pic": "bird",
+"say": "tj_f2_4"
+},
+{
+"toy": "climb",
+"text": "You are on floor 4. Go up 3 floors, and then 1 more.",
+"goal": 8,
+"start": 4,
+"pic": "kite",
+"say": "tj_f2_5"
+},
+{
+"toy": "climb",
+"text": "You are on floor 8. The cat is 5 floors below you.",
+"goal": 3,
+"start": 8,
+"pic": "cat",
+"say": "tj_f2_6"
+},
+{
+"toy": "climb",
+"text": "You are on floor 1. The smoke is 8 floors above you.",
+"goal": 9,
+"start": 1,
+"pic": "fire",
+"say": "tj_f2_7"
+},
+{
+"toy": "climb",
+"text": "You are on floor 7. Go up 2 floors. Then go down 4 floors.",
+"goal": 5,
+"start": 7,
+"pic": "dog",
+"say": "tj_f2_8"
+},
+{
+"toy": "climb",
+"text": "You are on floor 6. Go down 5 floors. Then go up 1 floor.",
+"goal": 2,
+"start": 6,
+"pic": "ball",
+"say": "tj_f2_9"
+}
+]
+},
+{
+"name": "Hook up the hose",
+"std": [
+"1.MD.2",
+"RF.1.4a"
+],
+"rounds": [
+{
+"toy": "hose",
+"text": "The fire is 30 feet away. Each hose is 10 feet long.",
+"far": 30,
+"each": 10,
+"say": "tj_f3_0"
+},
+{
+"toy": "hose",
+"text": "The fire is 50 feet away. Each hose is 10 feet long.",
+"far": 50,
+"each": 10,
+"say": "tj_f3_1"
+},
+{
+"toy": "hose",
+"text": "Each hose is 5 feet long. The fire is 20 feet away.",
+"far": 20,
+"each": 5,
+"say": "tj_f3_2"
+},
+{
+"toy": "hose",
+"text": "The fire is 70 feet away. Each hose is 10 feet long.",
+"far": 70,
+"each": 10,
+"say": "tj_f3_3"
+},
+{
+"toy": "hose",
+"text": "Each hose is 5 feet long. The fire is 35 feet away.",
+"far": 35,
+"each": 5,
+"say": "tj_f3_4"
+},
+{
+"toy": "hose",
+"text": "The barn is 60 feet from the truck. Each hose is 10 feet long.",
+"far": 60,
+"each": 10,
+"say": "tj_f3_5"
+},
+{
+"toy": "hose",
+"text": "Each hose is 2 feet long. That is short! The fire is 12 feet away.",
+"far": 12,
+"each": 2,
+"say": "tj_f3_6"
+},
+{
+"toy": "hose",
+"text": "The boat is 45 feet from the truck. Each hose is 5 feet long.",
+"far": 45,
+"each": 5,
+"say": "tj_f3_7"
+},
+{
+"toy": "hose",
+"text": "Each hose is 10 feet long. The fire is far away. It is 90 feet!",
+"far": 90,
+"each": 10,
+"say": "tj_f3_8"
+},
+{
+"toy": "hose",
+"text": "The tree is 16 feet from the truck. Each hose is 2 feet long.",
+"far": 16,
+"each": 2,
+"say": "tj_f3_9"
+}
+]
+},
+{
+"name": "Is everybody safe?",
+"std": [
+"1.OA.1",
+"RF.1.4a"
+],
+"rounds": [
+{
+"toy": "tale",
+"text": "There are 9 people in the shop. 5 of them get out.",
+"ask": "How many people are still in the shop?",
+"answer": 4,
+"choices": [
+4,
+14,
+5
+],
+"sum": "9 − 5 = 4",
+"pic": "e_man",
+"say": "tj_f4_0"
+},
+{
+"toy": "tale",
+"text": "6 fire trucks were at the station. Then 5 more came.",
+"ask": "How many trucks are there now?",
+"answer": 11,
+"choices": [
+11,
+1,
+10
+],
+"sum": "6 + 5 = 11",
+"pic": "e_firetruck",
+"say": "tj_f4_1"
+},
+{
+"toy": "tale",
+"text": "We saved 8 cats and 7 dogs today.",
+"ask": "How many pets did we save?",
+"answer": 15,
+"choices": [
+15,
+1,
+16
+],
+"sum": "8 + 7 = 15",
+"pic": "e_cat",
+"say": "tj_f4_2"
+},
+{
+"toy": "tale",
+"text": "There are 14 children in the class. 6 are out on the grass.",
+"ask": "How many children are still in the class?",
+"answer": 8,
+"choices": [
+8,
+20,
+9
+],
+"sum": "14 − 6 = 8",
+"pic": "e_children",
+"say": "tj_f4_3"
+},
+{
+"toy": "tale",
+"text": "The truck has 12 lights. 3 of them do not work.",
+"ask": "How many lights work?",
+"answer": 9,
+"choices": [
+9,
+15,
+8
+],
+"sum": "12 − 3 = 9",
+"pic": "e_light",
+"say": "tj_f4_4"
+},
+{
+"toy": "tale",
+"text": "Red Team has 13 people. Blue Team has 9 people.",
+"ask": "How many more people are on Red Team?",
+"answer": 4,
+"choices": [
+4,
+22,
+5
+],
+"sum": "13 − 9 = 4",
+"pic": "e_man",
+"say": "tj_f4_5"
+},
+{
+"toy": "tale",
+"text": "We had some water. We used 7 buckets. Now we have 8 buckets.",
+"ask": "How many buckets did we have at first?",
+"answer": 15,
+"choices": [
+15,
+1,
+14
+],
+"sum": "8 + 7 = 15",
+"pic": "e_bucket",
+"say": "tj_f4_6"
+},
+{
+"toy": "tale",
+"text": "The bell rang 5 times on Monday, 5 times on Tuesday and 4 times on Friday.",
+"ask": "How many times did it ring?",
+"answer": 14,
+"choices": [
+14,
+10,
+9
+],
+"sum": "5 + 5 + 4 = 14",
+"pic": "e_bell",
+"say": "tj_f4_7"
+},
+{
+"toy": "tale",
+"text": "We need 17 boots. We can find only 9.",
+"ask": "How many boots do we still need?",
+"answer": 8,
+"choices": [
+8,
+26,
+9
+],
+"sum": "17 − 9 = 8",
+"pic": "e_boot",
+"say": "tj_f4_8"
+},
+{
+"toy": "tale",
+"text": "16 ducks were on the road. 8 ducks went back to the pond.",
+"ask": "How many ducks are still on the road?",
+"answer": 8,
+"choices": [
+8,
+24,
+7
+],
+"sum": "16 − 8 = 8",
+"pic": "e_duck",
+"say": "tj_f4_9"
+}
+]
+},
+{
+"name": "Fire report",
+"std": [
+"2.OA.1",
+"RI.1.1"
+],
+"rounds": [
+{
+"toy": "tale",
+"text": "The bell rang, and 2 trucks went out. Each truck had 4 helpers. Then 3 more helpers came by bike.",
+"ask": "How many helpers came?",
+"answer": 11,
+"choices": [
+11,
+9,
+7
+],
+"sum": "4 + 4 + 3 = 11",
+"pic": "e_firetruck",
+"say": "tj_f5_0"
+},
+{
+"toy": "tale",
+"text": "A mother duck lost 12 ducklings. We found 5 in a drain and 4 under a car.",
+"ask": "How many are still lost?",
+"answer": 3,
+"choices": [
+3,
+9,
+21
+],
+"sum": "12 − 5 − 4 = 3",
+"pic": "e_duck",
+"say": "tj_f5_1"
+},
+{
+"toy": "tale",
+"text": "The oven at the bakery was smoking. We used 20 gallons of water, and then 15 more. There was no fire. It was burned toast!",
+"ask": "How many gallons did we use?",
+"answer": 35,
+"choices": [
+35,
+5,
+25
+],
+"sum": "20 + 15 = 35",
+"pic": "e_bread",
+"say": "tj_f5_2"
+},
+{
+"toy": "tale",
+"text": "Our ladder is 40 feet long. The tree is 25 feet tall, and the cat is at the very top.",
+"ask": "How much longer is the ladder than the tree?",
+"answer": 15,
+"choices": [
+15,
+65,
+25
+],
+"sum": "40 − 25 = 15",
+"pic": "e_ladder",
+"say": "tj_f5_3"
+},
+{
+"toy": "tale",
+"text": "30 people were on the big wheel when it stopped. We helped 10 down. After lunch we helped 10 more.",
+"ask": "How many people are still up there?",
+"answer": 10,
+"choices": [
+10,
+20,
+50
+],
+"sum": "30 − 10 − 10 = 10",
+"pic": "e_wheel",
+"say": "tj_f5_4"
+},
+{
+"toy": "tale",
+"text": "Smoke alarms need new batteries. We put 2 in every alarm. The school has 6 alarms.",
+"ask": "How many batteries did we use?",
+"answer": 12,
+"choices": [
+12,
+8,
+4
+],
+"sum": "2 + 2 + 2 + 2 + 2 + 2 = 12",
+"pic": "e_bell",
+"say": "tj_f5_5"
+},
+{
+"toy": "tale",
+"text": "It rained all night. The water came up 6 inches, then 8 more. In the morning it went down 5 inches.",
+"ask": "How many inches of water are left?",
+"answer": 9,
+"choices": [
+9,
+14,
+19
+],
+"sum": "6 + 8 − 5 = 9",
+"pic": "e_rain",
+"say": "tj_f5_6"
+},
+{
+"toy": "tale",
+"text": "We washed the trucks on Saturday. There are 3 trucks, and each truck has 6 wheels. We washed every wheel.",
+"ask": "How many wheels did we wash?",
+"answer": 18,
+"choices": [
+18,
+9,
+12
+],
+"sum": "6 + 6 + 6 = 18",
+"pic": "e_truck",
+"say": "tj_f5_7"
+},
+{
+"toy": "tale",
+"text": "The pumper holds 100 gallons. We used 40 on the barn and 30 on the hay.",
+"ask": "How many gallons are left?",
+"answer": 30,
+"choices": [
+30,
+70,
+60
+],
+"sum": "100 − 40 − 30 = 30",
+"pic": "e_farm",
+"say": "tj_f5_8"
+},
+{
+"toy": "tale",
+"text": "Today 25 kids came to see the station. 13 rode in the truck. The rest slid down the pole, and so did 2 teachers!",
+"ask": "How many people slid down the pole?",
+"answer": 14,
+"choices": [
+14,
+12,
+15
+],
+"sum": "25 − 13 + 2 = 14",
+"pic": "e_children",
+"say": "tj_f5_9"
+}
+]
+}
+]
+}

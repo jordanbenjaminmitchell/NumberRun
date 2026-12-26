@@ -71,7 +71,7 @@ func book_test() -> void:
 		await frames(3)
 		check(app.screen.tab == k, "page %s opens" % k)
 		var d: Dictionary = app.screen.data[k]
-		check(d.all.size() == {numbers = 36, siren = 47, blocky = 96, family = 11}[k], "%d stickers on %s" % [d.all.size(), k])
+		check(d.all.size() == {numbers = 36, siren = 47, blocky = 96, family = 12}[k], "%d stickers on %s" % [d.all.size(), k])
 		for id in d.all: check(Fam.sticker(id) != null, "picture for sticker " + id)
 		if k == "family": for id in d.all: check(ResourceLoader.exists("res://voice/fs_%s.mp3" % id), "how to get " + id)
 		var pages := {}

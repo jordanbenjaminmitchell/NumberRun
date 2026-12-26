@@ -67,6 +67,35 @@ func wearing(slot: String) -> String:
 func ball(ci: CanvasItem, p: Vector2, r: float, c: Color) -> void:
 	ci.draw_texture_rect(pic("ball"), Rect2(p - Vector2(r, r) * 1.15, Vector2(r, r) * 2.3), false, c)
 
+## A wooden ladder with its first rung at a and its last at b. Every tenth rung (or whichever `strong` says) is darker, to help counting.
+## `past` is how far the rails go on beyond the last rungs.
+const RAIL := Color("a4512e")
+const RUNG := Color("f0c468")
+const TENTH := Color("d9692a")
+func ladder(ci: CanvasItem, a: Vector2, b: Vector2, wide: float, parts: int, past := 0.0, strong := 0) -> void:
+	if a.distance_to(b) < 2: return
+	var u := (b - a).normalized()
+	var n := Vector2(-u.y, u.x)
+	var gap := a.distance_to(b) / parts
+	var thick := minf(wide * 0.2, gap * 0.42)
+	var rail := maxf(5, wide * 0.17)
+	var slab := func(p: Vector2, q: Vector2, w: float, c: Color):
+		var m := (q - p).normalized().orthogonal() * w / 2
+		ci.draw_colored_polygon(PackedVector2Array([p + m, q + m, q - m, p - m]), c)
+		for e in [m, -m]: ci.draw_line(p + e, q + e, c, 1.2, true)
+	var low := Vector2(3, 6)
+	var ends := [a - u * (past + thick / 2), b + u * (past + thick / 2)]
+	for s in [-1, 1]: slab.call(ends[0] + n * s * wide / 2 + low, ends[1] + n * s * wide / 2 + low, rail, Color(INK, 0.25))
+	for i in parts + 1:
+		var c := a.lerp(b, i / float(parts))
+		slab.call(c - n * wide / 2 + low, c + n * wide / 2 + low, thick, Color(INK, 0.25))
+		var tint := TENTH if strong and i % strong == 0 else RUNG
+		slab.call(c - n * wide / 2, c + n * wide / 2, thick, tint.darkened(0.22))
+		slab.call(c - n * wide / 2 + u * thick * 0.14, c + n * wide / 2 + u * thick * 0.14, thick * 0.62, tint)
+	for s in [-1, 1]:
+		slab.call(ends[0] + n * s * wide / 2, ends[1] + n * s * wide / 2, rail, RAIL)
+		slab.call(ends[0] + n * s * wide / 2 - n * rail * 0.18, ends[1] + n * s * wide / 2 - n * rail * 0.18, rail * 0.3, RAIL.lightened(0.22))
+
 func shadow(ci: CanvasItem, p: Vector2, w: float, a := 1.0) -> void:
 	ci.draw_texture_rect(pic("shadow"), Rect2(p.x - w / 2, p.y - w * 0.12, w, w * 0.24), false, Color(1, 1, 1, a))
 

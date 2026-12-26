@@ -85,6 +85,28 @@ def shop(s):
     s.cut(box(40, 96, 350, 326), "7a3e5d", step=90, wob=2, shadow=DEEP); s.cut(box(28, 82, 374, 26), CREAM, step=90, wob=1.4, shadow=SOFT); window(s, 74, 128, 56, 54); window(s, 300, 128, 56, 54)
     s.cut(star(215, 142, 48), YELLOW, step=22, wob=1, shadow=DEEP); awning(s, 24, 206, 382, 76, YELLOW, CREAM, 9)
     s.cut(box(66, 290, 176, 108), CREAM, step=60, wob=1.2, shadow=SOFT); s.cut(box(74, 298, 160, 92), GLASS, step=60, wob=1, shadow=None); door(s, 276, 290, 78, 130, TEAL); s.cut(box(34, 412, 362, 12), STONE, step=80, wob=1.2, shadow=SOFT)
+@pic(450, 440)
+def bakery(s):
+    s.cut(box(318, 22, 44, 90), "a85a3c", step=40, wob=1.4, shadow=DEEP); s.cut(box(311, 14, 58, 18), STONE, step=40, wob=1, shadow=SOFT)
+    s.cut(box(40, 92, 370, 340), "f3d7a8", step=90, wob=2, shadow=DEEP); s.cut(box(28, 76, 394, 28), "8a5a3a", step=90, wob=1.4, shadow=SOFT); window(s, 74, 126, 54, 50); window(s, 322, 126, 54, 50)
+    # A loaf of bread for a sign
+    s.cut(curve([(158, 168), (150, 132), (178, 106), (225, 98), (272, 106), (300, 132), (292, 168)], 8), "c98a45", step=16, wob=1.2, shadow=DEEP); [s.cut(ribbon([(x, 120), (x + 16, 146)], 8), "f0d6a0", step=20, wob=.7, shadow=None) for x in (184, 218, 252)]
+    awning(s, 24, 200, 402, 78, RED, CREAM, 9)
+    s.cut(box(64, 290, 196, 104), CREAM, step=60, wob=1.2, shadow=SOFT); s.cut(box(72, 298, 180, 88), GLASS, step=60, wob=1, shadow=None); s.cut(box(72, 340, 180, 6), WOOD, step=60, wob=.6, shadow=SOFT)
+    for x, c in ((94, "d99a4a"), (130, "e4848e"), (166, "d99a4a"), (202, "f0c468"), (234, "e4848e")): s.cut(curve([(x - 14, 340), (x - 11, 324), (x, 317), (x + 11, 324), (x + 14, 340)], 6), c, step=8, wob=.7, shadow=SOFT)
+    for x, c in ((98, "8a5a3a"), (146, "c4472d"), (194, "e9b23b"), (232, "8a5a3a")): dot(s, x, 372, 13, c, SOFT); dot(s, x, 372, 4, CREAM)
+    door(s, 292, 296, 78, 134, BLUE); s.cut(box(34, 422, 382, 12), STONE, step=80, wob=1.2, shadow=SOFT)
+@pic(470, 440)
+def post(s):
+    s.cut(box(34, 134, 402, 298), "cfd8dc", step=90, wob=2, shadow=DEEP); [s.crayon([(42, y), (428, y + 1)], 2.5, "a9bcc0", .5) for y in range(160, 420, 28)]
+    s.cut([(14, 140), (235, 26), (456, 140), (440, 156), (30, 156)], BLUE, step=70, wob=2, shadow=DEEP); s.cut(box(228, 0, 8, 44), "59606e", step=40, wob=.6, shadow=SOFT); s.cut([(236, 2), (282, 12), (236, 24)], RED, step=30, wob=1, shadow=SOFT)
+    # A big letter over the door
+    s.cut(box(178, 168, 114, 76), CREAM, step=50, wob=1.4, shadow=DEEP); s.crayon([(182, 172), (235, 212), (288, 172)], 5, STONE, .9); dot(s, 235, 214, 11, RED, SOFT)
+    window(s, 66, 196, 74, 74); window(s, 330, 196, 74, 74); door(s, 194, 284, 82, 146, RED)
+    # The box where letters go in
+    s.cut(box(338, 340, 62, 92), BLUE, step=40, wob=1.2, shadow=DEEP); s.cut(curve([(334, 344), (338, 318), (369, 306), (400, 318), (404, 344)], 6), "4a7db0", step=14, wob=1, shadow=SOFT); s.cut(box(348, 350, 42, 9), INK, step=30, wob=.6, shadow=None); s.cut(star(369, 392, 14), CREAM, step=10, wob=.6, shadow=SOFT)
+    s.cut(box(66, 352, 74, 80), "8a5a3a", step=50, wob=1.2, shadow=DEEP); s.cut(box(60, 344, 86, 14), WOOD, step=50, wob=1, shadow=SOFT); [s.cut(box(74 + i * 20, 326 - (i % 2) * 7, 26, 22), (CREAM, "f0d6a0", CREAM)[i], step=24, wob=.9, shadow=SOFT) for i in range(3)]
+    s.cut(box(26, 424, 418, 12), STONE, step=80, wob=1.2, shadow=SOFT)
 @pic(300, 560)
 def clock(s):
     s.cut([(62, 208), (238, 208), (252, 552), (48, 552)], "a8a093", step=80, wob=2, shadow=DEEP); r = s.rng

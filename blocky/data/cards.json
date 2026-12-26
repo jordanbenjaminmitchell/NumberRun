@@ -2762,7 +2762,7 @@
   {
     "id": 276,
     "name": "Gem Painter",
-    "desc": "ACTIVE TOOL: Start every stage with 2 Paint charges (tap 🎨 then a tray piece to recolor it to the Spotlight Gem).",
+    "desc": "ACTIVE TOOL: Start every stage with 2 Paint charges (tap Paint, then a tray piece to recolor it to the Spotlight Gem).",
     "event": "start",
     "icon": 28,
     "group": 8,
@@ -2772,7 +2772,7 @@
   {
     "id": 277,
     "name": "Block Splitter",
-    "desc": "ACTIVE TOOL: Start every stage with 2 Split charges (tap ✂️ then a tray piece to cut it into a nimble 2-gem domino).",
+    "desc": "ACTIVE TOOL: Start every stage with 2 Split charges (tap Scissors, then a tray piece to cut it into a nimble 2-gem domino).",
     "event": "start",
     "icon": 22,
     "group": 8,
@@ -2782,7 +2782,7 @@
   {
     "id": 278,
     "name": "Gem Magnet",
-    "desc": "ACTIVE TOOL: Start every stage with 1 Magnet Pulse (tap 🧲 to group your most common Gem color together).",
+    "desc": "ACTIVE TOOL: Start every stage with 1 Magnet Pulse (tap Magnet to group your most common Gem color together).",
     "event": "start",
     "icon": 12,
     "group": 8,
@@ -2792,7 +2792,7 @@
   {
     "id": 279,
     "name": "Wild Spark",
-    "desc": "ACTIVE TOOL: Start every stage with 2 Wild Sparks (tap ✨ to turn 20% of regular board blocks into random Special Blocks).",
+    "desc": "ACTIVE TOOL: Start every stage with 2 Wild Sparks (tap Wild Spark to turn 20% of regular board blocks into random Special Blocks).",
     "event": "start",
     "icon": 27,
     "group": 8,
@@ -2802,7 +2802,7 @@
   {
     "id": 280,
     "name": "Spark Battery",
-    "desc": "ACTIVE TOOL: Start every stage with +1 ✨ Wild Spark charge.",
+    "desc": "ACTIVE TOOL: Start every stage with +1 Wild Spark charge.",
     "event": "start",
     "icon": 27,
     "group": 8,
@@ -2892,7 +2892,7 @@
   {
     "id": 289,
     "name": "Paint Refill",
-    "desc": "Every 4th line clear grants +1 active Paint charge (🎨).",
+    "desc": "Every 4th line clear grants +1 active Paint charge.",
     "event": "end",
     "icon": 28,
     "group": 8,
@@ -2902,7 +2902,7 @@
   {
     "id": 290,
     "name": "Split Refill",
-    "desc": "Clearing 2+ lines in one move grants +1 active Split charge (✂️).",
+    "desc": "Clearing 2+ lines in one move grants +1 active Split charge.",
     "event": "end",
     "icon": 22,
     "group": 8,
@@ -2912,7 +2912,7 @@
   {
     "id": 291,
     "name": "Magnet Recharge",
-    "desc": "Triggering 3+ specials in one move grants +1 active Magnet Pulse (🧲).",
+    "desc": "Triggering 3+ specials in one move grants +1 active Magnet Pulse.",
     "event": "end",
     "icon": 12,
     "group": 8,
@@ -3062,7 +3062,7 @@
   {
     "id": 306,
     "name": "Pocket Universe",
-    "desc": "ACTIVE TOOL: Unlock a Pocket slot (📦) to stash 1 tray piece and swap it back anytime.",
+    "desc": "ACTIVE TOOL: Unlock a Pocket slot to stash 1 tray piece and swap it back anytime.",
     "event": "start",
     "icon": 9,
     "group": 9,
@@ -3112,7 +3112,7 @@
   {
     "id": 311,
     "name": "Star Field",
-    "desc": "Add 3 extra golden Star Floor Tiles (★ x2) onto every shaped board!",
+    "desc": "Add 3 extra golden Star Floor Tiles (x2 score) onto every shaped board!",
     "event": "start",
     "icon": 2,
     "group": 9,

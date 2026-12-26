@@ -182,6 +182,14 @@ L |= dict(rr_pick="Reading rescues! Pick a job to do.", rr_done="You read the wo
   rr_that="That word is", rr_this="This is", rr_thats="That is the letter", rr_need="Now we need the letter", rr_almost="Not that one. Listen again.", rr_spells="That spells", rr_loaded="All the words are on the truck!",
   fs_fam_read="Finish five reading rescues.", fs_fam_words="Learn fifty words.")
 NAMED |= dict(rr_pick="Reading rescues! Pick a job to do, {k}.", rr_done="You read the words and saved the day, {k}!")
+# Work in town (see town_jobs.py)
+import town_jobs as _tj
+L |= _tj.SAY
+L |= dict(tj_hi_bakery="Welcome to the bakery! Read each order, and fill the boxes.", tj_hi_post="Welcome to the post office! There is a lot of mail today.", tj_hi_fire="Welcome to the fire station! Let's be ready to help.",
+  tj_box="Read the order. Then fill the box.", tj_gear="Read the list. Then get everything on it.", tj_rest="Read the note. How many more go in the box?", tj_ten="Read the order. The trays hold ten.", tj_total="How many is that in all?",
+  tj_post="Read the letter. Who gets it?", tj_door="Read the riddle. Which house is it?", tj_drive="Read the way to go. Then drive the truck.", tj_stamps="Read the note. Then put on the stamps.", tj_climb="Read the call. Then raise the ladder.", tj_hose="Read the call. How many hoses do we need?", tj_tale="Read the story. Then work it out.",
+  tj_again="Listen, and try again.", tj_many="That is too many.", tj_few="That is not enough yet.", tj_no="Hmm, not that one.", tj_start="Back to the start! Listen to the way.", tj_done="Great work today! The whole town says thank you.",
+  tb_bakery="bakery!", tb_post="post office!", fam_jobs="Town helper!", fs_fam_jobs="Do nine days of work in town.")
 # The reading world (see abc.py and letter_sounds.py)
 import abc_words as _abc
 L |= _abc.SAY; L |= {"wd_" + w: L.get("wd_" + w, w) for w in _abc.WORDS}

@@ -3,7 +3,7 @@ extends Control
 const Fam := preload("res://scripts/Fam.gd")
 const COLORS := {numbers = "4e7f4b", siren = "c4472d", blocky = "2f5d8a", family = "7a3e5d"}
 const PICS := {numbers = "res://art/sticker_star.png", siren = "res://siren/art/fire_truck.png", blocky = "res://blocky/assets/art/block_1.png", family = "res://art/sticker_fam_trio.png"}
-const HOW := {fam_trio = "Play all three games in one day", fam_trips = "Finish 5 big journeys", fam_math = "Finish 5 math rescues", fam_mathpro = "Finish 20 math rescues", fam_read = "Finish 5 reading rescues", fam_words = "Learn 50 words", fam_shop = "Buy something for all three games", fam_stars = "Earn 100 stars", fam_book = "Get 5 stickers from every game", fam_crew = "Say hello to 7 friends in Siren City", fam_town = "Put up 6 buildings in town"}
+const HOW := {fam_trio = "Play all three games in one day", fam_trips = "Finish 5 big journeys", fam_math = "Finish 5 math rescues", fam_mathpro = "Finish 20 math rescues", fam_read = "Finish 5 reading rescues", fam_words = "Learn 50 words", fam_shop = "Buy something for all three games", fam_stars = "Earn 100 stars", fam_book = "Get 5 stickers from every game", fam_crew = "Say hello to 7 friends in Siren City", fam_town = "Put up 6 buildings in town", fam_jobs = "Do 9 days of work in town"}
 var main
 var tab := "family"
 var first := 0
@@ -43,7 +43,7 @@ func build() -> void:
 		b.picked = tab == k
 		b.draw_more = func(q: Btn, c: Vector2):
 			Fam.fit(q, Fam.pic(PICS[k]), Vector2(62, c.y), Vector2(86, th - 34))
-			var words: PackedStringArray = Fam.TABS[i][1].split(" ")
+			var words: PackedStringArray = Fam.TABS[i][1].rsplit(" ", true, 1)   # two lines at most
 			var x := 114 + (q.size.x - 128) / 2
 			for n in words.size(): Art.text(q, words[n], Vector2(x, c.y - 34 + n * 31 + (16 if words.size() == 1 else 0)), 28, Art.CREAM)
 			Art.text(q, "%d of %d" % [data[k].have.size(), data[k].all.size()], Vector2(x, c.y + 33), 25, Art.CREAM)

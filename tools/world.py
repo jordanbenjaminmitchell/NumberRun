@@ -54,4 +54,5 @@ def stickers():
     badge("fam_book", "2a7f7a", [(A + "w_book.png", (170, 150), 150, 168), (A + "sticker_rainbow.png", (110, 96), 150, 84)])
     badge("fam_crew", "e07a2f", [(B + "pilot_0.png", (100, 130), 96, 160), (B + "pilot_1.png", (100, 130), 204, 160), (A + "buddy_space.png", (74, 80), 150, 82)])
     badge("fam_town", "b0476a", [(A + "t_house1.png", (128, 150), 92, 158), (A + "t_fire.png", (140, 140), 206, 160), (A + "sticker_star.png", (70, 70), 150, 72)])
+    badge("fam_jobs", "2a7f7a", [(A + "e_pie.png", (110, 100), 92, 108), (A + "e_mail.png", (110, 90), 206, 112), (A + "hat_fire.png", (150, 110), 150, 206)])
 if __name__ == "__main__": sets(); stickers()

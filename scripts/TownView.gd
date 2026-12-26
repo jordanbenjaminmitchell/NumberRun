@@ -14,7 +14,7 @@ const BARS := ["c4472d", "e07a2f", "e9b23b", "4e7f4b", "2a7f7a", "2f5d8a", "7a3e
 const CARS := ["police_car", "ambulance", "mail_truck", "dump_truck", "tow_truck", "excavator"]
 ## Windows that shine after dark, in the pixels of each picture.
 const PANES := {house = [[86, 250, 58, 62], [258, 250, 58, 62]], fire = [[356, 196, 44, 54], [356, 300, 44, 54], [266, 262, 50, 60]], school = [[44, 260, 42, 62], [104, 260, 42, 62], [330, 260, 42, 62], [390, 260, 42, 62], [44, 360, 42, 56], [104, 360, 42, 56], [330, 360, 42, 56], [390, 360, 42, 56]],
-	library = [[92, 204, 62, 108], [296, 204, 62, 108]], shop = [[74, 128, 56, 54], [300, 128, 56, 54], [74, 298, 160, 92]], clock = [[128, 340, 44, 56]]}
+	library = [[92, 204, 62, 108], [296, 204, 62, 108]], shop = [[74, 128, 56, 54], [300, 128, 56, 54], [74, 298, 160, 92]], bakery = [[74, 126, 54, 50], [322, 126, 54, 50], [72, 298, 180, 88]], post = [[66, 196, 74, 74], [330, 196, 74, 74]], clock = [[128, 340, 44, 56]]}
 var main
 var app
 var t := 0.0
@@ -39,6 +39,7 @@ var world := Control.new()
 var glow := Control.new()
 var over := Control.new()
 var door: Btn
+var labor: Btn               # the fire station has two doors: one to Siren City, one to work
 var press := Vector2.ZERO
 var pressed := false
 var moved := false
@@ -115,6 +116,7 @@ func build() -> void:
 		c.size = Vector2(wide(), 720)
 	for c in get_children(): if c is Btn: c.queue_free()
 	door = null
+	labor = null
 	if state == "pick":
 		build_pick()
 		return
@@ -144,6 +146,10 @@ func build() -> void:
 		door.size_px = 42
 		door.visible = false
 		add_child(door)
+		labor = Btn.make(Rect2(size.x / 2 + 10, size.y - 116, 300, 100), "star", "Work", Color("2f5d8a"), go_work)
+		labor.size_px = 42
+		labor.visible = false
+		add_child(labor)
 
 func build_pick() -> void:
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func():
@@ -187,6 +193,12 @@ func choose(id: String) -> void:
 	Sound.say(["tw_hammer"])
 	build.call_deferred()
 
+func go_work() -> void:
+	var id: String = lots[lot_at(kids[lead].x)]
+	if not id in Town.WORK or work.has(id): return
+	Save.switch_to(kids[lead].id)
+	main.work(id)
+
 ## Through the door: into a room, or into the game that lives there. Leaving that game comes back to town.
 func go_in() -> void:
 	var id: String = lots[lot_at(kids[lead].x)]
@@ -197,6 +209,7 @@ func go_in() -> void:
 		"room": main.visit(int(id.right(1)))
 		"path": main.from_town("numbers", "path")
 		"siren", "blocky": main.from_town(Town.KINDS[id][4])
+		"work": main.work(id)
 		"books", "shop": main.from_town(Town.KINDS[id][4])
 
 # ---------------------------------------------------------------- fingers
@@ -388,6 +401,12 @@ func play(id: String, i: int, w: int, p: Vector2) -> void:
 			q.n += 1
 			Sound.play("whoosh", 1.3)
 			Sound.say(["n_%d" % q.n])
+		"bakery":
+			q.v = 1.0
+			Sound.play("chomp" if rng.randf() < 0.3 else "ding", 1.1)
+		"post":
+			q.v = 1.0
+			Sound.play("whoosh", 1.4)
 		"school":
 			q.v = 1.0
 			Sound.play("ding", 0.75)
@@ -641,6 +660,16 @@ func _process(d: float) -> void:
 		var near := absf(kids[lead].x - lot_x(lot_at(kids[lead].x))) < 235
 		var show: bool = id != "" and near and not work.has(id) and Town.KINDS[id][4] != "" and kids[lead].ride == "" and (app != null or Town.KINDS[id][4] == "room")
 		if show != door.visible: door.visible = show
+		var both: bool = show and id == "fire"
+		if both != labor.visible:
+			labor.visible = both
+			door.position.x = size.x / 2 - (310 if both else 150)
+		var says := "Work" if show and Town.KINDS[id][4] == "work" else "Go in"
+		if says != door.label:
+			door.label = says
+			door.icon_name = "star" if says == "Work" else "next"
+			door.color = Color("2f5d8a") if says == "Work" else Color("c4472d")
+			door.queue_redraw()
 	world.queue_redraw()
 	glow.queue_redraw()
 	over.queue_redraw()
@@ -877,6 +906,18 @@ func paint_kind(id: String, i: int, x: float, base: float, _part: float) -> void
 			put(pic, x, base, s)
 			if q.v > 0: Art.star(world, Vector2(x, base - (430 - 142) * s - sin(q.v * PI) * 30), 44 + sin(q.v * PI) * 16)
 			for n in 3: Fam.fit(world, Art.pic(["hat_wizard", "hat_crown", "hat_pirate"][n]), Vector2(x + (154 - 215 + (n - 1) * 48) * s, base - (430 - 346) * s), Vector2(42, 60))
+		"bakery":
+			# Steam from the oven, and a pie that jumps out of the window when somebody taps it
+			if not Art.calm(): for n in 4:
+				var f := fposmod(t * 0.3 + n * 0.25, 1)
+				world.draw_colored_polygon(Art.snipped(Vector2(x + 102 + sin(f * 5 + n) * 12, base - 424 * s - f * 84), 9 + f * 17, 10), Color(0.98, 0.95, 0.88, 0.8 * (1 - f)))
+			put(pic, x, base, s)
+			if q.v > 0: Act.pin(world, "e_pie", Vector2(x - 56, base - 96 - sin(q.v * PI) * 120), 84, sin(q.v * 9) * 0.2)
+		"post":
+			put(pic, x, base, s)
+			if q.v > 0: for n in 4:
+				var f := clampf((1 - q.v) * 1.4 - n * 0.12, 0, 1)
+				if f > 0 and f < 1: Act.pin(world, "e_mail", Vector2(x + 118 + f * (40 - n * 90), base - 100 - sin(f * PI) * (180 + n * 26)), 54, f * 4 + n)
 		"ice": put(pic, x, base, s)
 		"clock":
 			put(pic, x, base, s, 1.0, sin(t * 30) * 0.008 * q.a)
@@ -938,6 +979,7 @@ func paint_kind(id: String, i: int, x: float, base: float, _part: float) -> void
 				var f: int = kids[q.riders[n]].face
 				Art.number(world, f, p + Vector2((n - (q.riders.size() - 1) / 2.0) * 20 + shake, 145), 32)
 			if q.on and q.t < 5: Art.text(world, str(maxi(1, 5 - int(q.t))), Vector2(x - 150, base - 240), 110, Art.INK, 16)
+		_: put(pic, x, base, s)      # whatever is new still stands there
 
 func paint_band(i: int, x: float, base: float, s: float, q: Dictionary) -> void:
 	put("t_band", x, base, s)
