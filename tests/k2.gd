@@ -49,7 +49,7 @@ func questions() -> void:
 			if spots.size(): check(spots.size() >= 3 and spots.values().max() < many * 0.7, "%s %d: the answer moves around %s" % [act, level, spots])
 	for l in lines: check(have(l), "no recording for %s, in %s" % [l, lines[l]])
 	# Every line named in the code
-	var find := RegEx.create_from_string("\"((?:ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb)_[a-z0-9_]+)\"")
+	var find := RegEx.create_from_string("\"((?:fl|bx|sc|ci|ta|pl|ro|te|cr|da|hb|tr|gg|st|wy|tw|cw|cn|tc|wm2|eg|tn|cu|wb)_[a-z0-9_]+)\"")
 	for f in DirAccess.get_files_at("res://scripts/k2"):
 		if not f.ends_with(".gd"): continue
 		for m in find.search_all(FileAccess.get_file_as_string("res://scripts/k2/" + f)):
@@ -176,6 +176,55 @@ func true_where(id: String, _level: int, r: Dictionary) -> void:
 	if not r.move: must(r.answers[r.right] == r.at, id + " answer")
 	for s in Kit.SPOTS: must(have("wb_%s_%s" % [s, r.thing]), id + " can be said")
 
+func true_flash(id: String, level: int, r: Dictionary) -> void:
+	must(r.answers[r.right] == r.a + r.d and r.n >= 0 and maxi(r.a, r.n) <= [0, 5, 5, 10, 20, 20, 20][level], id + " fact")
+	must(have("eq_%d_%s%d" % [r.a, "p" if r.d > 0 else "m", absi(r.d)]), id + " can be said")
+
+func side(list: Array, v: int) -> int:
+	var n: Array = list.map(func(x): return v if str(x) == "?" else x)
+	return n[0] if n.size() == 1 else n[0] + (n[2] if n[1] == "+" else -n[2])
+
+func true_box(id: String, level: int, r: Dictionary) -> void:
+	must(r.answers[r.right] == r.v and side(r.lhs, r.v) == side(r.rhs, r.v), id + " balances")
+	for v in range(0, 25): must(v == r.v or side(r.lhs, v) != side(r.rhs, v), id + " only one number")
+	must(r.to - r.from in [r.v, r.to - r.v, r.v - r.from] and r.to > r.from, id + " hops")
+	must(maxi(r.to, r.v) <= (10 if level < 4 else 20), id + " range")
+	must((r.lhs + r.rhs).map(func(x): return str(x)).count("?") == 1, id + " one box")
+
+func true_sticks(id: String, level: int, r: Dictionary) -> void:
+	must((r.kind == "cube") == (level == 4), id + " kind")
+	if r.kind == "draw": must(r.sides in [3, 4, 5, 6], id + " sides")
+
+## Fills a shape by hand, trying every piece, to be sure that it can be done.
+func fill(list: Array, places: Array, used: Array, want: Array) -> Array:
+	var hole := used.find(false)
+	if hole < 0: return want
+	for p in places:
+		if not p[1].has(hole) or p[1].any(func(i): return used[i]): continue
+		var now := used.duplicate()
+		for i in p[1]: now[i] = true
+		var got := fill(list, places, now, want + [p])
+		if got.size(): return got
+	return []
+
+func true_city(id: String, _level: int, r: Dictionary) -> void:
+	if r.kind == "tower":
+		must(r.plan.size() >= 3 and r.plan.slice(0, -1).all(func(k): return k != "cone"), id + " stands")
+		for i in range(1, r.plan.size()): must(r.plan[i] != r.plan[i - 1], id + " changes")
+		return
+	if city_seen.has(r.key): return
+	city_seen[r.key] = true
+	var c: Array = Kit.cells(r.shape)
+	must(Kit.places(c, r.no).is_empty(), id + ": %s never fits" % r.no)
+	var ways := 0
+	for t in r.tray:
+		if t == r.no: continue
+		must(Kit.places(c, t).size() > 0, id + ": %s fits somewhere" % t)
+		var got := fill(c, Kit.places(c, t).map(func(p): return [t, p]), c.map(func(_x): return false), [])
+		if got.size(): ways += 1
+	if r.other: must(ways >= 2, id + " has two ways, not %d" % ways)
+var city_seen := {}
+
 # ---------------------------------------------------------------- playing with a finger
 func act_now():
 	for c in main.get_children(): if c.get("stage") != null and not c.is_queued_for_deletion(): return c
@@ -246,7 +295,9 @@ func one_level(act: String, mode: String, level: int, wrong: bool) -> void:
 	await frames(5)
 	var a = act_now()
 	if not check(a != null, name + " opens"): return
-	for i in a.rounds.size():
+	var i := -1
+	while i + 1 < a.rounds.size():
+		i += 1
 		if not await hold(func(): return a.stage in ["play", "ask", "tell"] and a.round_i == i, name + " gets to round %d, not %s" % [i, a.stage]): return
 		await frames(20)
 		tidy(a, name)
@@ -452,6 +503,112 @@ func do_where(a, wrong: bool) -> void:
 			break
 		await calm(a)
 	await at(a, a.corner(a.wanted()) - Vector2(0, 74 if a.wanted() != "behind" else 96))
+
+func do_flash(a, wrong: bool) -> void:
+	var many: int = a.rounds.size()
+	if wrong:
+		await press(a, (a.q.right + 1) % 3)
+		check(a.rounds.size() == many + 1 and a.peek, "a missed card comes back, with a picture now")
+		await calm(a, ["play"])
+	elif a.round_i == 1:
+		await named(a, "Show me")
+		check(a.peek and a.slips <= 1, "looking is free")
+	await press(a, a.q.right)
+
+func do_box(a, wrong: bool) -> void:
+	if wrong:
+		await press(a, (a.q.right + 1) % 3)
+		await calm(a, ["play"])
+	await press(a, a.q.right)
+
+## Shapes on the dots that answer each kind of question.
+const DRAWN := {triangle = [[0, 3], [3, 3], [1, 0]], square = [[1, 0], [3, 0], [3, 2], [1, 2]], rectangle = [[0, 1], [4, 1], [4, 3], [0, 3]], hexagon = [[1, 0], [3, 0], [4, 1], [3, 3], [1, 3], [0, 1]],
+	four = [[1, 0], [4, 0], [5, 3], [0, 3]], three = [[2, 0], [5, 3], [2, 3]], five = [[2, 0], [4, 1], [3, 3], [1, 3], [0, 1]], six = [[1, 0], [3, 0], [4, 1], [3, 3], [1, 3], [0, 1]], same = [[2, 0], [3, 1], [2, 2], [1, 1]]}
+const OTHER := {triangle = [[0, 3], [6, 3], [6, 0]], square = [[0, 0], [3, 0], [3, 3], [0, 3]], rectangle = [[0, 0], [6, 0], [6, 1], [0, 1]], four = [[0, 0], [2, 0], [2, 2], [0, 2]], same = [[0, 0], [2, 0], [2, 2], [0, 2]]}
+
+func tap_dots(a, list: Array) -> void:
+	for p in list + [list[0]]:
+		await at(a, a.dot(Vector2i(p[0], p[1])))
+		await frames(2)
+
+func do_sticks(a, wrong: bool) -> void:
+	if a.q.kind == "cube":
+		await at(a, a.slot(19))
+		check(a.q.from == 8 or not a.on[19], "no sticks in the air")
+		for k in 20:
+			if not a.on[k]: await at(a, a.slot(k))
+			await frames(2)
+			check(a.on[k] or a.stage == "ask", "piece %d of the cube" % k)
+		await hold(func(): return a.stage == "ask", "the question comes")
+		await frames(4)
+		tidy(a, "cube answers")
+		if wrong:
+			await press(a, (a.q.ask.right + 1) % 3)
+			await calm(a, ["ask"])
+		await press(a, a.q.ask.right)
+		return
+	if wrong:
+		await tap_dots(a, [[0, 0], [2, 0], [2, 2], [0, 2]] if a.q.sides != 4 else [[0, 0], [2, 0], [2, 2]])
+		await hold(func(): return a.stage == "play", "the sides are counted")
+		await calm(a, ["play"])
+		await hold(func(): return a.pts.is_empty(), "the board is clean again")
+	# A stick may not cross another one
+	await at(a, a.dot(Vector2i(0, 0)))
+	await at(a, a.dot(Vector2i(2, 0)))
+	await at(a, a.dot(Vector2i(2, 2)))
+	await at(a, a.dot(Vector2i(1, 0)))
+	check(a.pts.size() == 3, "sticks do not cross, %s" % [a.pts])
+	await press(a, 0)
+	check(a.pts.is_empty(), "start over")
+	var list: Array = OTHER[a.q.want] if a.q.differ and a.made.size() < 2 or a.q.differ and a.q.want != "triangle" else [[0, 0], [1, 0], [0, 3]] if a.q.differ else DRAWN[a.q.want]
+	await tap_dots(a, list)
+	check(a.stage == "count" and a.pts.size() == a.q.sides, "%s closes with %d corners, %s" % [a.q.want, a.pts.size(), a.stage])
+
+func do_city(a, wrong: bool) -> void:
+	if a.q.kind == "tower":
+		for i in a.q.plan.size():
+			var ok: int = a.q.tray.find(a.q.plan[i])
+			if wrong and i == 0:
+				await at(a, a.tray((ok + 1) % 4).get_center())
+				await at(a, a.room().get_center())
+				await calm(a)
+			if i % 2:
+				await touch(a, a.tray(ok).get_center(), true)
+				await slide(a, a.room().get_center())
+				await touch(a, a.room().get_center(), false)
+			else:
+				await at(a, a.tray(ok).get_center())
+				await at(a, a.room().get_center())
+			await frames(4)
+			check(a.tower.size() == i + 1, "solid %d of %s stands, %d" % [i, a.q.plan, a.tower.size()])
+		return
+	if wrong:
+		await at(a, a.tray(a.q.tray.find(a.q.no)).get_center())
+		await at(a, a.spot(a.center_of([0])))
+		await calm(a)
+	# One kind of piece fills it all. The second time, a different kind does.
+	var way: Array = []
+	for t in a.q.tray:
+		if t == a.q.no: continue
+		way = fill(a.cells, Kit.places(a.cells, t).map(func(p): return [t, p]), a.cells.map(func(_x): return false), [])
+		if way.size() and not (a.q.other and way.map(func(w): return w[0]) == a.last_way): break
+		way = []
+	if way.is_empty():
+		for t in a.q.tray: if t != a.q.no: way.append_array(Kit.places(a.cells, t).map(func(p): return [t, p]))
+		way = fill(a.cells, way, a.cells.map(func(_x): return false), [])
+	var n := 0
+	for w in way:
+		var to: Vector2 = a.spot(a.center_of(w[1]))
+		if n % 2 == 0:
+			await touch(a, a.tray(a.q.tray.find(w[0])).get_center(), true)
+			await slide(a, to)
+			await touch(a, to, false)
+		else:
+			if a.held != w[0]: await at(a, a.tray(a.q.tray.find(w[0])).get_center())
+			await at(a, to)
+		await frames(3)
+		n += 1
+		check(a.laid.size() == n or a.stage != "play", "%s in %s: piece %d goes in, %d" % [w[0], a.q.shape, n, a.laid.size()])
 
 func do_croc(a, wrong: bool) -> void:
 	var side: int = 0 if a.q.a == a.q.b else -1 if a.q.a > a.q.b else 1

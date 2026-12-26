@@ -7,7 +7,7 @@ const SAY := {
 	sides = "Count the sides", halves = "Both halves must match", ruler = "Start at zero", tiles = "End to end, no gaps", heavy = "Heavy goes down", cups = "Read the top of the water", warm = "Higher is hotter", graph = "Read across from the top",
 	groups = "Times means equal groups", clock = "Short hand, long hand", tens = "Tens first, then ones", more = "Start big, count on", less = "Take away: count back", same = "Both sides are the same",
 	compare = "Start with the biggest place", partners = "Two by two", places = "Every place has a job", trade = "Ten of these make one of those", bars = "Count, then match",
-	each = "One touch, one number", match = "Extras mean more", hop = "Count on, hop by hop", teen = "Ten and some more", splits = "Many ways to make it", alike = "What is the same?"}
+	each = "One touch, one number", match = "Extras mean more", hop = "Count on, hop by hop", teen = "Ten and some more", splits = "Many ways to make it", alike = "What is the same?", fits = "Match the sides"}
 const WIDE := 680.0
 const TALL := 372.0
 var host: Control
@@ -338,6 +338,15 @@ func picture(c: Vector2) -> void:
 				var m := c + Vector2(-210 + s * 210, 0)
 				for i in 2: Act.pin(self, ["e_car", ["e_strawberry", "e_apple"][i], "e_ball"][s], m + Vector2(-38 + i * 76, -14), [64, 64, [84, 40][i]][s])
 				note(["same kind", "same color", "big, little"][s], m + Vector2(0, 70), [ONE.darkened(0.2), Color("c4472d"), Color("1f6b67")][s], 28)
+
+		"fits":
+			for s in 2:
+				var m := c + Vector2(-160 + s * 320, 0)
+				var hex := Geo.shape("hexagon", m - Vector2(50, 0), Vector2(150, 150))
+				Geo.cut(self, hex, Color("d8cfbd"), 3)
+				Geo.edge(self, hex, Color("6b6257"), 5)
+				Geo.cut(self, Geo.shape("triangle" if s == 0 else "square", m + Vector2(76, 0), Vector2(74, 66)), Color("4e7f4b") if s == 0 else Color("d9692a"), 4)
+				mark(m + Vector2(76, 74), s == 0)
 
 func mark(p: Vector2, ok: bool) -> void:
 	if ok: draw_polyline(PackedVector2Array([p + Vector2(-16, 0), p + Vector2(-4, 14), p + Vector2(20, -16)]), Color("4e7f4b"), 10, true)

@@ -10,7 +10,7 @@ A cut-paper math adventure for young kids. You are the number. Run into a piece 
 
 ## What's inside
 
-There are 258 levels across twelve paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
+There are 282 levels across twelve paper worlds, each with its own music, weather and gravity. A beast guards the last gate of every place, and wants one more round: a beast battle, where every right answer is a cannon ball. Win it to free a buddy who runs along with you.
 
 ![Beast battle](battle.png)
 
@@ -29,7 +29,10 @@ There are 258 levels across twelve paper worlds, each with its own music, weathe
 | **Counting:** six places. Touch and count, write numbers in the snow, compare party plates, count on over stepping stones, pack shells in tens, and feed the crocodile the bigger number. | ![Counting Meadow](counting-meadow.png) |
 | **Snow Writing:** push the snow off each stroke, 0 to 20. | ![Snow Writing](snow-writing.png) |
 | **Hen House:** every way to split a number, and the part that is hiding. | ![Hen House](hen-house.png) |
-| **Hide:** above, below, in front, behind and beside. | ![Hide and Seek](hide-and-seek.png) |
+| **Fact Birds** and **Mystery Box:** facts by heart, with no clock, and the number that makes both sides the same. | ![Mystery Box](mystery-box.png) |
+| **Stick and Clay:** build any shape from corners and sides, then a cube. | ![Stick and Clay](stick-and-clay.png) |
+| **Block City:** small shapes make big ones, and big ones make a street. | ![Block City](block-city.png) |
+| **Hide and Seek:** above, below, in front, behind and beside. | ![Hide and Seek](hide-and-seek.png) |
 | **Toy Room**, the sixth place in Measure: sort, then count. | ![Toy Room](toy-room.png) |
 | **Crocodile River:** his mouth turns into the sign. | ![Crocodile River](crocodile.png) |
 | **Partners:** odd and even on the dance floor. | ![Dance Floor](dance-floor.png) |

@@ -600,3 +600,209 @@ static func where(level: int, salt := 0) -> Array:
 			q.answers = answers(r, at, mix(r, SPOTS.filter(func(x): return x != at)))
 			q.right = q.answers.find(at)
 		return q)
+
+# ---------------------------------------------------------------- Fact Birds
+static func flash_card(r: RandomNumberGenerator, a: int, d: int, std: Array) -> Dictionary:
+	var n := a + d
+	var q := {kind = "flash", a = a, d = d, n = n, back = false, std = std, key = "%d%+d" % [a, d], lines = ["ask_%d_%s%d" % [a, "p" if d > 0 else "m", absi(d)]]}
+	q.answers = answers(r, n, mix(r, [n + 1, n - 1, n + 2, n - 2]))
+	q.right = q.answers.find(n)
+	return q
+
+## Every fact a level can ask.
+static func flash_facts(level: int) -> Array:
+	var out: Array = []
+	var add := func(top: int): for a in range(1, top): for b in range(1, mini(10, top - a) + 1): out.append([a, b])
+	var sub := func(top: int): for a in range(1, top + 1): for b in range(1, mini(a, 10) + 1): out.append([a, -b])
+	match level:
+		1: add.call(5)
+		2: sub.call(5)
+		3:
+			add.call(10)
+			sub.call(10)
+			out = out.filter(func(f): return f[0] > 2 and maxi(f[0], f[0] + f[1]) > 5)
+		4: for n in range(1, 11):
+			out.append([n, n])
+			if n < 10: out.append([n, n + 1])
+		5:
+			for a in range(2, 10): for b in range(2, 10): if a + b > 10: out.append([a, b])
+			for a in range(11, 19): for b in range(2, 10): if a - b < 10: out.append([a, -b])
+		6:
+			for a in range(2, 10): for b in range(2, 10): out.append([a, b])
+			for a in range(6, 21): for b in range(2, 10): if a - b in range(1, 11): out.append([a, -b])
+	return out
+
+static func flash(level: int, salt := 0, first: Array = []) -> Array:
+	var r := rng("flash", level, salt)
+	var all := flash_facts(level)
+	var pick: Array = mix(r, first.filter(func(f): return all.has(f))).slice(0, 4)
+	for f in mix(r, all): if pick.size() < 10 and not pick.has(f): pick.append(f)
+	return mix(r, pick).map(func(f): return flash_card(r, f[0], f[1], [["K.OA.5"], ["K.OA.5"], ["1.OA.6"], ["1.OA.6"], ["1.OA.6"], ["2.OA.2"]][level - 1]))
+
+# ---------------------------------------------------------------- Mystery Box
+## left and right are what stands on each side of the beam. "?" is the box.
+static func box(level: int, salt := 0) -> Array:
+	return rounds("box", level, salt, 5, func(r: RandomNumberGenerator, i: int) -> Dictionary:
+		var top: int = [10, 10, 10, 20, 20, 20][level - 1]
+		var minus: bool = level in [3, 5] or level in [4, 6] and i % 2 == 1
+		var b := r.randi_range(2, 5 if level < 3 else 9)
+		var a := r.randi_range(1, top - b)
+		if level > 3: a = r.randi_range(maxi(2, 11 - b), top - b)
+		if level == 5: a = r.randi_range(4, top - b)
+		# whole = a + b
+		var n := a + b
+		var q := {kind = "box", std = ["1.OA.8"], minus = minus}
+		match level:
+			1: q.merge({lhs = [a, "+", "?"], rhs = [n], v = b, from = a, to = n, land = false, lines = ["n_%d" % a, "bx_plus", "n_%d" % n]})
+			2: q.merge({lhs = ["?", "+", b], rhs = [n], v = a, from = b, to = n, land = false, lines = ["bx_someplus", "n_%d" % b, "te_makes1", "n_%d" % n]})
+			3:
+				q.merge({lhs = [n, "\u2212", a], rhs = ["?"], v = b, from = a, to = n, land = false, lines = ["n_%d" % n, "ui_take_away", "n_%d" % a, "bx_think", "n_%d" % a, "bx_howmore", "n_%d" % n]})
+				q.std = ["1.OA.4"]
+			4:
+				if minus: q.merge({lhs = [n, "\u2212", "?"], rhs = [a], v = b, from = a, to = n, land = false, lines = ["n_%d" % n, "bx_minus", "n_%d" % a]})
+				else: q.merge({lhs = [a, "+", "?"], rhs = [n], v = b, from = a, to = n, land = false, lines = ["n_%d" % a, "bx_plus", "n_%d" % n]})
+			5: q.merge({lhs = ["?", "\u2212", b], rhs = [a], v = n, from = a, to = n, land = true, lines = ["bx_someminus", "n_%d" % b, "bx_leaves", "n_%d" % a]})
+			6:
+				if minus: q.merge({lhs = [a], rhs = ["?", "\u2212", b], v = n, from = a, to = n, land = true, lines = ["n_%d" % a, "bx_sameminus", "n_%d" % b]})
+				else: q.merge({lhs = [n], rhs = ["?", "+", b], v = a, from = b, to = n, land = false, lines = ["n_%d" % n, "bx_sameplus", "n_%d" % b]})
+		q.lines.append("bx_whatin")
+		q.key = " ".join((q.lhs + ["="] + q.rhs).map(func(x): return str(x)))
+		var bad: Array = [q.v + 1, q.v - 1, q.v + 2, q.v - 2]
+		if q.v != a: bad.push_front(a)
+		elif q.v != n and n <= 20: bad.push_front(n)
+		q.answers = answers(r, q.v, mix(r, bad.filter(func(x): return x > 0)))
+		q.right = q.answers.find(q.v)
+		return q)
+
+# ---------------------------------------------------------------- Stick and Clay
+static func sticks(level: int, salt := 0) -> Array:
+	if level == 4: return [
+		{kind = "cube", from = 8, key = "half", ask = {answers = [6, 8, 12], right = 1, lines = ["sc_howcorners"]}, lines = ["sc_cube"], std = ["K.G.5", "K.G.4"]},
+		{kind = "cube", from = 0, key = "whole", ask = {answers = [8, 10, 12], right = 2, lines = ["sc_howsticks"]}, lines = ["sc_cubeall"], std = ["K.G.5", "K.G.4"]}]
+	var tri := {want = "triangle", sides = 3}
+	var four := {want = "four", sides = 4}
+	var list: Array = [
+		[tri, {want = "square", sides = 4, equal = true, square = true}, tri.merged({differ = true}), {want = "square", sides = 4, equal = true, square = true, differ = true}],
+		[{want = "rectangle", sides = 4, square = true}, {want = "hexagon", sides = 6}, {want = "rectangle", sides = 4, square = true, differ = true}],
+		[four, four.merged({differ = true}), {want = "three", sides = 3}], [],
+		[tri, tri.merged({differ = true}), tri.merged({differ = true, third = true})],
+		[{want = "five", sides = 5}, {want = "same", sides = 4, equal = true}, {want = "six", sides = 6}, {want = "same", sides = 4, equal = true, differ = true}]][level - 1]
+	return range(list.size()).map(func(i):
+		var q: Dictionary = {kind = "draw", equal = false, square = false, differ = false, key = "%d %s" % [i, list[i].want], std = ["K.G.5"] if level < 3 else ["1.G.1"] if level < 5 else ["2.G.1"]}
+		q.merge(list[i], true)
+		q.lines = ["sc_differ_" + ("tri" if q.sides == 3 else "four")] if q.differ else ["sc_" + q.want]
+		return q)
+
+# ---------------------------------------------------------------- Block City
+## Outlines are made of small cells, and a piece covers cells that touch. So every way to fill a shape is right.
+static func cells(name: String) -> Array:
+	var out: Array = []
+	var k := sqrt(3.0) / 2
+	var tri := func(a: Vector2, b: Vector2, c: Vector2, g := 0): out.append({kind = "tri", pts = [a, b, c].map(func(p): return Vector2(p.x * 0.5, p.y * k)), unit = -1, group = g})
+	var fan := func(c: Vector2, g := 0):
+		var v: Array = [Vector2(-2, 0), Vector2(-1, -1), Vector2(1, -1), Vector2(2, 0), Vector2(1, 1), Vector2(-1, 1)]
+		for i in 6: tri.call(c, c + v[i], c + v[(i + 1) % 6], g)
+	# A square cut by both diagonals: top, right, bottom, left
+	var unit := func(p: Vector2, id: int, parts := [0, 1, 2, 3], g := 0):
+		var v: Array = [p, p + Vector2(1, 0), p + Vector2(1, 1), p + Vector2(0, 1)]
+		for i in parts: out.append({kind = "sq", pts = [p + Vector2(0.5, 0.5), v[i], v[(i + 1) % 4]], unit = id, at = p, group = g})
+	var arc := func(c: Vector2, rad: float, i: int):
+		var pts: Array = [c]
+		for j in 13: pts.append(c + Vector2.from_angle(PI / 2 * (i + j / 12.0)) * rad)
+		out.append({kind = "arc", pts = pts, unit = -2, group = 0})
+	match name:
+		"square": unit.call(Vector2.ZERO, 0)
+		"rectangle": for i in 2: unit.call(Vector2(i, 0), i)
+		"wall": for i in 4: unit.call(Vector2(i % 2, i / 2), i)
+		"triangle":
+			tri.call(Vector2(2, 0), Vector2(1, 1), Vector2(3, 1))
+			tri.call(Vector2(1, 1), Vector2(0, 2), Vector2(2, 2))
+			tri.call(Vector2(3, 1), Vector2(2, 2), Vector2(4, 2))
+			tri.call(Vector2(1, 1), Vector2(3, 1), Vector2(2, 2))
+		"hexagon": fan.call(Vector2(2, 1))
+		"trapezoid":
+			tri.call(Vector2(1, 0), Vector2(0, 1), Vector2(2, 1))
+			tri.call(Vector2(1, 0), Vector2(3, 0), Vector2(2, 1))
+			tri.call(Vector2(3, 0), Vector2(2, 1), Vector2(4, 1))
+		"star":
+			fan.call(Vector2.ZERO)
+			var v: Array = [Vector2(-2, 0), Vector2(-1, -1), Vector2(1, -1), Vector2(2, 0), Vector2(1, 1), Vector2(-1, 1)]
+			for i in 6: tri.call(v[i], v[(i + 1) % 6], v[i] + v[(i + 1) % 6])
+		"honeycomb": for g in 3: fan.call([Vector2(0, 0), Vector2(3, 1), Vector2(6, 0)][g], g)
+		"half_circle": for i in [2, 3]: arc.call(Vector2.ZERO, 1.0, i)
+		"circle": for i in 4: arc.call(Vector2.ZERO, 1.0, i)
+		"window":
+			for i in 2: unit.call(Vector2(i - 1, 0), i)
+			for i in [2, 3]: arc.call(Vector2.ZERO, 1.0, i)
+		"house", "street":
+			for g in (3 if name == "street" else 1):
+				var o := Vector2(g * 2.2, 0)
+				unit.call(o, g * 4, [1, 2], g)
+				unit.call(o + Vector2(1, 0), g * 4 + 1, [2, 3], g)
+				for i in 2: unit.call(o + Vector2(i, 1), g * 4 + 2 + i, [0, 1, 2, 3], g)
+	return out
+
+static func touching(a: Dictionary, b: Dictionary) -> bool:
+	var same := 0
+	for p in a.pts: for o in b.pts: if (p as Vector2).distance_to(o) < 0.01: same += 1
+	return same >= 2
+
+## Every place where a piece can go, as lists of cell numbers.
+static func places(list: Array, piece: String) -> Array:
+	var out: Array = []
+	var near := func(i: int, kind: String) -> Array: return range(list.size()).filter(func(j): return j != i and list[j].kind == kind and touching(list[i], list[j]))
+	var keep := func(s: Array):
+		s.sort()
+		if not out.has(s): out.append(s)
+	for i in list.size():
+		var c: Dictionary = list[i]
+		match piece:
+			"tri": if c.kind == "tri": keep.call([i])
+			"rhombus": if c.kind == "tri": for j in near.call(i, "tri"): keep.call([i, j])
+			"trap": if c.kind == "tri":
+				var n: Array = near.call(i, "tri")
+				for a in n.size(): for b in a: keep.call([i, n[a], n[b]])
+			"quarter": if c.kind == "arc": keep.call([i])
+			"half": if c.kind == "arc": for j in near.call(i, "arc"): keep.call([i, j])
+			"corner": if c.kind == "sq": for j in near.call(i, "sq"): if list[j].unit == c.unit: keep.call([i, j])
+			"square", "rect": if c.kind == "sq":
+				var mine: Array = range(list.size()).filter(func(j): return list[j].unit == c.unit)
+				if mine.size() < 4: continue
+				if piece == "square": keep.call(mine)
+				else: for j in list.size():
+					if list[j].kind == "sq" and list[j].at.distance_to(c.at) < 1.01 and list[j].unit > c.unit:
+						var two: Array = range(list.size()).filter(func(m): return list[m].unit == list[j].unit)
+						if two.size() == 4: keep.call(mine + two)
+			"house", "hex":
+				if (c.kind == "sq") == (piece == "house"): keep.call(range(list.size()).filter(func(j): return list[j].group == c.group))
+	return out
+
+const SOLIDS := ["cube", "box", "cylinder", "cone"]
+static func city(level: int, salt := 0) -> Array:
+	var r := rng("city", level, salt)
+	var fill := func(name: String, tray: Array, no: String, more := {}) -> Dictionary:
+		var q := {kind = "fill", shape = name, tray = mix(r, tray + [no]), no = no, other = false, key = name, std = ["K.G.6"], lines = ["ci_fill", "ci_" + name]}
+		q.merge(more, true)
+		return q
+	var g1 := {std = ["1.G.2"]}
+	var again := {other = true, key = "again", lines = ["ci_another"], std = ["1.G.2"]}
+	match level:
+		1: return mix(r, [fill.call("square", ["corner"], "quarter"), fill.call("rectangle", ["square", "corner"], "quarter"), fill.call("triangle", ["tri"], "square"), fill.call("wall", ["square", "corner"], "half")])
+		2: return mix(r, [fill.call("hexagon", ["tri", "rhombus", "trap"], "square"), fill.call("trapezoid", ["tri", "rhombus"], "quarter"), fill.call("star", ["tri", "rhombus", "trap"], "square")])
+		3: return [fill.call("half_circle", ["quarter"], "tri", g1), fill.call("circle", ["quarter", "half"], "square", g1), fill.call("window", ["quarter", "half", "square"], "tri", g1)]
+		4:
+			var out: Array = []
+			for n in mix(r, [["hexagon", ["tri", "rhombus", "trap"], "square"], ["wall", ["corner", "square", "rect"], "half"], ["circle", ["quarter", "half"], "tri"]]).slice(0, 2):
+				out.append(fill.call(n[0], n[1], n[2], g1))
+				var q: Dictionary = fill.call(n[0], n[1], n[2], again)
+				q.key = n[0] + " again"
+				out.append(q)
+			return out
+		5:
+			return rounds("city", level, salt, 4, func(r2: RandomNumberGenerator, i: int) -> Dictionary:
+				var plan: Array = []
+				for k in i / 2 + 2: plan.append(one(r2, ["cube", "box", "cylinder"].filter(func(x): return plan.is_empty() or x != plan[-1])))
+				plan.append("cone" if r2.randf() < 0.6 else one(r2, ["cube", "cylinder", "box"].filter(func(x): return x != plan[-1])))
+				return {kind = "tower", plan = plan, tray = SOLIDS, key = str(plan), std = ["1.G.2"], lines = ["ci_tower"]})
+	return [fill.call("house", ["square", "corner"], "quarter", g1), fill.call("street", ["house", "square", "corner"], "quarter", {std = ["1.G.2"], lines = ["ci_street"]}),
+		fill.call("hexagon", ["tri", "rhombus", "trap"], "square", g1), fill.call("honeycomb", ["hex", "tri", "rhombus", "trap"], "square", {std = ["1.G.2"], lines = ["ci_honey"]})]

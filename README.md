@@ -44,6 +44,16 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**1.7.0:** Four new activities for facts and shapes, with 24 new levels.
+
+- **Fact Birds:** ten cards and no clock. Each known fact turns into a paper bird on a wire, and the ones known by heart glow gold. "Show me" flips a card to its picture, and that is never a miss. Facts that were hard lately come up first.
+- **Mystery Box:** a number hides in the box, and both sides of the beam have to be the same. A wrong guess tips it, and a number line hops to the answer.
+- **Stick and Clay:** balls of clay are corners and sticks are sides. Any right shape wins, long and thin ones too. Then build a whole cube.
+- **Block City:** small shapes fill a big one, in any way that works. Then fill it another way, stack solids into a tower, and use the house you made as one block in a street.
+- **Shape Lab** is the new name of the Hide button, with three places in it.
+
+![Block City](docs/block-city.png)
+
 **1.6.0:** Eight new kindergarten activities, with 48 new levels. Everything is spoken, and most of it is done with a finger, not with answer buttons.
 
 - **Counting Meadow:** touch each animal once and it hops with its own number. Then the wind mixes them up: still the same many.

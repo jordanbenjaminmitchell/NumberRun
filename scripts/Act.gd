@@ -283,6 +283,16 @@ static func hundred(ci: CanvasItem, r: Rect2) -> void:
 	ci.draw_texture_rect(Art.pic("k_hun"), r, false)
 	ci.draw_rect(r.grow(-1.5), Color("f0ecff"), false, 3)
 
+## Eyes and a smile, for shapes that come to life.
+func smile(c: Vector2) -> void:
+	var shut_eyes := fposmod(t, 2.6) < 0.14
+	for s in [-1, 1]:
+		if shut_eyes: draw_line(c + Vector2(s * 17 - 8, -6), c + Vector2(s * 17 + 8, -6), Art.INK, 5, true)
+		else:
+			draw_circle(c + Vector2(s * 17, -6), 12, Color.WHITE, true, -1, true)
+			draw_circle(c + Vector2(s * 17 + 2, -4), 6, Art.INK, true, -1, true)
+	draw_arc(c + Vector2(0, 6), 12, 0.3, PI - 0.3, 12, Art.INK, 5, true)
+
 ## A handful of paper scraps bursts out of a point.
 func burst(p: Vector2, n := 14, power := 1.0, colors: Array = []) -> void:
 	if Art.calm(): return
