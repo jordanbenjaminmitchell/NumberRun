@@ -243,11 +243,11 @@ func set_up(game: String) -> void:
 	win.content_scale_size = TALL if tall else WIDE
 	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	fit_town()
-	win.msaa_2d = Viewport.MSAA_DISABLED if game == "siren" else Viewport.MSAA_2X
+	win.msaa_2d = Viewport.MSAA_DISABLED if game == "siren" or tall and Crumbs.careful else Viewport.MSAA_2X
 	win.msaa_3d = Viewport.MSAA_DISABLED
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_PORTRAIT if tall else DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	get_tree().physics_interpolation = game == "siren"
-	Engine.max_fps = 0
+	Engine.max_fps = 60 if tall else 0      # a board game does not need more, and the phone stays cool
 	RenderingServer.set_default_clear_color(Color("2b4154") if tall else Color("fbf3e0"))
 
 ## Siren City fills a wide phone. On a squarer tablet the whole 1280 by 720 picture has to fit instead, or the side buttons are cut off.

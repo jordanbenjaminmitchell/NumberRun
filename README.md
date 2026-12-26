@@ -57,6 +57,8 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.2.1:** Blocky Blaster could stop by itself after about ten seconds on phones with a PowerVR graphics chip, such as the newest Pixels. The board was a small live 3D scene. Now it is drawn flat, with the same wooden blocks. The problem report says more, in case it ever happens again.
+
 **2.2.0:** My Garden, and learning you can trust.
 
 ![My Garden](docs/garden.png)

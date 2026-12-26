@@ -45,7 +45,7 @@ var _puppy_idle_hop_cd: float = 2.6
 var _puppy_ear_twitch_cd: float = 1.9
 var _puppy_ear_twitch_t: float = 0.0
 var _puppy_ear_twitch_side: float = 1.0
-var _puppy_mat: ShaderMaterial = null
+var _jack: Node2D = null
 var _liftoff_timer: float = 0.0
 var _beacon_excited_timer: float = 0.0
 var _idle_quirk_timer: float = 5.5
@@ -419,12 +419,13 @@ func _apply_secondary_motion() -> void:
 		_puppy.position = _puppy_base_pos + Vector2(scoot_x, hop_y)
 		_puppy.rotation = tilt
 		_puppy.scale = Vector2(sx, sy)
-		if _puppy_mat != null:
-			_puppy_mat.set_shader_parameter("head_tilt", head_tilt)
-			_puppy_mat.set_shader_parameter("head_bob", head_bob)
-			_puppy_mat.set_shader_parameter("ear_l", ear_l)
-			_puppy_mat.set_shader_parameter("ear_r", ear_r)
-			_puppy_mat.set_shader_parameter("breath", breath_wave * 0.035)
+		if _jack != null:
+			_jack.head_tilt = head_tilt
+			_jack.head_bob = head_bob
+			_jack.ear_l = ear_l
+			_jack.ear_r = ear_r
+			_jack.breath = breath_wave * 0.035
+			_jack.queue_redraw()
 
 	# 4. Ezra-specific: Scarf follow-through flutter, helmet rescue beacon pulse, & celebration liftoff!
 	if _scarf != null:
@@ -577,102 +578,13 @@ func _setup_ezra_beacon_flare() -> void:
 func _setup_articulated_puppy() -> void:
 	if _puppy == null or _puppy.texture == null or DisplayServer.get_name() == "headless":
 		return
-	var tex: Texture2D = _puppy.texture
-	var sz := tex.get_size()
-	if sz.x < 4.0 or sz.y < 4.0:
-		return
-
-	# Subdivided 12x12 quad ArrayMesh so ear wiggles, head tilts, & breathing deform smoothly with ZERO edge clipping!
-	var nx := 12
-	var ny := 12
-	var verts := PackedVector2Array()
-	var uvs := PackedVector2Array()
-	var indices := PackedInt32Array()
-	for iy in range(ny + 1):
-		var v := float(iy) / float(ny)
-		for ix in range(nx + 1):
-			var u := float(ix) / float(nx)
-			verts.append(Vector2((u - 0.5) * sz.x, (v - 0.5) * sz.y))
-			uvs.append(Vector2(u, v))
-	for iy in range(ny):
-		for ix in range(nx):
-			var i0 := iy * (nx + 1) + ix
-			var i1 := i0 + 1
-			var i2 := i0 + (nx + 1)
-			var i3 := i2 + 1
-			indices.append_array([i0, i1, i3, i0, i3, i2])
-
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var amesh := ArrayMesh.new()
-	amesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-
-	var sh := Shader.new()
-	sh.code = """shader_type canvas_item;
-uniform vec2 sprite_size = vec2(238.0, 309.0);
-uniform float head_tilt = 0.0;
-uniform float head_bob = 0.0;
-uniform float ear_l = 0.0;
-uniform float ear_r = 0.0;
-uniform float breath = 0.0;
-
-vec2 rot2(vec2 p, float a) {
-	float c = cos(a);
-	float s = sin(a);
-	return vec2(p.x * c - p.y * s, p.x * s + p.y * c);
-}
-
-void vertex() {
-	vec2 uv = UV;
-	vec2 p = VERTEX;
-
-	// 1. Independent left ear wiggle around ear base (uv 0.30, 0.34)
-	float w_el = smoothstep(0.42, 0.24, uv.x) * smoothstep(0.44, 0.22, uv.y);
-	if (w_el > 0.001) {
-		vec2 piv = (vec2(0.30, 0.34) - vec2(0.5)) * sprite_size;
-		p = mix(p, piv + rot2(p - piv, ear_l), w_el);
-	}
-
-	// 2. Independent right ear wiggle around ear base (uv 0.70, 0.34)
-	float w_er = smoothstep(0.58, 0.76, uv.x) * smoothstep(0.44, 0.22, uv.y);
-	if (w_er > 0.001) {
-		vec2 piv = (vec2(0.70, 0.34) - vec2(0.5)) * sprite_size;
-		p = mix(p, piv + rot2(p - piv, ear_r), w_er);
-	}
-
-	// 3. Independent puppy head tilt & bob above the orange collar (uv.y < 0.58)
-	float w_head = smoothstep(0.60, 0.45, uv.y);
-	if (w_head > 0.001) {
-		vec2 neck = (vec2(0.50, 0.56) - vec2(0.5)) * sprite_size;
-		vec2 hp = neck + rot2(p - neck, head_tilt) + vec2(0.0, head_bob * sprite_size.y);
-		p = mix(p, hp, w_head);
-	}
-
-	// 4. Soft rhythmic puppy chest breathing while seated paws stay planted!
-	float w_chest = smoothstep(0.92, 0.72, uv.y) * smoothstep(0.46, 0.62, uv.y);
-	p.x *= (1.0 + breath * w_chest);
-	p.y -= breath * 0.45 * sprite_size.y * w_chest;
-
-	VERTEX = p;
-}
-"""
-	_puppy_mat = ShaderMaterial.new()
-	_puppy_mat.shader = sh
-	_puppy_mat.set_shader_parameter("sprite_size", sz)
-
-	var mi := MeshInstance2D.new()
-	mi.name = "ArticulatedPuppyMesh"
-	mi.mesh = amesh
-	mi.texture = tex
-	mi.material = _puppy_mat
-	mi.position = _puppy.offset
-	mi.z_as_relative = false
-	mi.z_index = _puppy.z_index
-	_puppy.add_child(mi)
-	# Hide flat Sprite2D quad cleanly while keeping _puppy transform for hops & shadow!
+	_jack = preload("res://blocky/crew/Jack.gd").new()
+	_jack.tex = _puppy.texture
+	_jack.position = _puppy.offset
+	_jack.z_as_relative = false
+	_jack.z_index = _puppy.z_index
+	_puppy.add_child(_jack)
+	# The flat picture goes away, and its place still moves for hops and the shadow
 	_puppy.texture = null
 
 func _draw() -> void:

@@ -21,7 +21,7 @@ var save_data: Dictionary = {
 }
 
 var audio: CraftAudio = null
-var diorama3d: Diorama3D = null
+var paper: BoardPaper = null
 var pilot_stage: PilotStage = null
 var board_overlay: Control = null
 var block_fx: BlockEffects = BlockEffects.new()
@@ -104,10 +104,10 @@ func _ready() -> void:
 	audio.set_beacon_sfx_enabled(bool(st_init.get("beacon_sfx", true)))
 	add_child(audio)
 
-	# True Godot 3D recessed cardboard tray interior + beveled painted wooden cubes
-	diorama3d = Diorama3D.new()
-	diorama3d.visible = false
-	add_child(diorama3d)
+	# The inside of the box, with the wooden blocks
+	paper = BoardPaper.new()
+	paper.visible = false
+	add_child(paper)
 
 	# Native Godot 2.5D animated cutout Pilot stage (stands on cardboard podiums above board!)
 	pilot_stage = PilotStage.new()
@@ -116,7 +116,7 @@ func _ready() -> void:
 	pilot_stage.set_slot5_alt(_is_nova_alt())
 	add_child(pilot_stage)
 
-	# Top overlay layer rendering above Diorama3D & PilotStage (stickers, tooltips, dragged pieces, modals)
+	# Top overlay layer rendering above the board & PilotStage (stickers, tooltips, dragged pieces, modals)
 	# Note: Pilot.tscn sprites use z_as_relative = false (z_index 0..26), so keep board_overlay at z_index = 50!
 	board_overlay = Control.new()
 	board_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -124,7 +124,7 @@ func _ready() -> void:
 	board_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	board_overlay.draw.connect(_draw_board_overlay)
 	add_child(board_overlay)
-	move_child(diorama3d, 0)
+	move_child(paper, 0)
 	move_child(pilot_stage, 1)
 
 	_mark_dirty()
@@ -244,9 +244,9 @@ func _process(delta: float) -> void:
 func _flush_block_fx(geo: BoardGeo) -> void:
 	if block_fx == null or g.is_empty():
 		return
-	var using_3d := diorama3d != null and diorama3d.visible
+	var on_paper := paper != null and paper.visible
 	var cell_fn := func(gx: int, gy: int) -> Rect2:
-		return diorama3d.project_top_rect(gx, gy, geo.size) if using_3d else Rect2(board_origin + Vector2(float(gx) * board_cell, float(gy) * board_cell), Vector2(board_cell, board_cell))
+		return paper.project_top_rect(gx, gy, geo.size) if on_paper else Rect2(board_origin + Vector2(float(gx) * board_cell, float(gy) * board_cell), Vector2(board_cell, board_cell))
 	var red_mot := bool(save_data.get("settings", {}).get("reduced_motion", false))
 	block_fx.consume_engine_events(g, geo, cell_fn, red_mot)
 
@@ -256,11 +256,11 @@ func _spawn_clear_bursts(cells: Array) -> void:
 	if g.is_empty():
 		return
 	var geo := BoardGeo.get_board(int(g["board"]))
-	var using_3d := diorama3d != null and diorama3d.visible
+	var on_paper := paper != null and paper.visible
 	var palette := [Color("#f2d558"), Color("#e0625b"), Color("#77bd86"), Color("#66a8d1"), Color("#faf5e8")]
 	for i_idx in range(mini(cells.size(), 16)):
 		var cell_v: Vector2i = cells[i_idx]
-		var origin_p := diorama3d.project_cell_top_center(cell_v.x, cell_v.y, geo.size) if using_3d else (board_origin + Vector2((float(cell_v.x) + 0.5) * board_cell, (float(cell_v.y) + 0.5) * board_cell))
+		var origin_p := paper.project_cell_top_center(cell_v.x, cell_v.y, geo.size) if on_paper else (board_origin + Vector2((float(cell_v.x) + 0.5) * board_cell, (float(cell_v.y) + 0.5) * board_cell))
 		for k in range(3):
 			var ang := randf() * TAU
 			var spd := 70.0 + randf() * 130.0
@@ -699,8 +699,8 @@ func _screen_to_board_cell(pos: Vector2, plane_y: float) -> Vector2i:
 	if g.is_empty():
 		return Vector2i(-1, -1)
 	var geo := BoardGeo.get_board(int(g["board"]))
-	if diorama3d != null and diorama3d.visible:
-		var gf := diorama3d.screen_to_grid_f(pos, geo.size, plane_y)
+	if paper != null and paper.visible:
+		var gf := paper.screen_to_grid_f(pos, geo.size, plane_y)
 		var gx := int(floor(gf.x))
 		var gy := int(floor(gf.y))
 		if gx >= 0 and gy >= 0 and gx < geo.size and gy < geo.size:
@@ -720,7 +720,7 @@ func _inspect_board_tooltip(pos: Vector2) -> Dictionary:
 	var armor: Dictionary = g["armor"]
 
 	# 1. First check cube top face (plane_y = CUBE_H) so hovering/thumbing a 3D special cube hits dead-on!
-	var c_top := _screen_to_board_cell(pos, Diorama3D.CUBE_H)
+	var c_top := _screen_to_board_cell(pos, BoardPaper.CUBE_H)
 	if c_top.x >= 0:
 		var idx := c_top.x + geo.size * c_top.y
 		if geo.mask[idx] == 1 and b[idx] != null:
@@ -729,7 +729,7 @@ func _inspect_board_tooltip(pos: Vector2) -> Dictionary:
 			var is_frozen := armor.has(idx)
 			var c2 := int(tile.get("c2", -1))
 			var hm := int(tile.get("h", 0))
-			var anchor := diorama3d.project_cell_top_center(c_top.x, c_top.y, geo.size) if (diorama3d != null and diorama3d.visible) else (board_origin + Vector2((float(c_top.x) + 0.5) * board_cell, (float(c_top.y) + 0.5) * board_cell))
+			var anchor := paper.project_cell_top_center(c_top.x, c_top.y, geo.size) if (paper != null and paper.visible) else (board_origin + Vector2((float(c_top.x) + 0.5) * board_cell, (float(c_top.y) + 0.5) * board_cell))
 			if sp >= 0 and sp < CardCatalog.SPECIAL_NAMES.size():
 				var extra := " (Frozen: clear twice!)" if is_frozen else ""
 				return {
@@ -772,7 +772,7 @@ func _inspect_board_tooltip(pos: Vector2) -> Dictionary:
 	if c_fl.x >= 0:
 		var idx2 := c_fl.x + geo.size * c_fl.y
 		if geo.mask[idx2] == 1:
-			var f_anchor := diorama3d.project_floor_rect(c_fl.x, c_fl.y, geo.size).get_center() if (diorama3d != null and diorama3d.visible) else (board_origin + Vector2((float(c_fl.x) + 0.5) * board_cell, (float(c_fl.y) + 0.5) * board_cell))
+			var f_anchor := paper.project_floor_rect(c_fl.x, c_fl.y, geo.size).get_center() if (paper != null and paper.visible) else (board_origin + Vector2((float(c_fl.x) + 0.5) * board_cell, (float(c_fl.y) + 0.5) * board_cell))
 			if g["star_tiles"].has(idx2):
 				return {
 					"anchor": f_anchor,
@@ -1074,7 +1074,7 @@ func _drag_center(pos: Vector2, piece: Array) -> Vector2:
 		return pos
 	return pos - Vector2(0, 0.5 * Pieces.piece_height(piece) * board_cell + 40.0)
 
-func _draw_landing(ci: Control, geo: BoardGeo, using_3d: bool) -> void:
+func _draw_landing(ci: Control, geo: BoardGeo, on_paper: bool) -> void:
 	var p: Array = g["tray"][dragging_slot]
 	var center := _drag_center(drag_pos, p)
 	var span := Vector2(Pieces.piece_width(p), Pieces.piece_height(p)) * board_cell
@@ -1086,14 +1086,14 @@ func _draw_landing(ci: Control, geo: BoardGeo, using_3d: bool) -> void:
 		for index in hover_clear_cells:
 			var x := geo.gx(index)
 			var y := geo.gy(index)
-			var r := diorama3d.project_floor_rect(x, y, geo.size) if using_3d else Rect2(board_origin + Vector2(x,y)*board_cell, Vector2.ONE*board_cell)
+			var r := paper.project_floor_rect(x, y, geo.size) if on_paper else Rect2(board_origin + Vector2(x,y)*board_cell, Vector2.ONE*board_cell)
 			ci.draw_rect(r.grow(-1.5), Color("#ffdb58"), false, 2.5)
 	for a in p:
 		var offset := Vector2i(int(a.x), int(a.y))
 		var cell := hover_grid + offset
 		var r := Rect2(free_origin + Vector2(offset)*board_cell, Vector2.ONE*board_cell)
 		if near:
-			r = diorama3d.project_floor_rect(cell.x, cell.y, geo.size) if using_3d else Rect2(board_origin + Vector2(cell)*board_cell, Vector2.ONE*board_cell)
+			r = paper.project_floor_rect(cell.x, cell.y, geo.size) if on_paper else Rect2(board_origin + Vector2(cell)*board_cell, Vector2.ONE*board_cell)
 		var half := int(a.get("h", 0))
 		var blocked := near and not hover_valid and not GameEngine.is_valid(g, [a], hover_grid.x, hover_grid.y)
 		var rim := Color("#88ffda") if hover_valid else Color("#ff7762")
@@ -1142,8 +1142,8 @@ func _update_hover(pos: Vector2) -> void:
 
 	# Exact 3D ray-plane intersection onto the board floor (0.0000 drift!), with 2D headless fallback
 	var gf: Vector2
-	if diorama3d != null and diorama3d.visible:
-		gf = diorama3d.screen_to_grid_f(lifted, geo.size, 0.0)
+	if paper != null and paper.visible:
+		gf = paper.screen_to_grid_f(lifted, geo.size, 0.0)
 	else:
 		gf = Vector2((lifted.x - board_origin.x) / maxf(1.0, board_cell), (lifted.y - board_origin.y) / maxf(1.0, board_cell))
 
@@ -1537,8 +1537,8 @@ func _draw() -> void:
 		return
 
 	var is_board_visible := (view == "play" or view == "pause" or view == "fail") and not g.is_empty()
-	if diorama3d != null:
-		diorama3d.visible = is_board_visible and DisplayServer.get_name() != "headless"
+	if paper != null:
+		paper.visible = is_board_visible and DisplayServer.get_name() != "headless"
 	if pilot_stage != null and not is_board_visible and view != "pilot" and view != "victory":
 		pilot_stage.hide_all()
 	if board_overlay != null:
@@ -1846,7 +1846,7 @@ func _draw_gameplay(vp: Vector2) -> void:
 		_add_tooltip_zone(mr, "Rotate Board" if is_rot else "Drop Gravity", "Spins every block on the board 90 degrees to open fresh fits!" if is_rot else "Slides every block straight down to the bottom of the box!", 30)
 		top_board_y += 33.0
 
-	# === 32.5% - 75.5%: Pale Corrugated Cardboard Box Board + Exact 1:1 3D Diorama3D Interior ===
+	# === 32.5% - 75.5%: Pale Corrugated Cardboard Box Board + the blocks inside ===
 	tray_y_pos = vp.y * 0.778
 	var avail_h := tray_y_pos - top_board_y - 24.0
 	var board_px := minf(vp.x - 36.0, minf(478.0, maxf(300.0, avail_h)))
@@ -1859,9 +1859,9 @@ func _draw_gameplay(vp: Vector2) -> void:
 
 	CraftDraw.draw_board_box_tray(self, board_rect)
 
-	if diorama3d != null and diorama3d.visible:
+	if paper != null and paper.visible:
 		var pop_d := block_fx.pop_cells if block_fx != null else {}
-		diorama3d.sync_board(g, board_inner_rect, null, hover_grid, false, snap_anim_timer, snap_cells, anim_time, pop_d)
+		paper.sync_board(g, board_inner_rect, snap_anim_timer, snap_cells, anim_time, pop_d)
 
 	var fb_y := board_rect.end.y + 19.0
 	var combo_v := int(g.get("combo", 0))
@@ -2013,7 +2013,7 @@ func _draw_gameplay(vp: Vector2) -> void:
 		_add_hit(fl_r, "mirror_tray")
 		_add_tooltip_zone(fl_r, "Mirror Flip", "Flips your next tray piece horizontally (usable once per tray).", 30)
 
-## Top overlay layer rendered ABOVE Diorama3D!
+## Top overlay layer rendered ABOVE the board!
 func _draw_board_overlay() -> void:
 	if board_overlay == null:
 		return
@@ -2025,13 +2025,13 @@ func _draw_board_overlay() -> void:
 
 	if is_board_visible:
 		var geo := BoardGeo.get_board(int(g["board"]))
-		var using_3d := diorama3d != null and diorama3d.visible
+		var on_paper := paper != null and paper.visible
 		var occ_ratio := float(GameEngine.occupied(g).size()) / maxf(1.0, float(geo.active.size()))
 		var last_m := String(g.get("last_manip", ""))
 		var b: Array = g["b"]
 		var armor: Dictionary = g["armor"]
 
-		if not using_3d:
+		if not on_paper:
 			ci.draw_rect(board_inner_rect, Color(0.28, 0.19, 0.11, 0.42), false, 1.5)
 			for i in geo.active:
 				var gx := geo.gx(i)
@@ -2064,7 +2064,7 @@ func _draw_board_overlay() -> void:
 		for i in geo.active:
 			var gx := geo.gx(i)
 			var gy := geo.gy(i)
-			var fr := diorama3d.project_floor_rect(gx, gy, geo.size) if using_3d else Rect2(board_origin + Vector2(float(gx) * board_cell, float(gy) * board_cell), Vector2(board_cell, board_cell))
+			var fr := paper.project_floor_rect(gx, gy, geo.size) if on_paper else Rect2(board_origin + Vector2(float(gx) * board_cell, float(gy) * board_cell), Vector2(board_cell, board_cell))
 			if b[i] == null:
 				if g["star_tiles"].has(i):
 					ci.draw_rect(fr.grow(-2.5), Color(0.97, 0.92, 0.78, 0.46), true)
@@ -2086,9 +2086,9 @@ func _draw_board_overlay() -> void:
 
 		# 1b. Persistent tactical floor markers (Warp Pads, Spark Conduit icon, Paper-Ball crosshair!)
 		var floor_rect_fn := func(gx: int, gy: int) -> Rect2:
-			return diorama3d.project_floor_rect(gx, gy, geo.size) if using_3d else Rect2(board_origin + Vector2(float(gx) * board_cell, float(gy) * board_cell), Vector2(board_cell, board_cell))
+			return paper.project_floor_rect(gx, gy, geo.size) if on_paper else Rect2(board_origin + Vector2(float(gx) * board_cell, float(gy) * board_cell), Vector2(board_cell, board_cell))
 		var top_rect_fn := func(gx: int, gy: int) -> Rect2:
-			return diorama3d.project_top_rect(gx, gy, geo.size) if using_3d else Rect2(board_origin + Vector2(float(gx) * board_cell, float(gy) * board_cell), Vector2(board_cell, board_cell))
+			return paper.project_top_rect(gx, gy, geo.size) if on_paper else Rect2(board_origin + Vector2(float(gx) * board_cell, float(gy) * board_cell), Vector2(board_cell, board_cell))
 		if block_fx != null:
 			block_fx.draw_floor_markers(ci, g, geo, floor_rect_fn, anim_time)
 
@@ -2113,14 +2113,14 @@ func _draw_board_overlay() -> void:
 					elif idle_time >= 10.0:
 						mood = "sleeping"
 
-				if not using_3d:
+				if not on_paper:
 					var draw_r := cr
 					if snap_anim_timer > 0.0 and snap_cells.has(Vector2i(gx, gy)):
 						var sq := sin(clampf(snap_anim_timer / 0.22, 0.0, 1.0) * PI) * 2.5
 						draw_r = Rect2(cr.position + Vector2(-sq * 0.5, sq), cr.size + Vector2(sq, -sq))
 					CraftDraw.draw_wood_cube(ci, draw_r, int(tile["c"]), int(tile.get("h", 0)), int(tile.get("s", -1)), mood, i * 13 + int(g["board"]), int(tile.get("c2", -1)), 1.0, true)
 				else:
-					var top_r := diorama3d.project_top_rect(gx, gy, geo.size)
+					var top_r := paper.project_top_rect(gx, gy, geo.size)
 					var top_c := top_r.get_center()
 					var sp_id := int(tile.get("s", -1))
 					var hm := int(tile.get("h", 0))
@@ -2145,7 +2145,7 @@ func _draw_board_overlay() -> void:
 			ci.draw_circle(pt["pos"] as Vector2, float(pt["size"]) * (0.6 + 0.4 * t_a), c_pt)
 
 		if view == "play" and drag_moved and dragging_slot >= 0 and g["tray"][dragging_slot] != null:
-			_draw_landing(ci, geo, using_3d)
+			_draw_landing(ci, geo, on_paper)
 
 		# 6. Active Mouse-Hover or Thumb-Tap Craft Tooltip!
 		if view == "play" and not sticker_drawer_open and inspected_card_id < 0 and score_index < 0:

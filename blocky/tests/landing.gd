@@ -75,19 +75,10 @@ func exercise():
 	check(m.hover_grid == Vector2i.ZERO,"Mouse follows cursor")
 	m._on_pointer_up(m.board_origin+Vector2(140,20))
 	check(m.g["b"][3] != null,"Fast release position")
-	# Exercise the real Camera3D projection in a headless viewport.
-	var d: Diorama3D = m.diorama3d
-	d.viewport = SubViewport.new()
-	d.add_child(d.viewport)
+	# The picture of the board and the finger have to agree
+	var d: BoardPaper = m.paper
 	d.size = Vector2(376,376)
 	d.position = m.board_origin
-	d.cam = Camera3D.new()
-	d.viewport.add_child(d.cam)
-	d.cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	d.cam.look_at_from_position(Vector3(0,Diorama3D.CAM_Y,Diorama3D.CAM_Z),Vector3(0,0,0.08),Vector3.UP)
-	d.board_root = Node3D.new()
-	d.viewport.add_child(d.board_root)
-	d.board_root.scale.z = Diorama3D._z_scale()
 	d.visible = true
 	m.dragging_slot = 0
 	m.g["tray"] = [dot,null,null]
@@ -96,7 +87,6 @@ func exercise():
 		m.g["b"] = []
 		m.g["b"].resize(geo.size*geo.size)
 		m.board_cell = 376.0/geo.size
-		d.cam.size = geo.size + 0.44
 		for i in geo.active:
 			var cell := Vector2i(geo.gx(i),geo.gy(i))
 			var aim := d.project_floor_rect(cell.x,cell.y,geo.size).get_center()

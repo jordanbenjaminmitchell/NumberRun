@@ -38,19 +38,31 @@ static func stops() -> Array: return book.get_value("log", "list", []) if book e
 static func android() -> String:
 	if OS.get_name() != "Android" or not Engine.has_singleton("AndroidRuntime"): return ""
 	var me = Engine.get_singleton("AndroidRuntime").getActivity()
-	if me == null: return ""
+	if me == null: return "no activity"
 	var boss = me.getSystemService("activity")
-	if boss == null or not boss.has_java_method("getHistoricalProcessExitReasons"): return ""
+	if boss == null: return "no manager"
 	var list = boss.getHistoricalProcessExitReasons(me.getPackageName(), 0, 5)
-	if list == null: return ""
-	var out := ""
+	if list == null: return "no list, %s" % boss
+	var out := "%d entries\n" % int(list.size())
 	for i in int(list.size()):
 		var x = list.get(i)
 		if x: out += str(x.toString()) + "\n"
 	return out
 
+## The last things that the engine complained about before it stopped.
+static func complaints() -> String:
+	var all: Array = Array(DirAccess.get_files_at("user://logs")).filter(func(f): return f != "godot.log")
+	if all.is_empty(): return ""
+	all.sort()
+	var f := FileAccess.open("user://logs/" + all[-1], FileAccess.READ)
+	if f == null: return ""
+	f.seek(maxi(0, f.get_length() - 2500))
+	return f.get_buffer(2500).get_string_from_utf8()
+
 static func report() -> String:
 	var out := "Mitchell Fam Games %s on %s, %s, %s\n" % [ProjectSettings.get_setting("application/config/version", ""), OS.get_model_name(), OS.get_version(), RenderingServer.get_video_adapter_name()]
 	out += "Stopped by itself:\n%s\n" % ("\n".join(stops()) if stops().size() else "never")
+	var log := complaints()
+	if log != "": out += "Before it stopped:\n" + log + "\n"
 	var phone := android()
 	return out + ("What Android says:\n" + phone if phone != "" else "")

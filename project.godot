@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="Mitchell Fam Games"
 config/description="ABC 123 Journey, Blocky Blaster and Siren City in one app. A Mitchell Fam Game."
-config/version="2.2.0"
+config/version="2.2.1"
 run/main_scene="res://scenes/App.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://art/icon.png"
@@ -19,6 +19,11 @@ Art="*res://scripts/Art.gd"
 GameManager="*res://siren/scripts/GameManager.gd"
 VoiceManager="*res://siren/scripts/VoiceManager.gd"
 MusicManager="*res://siren/scripts/MusicManager.gd"
+
+[debug]
+file_logging/enable_file_logging=true
+file_logging/enable_file_logging.pc=false
+file_logging/max_log_files=3
 
 [display]
 window/size/viewport_width=1280
