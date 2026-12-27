@@ -249,9 +249,14 @@ func _process(delta: float) -> void:
 				fail_reason = "Time's up!"
 				_check_stage_end()
 
-	# On a phone where this game stopped before, less is drawn: half as often, or only now and then
+	if save_wait > 0.0:
+		save_wait -= delta
+		if save_wait <= 0.0 or snap_anim_timer <= 0.0 and clear_bursts.is_empty() and not block_fx.is_active(): _write_save()
+
+	# On a phone where this game stopped before, less is drawn: half as often, or only now and then.
+	# But never while blocks burst, land or fly: those moments are short, and they have to be smooth.
 	beat += 1
-	if Crumbs.simple and beat % (2 if Crumbs.simple == 1 else 6): needs_redraw = false
+	if Crumbs.simple and not lively() and beat % (2 if Crumbs.simple == 1 else 6): needs_redraw = false
 
 	if dragging_slot >= 0 or dirty:
 		needs_redraw = true
@@ -261,6 +266,10 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		if board_overlay != null:
 			board_overlay.queue_redraw()
+
+## Something short is moving on the board.
+func lively() -> bool:
+	return parade_t < 4.0 or snap_anim_timer > 0.0 or popup_timer > 0.0 or not clear_bursts.is_empty() or block_fx != null and block_fx.is_active()
 
 func _flush_block_fx(geo: BoardGeo) -> void:
 	if block_fx == null or g.is_empty():
@@ -351,7 +360,13 @@ func _load_save() -> void:
 			else:
 				save_data[k] = pd[k]
 
+## A turn is written down as soon as its blocks have come to rest: writing while they burst made the board stutter.
+var save_wait := 0.0
+func _exit_tree() -> void:
+	if save_wait > 0.0: _write_save()
+
 func _write_save() -> void:
+	save_wait = 0.0
 	if view in ["play", "pause", "reward", "fail"] and not run.is_empty() and not g.is_empty():
 		GameEngine.sync_active_layer(g)
 		save_data["active_view"] = "play" if view == "pause" else view
@@ -1073,7 +1088,7 @@ func _on_pointer_up(pos: Vector2) -> void:
 				pilot_stage.on_event("board_pressure", {"nearly_full": occ_r >= 0.72 or low_moves or low_clock})
 			_check_stage_end()
 			if view == "play":
-				_write_save()
+				save_wait = 1.5
 	else:
 		# Invalid placement onto board -> brief confused expression + invalid SFX!
 		var dropped_on_board := board_rect.has_point(release_center)
@@ -1531,6 +1546,7 @@ func _notification(what: int) -> void:
 		# Screens can not change while the phone is still sending the swipe, so wait a moment
 		if is_inside_tree(): go_back.call_deferred()
 		return
+	if (what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST) and save_wait > 0.0: _write_save()
 	if what == NOTIFICATION_APPLICATION_PAUSED and view == "play" and not g.is_empty():
 		dragging_slot = -1
 		hover_valid = false

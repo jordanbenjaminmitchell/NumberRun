@@ -39,6 +39,7 @@ godot --headless --import
 godot --headless --fixed-fps 60 --script tests/app.gd
 godot --headless --fixed-fps 60 --script tests/garden.gd
 godot --headless --fixed-fps 60 --script tests/rescue.gd
+godot --headless --fixed-fps 60 --script tests/smooth.gd
 godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
@@ -63,6 +64,8 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.4.1:** Blocky Blaster clears lines smoothly again. The careful way of drawing that a phone uses after a crash no longer slows down bursting blocks, and a turn is saved right after they settle instead of during the burst. The version before this one is kept on the `stable-2.4.0` branch.
 
 **2.4.0:** Siren City joins the plan.
 
