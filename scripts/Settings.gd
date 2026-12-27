@@ -19,15 +19,18 @@ func build() -> void:
 		Save.next_call()
 		Sound.greet()
 		build.call_deferred())
+	talk.set_meta("tip", "talk")
 	add_child(talk)
 	if main.app: add_child(Reader.button(Rect2(156, 24, 88, 88)))
 	var w := 520.0
 	var x0 := size.x / 2 - w - 14
 	var y0 := size.y / 2 - 226
 	var at := func(i: int): return Rect2(x0 + (i % 2) * (w + 28), y0 + (i / 2) * 114, w, 100)
-	add_child(Btn.make(at.call(0), Save.pace(), PACE[Save.pace()], Color("b55a1c"), func():
+	var pace := Btn.make(at.call(0), Save.pace(), PACE[Save.pace()], Color("b55a1c"), func():
 		Sound.say(["pace_" + Save.next_pace()])
-		build.call_deferred()))
+		build.call_deferred())
+	pace.set_meta("tip", "pace")
+	add_child(pace)
 	for i in ROWS.size():
 		var r: Array = ROWS[i]
 		var on: bool = Save.on(r[0], r[2])
@@ -37,6 +40,7 @@ func build() -> void:
 			if SAY.has(r[0]): Sound.say([SAY[r[0]]])
 			queue_redraw()
 			build.call_deferred())
+		b.set_meta("tip", r[0])
 		b.draw_more = func(q: Btn, c: Vector2):
 			var box := Rect2(24, c.y - 26, 52, 52)
 			Art.panel(q, box, Color.WHITE, 14, 5)
@@ -45,7 +49,10 @@ func build() -> void:
 	hold = Btn.make(at.call(9), "people", "Grown-ups: hold", Color("7a3e5d"), func(): pass)
 	hold.set_meta("held", true)
 	hold.button_down.connect(func(): held = 0)
-	hold.button_up.connect(func(): held = -1)
+	# A quick tap says what is behind it, because holding is already taken
+	hold.button_up.connect(func():
+		if held >= 0 and held < 0.6 and Reader.me: Reader.me.hint(hold, "grown")
+		held = -1)
 	hold.draw_more = func(q: Btn, c: Vector2):
 		if held > 0: q.draw_rect(Rect2(14, c.y + 32, (q.size.x - 28) * minf(1, held / 2.0), 8), Color("e9b23b"))
 	add_child(hold)
@@ -63,4 +70,5 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	Art.scenery(self, size, 700, "meadow", size.y - 40)
-	Art.text(self, "Settings", Vector2(size.x / 2, 66), 66, Color.WHITE, 22)
+	Art.text(self, "Settings", Vector2(size.x / 2, 48), 58, Color.WHITE, 22)
+	Art.text(self, "Hold any button to see what it does", Vector2(size.x / 2, 102), 24, Art.INK, 10)

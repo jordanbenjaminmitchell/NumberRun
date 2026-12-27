@@ -107,14 +107,22 @@ func run() -> void:
 		var Kit = load("res://scripts/k2/Kit.gd")
 		for s in Kit.tales if Kit.tales.size() else JSON.parse_string(FileAccess.get_file_as_string("res://data/stories.json")):
 			for i in s.text.size(): if "Liam" in s.text[i] or "Ezra" in s.text[i]:
-				var said: String = snd.clip_of("sm_%d" % int(s.say[i]))
-				check(said.ends_with("_pal") and have(said), "%s would hear %s" % [who[0], s.text[i]])
-				check(not "Liam" in save.cast(s.text[i]) and not "Ezra" in save.cast(s.text[i]), "and read it")
-		for w in ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]: check(snd.clip_of(w).ends_with("_pal"), w)
+				check(snd.clip_of("sm_%d" % int(s.say[i])) == "sm_%d" % int(s.say[i]), "%s hears about Liam and Ezra too" % who[0])
+		for w in ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]: check(snd.clip_of(w) == w, w)
 		var Cards = load("res://blocky/scripts/core/CardCatalog.gd")
-		check(Cards.get_pilot_info(0).name == "Lion" and Cards.get_pilot_info(1).name == "Eagle", "the crew has other names")
+		check(Cards.get_pilot_info(0).name == "Liam" and Cards.get_pilot_info(1).name == "Ezra", "the crew keeps its names")
 	save.enlist(save.who, 1, "Liam")
-	check(load("res://blocky/scripts/core/CardCatalog.gd").get_pilot_info(0).name == "Liam" and save.cast("Liam has") == "Liam has" and snd.clip_of("ui_liam") == "ui_liam", "Liam keeps everything")
+	check(load("res://blocky/scripts/core/CardCatalog.gd").get_pilot_info(0).name == "Liam" and snd.clip_of("ui_liam") == "ui_liam", "Liam keeps everything")
+
+	# ---- the two brothers get their own faces once, and a face that was picked stays
+	for q in [["Ezra", 4, -2], ["Ezra", -5, -5], ["Maya", 4, 4]]:
+		save.enlist(save.who, q[1], q[0])
+		save.people.set_value("now", "eagle", false)
+		save.eagle_for_ezra()
+		check(save.face() == q[2], "%s has face %d, not %d" % [q[0], q[2], save.face()])
+	save.enlist(save.who, 4, "Ezra")
+	save.eagle_for_ezra()
+	check(save.face() == 4, "and it only happens once")
 
 	# ---- Siren City says the name, then its own line for a Captain
 	var town = root.get_node("VoiceManager")

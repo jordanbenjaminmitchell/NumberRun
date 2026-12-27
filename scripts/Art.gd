@@ -229,7 +229,7 @@ func signs_width(s: String, h: float) -> float:
 
 ## The crew as avatars. A player with one of these has a face below zero: -1 is the lion with Jack.
 ## name, the middle of the body, the eyes, where a hat sits, and how wide the head is, in the pixels of art/av_N.png.
-const CREW := [["Lion and Jack", 152, 90, 34, 110], ["Eagle", 140, 164, 60, 215], ["Mako", 153, 135, 62, 220], ["Omi", 208, 133, 50, 200], ["Opi", 134, 195, 85, 215], ["Lizzy", 189, 155, 70, 210], ["Nova", 140, 147, 60, 230], ["Lemur", 142, 75, 35, 100]]
+const CREW := [["Liam and Jack", 152, 90, 34, 110], ["Ezra", 140, 164, 60, 215], ["Mako", 153, 135, 62, 220], ["Omi", 208, 133, 50, 200], ["Opi", 134, 195, 85, 215], ["Lizzy", 189, 155, 70, 210], ["Nova", 140, 147, 60, 230], ["Lemur", 142, 75, 35, 100]]
 
 ## Painted number standing on the point "foot". Below zero it is somebody from the crew.
 func number(ci: CanvasItem, v: int, foot: Vector2, h: float) -> void:

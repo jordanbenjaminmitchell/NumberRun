@@ -4,7 +4,7 @@ extends Node
 ## Studio-balanced Audio Manager for Blocky Blaster v5.6.
 ## Plays the real Blocky Blaster WAV music tracks & 21 SFX clips:
 ## - Menu / Pilot Select / Victory: promo_music.ogg (24s stereo theme, seamless loop)
-## - Gameplay: phase-locked bgm_cosmic_calm.wav <-> bgm_cosmic_hype.wav (8s synchronized
+## - Gameplay: phase-locked bgm_cosmic_calm.ogg <-> bgm_cosmic_hype.ogg (8s synchronized
 ##   dual layers with smooth buildup/drop crossfading driven by combo, bosses, Rush, & clears)
 ## - Full 21-clip SFX suite: pickup, place, invalid, clear_1..8, chain, color_match,
 ##   multiplier, special_boom, special_zap, special_magic, level_complete, upgrade_rare,
@@ -14,8 +14,8 @@ extends Node
 const SAMPLE_RATE := 22050
 
 const MUSIC_MENU_PATH := "res://blocky/assets/audio/music/promo_music.ogg"
-const MUSIC_CALM_PATH := "res://blocky/assets/audio/music/bgm_cosmic_calm.wav"
-const MUSIC_HYPE_PATH := "res://blocky/assets/audio/music/bgm_cosmic_hype.wav"
+const MUSIC_CALM_PATH := "res://blocky/assets/audio/music/bgm_cosmic_calm.ogg"
+const MUSIC_HYPE_PATH := "res://blocky/assets/audio/music/bgm_cosmic_hype.ogg"
 
 # Loudness-calibrated base gains (promo_music RMS=-13.6dB, calm/hype RMS=-25.2dB)
 const MENU_BASE_DB := -11.5
@@ -67,12 +67,13 @@ func _ready() -> void:
 	add_child(_music_menu)
 
 	_music_calm = AudioStreamPlayer.new()
-	_music_calm.stream = _load_loop_wav(MUSIC_CALM_PATH)
+	# The simple way to play keeps one song going
+	if Crumbs.simple == 0: _music_calm.stream = _load_loop_wav(MUSIC_CALM_PATH)
 	_music_calm.volume_db = SILENT_DB
 	add_child(_music_calm)
 
 	_music_hype = AudioStreamPlayer.new()
-	_music_hype.stream = _load_loop_wav(MUSIC_HYPE_PATH)
+	if Crumbs.simple == 0: _music_hype.stream = _load_loop_wav(MUSIC_HYPE_PATH)
 	_music_hype.volume_db = SILENT_DB
 	add_child(_music_hype)
 
@@ -131,6 +132,11 @@ func _start_music_players() -> void:
 		_music_hype.play(0.0)
 	_apply_music_volumes()
 
+## Which song is on, and how far along, for the problem report.
+func where() -> String:
+	if _music_menu == null or not _music_menu.playing: return "no music"
+	return "music %s %.1f" % [_music_scene, _music_calm.get_playback_position() if _music_calm.playing else _music_menu.get_playback_position()]
+
 func _stop_music_players() -> void:
 	if _music_menu != null:
 		_music_menu.stop()
@@ -151,7 +157,7 @@ func _process(delta: float) -> void:
 		# Gently settle peak drop energy back toward baseline tension if idle
 		_hype_target = maxf(0.0, _hype_target - delta * 0.06)
 
-	var target_game := 1.0 if _music_scene == "gameplay" else 0.0
+	var target_game := 1.0 if _music_scene == "gameplay" and Crumbs.simple == 0 else 0.0
 	_scene_game_mix = move_toward(_scene_game_mix, target_game, delta * 1.8)
 	_hype_mix = move_toward(_hype_mix, clampf(_hype_target, 0.0, 1.0), delta * 2.2)
 

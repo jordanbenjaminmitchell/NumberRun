@@ -215,16 +215,27 @@ func credit() -> void:
 			check(who.size() == 3, "somebody else every time")
 	# After a crash in Blocky Blaster the board is drawn the easy way
 	Crumbs.open()
-	check(not Crumbs.careful and Crumbs.stops().is_empty(), "no crashes yet")
+	check(Crumbs.simple == 0 and Crumbs.stops().is_empty(), "no crashes yet")
 	Crumbs.at("town")
 	Crumbs.clear()
 	Crumbs.open()
 	check(Crumbs.stops().is_empty(), "leaving is not a crash")
 	Crumbs.at("blocky play", 6)
 	Crumbs.open()
-	check(Crumbs.careful and Crumbs.stops().size() == 1 and "blocky play" in Crumbs.stops()[0] and "blocky play" in Crumbs.report(), "but this is: %s" % [Crumbs.stops()])
+	check(Crumbs.simple == 1 and Crumbs.stops().size() == 1 and "blocky play" in Crumbs.stops()[0] and "blocky play" in Crumbs.report(), "but this is: %s" % [Crumbs.stops()])
+	for k in 2:
+		Crumbs.at("blocky play", 9, "idle 9.0")
+		Crumbs.open()
+	check(Crumbs.simple == 2 and "idle 9.0" in Crumbs.report(), "every stop makes it simpler, and says what was going on")
+	# A phone that had trouble with an older version starts one step down
+	Crumbs.book.clear()
+	Crumbs.book.set_value("log", "careful", true)
+	Crumbs.book.save(Crumbs.FILE)
+	Crumbs.open()
+	check(Crumbs.simple == 1, "trouble from before counts")
+	check(Crumbs.readable("abc\u0001signal 11 (SIGSEGV)\u0002libGLES_mali.so\u0003hello there".to_utf8_buffer()) == ["signal 11 (SIGSEGV)", "libGLES_mali.so"], "the telling words of a crash record")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Crumbs.FILE))
-	Crumbs.careful = false
+	Crumbs.simple = 0
 	for k in ["know", "std"]: if save.cfg.has_section(k): save.cfg.erase_section(k)
 
 func blocky() -> void:

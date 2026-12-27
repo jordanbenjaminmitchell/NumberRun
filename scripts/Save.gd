@@ -18,12 +18,19 @@ func _ready() -> void:
 	if not people.has_section(str(who)): who = 1
 	open_save()
 	lion_for_liam()
+	eagle_for_ezra()
 
 ## Liam is a lion now, with Jack. This happens once, and after that he can be anybody.
 func lion_for_liam() -> void:
 	if people.get_value("now", "lion", false): return
 	people.set_value("now", "lion", true)
 	for i in players(): if call_of(i) == "liam": people.set_value(str(i), "face", -1)
+	keep_list()
+## And once, Ezra becomes the eagle, unless he picked somebody from the crew himself.
+func eagle_for_ezra() -> void:
+	if people.get_value("now", "eagle", false): return
+	people.set_value("now", "eagle", true)
+	for i in players(): if call_of(i) == "ezra" and face(i) >= 0: people.set_value(str(i), "face", -2)
 	keep_list()
 
 ## Somebody whose things are here but who is missing from the list gets their place back.
@@ -141,11 +148,8 @@ func known(n: String) -> String:
 	if bank.is_empty(): said_name()
 	return plain(n) if bank.has(plain(n)) else ""
 
-## True for everybody except Liam and Ezra. Then the stories are about Lion and Eagle, in the same pictures.
+## True for everybody except Liam and Ezra. Then the child in the story books is the player, with their own name.
 func pals() -> bool: return call_of() in ["none", "name"]
-
-func cast(s: String) -> String:
-	return s.replace("Liam", "Lion").replace("Ezra", "Eagle") if pals() else s
 
 func set_call(c: String) -> void:
 	people.set_value(str(who), "call", c)

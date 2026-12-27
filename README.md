@@ -47,6 +47,7 @@ godot --headless --fixed-fps 60 --script tests/k2.gd
 godot --headless --fixed-fps 60 --script tests/phonics.gd
 godot --headless --fixed-fps 60 --script tests/why.gd
 godot --headless --fixed-fps 60 --script tests/alpha.gd
+godot --headless --fixed-fps 60 --script tests/hints.gd
 godot --headless --fixed-fps 60 --script tests/help.gd
 godot --headless --fixed-fps 60 --script tests/about.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
@@ -61,6 +62,15 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.3.1:** a sturdier Blocky Blaster, and settings that explain themselves.
+
+- **Blocky Blaster still stopped by itself on some phones.** The game screen asked Android for the size of the notch on every frame, from the wrong thread. Now it asks once, when the window changes. The music that only plays during a game is a normal song file, like all the others. If the game ever stops again, it starts in a simpler way by itself: first half the frames and one song, then pilots that stand still.
+- **The problem report** now has what Android wrote down about the crash. An error of ours had left that part out.
+- **Hold a setting to see what it does,** in one or two sentences, in ABC 123 Journey and Siren City. The voice reads it, and holding does not switch it.
+- **The lion is Liam and the eagle is Ezra for every player,** in all three games, the stories and the face picker. They used to be called Lion and Eagle when somebody else was playing. Ezra's player also gets the eagle as its face, once.
+
+![Settings that explain themselves](docs/settings-help.png)
 
 **2.3.0:** a town that needs you, a real order for learning to read, and help that knows what went wrong.
 
@@ -77,7 +87,7 @@ godot --headless --fixed-fps 60 --script tests/test.gd
   ![The Mixed-Up Alphabet](docs/alphabet-book.png)
 - **Help that knows what went wrong:** instead of "Count again", it says "You added 3 and 4. Make 3 groups of 4", with a picture. This works for adding, taking away, times tables, missing numbers, story problems, battles, town jobs and the ride-along rescues. It never tells the answer.
 - **About page:** the grown-ups page has one, with the version. A tip button is ready behind a PIN, and stays off for now.
-- **Pick your face:** any of the crew, Lion with Jack, Eagle, Mako, Omi, Opi, Lizzy, Nova or the old lemur. Tap Change next to a player. Hats and glasses fit them too.
+- **Pick your face:** any of the crew, Liam with Jack, Ezra, Mako, Omi, Opi, Lizzy, Nova or the old lemur. Tap Change next to a player. Hats and glasses fit them too.
 
 **2.2.1:** Blocky Blaster could stop by itself after about ten seconds on phones with a PowerVR graphics chip, such as the newest Pixels. The board was a small live 3D scene. Now it is drawn flat, with the same wooden blocks. The problem report says more, in case it ever happens again.
 
@@ -176,7 +186,6 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 - **The child in the story** is Liam or Ezra, or whoever is playing, drawn as their own number.
 - **Any name:** type one, and it shows in all three games. The voice can say more than 600 names in cheers and stories.
 - **A name that the voice does not know** can be recorded by a grown-up with one button. The recording stays on the device. Without one, the voice leaves the name out, and never says a wrong one.
-- **For everybody else,** the number stories, reading stories and Blocky crew are about Lion and Eagle. Liam and Ezra keep everything they had.
 - **Standards page:** four more reading standards.
 
 ![A story book](docs/story-book.png)

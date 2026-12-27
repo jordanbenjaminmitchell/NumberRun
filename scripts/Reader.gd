@@ -24,6 +24,55 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_tree().node_added.connect(meet)
 
+# ---------------------------------------------------------------- what a setting does
+var tip := ""                # the words in the bubble
+var tip_box := Rect2()       # the button it is about
+var tip_t := 0.0
+var resting: BaseButton      # held for its words, so letting go does not press it too
+
+## A paper bubble next to the button, and the voice reads it. It goes away by itself, or with the next tap.
+func hint(b: Control, id: String) -> void:
+	if not Hints.SAY.has(id): return
+	tip = Hints.SAY[id]
+	tip_box = b.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, b.size)
+	tip_box = get_global_transform_with_canvas().affine_inverse() * tip_box
+	tip_t = 0
+	last = id
+	last_at = Time.get_ticks_msec()
+	VoiceManager.stop()
+	if Save.on("voice"): Sound.say_label(["ht_" + id])
+	queue_redraw()
+
+func hint_off() -> void:
+	if tip == "": return
+	tip = ""
+	queue_redraw()
+
+func tip_lines(px: int, wide: float) -> Array:
+	var out: Array = [""]
+	for w in tip.split(" "):
+		var next: String = w if out[-1] == "" else out[-1] + " " + w
+		if Art.read.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > wide and out[-1] != "": out.append(w)
+		else: out[-1] = next
+	return out
+
+func draw_tip() -> void:
+	var px := 30
+	var room := get_viewport_rect().size
+	var wide := minf(720, room.x - 80)
+	var list := tip_lines(px, wide - 60)
+	var h := list.size() * 40 + 44.0
+	var x := clampf(tip_box.get_center().x - wide / 2, 24, room.x - wide - 24)
+	var below := tip_box.end.y + 22 + h < room.y - 10
+	var r := Rect2(x, tip_box.end.y + 22 if below else tip_box.position.y - 22 - h, wide, h)
+	var tail := Vector2(clampf(tip_box.get_center().x, r.position.x + 50, r.end.x - 50), r.position.y if below else r.end.y)
+	var up := -1.0 if below else 1.0
+	draw_rect(Rect2(Vector2.ZERO, room), Color(0.13, 0.09, 0.12, 0.22))
+	Art.panel(self, r.grow(6), Color("e9b23b"))
+	draw_colored_polygon(PackedVector2Array([tail + Vector2(-24, -2 * up), tail + Vector2(24, -2 * up), tail + Vector2(0, 22 * up)]), Color("e9b23b"))
+	Art.panel(self, r, Art.CREAM)
+	for i in list.size(): Art.text(self, list[i], Vector2(r.get_center().x, r.position.y + 42 + i * 40), px, Art.INK)
+
 func _exit_tree() -> void:
 	if me == self: me = null
 
@@ -193,16 +242,26 @@ func reading() -> bool:
 func touch(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
+			if tip != "":
+				hint_off()
+				Sound.hush()
 			if reading():
 				stop()
 				Sound.hush()
 			held = 0
 			at = e.position
-		else: held = -1
+		else:
+			held = -1
+			if resting:
+				if is_instance_valid(resting): resting.set_deferred("disabled", false)
+				resting = null
 	elif e is InputEventMouseMotion:
 		if held >= 0 and e.position.distance_to(at) > 30: held = -1
 
 func _process(d: float) -> void:
+	if tip != "":
+		tip_t += d
+		if tip_t > 5.0 and Sound.quiet() and not resting or tip_t > 14: hint_off()
 	if held >= 0:
 		held += d
 		if held > HOLD:
@@ -230,6 +289,10 @@ func explain(p: Vector2) -> void:
 		var b = list[i][2]
 		# Buttons that work by being held keep doing just that
 		if b is BaseButton and b.has_meta("held"): return
+		if b is BaseButton and b.has_meta("tip"):
+			resting = b
+			b.disabled = true
+			return hint(b, b.get_meta("tip"))
 		var l := lines(list[i][1])
 		if l.is_empty(): return
 		VoiceManager.stop()
@@ -239,6 +302,7 @@ func explain(p: Vector2) -> void:
 		return
 
 func _draw() -> void:
+	if tip != "": draw_tip()
 	if box.size == Vector2.ZERO: return
 	draw_rect(box.grow(5), Color("fbf3e0"), false, 16)
 	draw_rect(box.grow(5), Color("c4472d"), false, 9)

@@ -19,7 +19,6 @@ var shape := "numbers"    # the game the window is set up for
 func _ready() -> void:
 	add_to_group("app")
 	Crumbs.open()
-	var tick := Timer.new()
 	tick.wait_time = 3
 	tick.autostart = true
 	tick.timeout.connect(crumb)
@@ -106,12 +105,14 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and not e.pressed: set_deferred("stale", false)
 
 var opened := 0
+var tick := Timer.new()
 ## Leaves a note of what is open, for after a crash.
 func crumb() -> void:
 	var what := where
 	if where == "blocky" and screen: what += " " + str(screen.view)
 	elif where == "numbers" and screen: what += " " + str(screen.where)
-	Crumbs.at(what, (Time.get_ticks_msec() - opened) / 1000)
+	tick.wait_time = 1.0 if where == "blocky" else 3.0
+	Crumbs.at(what, (Time.get_ticks_msec() - opened) / 1000, screen.trail() if where == "blocky" and screen else "")
 
 func show_screen(name: String, s: Node) -> void:
 	let_go()
@@ -247,7 +248,7 @@ func set_up(game: String) -> void:
 	win.content_scale_size = TALL if tall else WIDE
 	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	fit_town()
-	win.msaa_2d = Viewport.MSAA_DISABLED if game == "siren" or tall and Crumbs.careful else Viewport.MSAA_2X
+	win.msaa_2d = Viewport.MSAA_DISABLED if game == "siren" or tall and Crumbs.simple else Viewport.MSAA_2X
 	win.msaa_3d = Viewport.MSAA_DISABLED
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_PORTRAIT if tall else DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	get_tree().physics_interpolation = game == "siren"

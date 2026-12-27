@@ -405,8 +405,8 @@ static func _draw_living_face(ci: CanvasItem, center: Vector2, s: float, mood: S
 			ci.draw_circle(center + Vector2(ex, ey), s * 0.03, ink)
 			ci.draw_line(center + Vector2(-s * 0.09, s * 0.09), center + Vector2(s * 0.09, s * 0.07), ink, 1.5)
 		"sleeping":
-			ci.draw_arc(center + Vector2(-ex, ey + 1), s * 0.055, 0.2, PI - 0.2, 8, ink, 1.5)
-			ci.draw_arc(center + Vector2(ex, ey + 1), s * 0.055, 0.2, PI - 0.2, 8, ink, 1.5)
+			ci.draw_arc(center + Vector2(-ex, ey + 1), s * 0.055, 0.2, PI - 0.2, 8, ink, maxf(1.5, s * 0.03), true)
+			ci.draw_arc(center + Vector2(ex, ey + 1), s * 0.055, 0.2, PI - 0.2, 8, ink, maxf(1.5, s * 0.03), true)
 			ci.draw_circle(center + Vector2(0, s * 0.08), s * 0.03, ink)
 		"surprised":
 			ci.draw_circle(center + Vector2(-ex, ey), s * 0.05, ink)

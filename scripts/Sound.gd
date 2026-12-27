@@ -146,7 +146,6 @@ func clip_of(line: String) -> String:
 		if FileAccess.file_exists(Save.own_name()): return Save.own_name()
 		var n := Save.said_name()
 		return "names/%s_%s" % [n, line.trim_prefix("name_")] if n != "" else ""
-	if (line.begins_with("sm_") or line.begins_with("rd_") or line in ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]) and Save.pals() and ResourceLoader.exists("res://voice/%s_pal.mp3" % line): return line + "_pal"
 	return line
 
 ## A line that belongs to one of the other games.

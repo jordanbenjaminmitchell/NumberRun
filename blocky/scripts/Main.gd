@@ -112,7 +112,7 @@ func _ready() -> void:
 	# Native Godot 2.5D animated cutout Pilot stage (stands on cardboard podiums above board!)
 	pilot_stage = PilotStage.new()
 	pilot_stage.audio_ref = audio
-	pilot_stage.set_reduced_motion(bool(st_init.get("reduced_motion", false)))
+	pilot_stage.set_reduced_motion(bool(st_init.get("reduced_motion", false)) or Crumbs.simple > 1)
 	pilot_stage.set_slot5_alt(_is_nova_alt())
 	add_child(pilot_stage)
 
@@ -139,16 +139,32 @@ func _pilot_portrait(idx: int) -> Texture2D:
 		return CraftTextures.art_pilots[idx]
 	return null
 
+## How far the notch reaches down. Android is only asked when the window changes, a moment later once more, and never while drawing:
+## asking on every frame reads the phone's window from the wrong thread sixty times a second, and that could stop the whole app.
+var notch := 0
+var notch_for := Vector2i.ZERO
+var notch_wait := 0.0
+func _look_for_notch(delta: float) -> void:
+	if DisplayServer.get_name() == "headless": return
+	var now := get_window().size
+	if now != notch_for:
+		notch_for = now
+		notch_wait = 0.6
+	elif notch_wait > 0.0:
+		notch_wait -= delta
+		if notch_wait <= 0.0:
+			notch = maxi(0, DisplayServer.get_display_safe_area().position.y)
+			_mark_dirty()
+
 func _safe_top_inset(vp: Vector2) -> float:
-	if DisplayServer.get_name() == "headless":
-		return 0.0
-	var win_sz := Vector2(DisplayServer.window_get_size())
-	if win_sz.y <= 1.0:
-		return 0.0
-	var safe := DisplayServer.get_display_safe_area()
-	if safe.position.y <= 0:
-		return 0.0
-	return clampf(float(safe.position.y) * (vp.y / win_sz.y), 0.0, 56.0)
+	if notch <= 0 or notch_for.y <= 1: return 0.0
+	return clampf(notch * (vp.y / notch_for.y), 0.0, 56.0)
+
+## What was going on, for the problem report.
+var beat := 0
+func trail() -> String:
+	var music := audio.where() if audio != null else ""
+	return "idle %.1f, moves %d, board %d, dragging %s, %s" % [idle_time, int(g.get("moves", 0)) if not g.is_empty() else 0, int(g.get("board", -1)) if not g.is_empty() else -1, dragging_slot >= 0, music]
 
 func _mark_dirty() -> void:
 	dirty = true
@@ -157,6 +173,7 @@ func _mark_dirty() -> void:
 		board_overlay.queue_redraw()
 
 func _process(delta: float) -> void:
+	_look_for_notch(delta)
 	var needs_redraw := false
 	var reduced := bool(save_data.get("settings", {}).get("reduced_motion", false))
 
@@ -231,6 +248,10 @@ func _process(delta: float) -> void:
 			if timed_out:
 				fail_reason = "Time's up!"
 				_check_stage_end()
+
+	# On a phone where this game stopped before, less is drawn: half as often, or only now and then
+	beat += 1
+	if Crumbs.simple and beat % (2 if Crumbs.simple == 1 else 6): needs_redraw = false
 
 	if dragging_slot >= 0 or dirty:
 		needs_redraw = true

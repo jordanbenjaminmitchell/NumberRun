@@ -332,7 +332,7 @@ L |= dict(gd_hi="Welcome to your garden! The droopy plants are thirsty.", gd_any
   wq_ruler="Which one tells how long something is?", wq_scale="Which one tells how heavy something is?", wq_cup="Which one tells how much something holds?", wq_thermo="Which one tells how hot or cold it is?",
   wy_ruler="A ruler tells how long.", wy_scale="A scale tells how heavy.", wy_cup="A cup tells how much it holds.", wy_thermo="A thermometer tells how hot or cold.",
   wq_heavier="Which one is heavier?", wq_lighter="Which one is lighter?", wq_squares="How many squares long is it?")
-L |= dict(av_1="Lion, and Jack!", av_2="Eagle!", av_3="Mako!", av_4="Omi!", av_5="Opi!", av_6="Lizzy!", av_7="Nova!", av_8="Lemur!", ui_lion_and_jack="Lion, and Jack.", ui_eagle="Eagle.", ui_mako="Mako.", ui_omi="Omi.", ui_opi="Opi.", ui_lizzy="Lizzy.", ui_nova="Nova.", ui_lemur="Lemur.", ui_change="Change")
+L |= dict(av_1="Liam, and Jack!", av_2="Ezra!", av_3="Mako!", av_4="Omi!", av_5="Opi!", av_6="Lizzy!", av_7="Nova!", av_8="Lemur!", ui_liam_and_jack="Liam, and Jack.", ui_mako="Mako.", ui_omi="Omi.", ui_opi="Opi.", ui_lizzy="Lizzy.", ui_nova="Nova.", ui_lemur="Lemur.", ui_change="Change")
 # Neighbors in Our Town who need help
 _help = (Path(__file__).parents[1] / "scripts/Help.gd").read_text()
 for _k, _n in _re.findall(r'(\w+) = "([^"]+)"', _help[_help.index("const SAY"):_help.index("const THANKS")]): L["hw_" + _k] = _n
@@ -359,9 +359,8 @@ for a in range(1, 12):
 L |= dict(al_hi="Oh no! Jack ran through the alphabet book, and now some letters are in the wrong place! Can you put them back in order?", al_more="Jack did it again! Which letters are in the wrong place?", al_all="Uh oh! Jack mixed up the whole alphabet!", al_how="Tap two letters, and they trade places. You can drag them too.",
   al_idea="This book was Liam's idea!", al_next="Hmm. What letter should come next?", al_done="You did it! Now the whole alphabet is in order!", ui_mixed_up_alphabet="The Mixed-Up Alphabet", ui_help_me="Help me")
 
-# Everybody except Liam and Ezra hears the same stories about Lion and Eagle
-for k in [k for k in L if k.startswith(("sm_", "rd_"))] + ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]:
-    if k in L and _re.search("Liam|Ezra|liam|ezra", L[k]): L[k + "_pal"] = _re.sub("Liam|liam", "Lion", _re.sub("Ezra|ezra", "Eagle", L[k]))
+# What every setting does (scripts/Hints.gd)
+for _k, _t in _re.findall(r'^\t(\w+) = "([^"]+)"', (pathlib.Path(__file__).parents[1] / "scripts/Hints.gd").read_text(), _re.M): L["ht_" + _k] = _t
 # Where a name goes when it is a recording of its own (scripts/Sound.gd)
 (pathlib.Path(__file__).parents[1] / "data/name_lines.json").write_text(json.dumps({k: "hi" if k in ("hey", "fam_pick") else "after" if _re.search(r"\{k\}[.!?]$", s) else "before" for k, s in NAMED.items()}, separators=(",", ":")))
 def load(folder):
