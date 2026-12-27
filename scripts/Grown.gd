@@ -6,6 +6,10 @@ var about := 0             # whose path is shown
 var note := ""
 var sure := 0
 var grade := 0
+var party := 0              # whose birthday is being set
+var when := [1, 1]
+const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const LONG := [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 ## Every math standard for K, 1 and 2, in a few plain words.
 const STANDARDS := [
 	{"K.CC.1": "Count to 100", "K.CC.2": "Count on from any number", "K.CC.3": "Write 0 to 20", "K.CC.4": "Counting tells how many", "K.CC.5": "How many, up to 20", "K.CC.6": "More, fewer, the same", "K.CC.7": "Compare two numbers", "K.OA.1": "Show adding and taking away", "K.OA.2": "Stories within 10", "K.OA.3": "Split numbers to 10", "K.OA.4": "What makes ten",
@@ -39,6 +43,7 @@ func build() -> void:
 		var wide := minf(180, (size.x - 176) / tabs.size())
 		var b := Btn.make(Rect2(152 + maxf(0, size.x / 2 - 152 - wide * tabs.size() / 2) + i * wide, 24, wide - 8, 84), "", {about = "About", path = "My Path", week = "This week", facts = "Facts", standards = "Standards", cheers = "Cheers", players = "Players"}[id], Color("2f5d8a") if tab == id else Color("8d867b"), func():
 			tab = id
+			party = 0
 			note = ""
 			sure = 0
 			build.call_deferred())
@@ -74,6 +79,11 @@ func build() -> void:
 func draw_about() -> void: pass      # About.gd draws itself
 
 # ---------------------------------------------------------------- my path
+static func name_px(s: String) -> int:
+	var sz := 28
+	while sz > 12 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > 170: sz -= 1
+	return sz
+
 func path_card() -> Rect2: return Rect2(size.x / 2 - 408, 132, 978, size.y - 168)
 
 func build_path() -> void:
@@ -198,11 +208,57 @@ func draw_path() -> void:
 	if w.waiting.size(): words_at("Time to check again: %d, in My Garden" % w.waiting.size(), Vector2(r.position.x + 28, r.end.y - 24), 19, Color("2f5d8a"))
 	words_at("Minus is easier, plus is harder.", Vector2(r.position.x + 440, line + 30), 19, Color("6b6257"))
 
+## "June 5", or an invitation to fill it in.
+static func bday_words(id: int) -> String:
+	var d := Season.bday(id)
+	return "%s %d" % [MONTHS[int(d.left(2)) - 1].left(3), int(d.right(2))] if d != "" else "Birthday"
+
+func build_bday() -> void:
+	var c := Vector2(size.x / 2, 330)
+	for i in 2:
+		for d in [-1, 1]:
+			var b := Btn.make(Rect2(c.x + (i * 2 - 1) * 200 + d * 122 - 44, c.y - 44, 88, 88), "minus" if d < 0 else "plus", "", Color("8a5a3a") if d < 0 else Color("4e7f4b"), func():
+				var most: int = 12 if i == 0 else LONG[when[0] - 1]
+				when[i] = posmod(when[i] - 1 + d, most) + 1
+				when[1] = mini(when[1], LONG[when[0] - 1])
+				queue_redraw())
+			b.set_meta("read", ["Month", "Day"][i])
+			add_child(b)
+	var done := func(d: String):
+		Season.set_bday(party, d)
+		note = "The town will have a party on that day!" if d != "" else "No birthday is set now."
+		party = 0
+		build.call_deferred()
+	var ok := Btn.make(Rect2(c.x - 300, c.y + 90, 290, 88), "check", "Save", Color("4e7f4b"), func(): done.call("%02d-%02d" % when))
+	var no := Btn.make(Rect2(c.x + 10, c.y + 90, 290, 88), "", "Do not use one", Color("8d867b"), func(): done.call(""))
+	for b in [ok, no]:
+		b.size_px = 32
+		add_child(b)
+
+func draw_bday() -> void:
+	var c := Vector2(size.x / 2, 330)
+	Art.panel(self, Rect2(c.x - 420, 150, 840, 400), Art.CREAM)
+	Art.text(self, "When is the birthday of %s?" % Save.name_of(party), Vector2(c.x, 200), 36, Color("7a3e5d"))
+	Art.text(self, "Only the month and the day, kept on this phone.", Vector2(c.x, 244), 23, Art.INK)
+	Art.text(self, MONTHS[when[0] - 1].left(3), Vector2(c.x - 200, c.y), 48, Art.INK)
+	Art.text(self, str(when[1]), Vector2(c.x + 200, c.y), 56, Art.INK)
+
 func build_players() -> void:
+	if party and not party in Save.players(): party = 0
+	if party: return build_bday()
 	var list := Save.players()
 	for i in list.size():
 		var id: int = list[i]
 		var y := 150 + i * 84
+		var cake := Btn.make(Rect2(size.x / 2 - 290, y, 150, 72), "", bday_words(id), Color("b0476a") if Season.bday(id) != "" else Color("8d867b"), func():
+			party = id
+			var d := Season.bday(id)
+			when = [int(d.left(2)), int(d.right(2))] if d != "" else [1, 1]
+			note = ""
+			build.call_deferred())
+		cake.size_px = 27
+		cake.set_meta("read", "Birthday")
+		add_child(cake)
 		if id != 1:
 			var b := Btn.make(Rect2(size.x / 2 - 130, y, 150, 72), "", "Sure?" if sure == id else "Remove", Color("c4472d") if sure == id else Color("8d867b"), func():
 				if sure == id:
@@ -238,12 +294,14 @@ func build_players() -> void:
 		add_child(tell)
 
 func draw_players() -> void:
+	if party: return draw_bday()
 	var list := Save.players()
 	Art.panel(self, Rect2(size.x / 2 - 560, 132, 600, 352), Art.CREAM)
 	for i in list.size():
 		var y := 186.0 + i * 84
 		Art.number(self, Save.face(list[i]), Vector2(size.x / 2 - 506, y + 28), 56)
-		Art.text(self, Save.name_of(list[i]) + ("  (now)" if list[i] == Save.who else ""), Vector2(size.x / 2 - 310, y), 28, Art.INK)
+		Art.text(self, Save.name_of(list[i]), Vector2(size.x / 2 - 384, y - (10 if list[i] == Save.who else 0)), name_px(Save.name_of(list[i])), Art.INK)
+		if list[i] == Save.who: Art.text(self, "now", Vector2(size.x / 2 - 384, y + 22), 20, Color("6b6257"))
 	Art.panel(self, Rect2(size.x / 2 + 50, 132, 510, 352), Art.CREAM)
 	Art.text(self, "Move to a new phone", Vector2(size.x / 2 + 305, 172), 34, Color("7a3e5d"))
 	for i in 3: Art.text(self, ["Copy %s's code and text or email it." % Save.name_of(), "On the new phone, copy that message", "and tap Paste code. Paint is not included."][i], Vector2(size.x / 2 + 305, 218 + i * 34), 23, Art.INK)

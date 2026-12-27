@@ -8,6 +8,7 @@ func hold_it(b: Control) -> void:
 	up(p)
 	await frames(3)
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	var H: Dictionary = load("res://scripts/Hints.gd").SAY

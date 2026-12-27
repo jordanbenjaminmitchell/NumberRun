@@ -22,6 +22,7 @@ func hush() -> void:
 	snd.named_at = -99999
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	root.size = flat
@@ -30,7 +31,7 @@ func run() -> void:
 	var Reader = load("res://scripts/Reader.gd")
 
 	# ---- every page can be read, asked and answered out loud
-	check(all.filter(func(b): return not b.has("own")).size() == 6, "six story books. The little ones are in tests/phonics.gd")
+	check(all.filter(func(b): return not b.has("own")).size() == 10, "ten story books. The little ones are in tests/phonics.gd")
 	var known := {}
 	for g in load("res://scripts/Grown.gd").STANDARDS: for c in g: known[c] = true
 	for n in 6:
@@ -168,7 +169,7 @@ func run() -> void:
 		await until("books")
 		var b = app.screen
 		await frames(16)
-		check(buttons(b).size() == (11 if b.star == "me" else 13), "%d buttons on the shelf for %s" % [buttons(b).size(), kids[n]])
+		check(buttons(b).size() == (15 if b.star == "me" else 17), "%d buttons on the shelf for %s" % [buttons(b).size(), kids[n]])
 		heard.clear()
 		await press(b, all[n].name)
 		for i in 8:

@@ -2,6 +2,7 @@ extends "res://tests/books.gd"
 ## Rescues in Siren City follow the same sound order, count for it, say what went wrong, and change the town.
 ## Run with: godot --headless --fixed-fps 60 --script tests/rescue.gd
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	root.size = flat

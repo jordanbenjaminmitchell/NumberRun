@@ -4,9 +4,10 @@ extends "res://siren/scripts/Mission.gd"
 ## All the rounds come from data/jobs.json, which tools/town_jobs.py writes.
 const PACK := "town"
 const KINDS := ["bakery", "post", "fire"]
-const HAT := {bakery = "chef", post = "cap", fire = "fire"}
-const ASK := {box = "tj_box", post = "tj_post", drive = "tj_drive", stamps = "tj_stamps", climb = "tj_climb", hose = "tj_hose", tale = "tj_tale"}
-const TITLE := {box = "Read it, then fill the box", post = "Who gets this letter?", drive = "Read the way, then drive", stamps = "Put on the stamps", climb = "Where does the ladder go?", hose = "How many hoses?"}
+const FAIR := ["winter", "spring", "summer", "fall"]
+const HAT := {bakery = "chef", post = "cap", fire = "fire", winter = "beanie", spring = "flowers", summer = "straw", fall = "cowboy"}
+const ASK := {box = "tj_box", post = "tj_post", drive = "tj_drive", stamps = "tj_stamps", climb = "tj_climb", hose = "tj_hose", tale = "tj_tale", snow = "tj_snow", rows = "tj_plant", mix = "tj_mix", coins = "tj_coins", weigh = "tj_weigh"}
+const TITLE := {box = "Read it, then fill the box", post = "Who gets this letter?", drive = "Read the way, then drive", stamps = "Put on the stamps", climb = "Where does the ladder go?", hose = "How many hoses?", snow = "Dress the snowman", rows = "Plant the garden", mix = "Fill the pitcher", coins = "Pay with coins", weigh = "Make both sides the same"}
 const COLORS := {red = "c4472d", blue = "2f5d8a", green = "4e7f4b", yellow = "e9b23b", pink = "e4848e"}
 const PAL := ["meadow", "farm", "ocean", "candy", "snow", "town", "space"]
 static var _days := {}
@@ -47,7 +48,8 @@ static func make(kind: String, l: int, from := -1) -> Dictionary:
 		rounds.append(r)
 	return fresh_job(PACK, kind, l, rounds)
 
-func kinds() -> Array: return KINDS
+func kinds() -> Array: return FAIR if job.kind in FAIR else KINDS
+func backdrop() -> String: return Season.WORLD.get(job.kind, "town")
 func title() -> String:
 	if asking: return "How many in all?"
 	if q.toy == "tale": return q.ask
@@ -232,6 +234,7 @@ func check_box() -> void:
 			Sound.play("plus")
 			Sound.say(["yes%d" % (job.at % 3), "tj_total"])
 			build()
+		elif q.toy == "mix": good([q.say], 3.0)
 		else: good([q.say] if not q.has("sum") else ["n_%d" % (int(q.want[q.shelf[0]]) + int(q.get("have", 0)))], 3.0)
 	else: miss(null, "tj_many" if over_by >= under else "tj_few")
 
@@ -699,3 +702,368 @@ func draw_hose() -> void:
 		Art.panel(self, tag, CREAM)
 		Art.text(self, "%d of %d feet" % [n * int(q.each), int(q.far)], tag.get_center(), 38, INK)
 		help("go" if n * int(q.each) == int(q.far) else "more" if n * int(q.each) < int(q.far) else "less")
+
+# ---------------------------------------------------------------- the winter fair: dress a snowman
+const WOOL := ["red", "blue", "green"]
+var hat_on := ""
+var scarf_on := ""
+
+func start_snow() -> void:
+	hat_on = ""
+	scarf_on = ""
+	n = int(q.have)
+	cells = []
+
+func build_snow() -> void:
+	var w := minf(118, (size.x - 60 - 230) / 8 - 10)
+	var x := (size.x - (8 * (w + 10) + 230)) / 2
+	for what in ["hat", "scarf"]: for c in WOOL:
+		var on_him: bool = (hat_on if what == "hat" else scarf_on) == c
+		var b := add("%s_%s" % [what, c], Rect2(x, size.y - 146, w, 128), "", "", Color("cfe0dc") if what == "hat" else Color("e8d9b5"), wear.bind(what, c))
+		b.picked = on_him
+		b.draw_more = func(on: Btn, m: Vector2):
+			if what == "hat": wool_hat(on, m + Vector2(0, 26), w * 0.36, Color(COLORS[c]))
+			else: wool_scarf(on, m - Vector2(0, 12), w * 0.36, Color(COLORS[c]))
+		b.set_meta("read", "%s %s" % [c, what])
+		x += w + 10
+	add("less", Rect2(x, size.y - 146, w, 128), "", "\u2212", Color("d9692a"), button_by.bind(-1), 60)
+	var more := add("more", Rect2(x + w + 10, size.y - 146, w, 128), "", "", BLUE, button_by.bind(1))
+	more.set_meta("read", "button")
+	more.draw_more = func(on: Btn, m: Vector2):
+		button(on, m - Vector2(0, 16), w * 0.2)
+		Art.text(on, "+", m + Vector2(0, 30), 50, CREAM)
+	add("go", Rect2(x + 2 * w + 24, size.y - 146, 206, 128), "check", "Done", GREEN, check_snow, 34)
+
+func wear(what: String, c: String) -> void:
+	if not ready_now(): return
+	if what == "hat": hat_on = "" if hat_on == c else c
+	else: scarf_on = "" if scarf_on == c else c
+	Sound.play("pop")
+	if c in [hat_on, scarf_on]: Sound.say(["wd_" + c])
+	build()
+
+func button_by(d: int) -> void:
+	if not ready_now(): return
+	if n + d < 0 or n + d > 14:
+		Sound.play("bump")
+		return
+	n += d
+	Sound.play("tap", 0.9 + n * 0.04)
+	Sound.say(["n_%d" % n])
+
+func check_snow() -> void:
+	if not ready_now(): return
+	if n != int(q.goal): miss(null, "tj_many" if n > int(q.goal) else "tj_few")
+	elif hat_on != q.hat: miss(null, "tj_hat")
+	elif scarf_on != q.scarf: miss(null, "tj_scarf")
+	else: good([q.say], 3.2)
+
+static func button(on: CanvasItem, p: Vector2, r: float) -> void:
+	on.draw_circle(p + Vector2(1, 2), r, Color(INK, 0.25), true, -1, true)
+	on.draw_circle(p, r, Color("3a3532"), true, -1, true)
+	for s in [-1, 1]: on.draw_circle(p + Vector2(s * r * 0.3, 0), r * 0.16, CREAM, true, -1, true)
+
+## A knitted hat standing on the point p, and a scarf around it. r is half as wide.
+static func wool_hat(on: CanvasItem, p: Vector2, r: float, c: Color) -> void:
+	var dome := PackedVector2Array()
+	for i in 13: dome.append(p + Vector2(cos(PI + i * PI / 12) * r * 0.9, sin(PI + i * PI / 12) * r * 1.35 - r * 0.2))
+	on.draw_colored_polygon(dome, c)
+	for i in 3: on.draw_line(p + Vector2((i - 1) * r * 0.45, -r * 0.3), p + Vector2((i - 1) * r * 0.24, -r * 1.35), c.darkened(0.2), maxf(2, r * 0.07), true)
+	Art.panel(on, Rect2(p + Vector2(-r, -r * 0.42), Vector2(r * 2, r * 0.46)), c.lightened(0.28))
+	on.draw_colored_polygon(Art.snipped(p + Vector2(0, -r * 1.6), r * 0.32, 12), CREAM)
+
+static func wool_scarf(on: CanvasItem, p: Vector2, r: float, c: Color) -> void:
+	on.draw_colored_polygon(PackedVector2Array([p + Vector2(r * 0.6, 0), p + Vector2(r * 1.0, 0), p + Vector2(r * 1.14, r * 1.05), p + Vector2(r * 0.72, r * 1.1)]), c.darkened(0.14))
+	for i in 3: on.draw_line(p + Vector2(r * (0.76 + i * 0.13), r * 1.06), p + Vector2(r * (0.77 + i * 0.13), r * 1.28), c, maxf(2, r * 0.08), true)
+	Art.panel(on, Rect2(p + Vector2(-r, -r * 0.24), Vector2(r * 2, r * 0.5)), c)
+	for i in 3: on.draw_line(p + Vector2(r * (-0.6 + i * 0.42), -r * 0.2), p + Vector2(r * (-0.6 + i * 0.42), r * 0.22), c.lightened(0.35), maxf(2, r * 0.1), true)
+
+func draw_snow() -> void:
+	letter(card_at())
+	var gy := floor_y()
+	guest(Vector2(104, gy + 8))
+	me(Vector2(size.x - 104, gy + 8))
+	var x := size.x / 2
+	var k := (gy - 250) / 366.0
+	var balls := [[gy - 72 * k, 92 * k], [gy - 186 * k, 68 * k], [gy - 272 * k, 46 * k]]
+	Art.shadow(self, Vector2(x, gy + 4), 230 * k)
+	for s in [-1, 1]:
+		var a := Vector2(x + s * 58 * k, balls[1][0] - 12 * k)
+		var b := a + Vector2(s * 84, -46 - (0.0 if Art.calm() or not state in ["won", "end"] else 18 * sin(t * 9))) * k
+		draw_line(a, b, Color("7a4e2c"), 9 * k, true)
+		for f in [-0.7, 0.4]: draw_line(b, b + Vector2(s * 24, -16).rotated(f) * k, Color("7a4e2c"), 6 * k, true)
+	for b in balls:
+		draw_colored_polygon(Art.snipped(Vector2(x + 3, b[0] + 5), b[1], 30), Color(INK, 0.16))
+		draw_colored_polygon(Art.snipped(Vector2(x, b[0]), b[1], 30), Color("f7f5ee"))
+	var face := Vector2(x, balls[2][0])
+	for s in [-1, 1]: draw_circle(face + Vector2(s * 16, -4) * k, 5.5 * k, INK, true, -1, true)
+	draw_colored_polygon(PackedVector2Array([face + Vector2(-2, 2) * k, face + Vector2(38, 11) * k, face + Vector2(-2, 15) * k]), Color("e07a2f"))
+	draw_arc(face + Vector2(0, 14) * k, 17 * k, 0.5, 2.4, 10, INK, 4 * k, true)
+	# Buttons in two rows down the front, so that they are easy to count
+	for i in n:
+		var row := i / 2
+		var y: float = balls[1][0] - 16 * k + row * 25.5 * k + (0.0 if row < 3 else 10 * k)
+		var last := i == n - 1 and n % 2 == 1
+		button(self, Vector2(x + (0.0 if last else (-17.0 if i % 2 == 0 else 17.0) * k), y), 9.5 * k)
+	if scarf_on != "": wool_scarf(self, Vector2(x, (balls[1][0] + balls[2][0]) / 2 - 2 * k), 52 * k, Color(COLORS[scarf_on]))
+	if hat_on != "": wool_hat(self, face - Vector2(0, 22 * k), 46 * k, Color(COLORS[hat_on]))
+	if state in ["won", "end"]: sum_at(q.get("sum", "Thank you!"), Rect2(x - 300, size.y - 138, 600, 104), GREEN)
+	elif q.slips:
+		var tag := Rect2(x + 150 * k, gy - 96, 96, 72)
+		Art.panel(self, tag, CREAM)
+		button(self, tag.position + Vector2(26, 36), 12)
+		Art.text(self, str(n), tag.position + Vector2(64, 37), 36, INK)
+		if n != int(q.goal): help("more" if n < int(q.goal) else "less")
+		elif hat_on != q.hat: help("hat_" + (q.hat if q.hat != "" else hat_on))
+		elif scarf_on != q.scarf: help("scarf_" + (q.scarf if q.scarf != "" else scarf_on))
+		else: help("go")
+
+# ---------------------------------------------------------------- the spring fair: plant rows
+const BED := Vector2i(8, 6)
+var each := 1
+func start_rows() -> void:
+	n = 1
+	each = 1
+
+func build_rows() -> void:
+	var u := minf(1.0, (size.x - 40) / 1060.0)
+	var x := (size.x - 1060 * u) / 2
+	for s in [["r", "Rows"], ["e", "In each row"]]:
+		add(s[0] + "_less", Rect2(x, size.y - 146, 104 * u, 128), "", "\u2212", Color("d9692a"), bed_by.bind(s[0], -1), 60)
+		add(s[0] + "_more", Rect2(x + 290 * u, size.y - 146, 104 * u, 128), "plus", "", BLUE, bed_by.bind(s[0], 1))
+		x += 412 * u
+	add("go", Rect2(x, size.y - 146, 236 * u, 128), "check", "Done", GREEN, check_rows, 38)
+
+func bed_by(which: String, d: int) -> void:
+	if not ready_now(): return
+	var v := (n if which == "r" else each) + d
+	if v < 1 or v > (BED.y if which == "r" else BED.x):
+		Sound.play("bump")
+		return
+	if which == "r": n = v
+	else: each = v
+	Sound.play("pop", 0.8 + v * 0.05)
+	Sound.say(["n_%d" % v])
+
+func check_rows() -> void:
+	if not ready_now(): return
+	var goal := int(q.rows) * int(q.each)
+	if n == int(q.rows) and each == int(q.each): good(["n_%d" % goal], 3.4)
+	elif n * each == goal or n != int(q.rows) and each == int(q.each) or n == int(q.each): miss(null, "tj_rows")
+	else: miss(null, "tj_many" if n * each > goal else "tj_few" if n * each < goal else "tj_rows")
+
+func draw_rows() -> void:
+	letter(card_at())
+	var gy := floor_y()
+	guest(Vector2(104, gy + 8))
+	me(Vector2(size.x - 104, gy + 8))
+	var r := Rect2(size.x / 2 - 380, 240, 760, gy - 250)
+	r = r.intersection(Rect2(190, 0, size.x - 380, size.y))
+	Art.panel(self, r, Color("a8713f"))
+	Art.panel(self, r.grow(-14), Color("6b4430"))
+	var s := minf(minf((r.size.x - 50) / maxi(5, each), (r.size.y - 40) / maxi(3, n)), 92)
+	var o := r.get_center() - Vector2(each, n) * s / 2
+	for i in n:
+		draw_rect(Rect2(o.x - 10, o.y + (i + 0.72) * s, each * s + 20, s * 0.2), Color("4f3122"))
+		for j in each: Fam.fit(self, Fam.pic("res://art/e_%s.png" % q.plant), o + Vector2(j + 0.5, i + 0.48) * s, Vector2(s, s) * 0.9)
+	var parts: Array = []
+	for i in n: parts.append(str(each))
+	if state in ["won", "end"]:
+		sum_at(" + ".join(parts) + (" = %d" % (n * each) if n > 1 else " in 1 row"), Rect2(size.x / 2 - 360, size.y - 138, 720, 104), GREEN)
+		return
+	var u := minf(1.0, (size.x - 40) / 1060.0)
+	var x := (size.x - 1060 * u) / 2
+	for w in [["Rows", n], ["In each row", each]]:
+		var c := Rect2(x + 112 * u, size.y - 146, 170 * u, 128)
+		Art.panel(self, c, CREAM)
+		Art.text(self, str(w[1]), c.get_center() - Vector2(0, 16), 62, INK)
+		Art.text(self, w[0], Vector2(c.get_center().x, c.end.y - 24), int(27 * u), Color("7a3e5d"))
+		x += 412 * u
+	if q.slips:
+		var tag := Rect2(r.end.x - 150, r.position.y - 6, 150, 58)
+		Art.panel(self, tag, GOLD)
+		Art.text(self, "%d in all" % (n * each), tag.get_center(), 30, INK)
+		if n != int(q.rows): help("r_more" if n < int(q.rows) else "r_less")
+		elif each != int(q.each): help("e_more" if each < int(q.each) else "e_less")
+		else: help("go")
+
+# ---------------------------------------------------------------- the summer fair: a pitcher of lemonade
+func start_mix() -> void: start_box()
+func build_mix() -> void: build_box()
+
+func draw_mix() -> void:
+	letter(card_at())
+	var gy := floor_y()
+	guest(Vector2(104, gy + 8))
+	me(Vector2(size.x - 104, gy + 8))
+	var wide := minf(860, size.x - 400)
+	var left := size.x / 2 - wide / 2
+	# The pitcher: every cup of water fills it a little more, and lemons make it yellow
+	var h := gy - 270.0
+	var p := Vector2(left + 120, gy - 8)
+	var w := h * 0.33
+	Art.shadow(self, p + Vector2(0, 6), w * 2.4)
+	draw_arc(p + Vector2(w + 4, -h * 0.55), h * 0.2, -PI / 2, PI / 2, 16, Color("9fc3c6"), 15, true)
+	var glass := PackedVector2Array([p + Vector2(-w * 0.84, 0), p + Vector2(w * 0.84, 0), p + Vector2(w, -h), p + Vector2(-w * 1.18, -h)])
+	draw_colored_polygon(glass, Color("dcebe8", 0.85))
+	var cups := inside.count("cup")
+	var lemons := inside.count("lemon")
+	var up := clampf(0.1 + cups * 0.1 + lemons * 0.025, 0.0, 0.92) if inside.size() else 0.0
+	if up > 0:
+		var side := lerpf(w * 0.84, w, up)
+		var juice := Color("bfe0e6").lerp(Color("f2d35c"), clampf(lemons / 4.0, 0, 1))
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-w * 0.8, -5), p + Vector2(w * 0.8, -5), p + Vector2(side - 6, -h * up), p + Vector2(-side - 1, -h * up)]), juice)
+		for i in mini(5, lemons): Fam.fit(self, Fam.pic("res://art/e_lemon.png"), p + Vector2((i % 3 - 1) * w * 0.5, -h * up + 8 + (i / 3) * 40 + (0.0 if Art.calm() else sin(t * 2 + i) * 4)), Vector2(46, 46))
+	draw_polyline(glass + PackedVector2Array([glass[0]]), Color("8fb4b8"), 6, true)
+	# What is in it, in rows that can be counted
+	cells = []
+	var area := Rect2(left + 260, 246, wide - 260, gy - 262)
+	Art.panel(self, area, Color("f3e2bd"))
+	var row_h := area.size.y / 3
+	for i in 3:
+		var what: String = q.shelf[i]
+		var many := inside.count(what)
+		var y := area.position.y + (i + 0.5) * row_h
+		if i: draw_dashed_line(Vector2(area.position.x + 14, y - row_h / 2), Vector2(area.end.x - 14, y - row_h / 2), Color("d8c08d"), 3, 10)
+		var s := minf(row_h * 0.86, (area.size.x - 24) / maxi(8, many))
+		for j in many: spot(what, Vector2(area.position.x + 12 + (j + 0.5) * s, y), s)
+	if state in ["won", "end"]: sum_at(q.get("sum", "Yum!"), Rect2(size.x / 2 - 300, size.y - 138, 600, 104), GREEN)
+	elif q.slips or idle > 14:
+		for what in q.shelf: if count_of(what) < int(q.want.get(what, 0)):
+			help("get_" + what)
+			return
+		help("go")
+
+# ---------------------------------------------------------------- coins on the counter
+const COIN := {1: ["k_penny", 0.84], 5: ["k_nickel", 0.94], 10: ["k_dime", 0.76], 25: ["k_quarter", 1.08]}
+const COIN_NAME := {1: "penny", 5: "nickel", 10: "dime", 25: "quarter"}
+static func coin(on: CanvasItem, c: Vector2, v: int, s: float) -> void:
+	Fam.fit(on, Fam.pic("res://art/%s.png" % COIN[v][0]), c, Vector2(s, s) * COIN[v][1])
+
+func start_coins() -> void: start_stamps()
+func build_coins() -> void: pay_row(func(on: Btn, c: Vector2, v: int): coin(on, c, v, 104), "Pay", COIN_NAME)
+
+func pay_row(paint: Callable, word: String, names: Dictionary) -> void:
+	var list: Array = q.stamps
+	var x := (size.x - (list.size() * 142 + 256)) / 2
+	for s in list:
+		var b := add("get_%d" % int(s), Rect2(x, size.y - 146, 130, 128), "", "", Color("cfe0dc"), lay.bind(int(s)))
+		b.draw_more = func(on: Btn, c: Vector2): paint.call(on, c, int(s))
+		b.set_meta("read", names.get(int(s), "%d pounds" % int(s) if int(s) > 1 else "1 pound"))
+		x += 142
+	add("go", Rect2(x + 10, size.y - 146, 236, 128), "check", word, GREEN, check_pay, 46)
+	btns["go"].disabled = inside.is_empty()
+
+## Says how much it is so far, which is counting on.
+func lay(v: int) -> void:
+	if not ready_now(): return
+	if inside.size() >= 20 or worth() + v > 120:
+		Sound.play("bump")
+		return
+	inside.append(v)
+	inside.sort()
+	inside.reverse()
+	Sound.play("ding" if q.toy == "coins" else "thud", 1.4)
+	Sound.say(["n_%d" % worth()])
+	build()
+
+func check_pay() -> void:
+	if not ready_now(): return
+	if worth() == int(q.goal): good(["n_%d" % int(q.goal), "ui_cents" if q.toy == "coins" else "ui_pounds"], 3.0)
+	else: miss(null, "tj_many" if worth() > int(q.goal) else "tj_few")
+
+func pay_help() -> void:
+	var left := int(q.goal) - worth()
+	if left <= 0: help("go")
+	else: for s in q.stamps: if int(s) <= left: return help("get_%d" % int(s))
+
+func draw_coins() -> void:
+	letter(card_at())
+	var gy := floor_y()
+	guest(Vector2(104, gy + 8))
+	me(Vector2(size.x - 104, gy + 8))
+	var wide := minf(860, size.x - 400)
+	var left := size.x / 2 - wide / 2
+	Art.panel(self, Rect2(left, 246, 230, gy - 262), CREAM)
+	var file: String = q.pic
+	Fam.fit(self, Fam.pic("res://art/%s.png" % file), Vector2(left + 115, 246 + (gy - 262) / 2 + (0.0 if Art.calm() else sin(t * 2) * 4)), Vector2(180, 180))
+	var r := Rect2(left + 250, 246, wide - 250, gy - 262)
+	Art.panel(self, r, Color("a8713f"))
+	Art.panel(self, r.grow(-12), Color("8f6339"))
+	cells = []
+	var cols := 5 if inside.size() <= 10 else 7
+	var s := minf((r.size.x - 40) / cols, (r.size.y - 30) / ceilf(maxf(inside.size(), cols * 2) / cols))
+	for i in inside.size():
+		var c := r.position + Vector2(20 + (i % cols + 0.5) * (r.size.x - 40) / cols, 15 + (i / cols + 0.5) * s)
+		coin(self, c, inside[i], s * 0.94)
+		cells.append([Rect2(c - Vector2(s, s) / 2, Vector2(s, s)), inside[i]])
+	if state in ["won", "end"]: sum_at("%s = %d\u00a2" % [" + ".join(inside.map(func(v): return str(v))), worth()] if inside.size() < 9 else "%d\u00a2" % worth(), Rect2(size.x / 2 - 360, size.y - 138, 720, 104), GREEN)
+	elif q.slips:
+		var tag := Rect2(r.end.x - 150, r.end.y - 70, 140, 60)
+		Art.panel(self, tag, RED if worth() > int(q.goal) else BLUE)
+		Art.text(self, "%d\u00a2" % worth(), tag.get_center(), 40, CREAM)
+		pay_help()
+
+# ---------------------------------------------------------------- the fall fair: a scale that has to be even
+static func weight(on: CanvasItem, foot: Vector2, v: int, s: float) -> void:
+	var w: float = s * {1: 0.3, 5: 0.4, 10: 0.5}[v]
+	var h: float = s * {1: 0.52, 5: 0.7, 10: 0.86}[v]
+	on.draw_arc(foot - Vector2(0, h), w * 0.42, PI, TAU, 10, Color("4f5661"), s * 0.08, true)
+	on.draw_colored_polygon(PackedVector2Array([foot + Vector2(-w, 0), foot + Vector2(w, 0), foot + Vector2(w * 0.74, -h), foot + Vector2(-w * 0.74, -h)]), Color({1: "8d99a8", 5: "57879a", 10: "7a3e5d"}[v]))
+	Art.text(on, str(v), foot - Vector2(0, h * 0.46), int(s * (0.36 if v < 10 else 0.4)), CREAM)
+
+func start_weigh() -> void:
+	start_stamps()
+	rise = -1
+
+func build_weigh() -> void: pay_row(func(on: Btn, c: Vector2, v: int): weight(on, c + Vector2(0, 42), v, 100), "Done", {})
+func move_weigh(d: float) -> void: rise = move_toward(rise, clampf((worth() - int(q.goal)) / maxf(4.0, int(q.goal) * 0.6), -1, 1), d * 2.4)
+
+func draw_weigh() -> void:
+	letter(card_at())
+	var gy := floor_y()
+	guest(Vector2(90, gy + 8), 130)
+	me(Vector2(size.x - 90, gy + 8), 130)
+	var c := Vector2(size.x / 2, 300)
+	var arm := minf(300, size.x / 2 - 300)
+	arm = maxf(arm, 190)
+	Art.shadow(self, Vector2(c.x, gy + 4), 220)
+	draw_colored_polygon(PackedVector2Array([Vector2(c.x - 90, gy), Vector2(c.x + 90, gy), Vector2(c.x + 16, gy - 44), Vector2(c.x - 16, gy - 44)]), Color("7a4e2c"))
+	draw_rect(Rect2(c.x - 11, c.y, 22, gy - c.y - 20), Color("8a5a3a"))
+	var tilt := rise * 0.2 + (0.0 if Art.calm() or absf(rise) > 0.02 or state == "won" else sin(t * 2) * 0.008)
+	var u := Vector2.from_angle(tilt)
+	draw_line(c - u * arm, c + u * arm, Color("a8713f"), 18, true)
+	draw_circle(c, 17, GOLD, true, -1, true)
+	cells = []
+	for side in [-1, 1]:
+		var top: Vector2 = c + u * arm * side
+		var pan := top + Vector2(0, 152)
+		var half := minf(150, arm * 0.62)
+		for e in [-1, 1]: draw_line(top, pan + Vector2(e * half * 0.9, 0), Color("6b5a48"), 4, true)
+		if side < 0:
+			var list: Array = q.left
+			var s := minf(half * 2 / list.size(), 128)
+			for i in list.size():
+				var big: float = clampf(0.62 + int(list[i]) * 0.035, 0.66, 1.0) * s
+				var at_x := pan.x + (i - (list.size() - 1) / 2.0) * s
+				Fam.fit(self, Fam.pic("res://art/e_%s.png" % q.pic), Vector2(at_x, pan.y - big * 0.44), Vector2(big, big))
+				if q.slips or state in ["won", "end"]:
+					Art.panel(self, Rect2(at_x - 32, pan.y + 22, 64, 40), CREAM)
+					Art.text(self, "%d lb" % int(list[i]), Vector2(at_x, pan.y + 42), 24, INK)
+		else:
+			var per := clampi(inside.size(), 4, 7)
+			var s := half * 2 / per
+			for i in inside.size():
+				var foot := pan + Vector2((i % per - (mini(inside.size() - (i / per) * per, per) - 1) / 2.0) * s, -4 - (i / per) * s * 1.0)
+				weight(self, foot, inside[i], s * 1.12)
+				cells.append([Rect2(foot - Vector2(s / 2, s), Vector2(s, s)), inside[i]])
+		draw_colored_polygon(PackedVector2Array([pan + Vector2(-half, 0), pan + Vector2(half, 0), pan + Vector2(half * 0.76, 20), pan + Vector2(-half * 0.76, 20)]), Color("c98a45"))
+	if state in ["won", "end"]:
+		var l := " + ".join(q.left.map(func(v): return str(int(v))))
+		var right := " + ".join(inside.map(func(v): return str(v))) if inside.size() < 7 else str(worth())
+		sum_at("%s = %s" % [l, right], Rect2(size.x / 2 - 360, size.y - 138, 720, 104), GREEN)
+	elif q.slips:
+		var tag := Rect2(c.x + arm - 70, gy - 60, 140, 58)
+		Art.panel(self, tag, RED if worth() > int(q.goal) else BLUE)
+		Art.text(self, "%d lb" % worth(), tag.get_center(), 36, CREAM)
+		pay_help()

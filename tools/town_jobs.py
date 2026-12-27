@@ -119,6 +119,9 @@ DAYS = dict(
     bakery=[("One order", ["K.CC.5", "RF.K.3c"], B0), ("This and that", ["K.OA.2", "RF.K.4"], B1), ("Color cookies", ["1.OA.6", "RF.1.3g"], B2), ("Fill the box", ["1.OA.8", "RF.1.4a"], B3), ("Trays of ten", ["1.NBT.2", "RF.1.4a"], B4), ("Busy day", ["2.OA.1", "RF.2.3f"], B5)],
     post=[("Names and numbers", ["K.CC.3", "RF.K.3d"], M0), ("Find the house", ["K.CC.5", "RF.K.4"], M1), ("Follow the way", ["K.G.1", "RF.1.4a"], M2), ("Stamps", ["1.OA.6", "RF.1.4a"], M3), ("Number riddles", ["1.NBT.2", "RF.1.4a"], M4), ("Mail math", ["2.NBT.5", "RF.2.3f"], M5)],
     fire=[("Gear up", ["K.CC.5", "RF.K.3c"], F0), ("Up the ladder", ["K.CC.4", "RF.K.4"], F1), ("More floors", ["1.OA.5", "RF.1.4a"], F2), ("Hook up the hose", ["1.MD.2", "RF.1.4a"], F3), ("Is everybody safe?", ["1.OA.1", "RF.1.4a"], F4), ("Fire report", ["2.OA.1", "RI.1.1"], F5)])
+LETTER = dict(winter="w", spring="g", summer="u", fall="a")
+if __name__ == "__main__": import sys; sys.modules["town_jobs"] = sys.modules["__main__"]
+import season_jobs; DAYS |= season_jobs.SEASONS
 def spoken(s):
     s = re.sub(r"\d+", lambda m: word(int(m[0])).replace("-", " ") if int(m[0]) < 100 else "one hundred", s)
     return s[0].upper() + s[1:]
@@ -127,7 +130,7 @@ for k, days in DAYS.items():
     for d, (_n, _s, rounds) in enumerate(days):
         assert len(rounds) == 10, (k, d, len(rounds))
         for i, r in enumerate(rounds):
-            r["say"] = f"tj_{k[0]}{d}_{i}"; SAY[r["say"]] = spoken(r["text"])
+            r["say"] = f"tj_{LETTER.get(k, k[0])}{d}_{i}"; SAY[r["say"]] = spoken(r["text"])
             if "ask" in r: SAY[r["say"] + "q"] = spoken(r["ask"])
 if __name__ == "__main__":
     out = {k: [dict(name=n, std=s, rounds=r) for n, s, r in d] for k, d in DAYS.items()}

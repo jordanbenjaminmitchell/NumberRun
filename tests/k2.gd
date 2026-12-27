@@ -1103,6 +1103,7 @@ func do_story(a, wrong: bool) -> void:
 	await press(a, a.q.right)
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	Kit = load("res://scripts/k2/Kit.gd")

@@ -183,6 +183,7 @@ func town_life_test() -> void:
 	await until("hub")
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	Fam = load("res://scripts/Fam.gd")

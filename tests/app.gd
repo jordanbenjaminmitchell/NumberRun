@@ -17,6 +17,7 @@ func until(app, w: String) -> void:
 	check(false, "never reached " + w)
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	var save = root.get_node("Save")
 	var town = root.get_node("GameManager")
 	var music = root.get_node("MusicManager")

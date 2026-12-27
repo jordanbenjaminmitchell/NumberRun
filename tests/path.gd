@@ -286,6 +286,7 @@ func clear_of(s: Node, what: String) -> void:
 			check(not a.grow(-3).intersects(b.grow(-3)), "%s: %s lies on %s" % [what, a, b])
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	Lv = load("res://scripts/Levels.gd")
 	W = load("res://scripts/Way.gd")
 	save = root.get_node("Save")

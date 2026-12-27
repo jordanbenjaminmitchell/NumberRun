@@ -50,7 +50,7 @@ func open(name: String, data := {}) -> void:
 				var to := after
 				after = ""
 				play(to)
-			elif in_town and not where in ["town", "room", "work"]:
+			elif in_town and not where in ["town", "room", "work", "fair"]:
 				in_town = false
 				open("town")
 			else:
@@ -66,6 +66,10 @@ func open(name: String, data := {}) -> void:
 			town.flow = data.get("flow", false) or flow and not Help.now.is_empty()
 			flow = town.flow
 			show_screen("town", town)
+		"fair":
+			leave_game()
+			in_town = true
+			show_screen("fair", load("res://scripts/Fair.gd").new())
 		"players":
 			after = data.get("back", "")
 			leave_game()
@@ -279,5 +283,6 @@ func _notification(what: int) -> void:
 		"hub":
 			Crumbs.clear()
 			get_tree().quit()
-		"room", "work": open.call_deferred("town")
+		"work": open.call_deferred("fair" if screen.kind in Season.ALL else "town")
+		"room", "fair": open.call_deferred("town")
 		"shop", "book", "books", "prize", "players", "town": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

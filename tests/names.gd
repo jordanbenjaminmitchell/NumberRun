@@ -20,6 +20,7 @@ func swipe() -> void:
 	while app.where == "loading": await process_frame
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	gm = root.get_node("GameManager")

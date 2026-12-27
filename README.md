@@ -40,6 +40,7 @@ godot --headless --fixed-fps 60 --script tests/app.gd
 godot --headless --fixed-fps 60 --script tests/garden.gd
 godot --headless --fixed-fps 60 --script tests/rescue.gd
 godot --headless --fixed-fps 60 --script tests/smooth.gd
+godot --headless --fixed-fps 60 --script tests/season.gd
 godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
@@ -64,6 +65,18 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.5.0:** four seasons in Our Town.
+
+| ![Winter Lights](docs/season-lights.png) | ![Spring](docs/season-spring.png) |
+| --- | --- |
+| ![Pumpkin Night](docs/season-pumpkin.png) | ![The Winter Fair](docs/season-fair.png) |
+
+- **The town follows the calendar:** snow on the roofs in winter, blossoms in spring, sunflowers in summer, and red and orange leaves in fall. Each season also has four decorations of its own.
+- **A fair for every season,** at the edge of town. Dress a snowman, plant rows in the garden, mix lemonade, pay with coins, and make a scale even. That is 24 new days of work and 240 rounds, each day tied to one math and one reading standard. A child can visit any season at any time.
+- **Four new stories:** The Snow Day, The Egg That Hopped, Lemonade for a Whale, and The Sleepy Scarecrow.
+- **Eight party days:** Winter Lights, New Year, Heart Day, Flower Day, Beach Day, Fireworks Night, Pumpkin Night and Thank-You Dinner. The first visit on the day brings five stars for the town.
+- **Birthdays:** a grown-up can set the month and day for each child, on the Players page. The town has a party with cake, balloons and fireworks, and says happy birthday to Liam or Ezra by name. The date is kept on the phone, and moves along when a player is copied to a new one.
 
 **2.4.1:** Blocky Blaster clears lines smoothly again. The careful way of drawing that a phone uses after a crash no longer slows down bursting blocks, and a turn is saved right after they settle instead of during the burst. The version before this one is kept on the `stable-2.4.0` branch.
 

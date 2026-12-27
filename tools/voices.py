@@ -361,6 +361,19 @@ L |= dict(al_hi="Oh no! Jack ran through the alphabet book, and now some letters
 
 # Rescues in Siren City count in town and in reading
 L |= dict(hp_hero="Here come the heroes of Siren City! Thank you for the rescue!", hp_friend="Look, somebody new moved to town, because you came to help!", wr_first="Look at the first letter.", wr_last="Look at the end of the word.", wr_mid="Look at the middle of the word.")
+# The four seasons, the fairs and the party days (scripts/Season.gd)
+L |= dict(ui_birthday="Birthday", ui_month="Month", ui_day="Day", sf_winter="Welcome to the Winter Fair! What do you want to do?", sf_spring="Welcome to the Spring Fair! What do you want to do?", sf_summer="Welcome to the Summer Fair! What do you want to do?", sf_fall="Welcome to the Fall Fair! What do you want to do?",
+  sp_lights="Look at all the winter lights! They make the whole town shine.", sp_newyear="Happy New Year!", sp_heart="Happy Heart Day! This is a day to say, I love you.", sp_flower="Happy Flower Day! Spring is here.", sp_beach="Happy Beach Day! Summer is here.",
+  sp_fireworks="Ooh! Aah! Look up at the fireworks!", sp_pumpkin="Happy Pumpkin Night! Do not worry, these ghosts are friendly.", sp_thanks="Happy Thank-You Day! What are you thankful for?", sp_birthday="It is a birthday party!", sp_stars="And here are five stars for the town!",
+  hbd_l="Happy birthday, Liam!", hbd_e="Happy birthday, Ezra!", hbd_x="Happy birthday to you!",
+  tj_hi_winter="It is a snow day! There is so much to do out here.", tj_hi_spring="Welcome to the garden! Let's make things grow.", tj_hi_summer="Welcome to the lemonade stand! It is so hot today.", tj_hi_fall="Welcome to the pumpkin patch! Let's pick and pack.",
+  tj_snow="Read the note. Then dress the snowman.", tj_plant="Read the sign. Then plant the garden.", tj_mix="Read the recipe. Then fill the pitcher.", tj_coins="Read the price. Then pay with coins.", tj_weigh="Read how heavy it is. Then make both sides the same.",
+  tj_hat="Look at the hat again.", tj_scarf="Look at the scarf again.", tj_rows="Look at the rows. How many rows, and how many in each one?",
+  ui_winter="Winter", ui_spring="Spring", ui_summer="Summer", ui_fall="Fall", ui_winter_fair="Winter Fair", ui_spring_fair="Spring Fair", ui_summer_fair="Summer Fair", ui_fall_fair="Fall Fair", ui_snow_day="Snow Day", ui_garden_day="Garden Day", ui_lemonade_stand="Lemonade Stand", ui_pumpkin_patch="Pumpkin Patch",
+  ui_winter_lights="Winter Lights", ui_new_year="New Year", ui_heart_day="Heart Day", ui_flower_day="Flower Day", ui_beach_day="Beach Day", ui_fireworks_night="Fireworks Night", ui_pumpkin_night="Pumpkin Night", ui_thank_you_dinner="Thank-You Dinner", ui_now="Now", ui_pay="Pay",
+  ui_red_hat="red hat", ui_blue_hat="blue hat", ui_green_hat="green hat", ui_red_scarf="red scarf", ui_blue_scarf="blue scarf", ui_green_scarf="green scarf", ui_button="button", ui_penny="penny", ui_nickel="nickel", ui_dime="dime", ui_quarter="quarter", ui_1_pound="1 pound", ui_5_pounds="5 pounds", ui_10_pounds="10 pounds")
+for _d in (d for k in ("winter", "spring", "summer", "fall") for d in _tj.DAYS[k]): L.setdefault("ui_" + _re.sub("[^a-z0-9]+", "_", _d[0].lower().replace("'", "")).strip("_"), _d[0])
+for _w in ("mitten", "sock", "boot", "coat", "hat", "mug", "gift", "light", "sled", "skate", "snow", "lemon", "cup", "spoon", "hay", "corn", "acorn", "maple", "nut", "leaf", "peach", "pear", "cherry", "pineapple", "strawberry", "banana", "icecream", "tulip", "daisy", "rose", "plant", "nest", "hen", "bee", "rug"): L.setdefault("ui_" + _w, "ice cream" if _w == "icecream" else _w)
 # What every setting does (scripts/Hints.gd)
 for _k, _t in _re.findall(r'^\t(\w+) = "([^"]+)"', (pathlib.Path(__file__).parents[1] / "scripts/Hints.gd").read_text(), _re.M): L["ht_" + _k] = _t
 # Where a name goes when it is a recording of its own (scripts/Sound.gd)

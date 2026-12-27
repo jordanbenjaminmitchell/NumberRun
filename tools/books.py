@@ -59,11 +59,51 @@ book("The Bridge Monster", "Grade 2", "@k_bridge", "8a5a3a",
  ("meadow", [["@k_bridge", .78, 0, 200, "shake"], ["@monster_meadow", .5, 0, 240, "hop"]], .24, "The monster laughs so hard that the bridge shakes!", "Why does the bridge shake?", ["The monster laughs so hard.", "A truck drives by.", "It is windy."], "RL.2.3"),
  ("meadow", [["@monster_meadow", .5, 0, 230, "hop"], ["chair", .2, 0, 120, ""], ["cake", .72, 0, 110, ""], ["pig", .86, 0, 100, "hop"], ["sheep", .32, 0, 100, "hop"]], -1, "The next day, everybody comes. They bring chairs, games, and cake.", "When does everybody come?", ["The next day", "That night", "In winter"], "RL.2.5"),
  ("meadow", [["@monster_meadow", .56, 0, 240, "hop"], ["pig", .76, 0, 100, "hop"], ["sheep", .9, 0, 110, "hop"], ["heart", .42, 190, 70, "fly"]], .3, "Nobody says monster now. They say friend.", "What did everybody learn?", ["The monster is kind.", "Bridges are scary.", "Cake is bad."], "RL.2.1"))
+def seasons():
+    """One story for each time of year. They stand after the little books, so that nobody's stars move. Season.gd knows their numbers."""
+    n = len(B)
+    book("The Snow Day", "K", "snowman", "2f5d8a",
+     ("snow", [["house", .74, 0, 220, ""], ["snow", .3, 240, 60, "spin"], ["snow", .52, 270, 50, "spin"], ["snow", .9, 250, 60, "spin"]], .42, "{k} looks out, and everything is white.", "What fell in the night?", ["snow", "rain", "leaf"], K),
+     ("snow", [["mitten", .62, 90, 90, "sway"], ["boot", .74, 0, 100, ""], ["hat", .87, 0, 90, "sway"]], .34, "{k} puts on mittens, boots, and a hat.", "What goes on the feet?", ["boot", "hat", "mitten"], K),
+     ("snow", [["sled", .6, 0, 110, "hop"], ["pine", .86, 0, 220, ""]], .36, "The sled goes down the hill. Whee!", "What goes down the hill?", ["sled", "bus", "bike"], K),
+     ("snow", [["sled", .42, 0, 100, "shake"], ["snowman", .72, 0, 200, "shake"]], .22, "Bump! The sled hits something big and cold.", "What did the sled hit?", ["snowman", "tree", "house"], S),
+     ("snow", [["snowman", .64, 0, 220, "sway"], ["carrot", .84, 0, 60, ""]], .34, "Oh no! The snowman lost his nose.", "What did the snowman lose?", ["His nose", "His hat", "His bed"], W),
+     ("snow", [["rabbit", .7, 0, 130, "hop"], ["carrot", .81, 40, 60, "hop"], ["snowman", .46, 0, 190, ""]], .22, "A rabbit has it! It wants to eat the nose.", "Who has the nose?", ["rabbit", "bear", "duck"], S),
+     ("snow", [["rabbit", .76, 0, 130, "sway"], ["cookie", .64, 40, 70, "sway"], ["carrot", .5, 80, 60, "fly"]], .34, "{k} trades a cookie for the carrot.", "What does the rabbit get?", ["cookie", "carrot", "apple"], K),
+     ("snow", [["snowman", .6, 0, 230, "hop"], ["rabbit", .82, 0, 120, "hop"], ["mug", .47, 80, 60, "sway"]], .32, "Now the snowman can smell the cocoa. Yum!", "How does the snowman feel now?", ["happy", "sad", "hot"], S))
+    book("The Egg That Hopped", "Grade 1", "egg", "b0476a",
+     ("spring", [["egg", .66, 0, 90, "shake"], ["tulip", .84, 0, 90, ""], ["tulip", .9, 0, 80, ""]], .38, "{k} finds a big egg in the grass.", "What is in the grass?", ["egg", "ball", "hat"], K),
+     ("spring", [["egg", .7, 0, 90, "hop"]], .34, "Then the egg hops. Eggs do not hop!", "What is strange about the egg?", ["It hops.", "It sings.", "It is hot."], "RL.1.3"),
+     ("spring", [["hen", .66, 0, 150, "shake"], ["egg", .84, 0, 80, "hop"]], .3, "The hen says it is not hers. Her eggs stay in the nest.", "Where do the eggs of the hen stay?", ["In the nest", "In the pond", "In a hat"], W),
+     ("spring", [["bird", .7, 230, 100, "fly"], ["egg", .6, 0, 80, "hop"], ["tree", .88, 0, 260, ""]], .3, "The bird says it is too big. It would break the branch.", "Why is it not the egg of the bird?", ["It is too big.", "It is too small.", "It is too cold."], W),
+     ("spring", [["turtle", .72, 0, 130, "sway"], ["egg", .56, 0, 80, "hop"]], .28, "The turtle is asleep, so nobody asks the turtle.", "Why does nobody ask the turtle?", ["It is asleep.", "It is lost.", "It is mad."], W),
+     ("spring", [["egg", .66, 0, 110, "shake"], ["daisy", .86, 0, 90, ""]], .36, "Crack! Two long ears come out of the egg.", "What comes out first?", ["Two ears", "Two wings", "A tail"], "RL.1.3"),
+     ("spring", [["rabbit", .66, 0, 150, "hop"], ["daisy", .84, 0, 80, ""]], .34, "It is a little rabbit! She was hiding from her brother.", "Why was she in the egg?", ["She was hiding.", "She was cold.", "She was sleepy."], "RL.1.3"),
+     ("spring", [["egg", .48, 0, 90, "hop"], ["rabbit", .66, 0, 130, "hop"], ["rabbit", .84, 0, 150, "hop"]], -1, "Then one more egg hops by. Now it is his turn to hide!", "Who is in the last egg?", ["Her brother", "The hen", "The turtle"], W))
+    book("Lemonade for a Whale", "Grade 1", "lemonade", "e07a2f",
+     ("meadow", [["lemonade", .66, 0, 130, "sway"], ["lemon", .8, 0, 70, ""], ["lemon", .88, 0, 60, ""], ["sun", .5, 230, 120, "spin"]], .38, "{k} sells lemonade by the sea.", "What is for sale?", ["lemonade", "pizza", "cookie"], K),
+     ("sea", [["whale", .66, 0, 210, "sway"]], -1, "A whale swims up. She is so thirsty!", "What does the whale need?", ["A drink", "A nap", "A hat"], W),
+     ("meadow", [["lemonade", .6, 0, 120, "sway"], ["cup", .76, 0, 80, "shake"]], .36, "One cup is too small. She drinks it in one gulp.", "Why is one cup not enough?", ["She is very big.", "She does not like it.", "It fell over."], "RL.1.3"),
+     ("meadow", [["bucket", .62, 0, 140, "sway"], ["lemon", .78, 0, 70, "hop"], ["lemon", .86, 0, 70, "hop"]], .36, "{k} fills a bucket. It is still too small!", "What did they try next?", ["bucket", "cup", "tub"], W),
+     ("meadow", [["tub", .66, 0, 180, "shake"], ["duck", .66, 120, 70, "sway"]], .34, "Next they fill the bathtub. The duck does not mind.", "Who is in the bathtub?", ["duck", "whale", "frog"], K),
+     ("sea", [["boat", .32, 60, 130, "hop"], ["whale", .72, 0, 220, "hop"]], -1, "The whole town brings lemons. They fill a boat!", "What do they fill in the end?", ["boat", "bucket", "cup"], W),
+     ("sea", [["whale", .6, 0, 240, "hop"], ["rainbow", .5, 200, 160, ""]], -1, "The whale drinks it all. Then she blows it up high!", "What does the whale do last?", ["She blows it up high.", "She goes to sleep.", "She eats a lemon."], "RL.1.3"),
+     ("meadow", [["rain", .5, 210, 120, "shake"], ["rain", .76, 230, 120, "shake"], ["umbrella", .28, 190, 130, ""], ["happy", .66, 40, 100, "hop"]], .28, "It rains lemonade on the whole town. Open your mouth!", "Where does the lemonade come from?", ["The whale blew it up.", "A cloud made it.", "It fell off a truck."], "RL.1.3"))
+    book("The Sleepy Scarecrow", "Grade 2", "scarecrow", "8a5a3a",
+     ("fall", [["scarecrow", .66, 0, 260, "sway"], ["corn", .86, 0, 150, ""], ["corn", .93, 0, 140, ""]], .36, "The scarecrow has one job. He scares the birds away from the corn.", "What is his job?", ["To scare the birds", "To pick the corn", "To paint the barn"], "RL.2.1"),
+     ("fall night", [["scarecrow", .62, 0, 260, "sway"], ["owl", .84, 200, 100, ""]], .3, "But he is so tired. The owls hoot all night long, and he cannot sleep.", "Why is the scarecrow tired?", ["The owls are loud.", "He works at night.", "He ran too far."], "RL.2.3"),
+     ("fall", [["scarecrow", .5, 0, 240, ""], ["bird", .72, 60, 80, "hop"], ["bird", .84, 90, 80, "hop"], ["corn", .8, 0, 130, ""]], .22, "One morning he falls asleep. The birds come, and they are hungry.", "What happens because he falls asleep?", ["The birds come.", "It starts to rain.", "The corn grows."], "RL.2.3"),
+     ("fall", [["bird", .56, 60, 90, "sway"], ["bird", .72, 20, 90, "sway"], ["corn", .86, 0, 120, "shake"]], .3, "{k} runs over, waves both arms, and shouts. The birds just laugh.", "What do the birds do?", ["They laugh.", "They fly away.", "They fall asleep."], "RL.2.1"),
+     ("fall", [["hat", .62, 0, 110, "sway"], ["coat", .76, 0, 150, "sway"], ["bird", .9, 160, 70, "fly"]], .36, "Then comes a better idea. All it takes is an old hat and a coat.", "What are the two things?", ["A hat and a coat", "A drum and a bell", "A rake and a hoe"], "RL.2.1"),
+     ("fall", [["corn", .78, 0, 150, ""], ["corn", .88, 0, 150, ""], ["bird", .6, 220, 80, "fly"], ["bird", .4, 250, 80, "fly"], ["@hat_straw", .29, 162, 70, ""]], .29, "{k} stands very still, just like a scarecrow. The birds fly off in a hurry!", "Why do the birds fly off now?", ["They see a scarecrow.", "The corn is gone.", "They hear a drum."], "RL.2.3"),
+     ("fall", [["scarecrow", .66, 0, 230, ""], ["asleep", .82, 160, 80, "sway"], ["leaf", .5, 200, 40, "fly"], ["maple", .9, 230, 44, "fly"]], .34, "The scarecrow sleeps all day long. He even snores a little.", "How long does he sleep?", ["All day", "One hour", "All winter"], "RL.2.1"),
+     ("fall", [["scarecrow", .62, 0, 260, "hop"], ["pumpkin", .8, 0, 110, "sway"], ["pumpkin", .9, 0, 90, "sway"], ["heart", .46, 200, 60, "fly"]], .32, "When he wakes up, every bit of corn is safe. He gives his friend the biggest pumpkin.", "Why does he give away his best pumpkin?", ["To say thank you", "To make a pie", "To scare the birds"], "RL.2.3"))
+    for b in B[n:]: b["season"] = 1
 def words(s): return [w for w in re.sub(r"[^a-z' ]", "", s.lower().replace("{k}", "")).replace("'", "").split()]
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     # The little books that a child reads alone come after the story books, so that nobody's stars move
-    import readers; B += readers.books()
+    import readers; B += readers.books(); seasons()
     for n, b in enumerate(B):
         if b.get("own"): continue
         assert len(b["pages"]) == 8

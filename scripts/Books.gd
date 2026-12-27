@@ -37,6 +37,9 @@ static func art(name: String) -> String: return name.substr(1) if name.begins_wi
 
 static func stars(b: int) -> int: return Save.cfg.get_value("books", str(b), 0)
 
+## A book that was picked somewhere else, like at the fair.
+static var wanted := -1
+
 func _ready() -> void:
 	list()
 	var c := Save.call_of()
@@ -44,6 +47,12 @@ func _ready() -> void:
 	elif not star in ["liam", "ezra"] or c != "both": star = "ezra" if c == "ezra" else "liam"
 	Sound.tune("farm")
 	resized.connect(build)
+	if wanted >= 0:
+		own = false
+		var b := wanted
+		wanted = -1
+		open_book(b)
+		return
 	build()
 	Sound.say(["bk_shelf"])
 
@@ -206,30 +215,36 @@ func build_shelf() -> void:
 		tab.picked = own == (k == 1)
 		add_child(tab)
 	if own: return build_own()
-	var w := minf(200, (size.x - 60) / 7 - 14)
+	# Two rows: the alphabet and the first stories, and then the rest with one for every time of year
+	var list := shown()
+	var w := minf(214, (size.x - 60) / 6 - 14)
+	var place := func(k: int) -> Rect2: return Rect2(size.x / 2 + (k % 6 - (6 if k < 6 else list.size() - 5) / 2.0) * (w + 14) + 7, own_rows()[k / 6], w, 208)
 	# The first one is Liam's idea: an alphabet to put in order
-	var abc := Btn.make(Rect2(size.x / 2 - 3.5 * (w + 14) + 7, size.y / 2 - 170, w, 330), "", "", Color("d9772e"), func():
+	var abc := Btn.make(place.call(0), "", "", Color("d9772e"), func():
 		state = "alpha"
 		build.call_deferred())
 	abc.set_meta("read", "Mixed-Up Alphabet")
 	abc.draw_more = func(q: Btn, c: Vector2):
-		Art.panel(q, Rect2(16, 18, w - 32, 152), Art.CREAM)
-		for k in 3: Art.text(q, ["B", "A", "C"][k], Vector2(c.x + (k - 1) * w * 0.24, 70 + absf(k - 1) * 14 + (0.0 if Art.calm() else sin(t * 2.4 + k) * 5)), 58, Color(["c4472d", "2f5d8a", "4e7f4b"][k]))
-		Act.pin(q, "e_jack", Vector2(c.x, 134), 62)
-		for k in 2: Art.text(q, ["Mixed-Up", "Alphabet"][k], Vector2(c.x, 202 + k * 36), fit(["Mixed-Up", "Alphabet"][k], w - 22, 34), Art.CREAM)
-		for k in 3: Art.star(q, Vector2(c.x + (k - 1) * 40, 284), 17, k < int(Save.cfg.get_value("books", "alpha_stars", 0)))
+		Art.panel(q, Rect2(14, 12, w - 28, 96), Art.CREAM)
+		for k in 3: Art.text(q, ["B", "A", "C"][k], Vector2(c.x + (k - 1) * w * 0.2 - 22, 50 + absf(k - 1) * 12 + (0.0 if Art.calm() else sin(t * 2.4 + k) * 4)), 48, Color(["c4472d", "2f5d8a", "4e7f4b"][k]))
+		Act.pin(q, "e_jack", Vector2(w - 44, 78), 58)
+		label(q, "Mixed-Up Alphabet", int(Save.cfg.get_value("books", "alpha_stars", 0)))
 	add_child(abc)
-	for b in shown():
+	for k in list.size():
+		var b: int = list[k]
 		var book: Dictionary = all[b]
-		var btn := Btn.make(Rect2(size.x / 2 + (b - 2.5) * (w + 14) + 7, size.y / 2 - 170, w, 330), "", "", Color(book.tint), open_book.bind(b))
+		var btn := Btn.make(place.call(k + 1), "", "", Color(book.tint), open_book.bind(b))
 		btn.set_meta("read", book.name)
 		btn.draw_more = func(q: Btn, c: Vector2):
-			Art.panel(q, Rect2(16, 18, w - 32, 152), Art.CREAM)
-			Act.pin(q, art(book.cover), Vector2(c.x, 94), 120, 0.0 if Art.calm() else sin(t * 2 + b) * 0.05)
-			var two: Array = Act.halve(book.name)
-			for k in 2: Art.text(q, two[k], Vector2(c.x, 202 + k * 36), fit(two[k], w - 22, 34), Art.CREAM)
-			for k in 3: Art.star(q, Vector2(c.x + (k - 1) * 40, 284), 17, k < stars(b))
+			Art.panel(q, Rect2(14, 12, w - 28, 96), Art.CREAM)
+			Act.pin(q, art(book.cover), Vector2(c.x, 60), 86, 0.0 if Art.calm() else sin(t * 2 + b) * 0.05)
+			label(q, book.name, stars(b))
 		add_child(btn)
+
+func label(q: Btn, name: String, won: int) -> void:
+	var two: Array = Act.halve(name)
+	for j in 2: Art.text(q, two[j], Vector2(q.size.x / 2, 124 + j * 28), fit(two[j], q.size.x - 18, 27), Art.CREAM)
+	for j in 3: Art.star(q, Vector2(q.size.x / 2 + (j - 1) * 34, 184), 13, j < won)
 
 ## The little books, in the order of their sounds. Jack sits on the one that fits this child best.
 func own_rows() -> Array: return [size.y / 2 - 222, size.y / 2 + 22]

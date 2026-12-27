@@ -48,7 +48,7 @@ func rules() -> void:
 		print(start, ": hardest wish is %.1f above the child" % far)
 		check(far < 2.4, "%s: nothing much too hard, %.1f" % [start, far])
 	check(H.helps() == 540, "every help is counted, %d" % H.helps())
-	check(T.get_("gifts", 0) == T.GIFTS and T.shelf().size() == T.DECO.size(), "all presents are here")
+	check(T.get_("gifts", 0) == T.GIFTS and T.shelf().size() == T.ALWAYS + 4, "all presents are here")
 	# Broken lists are made new
 	for bad_list in [["x", "y", "z"], [1, 2, 3], ["eggs"], ["eggs", "eggs", "book"]]:
 		T.set_("wishes", bad_list)
@@ -145,20 +145,20 @@ func helping() -> void:
 		check(s.thanks.get("party", false) == (turn == 1), "the fifth is a party")
 		if turn: await hold(func(): return s.state == "gift", "a present")
 	clear_of(s, "the present")
-	check(T.shelf().size() == T.DECO.size() - T.GIFTS + 1, "one new thing")
+	check(T.shelf().size() == T.ALWAYS - T.GIFTS + 5, "one new thing")
 	var had: int = T.deco().size()
 	await press("Put it in town")
 	await frames(3)
-	check(s.state == "deco" and s.shown().size() == 1 and s.leaves() == 2, "on the second shelf")
-	var from: Vector2 = s.tray(0).get_center()
+	check(s.state == "deco" and s.shown().size() == 5 and s.leaves() == 2, "on the second shelf")
+	var from: Vector2 = s.tray(4).get_center()
 	down(from)
 	await frames(2)
 	move_by(Vector2(root.get_visible_rect().size.x / 2, 420), Vector2(10, -200))
 	await frames(2)
 	up(Vector2(root.get_visible_rect().size.x / 2, 420))
 	await frames(3)
-	check(T.deco().size() == had + 1 and T.deco()[-1][0] == T.DECO.size() - T.GIFTS, "it stands in town")
-	await tap(s.tray(2).get_center())
+	check(T.deco().size() == had + 1 and T.deco()[-1][0] == T.ALWAYS - T.GIFTS, "it stands in town")
+	await tap(s.tray(6).get_center())
 	check(s.leaf == 0 and s.shown().size() == 12, "back to the first shelf")
 	# The other games tell when they are done
 	for q in [["book", "book"], ["heromath", "siren"], ["blocks", "blocky"], ["fire", "work"]]:
@@ -183,6 +183,7 @@ func helping() -> void:
 	check(H.uses("fire") == 2 and H.uses("tower") == 1, "buildings remember, %s" % [T.get_("uses", {})])
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	T = load("res://scripts/Town.gd")
 	H = load("res://scripts/Help.gd")

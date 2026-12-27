@@ -13,10 +13,12 @@ const KINDS := {
 	shop = ["Star Shop", 50, "t_shop", 0.88, "shop"], clock = ["Clock Tower", 60, "t_clock", 0.8, ""], wheel = ["Big Wheel", 70, "t_wheel", 0.92, ""], rocket = ["Rocket", 80, "t_rocket", 0.86, ""]}
 ## Small things that can stand anywhere on the grass: picture, how tall.
 const DECO := [["e_tree", 150], ["e_pine", 160], ["t_lamp", 190], ["t_bench", 74], ["e_tulip", 76], ["e_sunflower", 104], ["e_mailbox", 92], ["e_snowman", 116], ["e_pumpkin", 66], ["e_flag", 124], ["e_mushroom", 58], ["e_teddy", 84],
-	["e_igloo", 120], ["e_robot", 128], ["e_tent", 130], ["e_giraffe", 190], ["e_rainbow", 150], ["e_trex", 170], ["e_mirrorball", 90], ["e_elephant", 160], ["e_sailboat", 130], ["e_panda", 110], ["e_hedgehog", 62], ["e_whale", 140]]
-## The last ones are presents: each party of the neighbors brings one more.
+	["e_igloo", 120], ["e_robot", 128], ["e_tent", 130], ["e_giraffe", 190], ["e_rainbow", 150], ["e_trex", 170], ["e_mirrorball", 90], ["e_elephant", 160], ["e_sailboat", 130], ["e_panda", 110], ["e_hedgehog", 62], ["e_whale", 140],
+	["e_litpine", 190], ["e_sled", 64], ["e_gift", 72], ["e_skate", 70], ["e_birdhouse", 160], ["e_nest", 54], ["e_daisy", 76], ["e_umbrella", 110], ["e_beach", 150], ["e_sandcastle", 110], ["e_pineapple", 96], ["e_lemonade", 90], ["e_scarecrow", 170], ["e_hay", 82], ["e_corn", 104], ["e_acorn", 56]]
+const ALWAYS := 24            # the ones after these belong to a season (Season.SHELF)
+## The last ones of those are presents: each party of the neighbors brings one more.
 const GIFTS := 12
-static func shelf() -> Array: return range(DECO.size() - GIFTS + mini(GIFTS, get_("gifts", 0)))
+static func shelf() -> Array: return range(Season.SHELF[Season.now()], Season.SHELF[Season.now()] + 4) + range(ALWAYS - GIFTS + mini(GIFTS, get_("gifts", 0)))
 const DECO_COST := 2
 const MOST_DECO := 60
 ## Where there is work to do.

@@ -338,8 +338,8 @@ func garden_test() -> void:
 	await frames(4)
 	check(s.state == "deco", "decorating")
 	var pot: int = T.stars()
-	# The last twelve only come as presents, tests/help.gd looks at those
-	var n_deco: int = T.DECO.size() - T.GIFTS
+	# The first page: four for the season, and eight more. tests/help.gd looks at the presents
+	var n_deco := 12
 	for i in n_deco:
 		check(Rect2(Vector2.ZERO, s.size).encloses(s.tray(i)), "thing %d is on the screen" % i)
 		var from: Vector2 = s.tray(i).get_center()
@@ -492,6 +492,7 @@ func clear_of(n: Node, what: String) -> void:
 		for j in i: check(not a.grow(-3).intersects(Rect2(list[j].global_position, list[j].size).grow(-3)), "%s: two buttons overlap at %s" % [what, a])
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	T = load("res://scripts/Town.gd")
 	save = root.get_node("Save")
 	save.enlist(1, 1, "Liam")

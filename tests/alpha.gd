@@ -5,6 +5,7 @@ func a_book():
 	for c in app.screen.get_children(): if c.has_method("mix_up") and not c.is_queued_for_deletion(): return c
 	return null
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	for l in ["al_hi", "al_more", "al_all", "al_how", "al_idea", "al_next", "al_done"]: check(have(l), l)

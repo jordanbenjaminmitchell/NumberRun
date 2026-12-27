@@ -7,6 +7,8 @@ const G := 540.0             # where the grass begins
 const LAND := 540.0          # from one building to the next
 const FIRST := 640.0
 const WALK := G + 58
+const WEST := -620.0         # the edge of town, where the fair is
+const STALL := -290.0
 const ROAD := G + 140
 const TUNE := [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0]     # Twinkle, Twinkle on eight bars
 const STEPS := [0, 2, 4, 5, 7, 9, 11, 12]
@@ -74,9 +76,11 @@ func _ready() -> void:
 	hero = Town.news()
 	if hero.size(): parade()
 	resized.connect(build)
-	cam = clampf(kids[lead].x - wide() / 2, 0, maxf(0, land() - wide()))
+	cam = clampf(kids[lead].x - wide() / 2, WEST, maxf(WEST, land() - wide()))
 	build()
 	Sound.tune("meadow")
+	fest = Season.showing()
+	if fest != "" and thanks.is_empty() and hero.is_empty() and celebrate(): return
 	if thanks.size() or hero.size(): return
 	if flow and not Way.guess(Save.cfg):
 		state = "age"
@@ -135,6 +139,119 @@ func parade() -> void:
 	Sound.add(["hp_hero"] + (["hp_friend"] if hero.who.size() else []))
 	for n in 3: burst(Vector2(x + n * 120, G - 160), 14, 0.9)
 
+# ---------------------------------------------------------------- the time of year
+var fest := ""               # the party in the street, see Season.PARTIES
+var rockets: Array = []      # fireworks: {p, t, c}
+var next_rocket := 0.6
+
+## The first look at a party day, or a party that was started at the fair. True when there is something to say.
+func celebrate() -> bool:
+	var gift := Season.fresh()
+	if not gift and Season.party == "": return false
+	if gift: refresh()
+	Sound.play("win")
+	Sound.say(Season.says() + (["sp_stars"] if gift else []))
+	for w in kids + pals: w.hop = 1.0
+	for n in 4: burst(Vector2(kids[lead].x + (n - 1) * 130, G - 200), 16, 1.0)
+	if flow: get_tree().create_timer(7.0).timeout.connect(next_wish)
+	return true
+
+func at_fair() -> bool: return absf(kids[lead].x - STALL) < 210 and kids[lead].ride == ""
+
+## The stall with the striped roof.
+func paint_stall() -> void:
+	var x := sx(STALL)
+	if x < -330 or x > wide() + 330: return
+	var s := Season.now()
+	var c := Color(Season.COLOR[s])
+	var base := G + 16
+	Art.shadow(world, Vector2(x, base), 420)
+	for e in [-1, 1]: world.draw_rect(Rect2(x + e * 176 - 8, base - 262, 16, 262), Color("7a4e2c"))
+	world.draw_rect(Rect2(x - 168, base - 210, 336, 130), Color("6b4a35"))
+	Art.panel(world, Rect2(x - 192, base - 104, 384, 104), Color("a8713f"))
+	for i in 7: world.draw_line(Vector2(x - 160 + i * 53, base - 96), Vector2(x - 160 + i * 53, base - 6), Color("8f5d33"), 3)
+	Art.panel(world, Rect2(x - 202, base - 122, 404, 24), Color("c98a45"))
+	for i in 3: Act.stand(world, Season.COUNTER[s][i], Vector2(x - 104 + i * 104, base - 118), 74)
+	for i in 8:
+		var a := x - 212 + i * 53.0
+		var col := c if i % 2 == 0 else Art.CREAM
+		world.draw_colored_polygon(PackedVector2Array([Vector2(a + 14, base - 296), Vector2(a + 53, base - 296), Vector2(a + 53, base - 238), Vector2(a, base - 238)]) if i == 0 else PackedVector2Array([Vector2(a, base - 296), Vector2(a + (39 if i == 7 else 53), base - 296), Vector2(a + 53, base - 238), Vector2(a, base - 238)]), col)
+		var scallop := PackedVector2Array()
+		for q in 9: scallop.append(Vector2(a + 26.5 + cos(q * PI / 8) * 26.5, base - 239 + sin(q * PI / 8) * 20))
+		world.draw_colored_polygon(scallop, col)
+	if s == "winter":
+		var snow := PackedVector2Array([Vector2(x - 204, base - 290)])
+		for q in 17: snow.append(Vector2(x - 204 + q * 25.5, base - 306 - absf(sin(q * 1.7)) * 7))
+		snow.append(Vector2(x + 204, base - 290))
+		for q in 17: snow.append(Vector2(x + 204 - q * 25.5, base - 284 + absf(sin(q * 2.3)) * 9))
+		world.draw_colored_polygon(snow, Color("f4f7f8"))
+	Art.panel(world, Rect2(x - 146, base - 382, 306, 70), c)
+	Art.text(world, Season.NAMES[s] + " Fair", Vector2(x + 24, base - 347), 38, Art.CREAM)
+	Act.pin(world, Season.PIC[s], Vector2(x - 122, base - 350), 84, 0.0 if Art.calm() else sin(t * 1.6) * 0.08)
+
+## Between the buildings stands what grows, or lies around, at this time of year.
+func paint_season() -> void:
+	var s := Season.now()
+	var set_: Array = Season.GROUND[s]
+	for i in range(-1, Town.open_lots()):
+		var x := sx(lot_x(i) + LAND / 2) if i >= 0 else sx(-40.0)
+		if x < -120 or x > wide() + 120: continue
+		var side := 1 if i % 2 else -1
+		if s == "winter": world.draw_colored_polygon(PackedVector2Array(range(17).map(func(q): return Vector2(x + cos(PI + q * PI / 16) * 84, G + 24 + sin(PI + q * PI / 16) * (24 + (q % 3) * 3)))), Color("fafcfc"))
+		var list: Array = Season.PARTIES[fest][6].map(func(p): return [p, 128 if p in ["e_litpine", "e_scarecrow", "e_beach"] else 78]) if fest != "" else set_
+		Act.stand(world, list[0][0], Vector2(x - 26 * side, G + 14), list[0][1])
+		Act.stand(world, list[1][0], Vector2(x + 34 * side, G + 20), list[1][1] * 0.86)
+
+## Lights or little flags across the street, and what flies over it.
+func paint_fest() -> void:
+	if fest == "": return
+	var p: Array = Season.PARTIES[fest]
+	var step := 300.0
+	var from := floori(cam / step)
+	for i in range(from, from + int(wide() / step) + 2):
+		var a := Vector2(sx(i * step), 150 + (i % 2) * 22)
+		var b := Vector2(sx((i + 1) * step), 150 + (absi(i + 1) % 2) * 22)
+		var last := a
+		for q in range(1, 11):
+			var f := q / 10.0
+			var at := a.lerp(b, f) + Vector2(0, sin(f * PI) * 46)
+			world.draw_line(last, at, Color("5f4a3a"), 3, true)
+			var c := Color(p[5][posmod(i * 10 + q, p[5].size())])
+			if p[4] == "bulbs":
+				if q % 2 == 0: world.draw_colored_polygon(Art.snipped(at + Vector2(0, 14), 11, 12), c)
+			else:
+				var mid := (last + at) / 2
+				world.draw_colored_polygon(PackedVector2Array([last + Vector2(3, 1), at + Vector2(-3, 1), mid + Vector2(0, 32)]), c)
+			last = at
+	var calm := Art.calm()
+	for i in (6 if p[7].size() else 0):
+		var u := t * 0.6 + i * 1.7
+		var x := fposmod(i * 311.0 + (0.0 if calm else t * (22 + i * 5)) - cam * 0.8, wide() + 200) - 100
+		Act.pin(world, p[7][i % p[7].size()], Vector2(x, 232 + (i % 3) * 42 + (0.0 if calm else sin(u * 2) * 20)), 52, 0.0 if calm else sin(u) * 0.2)
+
+func tick_fest(d: float) -> void:
+	for r in rockets: r.t += d
+	rockets = rockets.filter(func(r): return r.t < 1.7)
+	if fest == "" or not Season.PARTIES[fest][8] or Art.calm(): return
+	next_rocket -= d
+	if next_rocket < 0:
+		next_rocket = rng.randf_range(0.7, 1.5)
+		rockets.append({p = Vector2(rng.randf_range(90, wide() - 90), rng.randf_range(70, 190)), t = 0.0, c = Color(Season.PARTIES[fest][5][rng.randi() % Season.PARTIES[fest][5].size()])})
+
+## Paper fireworks: a tail that climbs, and then a star of strips. They are drawn on the glow, so the night does not dim them.
+func paint_rockets() -> void:
+	for r in rockets:
+		if r.t < 0.5:
+			var y := lerpf(G - 40, r.p.y, ease(r.t / 0.5, 0.5))
+			glow.draw_line(Vector2(r.p.x, y), Vector2(r.p.x, y + 34), Color("f6d06a", 0.8), 5, true)
+			continue
+		var f: float = (r.t - 0.5) / 1.2
+		for i in 14:
+			var u := Vector2.from_angle(i * TAU / 14)
+			var far := 104.0 * ease(f, 0.35) * (1.0 if i % 2 else 0.68)
+			var at: Vector2 = r.p + u * far + Vector2(0, f * f * 34)
+			glow.draw_line(at - u * 17 * (1 - f), at + u * 13 * (1 - f), Color(r.c if i % 2 else Color("f6d06a"), 1 - f * f), 7 * (1 - f * 0.6), true)
+
 func wide() -> float: return size.x / k
 func land() -> float: return FIRST + (Town.open_lots() - 0.5) * LAND + 60
 func lot_x(i: int) -> float: return FIRST + i * LAND + 60
@@ -188,6 +305,11 @@ func build() -> void:
 		pair.picked = two
 		pair.set_meta("read", "Two players")
 		add_child(pair)
+	if state == "walk" and app != null:
+		var fair := Btn.make(Rect2(size.x - (336 if kids.size() > 1 else 236), 24, 88, 88), "", "", Color(Season.COLOR[Season.now()]), func(): main.open("fair"))
+		fair.set_meta("read", Season.NAMES[Season.now()] + " Fair")
+		fair.draw_more = func(q: Btn, c: Vector2): Act.pin(q, Season.PIC[Season.now()], c, 66)
+		add_child(fair)
 	if state == "walk":
 		door = Btn.make(Rect2(size.x / 2 - 150, size.y - 116, 300, 100), "next", "Go in", Color("c4472d"), go_in)
 		door.size_px = 42
@@ -248,6 +370,9 @@ func go_work() -> void:
 
 ## Through the door: into a room, or into the game that lives there. Leaving that game comes back to town.
 func go_in() -> void:
+	if at_fair():
+		Save.switch_to(kids[lead].id)
+		return main.open("fair")
 	var id: String = lots[lot_at(kids[lead].x)]
 	if id == "" or work.has(id): return
 	# Whoever walked up to the door is the one who plays
@@ -518,7 +643,7 @@ func _gui_input(e: InputEvent) -> void:
 		if not moved and e.position.distance_to(press) > 18: moved = true
 		if moved and not two:
 			look = true
-			cam = clampf(cam - e.relative.x / k, 0, maxf(0, land() - wide()))
+			cam = clampf(cam - e.relative.x / k, WEST, maxf(WEST, land() - wide()))
 		return
 	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
 	if e.pressed:
@@ -556,7 +681,7 @@ func touch(p: Vector2) -> void:
 	if p.y < G + 26 and absf(p.x - lot_x(i)) < 250 and i < Town.open_lots():
 		if use(i, lead, p): return
 	if not two and kids[lead].ride == "":
-		kids[lead].to = clampf(p.x, 90, land() - 90)
+		kids[lead].to = clampf(p.x, WEST + 90, land() - 90)
 		kids[lead].goal = {}
 		look = false
 
@@ -875,7 +1000,7 @@ func grab(p: Vector2) -> void:
 func let_go(p: Vector2) -> void:
 	var c := carry
 	carry = {}
-	var x := clampf(world_of(p).x, 60, land() - 60)
+	var x := clampf(world_of(p).x, WEST + 60, land() - 60)
 	var down := p.y > size.y - 118
 	if c.from >= 0:
 		if down:
@@ -894,7 +1019,7 @@ func together() -> void:
 	var a: Dictionary = kids[walkers()[0]]
 	var b: Dictionary = kids[walkers()[1]]
 	look = false
-	if absf(a.x - b.x) > wide() - 260: b.x = clampf(a.x + 130, 90, land() - 90)
+	if absf(a.x - b.x) > wide() - 260: b.x = clampf(a.x + 130, WEST + 90, land() - 90)
 	b.to = b.x
 	a.to = a.x
 	b.goal = {}
@@ -914,6 +1039,7 @@ func _process(d: float) -> void:
 		b.p += b.v * d
 	bits = bits.filter(func(b): return b.p.y < 760)
 	tick_toys(d)
+	tick_fest(d)
 	if state in ["walk", "deco"]:
 		move_kids(d)
 		move_pals(d)
@@ -922,17 +1048,19 @@ func _process(d: float) -> void:
 	# The picture follows the child, or the middle of two
 	var aim: float = kids[lead].x
 	if two: aim = (kids[walkers()[0]].x + kids[walkers()[1]].x) / 2
-	if not look: cam = lerpf(cam, clampf(aim - wide() / 2, 0, maxf(0, land() - wide())), 1 - pow(0.02, d))
+	if not look: cam = lerpf(cam, clampf(aim - wide() / 2, WEST, maxf(WEST, land() - wide())), 1 - pow(0.02, d))
 	if door:
 		var id: String = lots[lot_at(kids[lead].x)]
 		var near := absf(kids[lead].x - lot_x(lot_at(kids[lead].x))) < 235
-		var show: bool = id != "" and near and not work.has(id) and Town.KINDS[id][4] != "" and kids[lead].ride == "" and (app != null or Town.KINDS[id][4] == "room")
+		var fair := at_fair()
+		var show: bool = fair and app != null or id != "" and near and not work.has(id) and Town.KINDS[id][4] != "" and kids[lead].ride == "" and (app != null or Town.KINDS[id][4] == "room")
 		if show != door.visible: door.visible = show
+		if fair: id = ""
 		var both: bool = show and id == "fire"
 		if both != labor.visible:
 			labor.visible = both
 			door.position.x = size.x / 2 - (310 if both else 150)
-		var says := "Work" if show and Town.KINDS[id][4] == "work" else "Go in"
+		var says := "Work" if show and id != "" and Town.KINDS[id][4] == "work" else "Go in"
 		if says != door.label:
 			door.label = says
 			door.icon_name = "star" if says == "Work" else "next"
@@ -960,7 +1088,7 @@ func move_kids(d: float) -> void:
 		if two and i in mine:
 			for h in held.values(): if h.size() and mine[h[0]] == i and h[1] < 2: way += -1.0 if h[1] == 0 else 1.0
 			if way != 0:
-				var x := clampf(w.x + way * 330 * d, 90, land() - 90)
+				var x := clampf(w.x + way * 330 * d, WEST + 90, land() - 90)
 				var other: Dictionary = kids[mine[1] if i == mine[0] else mine[0]]
 				if absf(x - other.x) < wide() - 220 or absf(x - other.x) < absf(w.x - other.x): w.x = x
 			w.to = w.x
@@ -970,7 +1098,7 @@ func move_kids(d: float) -> void:
 				w.idle -= d
 				if w.idle < 0:
 					w.idle = rng.randf_range(4, 9)
-					w.to = clampf(kids[lead].x + rng.randf_range(-420, 420), 90, land() - 90)
+					w.to = clampf(kids[lead].x + rng.randf_range(-420, 420), WEST + 90, land() - 90)
 			var speed := 420.0 if i == lead else 150.0
 			if absf(w.to - w.x) > 4:
 				way = signf(w.to - w.x)
@@ -990,7 +1118,7 @@ func move_pals(d: float) -> void:
 		w.idle -= d
 		if w.idle < 0:
 			w.idle = rng.randf_range(4, 11)
-			w.to = clampf(w.x + rng.randf_range(-600, 600), 120, land() - 120)
+			w.to = clampf(w.x + rng.randf_range(-600, 600), WEST + 120, land() - 120)
 		if absf(w.to - w.x) > 3:
 			w.dir = int(signf(w.to - w.x))
 			w.x = move_toward(w.x, w.to, 90 * d)
@@ -1007,7 +1135,7 @@ func drive(d: float) -> void:
 		c.x += c.dir * c.v * d
 		if c.get("proud", false) and c.hop <= 0: c.hop = 1.0
 		c.hop = maxf(0, c.hop - d * 2.4)
-	cars = cars.filter(func(c): return c.x > -400 and c.x < land() + 1200 and absf(c.x - cam - wide() / 2) < wide() + 700)
+	cars = cars.filter(func(c): return c.x > WEST - 400 and c.x < land() + 1200 and absf(c.x - cam - wide() / 2) < wide() + 700)
 
 # ---------------------------------------------------------------- the picture
 ## A town picture standing on the point (x, base). part is how much of it is up so far.
@@ -1025,19 +1153,23 @@ func put(pic: String, x: float, base: float, s: float, part := 1.0, tilt := 0.0)
 func paint() -> void:
 	var w := wide()
 	if dark() and not Save.on("contrast", false): night_sky(w)
-	else: Art.scenery(world, Vector2(w, 720), cam, "meadow", G)
+	else: Art.scenery(world, Vector2(w, 720), cam + 4096, Season.world(), G)
+	if Season.now() == "winter": world.draw_rect(Rect2(0, G - 2, w, 30), Color("eef3f5"))
 	# Pavement and road
 	world.draw_rect(Rect2(0, G + 24, w, 56), Color("d3c8b0"))
 	world.draw_rect(Rect2(0, G + 24, w, 7), Color("efe6d0"))
 	world.draw_rect(Rect2(0, G + 76, w, 8), Color("a89c84"))
 	world.draw_rect(Rect2(0, G + 84, w, 78), Color("59606e"))
-	world.draw_rect(Rect2(0, G + 162, w, 40), Color("4e7f4b"))
+	world.draw_rect(Rect2(0, G + 162, w, 40), Color({winter = "e6edf0", spring = "6f9a55", summer = "4e7f4b", fall = "a8873f"}[Season.now()]))
 	var x := -fposmod(cam, 120)
 	while x < w:
 		world.draw_line(Vector2(x, G + 30), Vector2(x - 8, G + 76), Color("b8ad95"), 3)
 		world.draw_rect(Rect2(x + 20, G + 120, 58, 8), Color("f3e2bd"))
 		x += 120
+	paint_fest()
+	paint_season()
 	welcome()
+	paint_stall()
 	for i in Town.open_lots():
 		if absf(sx(lot_x(i)) - w / 2) < w / 2 + 320: paint_lot(i)
 	for i in deco.size():
@@ -1066,10 +1198,10 @@ func night_sky(w: float) -> void:
 	world.draw_rect(Rect2(0, 0, w, 720), Color("5b6cae"))
 	for i in 26: world.draw_colored_polygon(Btn.star(Vector2(fposmod(i * 173.0, w), 30 + fposmod(i * 97.0, 260)), 4 + (0.0 if Art.calm() else 3 * absf(sin(t * 1.2 + i))) + i % 3, 0.4, 4), Color("ffeeb0"))
 	Act.pin(world, "e_moon", Vector2(w * 0.76, 170), 130, 0.0, Color(1.5, 1.45, 1.3))
-	Art._strip(world, "meadow_far", cam * 0.1, G + 6, w)
-	Art._strip(world, "meadow_mid", cam * 0.32, G + 6, w)
-	Art._strip(world, "meadow_near", cam, G + 4, w)
-	world.draw_rect(Rect2(0, G, w, 200), Color("4e7f4b"))
+	Art._strip(world, Season.world() + "_far", 4096 + cam * 0.1, G + 6, w)
+	Art._strip(world, Season.world() + "_mid", 4096 + cam * 0.32, G + 6, w)
+	Art._strip(world, Season.world() + "_near", 4096 + cam, G + 4, w)
+	world.draw_rect(Rect2(0, G, w, 200), Color("dfe8ee") if Season.now() == "winter" else Color("4e7f4b"))
 
 func vehicle(tx: Texture2D, foot: Vector2, h: float, dir: int) -> void:
 	var z := tx.get_size() * h / tx.get_height()
@@ -1108,6 +1240,8 @@ func paint_lot(i: int) -> void:
 		scaffold(x, base, id)
 		return
 	paint_kind(id, i, x, base, 1.0)
+	# Snow on the roof
+	if Season.now() == "winter" and ResourceLoader.exists("res://art/cap_%s.png" % Town.KINDS[id][2].substr(2)): put("cap_" + Town.KINDS[id][2].substr(2), x, base, Town.KINDS[id][3])
 	paint_proud(id, x, base)
 
 func scaffold(x: float, base: float, id: String) -> void:
@@ -1299,6 +1433,8 @@ func ride_truck() -> void:
 ## What shines after dark is drawn on a layer of its own, so the night does not dim it.
 func paint_glow() -> void:
 	var night := dark()
+	paint_rockets()
+	if night and fest != "" and Season.PARTIES[fest][4] == "bulbs": paint_bulbs()
 	for i in Town.open_lots():
 		var id: String = lots[i]
 		if id == "" or work.has(id): continue
@@ -1315,6 +1451,20 @@ func paint_glow() -> void:
 	for i in deco.size(): if night and Town.DECO[deco[i][0]][0] == "t_lamp" and not (not carry.is_empty() and carry.from == i):
 		var p := Vector2(sx(deco[i][1]), deco_y(i) - 152)
 		for r in 3: glow.draw_circle(p, 22 + r * 22, Color(0.98, 0.84, 0.45, 0.2), true, -1, true)
+
+## The lights over the street shine after dark.
+func paint_bulbs() -> void:
+	var p: Array = Season.PARTIES[fest]
+	var from := floori(cam / 300.0)
+	for i in range(from, from + int(wide() / 300.0) + 2):
+		var a := Vector2(sx(i * 300.0), 150 + (i % 2) * 22)
+		var b := Vector2(sx((i + 1) * 300.0), 150 + (absi(i + 1) % 2) * 22)
+		for q in range(2, 11, 2):
+			var at := a.lerp(b, q / 10.0) + Vector2(0, sin(q / 10.0 * PI) * 46 + 14)
+			var c := Color(p[5][posmod(i * 10 + q, p[5].size())]).lightened(0.25)
+			var on := 1.0 if Art.calm() else 0.65 + 0.35 * sin(t * 2.4 + q + i)
+			glow.draw_circle(at, 26, Color(c, 0.2 * on), true, -1, true)
+			glow.draw_circle(at, 10, c, true, -1, true)
 
 func paint_over() -> void:
 	# The family's stars

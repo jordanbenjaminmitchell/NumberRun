@@ -10,6 +10,7 @@ func at_step(n: int) -> void:
 	save.cfg.set_value("phonics", "step", n)
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	root.size = flat

@@ -1,8 +1,8 @@
 extends Control
 ## The door of a work place in town: six days of work to pick from, and then the day itself.
 const TownJob := preload("res://scripts/TownJob.gd")
-const NAMES := {bakery = "Bakery", post = "Post Office", fire = "Fire Station"}
-const WALL := {bakery = "c4472d", post = "2f5d8a", fire = "7a3e5d"}
+const NAMES := {bakery = "Bakery", post = "Post Office", fire = "Fire Station", winter = "Snow Day", spring = "Garden Day", summer = "Lemonade Stand", fall = "Pumpkin Patch"}
+const WALL := {bakery = "c4472d", post = "2f5d8a", fire = "7a3e5d", winter = "2f5d8a", spring = "b0476a", summer = "e07a2f", fall = "8a5a3a"}
 var main
 var app
 var kind := "bakery"
@@ -18,7 +18,7 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	task = null
-	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("town")))
+	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("fair" if kind in Season.ALL else "town")))
 	add_child(Reader.button(Rect2(152, 24, 88, 88)))
 	var now := TownJob.up_next(kind)
 	var w := minf(360, (size.x - 260) / 3)
@@ -66,7 +66,7 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	if task: return
-	Art.scenery(self, size, 300, "town", size.y - 120)
+	Art.scenery(self, size, 300, Season.WORLD.get(kind, "town"), size.y - 120)
 	Art.panel(self, Rect2(size.x / 2 - 250, 26, 500, 92), Color(WALL[kind]))
 	Art.text(self, NAMES[kind], Vector2(size.x / 2, 72), 54, Art.CREAM)
 	Art.star(self, Vector2(size.x - 190, 70), 28)

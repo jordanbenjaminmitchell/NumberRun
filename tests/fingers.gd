@@ -732,6 +732,7 @@ func numbers_test() -> void:
 	await until("hub")
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	var args := OS.get_cmdline_user_args()
 	var sizes := [Vector2i(2400, 1080), Vector2i(1280, 720), Vector2i(1920, 1200), Vector2i(2048, 1536)]

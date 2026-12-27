@@ -52,7 +52,10 @@ func load_paint() -> void:
 		paint[n] = p
 		compose(n)
 
+## Spring and fall share these with the meadow.
+const SAME := {spring_sky = "meadow_sky", spring_far = "meadow_far", spring_ground = "meadow_ground", fall_ground = "meadow_ground"}
 func pic(n: String) -> Texture2D:
+	n = SAME.get(n, n)
 	if not pics.has(n): pics[n] = load("res://art/%s.png" % n)
 	return pics[n]
 
@@ -445,6 +448,8 @@ func _weather(ci: CanvasItem, size: Vector2, cam: float, world: String, ground: 
 			"snow": ci.draw_colored_polygon(snipped(fall, 3.5 + a * 4, 6), CREAM)
 			"ocean": ci.draw_colored_polygon(snipped(Vector2(x, ground - fall.y), 4 + a * 7, 8), Color(0.75, 0.9, 0.86, 0.4))
 			"meadow", "farm": if i < 9: _scrap(ci, fall, t + i, 7, Color(["fbf3e0", "e9b23b", "e4848e"][i % 3]) if world == "meadow" else Color(["d9a441", "e6bb62"][i % 2]))
+			"spring": if i < 14: _scrap(ci, fall, t + i, 6, Color(["f3c3d2", "fbf3e0", "e4848e"][i % 3]))
+			"fall": if i < 14: _scrap(ci, fall, t * 0.8 + i, 9, Color(["c4472d", "e07a2f", "e9b23b", "8a5a3a"][i % 4]))
 			"candy": if i < 10: _scrap(ci, fall, t + i, 5, Color(["c4472d", "2a7f7a", "e9b23b", "fbf3e0"][i % 4]))
 			"town": if i < 8: _scrap(ci, fall, t + i, 7, Color(["c9705a", "d9b45f", "8a5a3a"][i % 3]))
 			"space": if i < 9: ci.draw_colored_polygon(Btn.star(Vector2(a * size.x, b * ground * 0.6), 4 + 3 * absf(sin(t * 1.2 + i)), 0.4, 4), Color("f6d68a"))

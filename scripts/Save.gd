@@ -210,7 +210,7 @@ func to_code() -> String:
 	# The other two games keep one small file each
 	var more := {}
 	for f in OTHERS: if FileAccess.file_exists(folder() + f): more[f] = FileAccess.get_file_as_string(folder() + f)
-	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), call = call_of(), all = all, more = more, town = Town.pack()})
+	var raw := var_to_bytes({game = "number journey", face = face(), name = name_of(), call = call_of(), bday = Season.bday(who), all = all, more = more, town = Town.pack()})
 	var small := raw.compress(FileAccess.COMPRESSION_DEFLATE)
 	var letters := Marshalls.raw_to_base64(small)
 	return "NJ1.%d.%s.%s" % [raw.size(), letters, ("%d" % raw.size() + letters).md5_text().left(6)]
@@ -246,6 +246,7 @@ func from_code(text: String) -> int:
 	var had: int = int(fresh.get_value("fam", "earned", fresh.get_value("shop", "stars", 0)))
 	fresh.set_value("fam", "moved", had)
 	fresh.save(save_path(id))
+	if d.get("bday") is String and RegEx.create_from_string("^\\d\\d-\\d\\d$").search(d.bday): Season.set_bday(id, d.bday)
 	if d.get("call") is String and d.call in CALLS and d.call != call_of(id):
 		people.set_value(str(id), "call", d.call)
 		write_file(people, LIST)

@@ -24,6 +24,7 @@ func note_place() -> void:
 	been[k] = been.get(k, 0) + 1
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	save = root.get_node("Save")
 	var args := OS.get_cmdline_user_args()
 	rng.seed = int(args[0]) if args.size() else 1
@@ -82,7 +83,7 @@ func run() -> void:
 				app.screen.open("act", {mode = one[0], level = one[1] + rng.randi() % 6})
 			else: app.screen.open(go, {mode = mode, level = rng.randi_range(1, 24)} if go in ["run", "puzzle", "times", "frac", "meas", "battle"] else {mode = mode} if go == "map" else {})
 		else: await frames(rng.randi_range(1, 40))
-		check(app.where in ["intro", "hub", "shop", "book", "books", "prize", "players", "town", "room", "loading", "numbers", "blocky", "siren"], "somewhere unknown: " + app.where)
+		check(app.where in ["intro", "hub", "shop", "book", "books", "prize", "players", "town", "room", "fair", "work", "loading", "numbers", "blocky", "siren"], "somewhere unknown: " + app.where)
 	for i in 600:
 		if app.where != "loading": break
 		await process_frame

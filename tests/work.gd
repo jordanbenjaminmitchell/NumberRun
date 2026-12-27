@@ -23,9 +23,9 @@ func rules() -> void:
 	var known := {}
 	for g in load("res://scripts/Grown.gd").STANDARDS: for c in g: known[c] = true
 	var seen := {}
-	for kind in TJ.KINDS:
+	for kind in TJ.KINDS + TJ.FAIR:
 		check(TJ.days(kind).size() == 6, kind + " has six days")
-		check(have("tj_hi_" + kind) and T.KINDS.has(kind) and kind in T.WORK, "a door and a welcome for " + kind)
+		check(have("tj_hi_" + kind) and (kind in TJ.FAIR or T.KINDS.has(kind) and kind in T.WORK), "a door and a welcome for " + kind)
 		for l in 6:
 			var day: Dictionary = TJ.days(kind)[l]
 			var where := "%s day %d" % [kind, l + 1]
@@ -228,6 +228,7 @@ func doors() -> void:
 		check(app.where == "town", kind + ": the back swipe goes to town, " + app.where)
 
 func run() -> void:
+	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
 	TJ = load("res://scripts/TownJob.gd")
 	T = load("res://scripts/Town.gd")
 	save = root.get_node("Save")
