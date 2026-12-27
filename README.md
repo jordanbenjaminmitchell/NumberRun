@@ -38,6 +38,7 @@ Open `project.godot` with Godot 4.8. ABC 123 Journey lives in `scripts`, `art` a
 godot --headless --import
 godot --headless --fixed-fps 60 --script tests/app.gd
 godot --headless --fixed-fps 60 --script tests/garden.gd
+godot --headless --fixed-fps 60 --script tests/rescue.gd
 godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
@@ -62,6 +63,14 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.4.0:** Siren City joins the plan.
+
+![A thank you in Our Town](docs/town-thanks.png)
+
+- **One order for sounds everywhere:** the word rescues in Siren City use the same 19 steps as I Can Read. Building words, beginning and ending sounds, and picture rides wait until a child has the letters for them, and every round there counts toward the next step.
+- **Rescues say what went wrong:** a wrong balloon says its own sound, a mixed-up word says where to look (the first letter, the middle or the end), and 74 for 47 hears that the tens and ones are turned around. Firefly Words does this too.
+- **Rescues change the town:** after a rescue the fire truck drives through Our Town with confetti and a thank you. The first rescue brings a cat that stays for good, and every third one after that brings another animal, twelve in all. The fire station counts every call.
 
 **2.3.1:** a sturdier Blocky Blaster, and settings that explain themselves.
 

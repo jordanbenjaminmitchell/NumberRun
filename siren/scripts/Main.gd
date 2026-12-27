@@ -564,6 +564,7 @@ var book_done:String=""
 # Every mini-game ends here: praise, plus a sticker the first time
 func finish_minigame(world:String,id:String):
 	Save.fam_tick("siren")
+	Town.rescued()
 	if give_sticker(world,id):
 		VoiceManager.speak(str(QuestKit.info("stickers","page" if book_done==world else "new")["say"]))
 		if book_done==world:car.sound("07_party_kazoo.wav")
@@ -3257,6 +3258,7 @@ func win():
 		VoiceManager.stop()
 		Sound.add([Kit.DONE])
 	Save.fam_tick("siren")
+	Town.rescued()
 	cheer=0
 	if gm.turn_taking:
 		btn(410,563,460,100,"🔁","Pass to "+gm.next_turn_name()+"!",open_turn_handoff.bind(false),yellow)

@@ -91,7 +91,7 @@ static func call_out(j: Dictionary) -> Array:
 	return j.rounds[j.at].ask if j.kind == "house" else ["rr_call_" + j.kind]
 
 static func not_here(j: Dictionary, n) -> Array:
-	return ["rr_that", ReadKit.say(str(n)), "rr_find", ReadKit.say(j.word)]
+	return ["rr_that", ReadKit.say(str(n)), ReadKit.where(str(j.word), str(n)), "rr_find", ReadKit.say(j.word)]
 
 static func crate(on: CanvasItem, r: Rect2, w: String, px := 54, c := Color("b98147")) -> void:
 	Art.panel(on, r, c)
@@ -199,7 +199,9 @@ func pop(c: String) -> void:
 		good(q.won, 3.0)
 		return
 	Sound.play("squeak")
-	bad(c, ["rr_thats"] + letters(c) + ([ReadKit.say(q.word)] if q.has("word") else ["rs2_little", "lt_" + q.answer]))
+	# What this balloon says, and then the word once more, to compare
+	var says := ["bb_says", "sd_" + c] if q.has("word") and Reader.have("sd_" + c) and c != "x" else []
+	bad(c, ["rr_thats"] + letters(c) + says + ([ReadKit.say(q.word)] if q.has("word") else ["rs2_little", "lt_" + q.answer]))
 
 ## Letter teams are spelled out: s, h.
 func letters(c: String) -> Array:
@@ -512,6 +514,7 @@ func hint_word() -> void:
 func choose(w: String) -> void:
 	if not ready_now(): return
 	if w == q.answer: good(q.won, 3.0)
+	elif q.get("hidden", false): bad(w, ["rr_this", ReadKit.say(w), ReadKit.where(q.answer, w)], {wr_first = "Look at the first letter.", wr_last = "Look at the end of the word.", wr_mid = "Look at the middle."}[ReadKit.where(q.answer, w)], 1.2)
 	else: bad(w, ["rr_that" if not q.get("pics", false) else "rr_this", ReadKit.say(w), "rs2_again"])
 
 func draw_pick() -> void:

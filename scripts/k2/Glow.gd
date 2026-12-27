@@ -20,7 +20,7 @@ func touch(i: Variant) -> void:
 	var w: String = q.answers[i]
 	if i != q.right:
 		tried.append(i)
-		miss(["rr_that", say(w)] + q.lines, "That word is %s." % w)
+		miss(["rr_that", say(w), rk_().where(q.word, w)] + q.lines, "That word is %s." % w)
 		return
 	caught.append(w)
 	from = bug_at(i)
@@ -57,3 +57,4 @@ func light(p: Vector2, r: float, i: int) -> void:
 	draw_circle(p - Vector2(0, r * 0.9), r * 0.62, Color("4a3b2c"), true, -1, true)
 	var flap := 0.0 if Art.calm() else sin(t * 26 + i) * 0.5
 	for s in [-1, 1]: draw_set_transform(p + Vector2(s * r * 0.9, -r * 0.6), s * (0.6 + flap), Vector2(1, 0.5)); draw_circle(Vector2.ZERO, r * 0.8, Color(1, 1, 1, 0.65), true, -1, true); draw_set_transform(Vector2.ZERO)
+static func rk_() -> GDScript: return load("res://siren/scripts/ReadKit.gd")

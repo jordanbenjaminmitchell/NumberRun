@@ -48,7 +48,11 @@ static func fresh_job(pack: String, kind: String, l: int, rounds: Array) -> Dict
 static func round_done(j: Dictionary) -> void:
 	var r: Dictionary = j.rounds[j.at]
 	# The hand pointed at the answer: that is practice, not proof
-	if r.slips or not r.get("helped", false): Save.note_std(r.std if r.std is Array else [r.std], r.slips == 0)
+	if r.slips or not r.get("helped", false):
+		Save.note_std(r.std if r.std is Array else [r.std], r.slips == 0)
+		# Sounds are learned in one order, wherever the word came up
+		# One lucky word from far ahead does not skip what lies between.
+		if r.has("step") and r.step <= Phonics.step(): Phonics.note(r.step, r.slips == 0)
 
 static func stars_won(j: Dictionary) -> int:
 	return 3 if j.slips == 0 else 2 if j.slips <= 2 else 1

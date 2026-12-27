@@ -37,6 +37,14 @@ static func one(r: RandomNumberGenerator, a: Array) -> Variant: return a[r.randi
 static func same_sound(a: String, b: String) -> bool:
 	return key(a) == key(b) or SAME.any(func(q): return a in q and b in q)
 
+## Where two words are different, for a child who mixed them up: the first letter, the end, or in between.
+static func where(want: String, got: String) -> String:
+	var a := key(want)
+	var b := key(got)
+	if a[0] != b[0]: return "wr_first"
+	if a[-1] != b[-1]: return "wr_last"
+	return "wr_mid"
+
 static func alike(a: String, b: String) -> float:
 	var x := key(a)
 	var y := key(b)
@@ -112,18 +120,22 @@ static func _sound(l: int, r: RandomNumberGenerator) -> Dictionary:
 		1, 2:
 			var pool: Array = d.short.values().reduce(func(a, b): return a + b, []) if l == 2 else (d.beats["1"] + d.beats["2"] + ["house", "moon", "nose", "king", "jar", "van", "web", "yo-yo"]).filter(func(w): return not w in ["yo-yo", "cheese", "sheep", "giraffe", "tree", "truck", "guitar", "star"])
 			if l == 2: pool = pool.filter(func(w): return not w in ["fox", "box", "log"]) + ["bird", "star", "drum", "crab", "goat", "rain"]
+			# To start with, only the first letter has to be known, the rest is said by the voice
+			pool = Phonics.fit(pool, func(x): return x if l == 2 else x.left(1), 10)
 			var w: String = one(r, pool)
 			var c := (w.right(1) if l == 2 else w.left(1)).to_upper()
 			var rest := mix(r, abc.filter(func(x): return far(x, c) and not x in ["Q", "X"])).slice(0, 2 if l == 1 else 3)
 			var at := w.length() - 1 if l == 2 else 0
-			return {toy = "pop", key = w, word = w, before = w.left(at), gap = w[at], after = w.substr(at + 1), answer = c.to_lower(), choices = choices(r, c.to_lower(), rest.map(func(x): return x.to_lower())), ask = [say(w), "rr_last" if l == 2 else "rr_first"], words = "What does it end with?" if l == 2 else "What does it start with?", won = ["lt_" + c.to_lower(), say(w)]}
+			return {toy = "pop", key = w, word = w, step = Phonics.step_of(c.to_lower()), before = w.left(at), gap = w[at], after = w.substr(at + 1), answer = c.to_lower(), choices = choices(r, c.to_lower(), rest.map(func(x): return x.to_lower())), ask = [say(w), "rr_last" if l == 2 else "rr_first"], words = "What does it end with?" if l == 2 else "What does it start with?", won = ["lt_" + c.to_lower(), say(w)]}
 		3:
 			var v: String = one(r, ["a", "e", "i", "o", "u"])
 			var pool: Array = (d.short[v] as Array) if v != "i" else ["pig", "fish", "ship", "chick", "lips"]
+			# Hearing the vowel comes before reading the word, so only words that are far ahead stay away
+			pool = Phonics.fit(pool, func(x): return x, 3)
 			var w: String = one(r, pool)
 			var at := w.find(v)
-			return {toy = "pop", key = w, word = w, before = w.left(at), gap = v, after = w.substr(at + 1), answer = v, choices = ["a", "e", "i", "o", "u"], ask = [say(w), "rs2_middle"], words = "What is in the middle?", won = ["lt_" + v, say(w)]}
-	var all: Array = d.digraphs if l == 4 else d.teams
+			return {toy = "pop", key = w, word = w, step = Phonics.step_of(v), before = w.left(at), gap = v, after = w.substr(at + 1), answer = v, choices = ["a", "e", "i", "o", "u"], ask = [say(w), "rs2_middle"], words = "What is in the middle?", won = ["lt_" + v, say(w)]}
+	var all: Array = Phonics.fit(d.digraphs if l == 4 else d.teams, func(x): return x.word, 14)
 	# Each team gets its turn, however many words it has
 	var gaps := {}
 	for q in all: gaps[q.gap] = true
@@ -131,7 +143,7 @@ static func _sound(l: int, r: RandomNumberGenerator) -> Dictionary:
 	var q: Dictionary = one(r, all.filter(func(x): return x.gap == g))
 	var near := {"ee": ["ea"], "ea": ["ee"], "ir": ["or", "ar"], "wh": ["ph"], "ph": ["wh"], "ch": ["sh"], "oa": ["or", "oo"], "oo": ["oa"], "ar": ["or", "ir"], "or": ["ar", "ir", "oa"], "ck": [], "sh": ["ch"], "ai": [], "igh": [], "th": [], "ng": []}
 	var rest := mix(r, gaps.keys().filter(func(x): return x != g and not x in near.get(g, [])))
-	return {toy = "pop", key = q.word, word = q.word, before = q.before, gap = g, after = q.after, answer = g, choices = choices(r, g, rest.slice(0, 2 if l == 4 else 3)), ask = [say(q.word), "rs2_team"], words = "Which letters are missing?", won = [say(q.word)]}
+	return {toy = "pop", key = q.word, word = q.word, step = maxi(1, Phonics.step_of(g)), before = q.before, gap = g, after = q.after, answer = g, choices = choices(r, g, rest.slice(0, 2 if l == 4 else 3)), ask = [say(q.word), "rs2_team"], words = "Which letters are missing?", won = [say(q.word)]}
 
 # ---------------------------------------------------------------- word mail
 static func pool_for(l: int) -> Array:
@@ -203,11 +215,11 @@ static func _spell(l: int, r: RandomNumberGenerator, i: int, deck: Dictionary) -
 	var q := {toy = "spell", ghost = l == 0, pic = true}
 	match l:
 		0, 1:
-			q.word = one(r, d.cvc.filter(func(w): return w.length() == 3))
+			q.word = one(r, Phonics.fit(d.cvc.filter(func(w): return w.length() == 3), func(x): return x, 6))
 			q.parts = Array(q.word.split(""))
 			q.tray = _tray(r, q.parts, letters, [1, 3][l])
 		2:
-			if not deck.has("chain"): deck.chain = one(r, d.chains)
+			if not deck.has("chain"): deck.chain = one(r, Phonics.fit(d.chains, func(x): return x.reduce(func(a, b): return a if Phonics.hard(a) >= Phonics.hard(b) else b), 4))
 			var a: String = deck.chain[i]
 			q.word = deck.chain[i + 1]
 			q.from = a
@@ -218,18 +230,19 @@ static func _spell(l: int, r: RandomNumberGenerator, i: int, deck: Dictionary) -
 			q.tray = _tray(r, [q.word[at]], letters.filter(func(c): return c != a[at] and (c in "aeiou") == (q.word[at] in "aeiou")), 3)
 			q.pic = ResourceLoader.exists("res://art/e_%s.png" % q.word)
 		3:
-			q.parts = one(r, d.chunks)
+			q.parts = one(r, Phonics.fit(d.chunks, func(x): return "".join(x), 6))
 			q.word = "".join(q.parts)
 			q.tray = _tray(r, q.parts, ["sh", "ch", "ck", "th", "a", "o", "t", "m", "e"], 2)
 			q.pic = ResourceLoader.exists("res://art/e_%s.png" % q.word)
 		4:
-			q.word = one(r, d.silent)
+			q.word = one(r, Phonics.fit(d.silent, func(x): return x, 6))
 			q.parts = Array(q.word.split(""))
 			q.tray = _tray(r, q.parts, letters.filter(func(c): return c != "e"), 1)
 		5:
 			q.parts = one(r, d.parts)
 			q.word = "".join(q.parts)
 			q.tray = _tray(r, q.parts, d.parts.filter(func(p): return p[0] != q.parts[0]).map(func(p): return p[0]) + ["ing", "er", "ly"], 2)
+	if l < 5: q.step = Phonics.hard(q.word)
 	q.key = q.word
 	q.ask = ["rs2_change", say(q.from), "rs2_into", say(q.word)] if l == 2 else ["rr_build", say(q.word)]
 	q.words = "Change  %s  into  %s" % [q.from, q.word] if l == 2 and i == 0 else "Change  %s  to a new word" % q.from if l == 2 else "Build the word  " + q.word if l == 0 else "Build the word you hear"
@@ -251,8 +264,9 @@ static func _ride(l: int, r: RandomNumberGenerator) -> Dictionary:
 				if not g.words.has(w) and not bad.has(w) and bad.size() < 2: bad.append(w)
 			return {toy = "belong", key = g.name + str(good), sign = g.name, items = mix(r, good + bad), good = good, pics = true, bus = true, ask = ["rd_%d" % int(g.line)], words = "Who rides this bus?", won = ["yes1"], no = ["rs2_nogroup"]}
 		1:
-			var w: String = one(r, d.cvc + d.digraphs.map(func(q): return q.word))
-			return {toy = "pick", key = w, prompt = {text = w}, choices = choices(r, w, others(r, w, 2, true, d.cvc + d.digraphs.map(func(q): return q.word))), answer = w, pics = true, ask = ["rs2_readit"], hidden = true, words = "Read the word. Find its picture.", won = [say(w)]}
+			var can: Array = Phonics.fit(d.cvc + d.digraphs.map(func(q): return q.word), func(x): return x, 8)
+			var w: String = one(r, can)
+			return {toy = "pick", key = w, step = Phonics.hard(w), prompt = {text = w}, choices = choices(r, w, others(r, w, 2, true, can)), answer = w, pics = true, ask = ["rs2_readit"], hidden = true, words = "Read the word. Find its picture.", won = [say(w)]}
 		2:
 			var p: Array = mix(r, one(r, d.opposites))
 			var rest: Array = []

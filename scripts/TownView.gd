@@ -71,11 +71,13 @@ func _ready() -> void:
 	wishes = Help.waiting()
 	people()
 	if not got.is_empty(): welcome_back(got)
+	hero = Town.news()
+	if hero.size(): parade()
 	resized.connect(build)
 	cam = clampf(kids[lead].x - wide() / 2, 0, maxf(0, land() - wide()))
 	build()
 	Sound.tune("meadow")
-	if thanks.size(): return
+	if thanks.size() or hero.size(): return
 	if flow and not Way.guess(Save.cfg):
 		state = "age"
 		build()
@@ -116,6 +118,22 @@ func people() -> void:
 	who = who.filter(func(q): return not wishes.any(func(w): return face_of(Help.WISHES[w][0]) == q))
 	for i in mini(who.size(), Town.built().size() / 2 + (1 if Town.built().size() else 0)):
 		pals.append({pic = who[i], x = rng.randf_range(300, maxf(900, land() - 300)), to = 600.0, dir = 1, phase = i * 0.9, hop = 0.0, idle = rng.randf_range(0, 5), y = [-6, 10, 24][i % 3]})
+
+	# Whoever was rescued in Siren City lives here now
+	for i in Town.friends():
+		pals.append({pic = "res://art/e_%s.png" % Town.FRIENDS[i], x = rng.randf_range(300, maxf(900, land() - 300)), to = 600.0, dir = 1, phase = i * 1.3, hop = 0.0, idle = rng.randf_range(0, 5), y = [18, -2, 30][i % 3], small = 74.0})
+
+## After rescues in Siren City: the trucks drive by with their lights on, and somebody new comes to say thank you.
+var hero := {}
+func parade() -> void:
+	var x: float = kids[lead].x
+	for i in mini(4, hero.many + 1): cars.append({pic = ["fire_truck", "police_car", "ambulance", "tow_truck"][i], x = x - 520 - i * 230, dir = 1, v = 250.0, hop = 0.0, proud = true})
+	next_car = 14
+	for i in hero.who.size():
+		for w in pals: if w.pic.ends_with("e_%s.png" % hero.who[i]): w.merge({x = x + 130 + i * 80, to = x + 130 + i * 80, hop = 1.0, idle = 9.0}, true)
+	Sound.play("win")
+	Sound.add(["hp_hero"] + (["hp_friend"] if hero.who.size() else []))
+	for n in 3: burst(Vector2(x + n * 120, G - 160), 14, 0.9)
 
 func wide() -> float: return size.x / k
 func land() -> float: return FIRST + (Town.open_lots() - 0.5) * LAND + 60
@@ -987,6 +1005,7 @@ func drive(d: float) -> void:
 		cars.append({pic = CARS[rng.randi() % CARS.size()], x = cam - 200 if way > 0 else cam + wide() + 200, dir = way, v = rng.randf_range(190, 300), hop = 0.0})
 	for c in cars:
 		c.x += c.dir * c.v * d
+		if c.get("proud", false) and c.hop <= 0: c.hop = 1.0
 		c.hop = maxf(0, c.hop - d * 2.4)
 	cars = cars.filter(func(c): return c.x > -400 and c.x < land() + 1200 and absf(c.x - cam - wide() / 2) < wide() + 700)
 
@@ -1253,7 +1272,7 @@ func walker(w: Dictionary, at := Vector2.INF, h := 96.0) -> void:
 	if at == Vector2.INF: Art.shadow(world, foot, 96 - up * 0.6)
 	if w.pic != "":
 		var tx := Fam.pic(w.pic)
-		var z := tx.get_size() * 88 / tx.get_height()
+		var z: Vector2 = tx.get_size() * w.get("small", 88.0) / tx.get_height()
 		var bob := 0.0 if Art.calm() else absf(sin(w.phase)) * 6
 		world.draw_set_transform(foot - Vector2(0, up + bob), 0, Vector2(w.dir, 1))
 		world.draw_texture_rect(tx, Rect2(Vector2(-z.x / 2, -z.y * 0.97), z), false)

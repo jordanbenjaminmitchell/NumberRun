@@ -40,6 +40,28 @@ static func set_(k: String, v: Variant) -> void:
 	book().set_value("town", k, v)
 	write()
 
+# ---------------------------------------------------------------- rescues
+## Animals that move to town because of the rescues in Siren City: one after the first, and then one after every third.
+const FRIENDS := ["cat", "duck", "dog", "rabbit", "pig", "hedgehog", "sheep", "squirrel", "turtle", "frog", "penguin", "koala"]
+const EVERY := 3
+static func rescues() -> int: return get_("rescues", 0)
+static func friends(n := rescues()) -> int: return mini(FRIENDS.size(), (n + EVERY - 1) / EVERY)
+## A call was answered in Siren City. The fire station is proud, and the town says thank you at the next visit.
+static func rescued() -> void:
+	book().set_value("town", "rescues", rescues() + 1)
+	if "fire" in built():
+		var uses: Dictionary = get_("uses", {}).duplicate()
+		uses.fire = uses.get("fire", 0) + 1
+		book().set_value("town", "uses", uses)
+	write()
+## What happened since somebody was last here: how many rescues, and who is new. Asking also forgets it.
+static func news() -> Dictionary:
+	var seen: int = get_("seen", 0)
+	var n := rescues()
+	if n <= seen: return {}
+	set_("seen", n)
+	return {many = n - seen, who = FRIENDS.slice(friends(seen), friends(n))}
+
 # ---------------------------------------------------------------- stars
 ## Every star the family ever earned, less what the town has used.
 static func stars() -> int:
@@ -136,7 +158,7 @@ static func shift(i: int, x: float) -> void:
 	set_("deco", d)
 
 # ---------------------------------------------------------------- moving to another phone
-static func pack() -> Dictionary: return {lots = lots(), work = work(), deco = deco(), best = get_("best", 0), towers = get_("towers", 0), left = stars(), gifts = get_("gifts", 0), helps = get_("helps", 0), uses = get_("uses", {})}
+static func pack() -> Dictionary: return {lots = lots(), work = work(), deco = deco(), best = get_("best", 0), towers = get_("towers", 0), left = stars(), gifts = get_("gifts", 0), helps = get_("helps", 0), uses = get_("uses", {}), rescues = rescues()}
 
 ## A town that comes with a player is only used where nothing has been built yet.
 static func unpack(d: Variant) -> void:

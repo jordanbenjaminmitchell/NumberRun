@@ -359,6 +359,8 @@ for a in range(1, 12):
 L |= dict(al_hi="Oh no! Jack ran through the alphabet book, and now some letters are in the wrong place! Can you put them back in order?", al_more="Jack did it again! Which letters are in the wrong place?", al_all="Uh oh! Jack mixed up the whole alphabet!", al_how="Tap two letters, and they trade places. You can drag them too.",
   al_idea="This book was Liam's idea!", al_next="Hmm. What letter should come next?", al_done="You did it! Now the whole alphabet is in order!", ui_mixed_up_alphabet="The Mixed-Up Alphabet", ui_help_me="Help me")
 
+# Rescues in Siren City count in town and in reading
+L |= dict(hp_hero="Here come the heroes of Siren City! Thank you for the rescue!", hp_friend="Look, somebody new moved to town, because you came to help!", wr_first="Look at the first letter.", wr_last="Look at the end of the word.", wr_mid="Look at the middle of the word.")
 # What every setting does (scripts/Hints.gd)
 for _k, _t in _re.findall(r'^\t(\w+) = "([^"]+)"', (pathlib.Path(__file__).parents[1] / "scripts/Hints.gd").read_text(), _re.M): L["ht_" + _k] = _t
 # Where a name goes when it is a recording of its own (scripts/Sound.gd)

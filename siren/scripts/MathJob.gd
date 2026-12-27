@@ -54,7 +54,9 @@ static func call_out(j: Dictionary) -> Array:
 	return j.rounds[j.at].ask if j.kind == "house" else ["mr_call_" + j.kind]
 
 static func not_here(j: Dictionary, n) -> Array:
-	return ["mk_this"] + Kit.say_num(int(n)) + j.rounds[j.at].ask
+	# Tens and ones the wrong way round are worth a word
+	var why := Why.digits(int(j.rounds[j.at].answer), int(n), {})
+	return ["mk_this"] + Kit.say_num(int(n)) + (why.lines if why.get("key", "") == "turned" else []) + j.rounds[j.at].ask
 
 # ---------------------------------------------------------------- put out the fire
 var level_now := 0.0

@@ -82,6 +82,47 @@ static func short_step(w: String) -> int:
 	for c in w: n = maxi(n, step_of(c))
 	return n
 
+## The step at which a word can be sounded out. Words from the steps are looked up, all others are cut into their letters and teams.
+static var _hard := {}
+const TEAMS := ["igh", "ck", "ll", "ss", "sh", "ch", "th", "ng", "qu", "ee", "ea", "ai", "ay", "oa", "oo", "ar", "or", "er"]
+static func hard(w: String) -> int:
+	if _hard.is_empty():
+		var d := Abc.data()
+		for part in [d.slide, d.more]: for l in part: for x in l: _hard[x.word] = int(x.step)
+	if _hard.has(w): return _hard[w]
+	var quiet := RegEx.create_from_string("^[a-z]*[aiou][^aeiouwxy]es?$").search(w) != null
+	var n := (15 if "o" in w.right(3) else 14) if quiet else 1
+	var i := 0
+	var run := 0             # letters in a row that are not vowels
+	var most := 0
+	var first := 0
+	while i < w.length():
+		var team := ""
+		for x in TEAMS: if w.substr(i, x.length()) == x:
+			team = x
+			break
+		if team == "": team = w[i]
+		n = maxi(n, step_of(team))
+		if team[0] in "aeiou" and team != "": run = 0
+		else: run += 1
+		if i == 0 or first == i and run > 0: first = i + team.length()
+		most = maxi(most, run)
+		i += team.length()
+	# Two together at the front are the hardest, then two at the end
+	if most > 1: n = maxi(n, 13 if w.length() > 1 and not w[0] in "aeiou" and not w[1] in "aeiouy" and not w.left(2) in TEAMS else 12)
+	n = mini(n, LAST)
+	_hard[w] = n
+	return n
+
+## From a list, only what this child has the sounds for. When that is not enough for a game, the next easiest come along.
+static func fit(list: Array, word_of: Callable, least := 6) -> Array:
+	var now := step()
+	var ok := list.filter(func(x): return hard(word_of.call(x)) <= now)
+	if ok.size() >= mini(least, list.size()): return ok
+	var all := list.duplicate()
+	all.sort_custom(func(a, b): return hard(word_of.call(a)) < hard(word_of.call(b)) or hard(word_of.call(a)) == hard(word_of.call(b)) and str(a) < str(b))
+	return all.slice(0, least)
+
 ## The new letters in a word, to show them off the first time. Quiet e takes its vowel along.
 static func news(w: Dictionary) -> Array:
 	var mine: Array = steps()[w.step - 1]
