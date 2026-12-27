@@ -148,5 +148,6 @@ func _draw() -> void:
 			line("Version " + str(ProjectSettings.get_setting("application/config/version")), Vector2(m.x, top + 108), 24, Color("6b6257"))
 			line("Made at home by a dad, with two very honest testers.", Vector2(m.x, top + 172), 29)
 			line("No ads, no accounts, nothing to buy. It all works offline.", Vector2(m.x, top + 216), 29)
+			line("Real instruments: tonejs-instruments, CC BY 3.0, cut and tuned. All credits: CREDITS.md on GitHub.", Vector2(m.x, r.end.y - 34 if not on else top + 312), 19, Color("6b6257"))
 			if on: line("It is free, and it stays free. If you want to help it grow, you can leave a tip.", Vector2(m.x, top + 274), 24, Color("6b6257"))
 			if note != "": line(note, Vector2(m.x, r.end.y - 140), 25, Color("c4472d"))

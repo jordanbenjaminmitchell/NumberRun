@@ -9,7 +9,7 @@ const BLOCKS := 10           # how tall the block tower gets before it comes dow
 const KINDS := {
 	house1 = ["House", 10, "t_house0", 0.86, "room"], house2 = ["House", 10, "t_house1", 0.86, "room"], house3 = ["House", 10, "t_house2", 0.86, "room"], house4 = ["House", 10, "t_house3", 0.86, "room"],
 	ice = ["Ice Cream", 15, "t_ice", 0.86, ""], pond = ["Duck Pond", 15, "t_pond", 0.86, ""], bakery = ["Bakery", 20, "t_bakery", 0.88, "work"], fire = ["Fire Station", 20, "t_fire", 0.86, "siren"], play = ["Playground", 25, "t_play", 0.86, ""],
-	post = ["Post Office", 25, "t_post", 0.88, "work"], tower = ["Block Tower", 30, "t_crane", 0.86, "blocky"], school = ["School", 35, "t_school", 0.86, "path"], band = ["Music Stage", 40, "t_band", 0.9, ""], library = ["Library", 45, "t_library", 0.9, "books"],
+	post = ["Post Office", 25, "t_post", 0.88, "work"], tower = ["Block Tower", 30, "t_crane", 0.86, "blocky"], school = ["School", 35, "t_school", 0.86, "path"], band = ["Music Stage", 40, "t_band", 0.9, "music"], library = ["Library", 45, "t_library", 0.9, "books"],
 	shop = ["Star Shop", 50, "t_shop", 0.88, "shop"], clock = ["Clock Tower", 60, "t_clock", 0.8, ""], wheel = ["Big Wheel", 70, "t_wheel", 0.92, ""], rocket = ["Rocket", 80, "t_rocket", 0.86, ""]}
 ## Small things that can stand anywhere on the grass: picture, how tall.
 const DECO := [["e_tree", 150], ["e_pine", 160], ["t_lamp", 190], ["t_bench", 74], ["e_tulip", 76], ["e_sunflower", 104], ["e_mailbox", 92], ["e_snowman", 116], ["e_pumpkin", 66], ["e_flag", 124], ["e_mushroom", 58], ["e_teddy", 84],

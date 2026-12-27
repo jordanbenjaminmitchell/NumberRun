@@ -382,7 +382,7 @@ func go_in() -> void:
 		"path": main.from_town("numbers", "path")
 		"siren", "blocky": main.from_town(Town.KINDS[id][4])
 		"work": main.work(id)
-		"books", "shop": main.from_town(Town.KINDS[id][4])
+		"books", "shop", "music": main.from_town(Town.KINDS[id][4])
 
 # ---------------------------------------------------------------- neighbors who need help
 static func face_of(who: String) -> String:
@@ -446,6 +446,7 @@ func help() -> void:
 	match how[0]:
 		"act": main.from_town("numbers", "act", {mode = how[1], level = Help.fit(Save.cfg, how[1], how[2])[0], tour = true, errand = true})
 		"book": main.from_town("books")
+		"music": main.from_town("music")
 		"siren": main.from_town("siren", how[1])
 		"blocky": main.from_town("blocky", "begin")
 		"work": main.work(how[1])

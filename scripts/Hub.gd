@@ -46,7 +46,7 @@ func build() -> void:
 		cards.append(win)
 	var full := w * 4 + gap * 3
 	# The big one: straight to somebody in town who needs help
-	var jw := full * 0.38
+	var jw := full * 0.33
 	var wish: Array = Help.WISHES[Help.waiting()[Help.helps() % 3]]
 	var go := Btn.make(Rect2(left, mid - 6, jw, 120), "", "", Color("4e7f4b"), play_now)
 	go.set_meta("read", "Play")
@@ -61,17 +61,17 @@ func build() -> void:
 		Fam.fit(q, Art.pic(wish[2]), Vector2(jw - 57, c.y - 11), Vector2(58, 52))
 	add_child(go)
 	big = go
-	var pw := full * 0.2
+	var pw := full * 0.19
 	var way := Btn.make(Rect2(left + jw + 16, mid, pw, 112), "", "", Color("c4472d"), func(): main.play("numbers", "path"))
 	way.draw_more = func(q: Btn, c: Vector2): preload("res://scripts/Menu.gd").way_card(q, c, pw)
 	add_child(way)
-	var sw := (full - jw - pw - 64) / 3
-	for i in 3:
-		var b := Btn.make(Rect2(left + jw + pw + 32 + i * (sw + 16), mid, sw, 112), "", "", Color(["4e7f4b", "b98147", "7a3e5d"][i]), func(): main.open(["books", "shop", "book"][i]))
+	var sw := (full - jw - pw - 80) / 4
+	for i in 4:
+		var b := Btn.make(Rect2(left + jw + pw + 32 + i * (sw + 16), mid, sw, 112), "", "", Color(["4e7f4b", "2a7f7a", "b98147", "7a3e5d"][i]), func(): main.open(["books", "music", "shop", "book"][i]))
 		b.draw_more = func(q: Btn, c: Vector2):
 			var many := 3
-			for k in many: Fam.fit(q, [[Art.pic("k_redhat"), Art.pic("e_book"), Art.pic("e_rocket")], [Art.pic("hat_wizard"), Fam.pic("res://siren/art/helicopter.png"), Fam.pic("res://blocky/assets/art/block_3.png")], [Art.pic("sticker_b_town"), Art.pic("sticker_fam_trio"), Art.pic("sticker_rocket")]][i][k], Vector2(c.x + (k - 1) * sw * 0.29, c.y - 18), Vector2(sw * 0.3, 58))
-			Art.text(q, ["Books", "Shop", "Stickers"][i], Vector2(c.x, c.y + 32), fit(["Books", "Shop", "Stickers"][i], sw - 24, 36), Art.CREAM)
+			for k in many: Fam.fit(q, [[Art.pic("k_redhat"), Art.pic("e_book"), Art.pic("e_rocket")], [Art.pic("e_drum"), Art.pic("e_note"), Art.pic("e_guitar")], [Art.pic("hat_wizard"), Fam.pic("res://siren/art/helicopter.png"), Fam.pic("res://blocky/assets/art/block_3.png")], [Art.pic("sticker_b_town"), Art.pic("sticker_fam_trio"), Art.pic("sticker_rocket")]][i][k], Vector2(c.x + (k - 1) * sw * 0.29, c.y - 18), Vector2(sw * 0.3, 58))
+			Art.text(q, ["Books", "Music", "Shop", "Stickers"][i], Vector2(c.x, c.y + 32), fit(["Books", "Music", "Shop", "Stickers"][i], sw - 24, 36), Art.CREAM)
 		add_child(b)
 	var me := Btn.make(Rect2(left, size.y - 116, 300, 88), "", "", Color("2a7f7a"), func(): main.open("players"))
 	me.draw_more = func(q: Btn, c: Vector2):

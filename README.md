@@ -41,6 +41,7 @@ godot --headless --fixed-fps 60 --script tests/garden.gd
 godot --headless --fixed-fps 60 --script tests/rescue.gd
 godot --headless --fixed-fps 60 --script tests/smooth.gd
 godot --headless --fixed-fps 60 --script tests/season.gd
+godot --headless --fixed-fps 60 --script tests/music.gd
 godot --headless --fixed-fps 60 --script tests/fingers.gd
 godot --headless --fixed-fps 60 --script tests/names.gd
 godot --headless --fixed-fps 60 --script tests/world.gd
@@ -65,6 +66,19 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.6.0:** the Music Room.
+
+| ![The keyboard](docs/music-keyboard.png) | ![Jingle Bells](docs/music-song.png) |
+| --- | --- |
+| ![The drums](docs/music-drums.png) | ![The beat maker](docs/music-beat.png) |
+
+- **A real keyboard:** black and white keys, as many fingers at once as a child has, and twelve sounds: piano, organ, music box, harp, violin, flute, clarinet, saxophone, trumpet, robot, cats and dogs.
+- **More to play:** a xylophone, a guitar with six chords and strings to strum, eight drums, and a beat maker that keeps going behind everything else.
+- **Nineteen songs that teach themselves:** Jingle Bells, Twinkle Twinkle Little Star, Happy Birthday, the Alphabet Song and more, and Liam's Jump and Run, written for this game. A star shows the next key, and the music stands on a strip of paper above. Nothing is timed. After that the whole band plays along, or a child tries it without the star, reading the notes.
+- **Copy Me:** listen to a few notes and play them back, one more each time, up to eight.
+- **Record:** six songs of one's own, kept for each player.
+- It opens from the home screen and from the Music Stage in Our Town, where a neighbor may ask for a song. Instrument recordings are credited in [CREDITS.md](CREDITS.md).
 
 **2.5.0:** four seasons in Our Town.
 

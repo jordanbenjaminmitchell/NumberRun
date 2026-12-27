@@ -66,6 +66,11 @@ func open(name: String, data := {}) -> void:
 			town.flow = data.get("flow", false) or flow and not Help.now.is_empty()
 			flow = town.flow
 			show_screen("town", town)
+		"music":
+			leave_game()
+			# The instruments need it quiet
+			Sound.send_away()
+			show_screen("music", load("res://scripts/Music.gd").new())
 		"fair":
 			leave_game()
 			in_town = true
@@ -285,4 +290,5 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 		"work": open.call_deferred("fair" if screen.kind in Season.ALL else "town")
 		"room", "fair": open.call_deferred("town")
+		"music": if not screen.step_back(): open.call_deferred("menu")
 		"shop", "book", "books", "prize", "players", "town": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

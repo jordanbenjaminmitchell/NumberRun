@@ -5,7 +5,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from PIL import Image
-import picbox, pics_animals, pics_people, pics_food, pics_things, pics_town, pics_season
+import picbox, pics_animals, pics_people, pics_food, pics_things, pics_town, pics_season, pics_music
 ROOT = Path(__file__).resolve().parents[1]
 def out(n):
     im = picbox.make(n)
