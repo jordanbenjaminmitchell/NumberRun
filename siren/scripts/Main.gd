@@ -460,6 +460,8 @@ var parent_time=0.0
 var secret=false
 var swaps=[]
 var action_time=0.0
+var soap:=Soapy.new()      # the bubbles of the bubble rescue
+var gifts:Array=[]         # what fell out of them
 var crowd=[]
 var hits=[]
 var total=3
@@ -936,8 +938,8 @@ func start_train_mode():
 	_update_train_button()
 	train_btns.append(btn(1036,582,216,104,"🔔","Whistle!",train_blast_whistle,"ffcf44"))
 	for b in train_btns:b.set_meta("home",b.position)
-	make_view_button(swap_train_seat)
-	if want_seat:
+	if seats_on():make_view_button(swap_train_seat)
+	if want_seat and seats_on():
 		train_in()
 		train_layout()
 		train_btn_key=""
@@ -1098,9 +1100,10 @@ func settings():
 	btn(378,336,244,82,"🔍","Map: "+("ON" if gm.profile.get("minimap",true) else "OFF"),toggle_setting.bind("minimap"),mint if gm.profile.get("minimap",true) else cream).set_meta("tip","s_map")
 	btn(636,336,244,82,"🔁","Turns: "+("ON" if gm.turn_taking else "OFF"),toggle_turns,mint if gm.turn_taking else cream).set_meta("tip","s_turns")
 	btn(894,336,266,82,"🛞" if gm.is_twin_stick() else "👆","Twin-Stick" if gm.is_twin_stick() else "1-Finger",func():gm.toggle_twin_stick();car.twin_stick=gm.is_twin_stick();gm.haptic(18);settings(),"72e1ff" if gm.is_twin_stick() else mint).set_meta("tip","s_sticks")
-	btn(117,600,338,85,"🔊",preload("res://scripts/Settings.gd").talk_words(),func():Save.next_call();gm.read_name();settings();VoiceManager.named("Welcome, {kid}!"),mint if Save.call_of()!="none" else cream).set_meta("tip","talk")
-	btn(471,600,338,85,"⚡","Battery saver "+("ON" if gm.profile.get("eco",false) else "OFF"),toggle_setting.bind("eco"),mint if gm.profile.get("eco",false) else cream).set_meta("tip","s_eco")
-	btn(825,600,338,85,"👥","Players",who_plays,"72e1ff").set_meta("tip","s_players")
+	btn(117,600,252,85,"🔊",preload("res://scripts/Settings.gd").talk_words(),func():Save.next_call();gm.read_name();settings();VoiceManager.named("Welcome, {kid}!"),mint if Save.call_of()!="none" else cream).set_meta("tip","talk")
+	btn(382,600,252,85,"⚡","Saver: "+("ON" if gm.profile.get("eco",false) else "OFF"),toggle_setting.bind("eco"),mint if gm.profile.get("eco",false) else cream).set_meta("tip","s_eco")
+	btn(647,600,252,85,"🛞","Driver: "+("ON" if seats_on() else "OFF"),toggle_setting.bind("seat"),mint if seats_on() else cream).set_meta("tip","s_seat")
+	btn(912,600,252,85,"👥","Players",who_plays,"72e1ff").set_meta("tip","s_players")
 	read_button(Rect2(136,22,94,86))
 	var b=btn(292,472,696,88,"🔓" if gm.profile.all else "🔒","Hold 3 seconds • "+("Use star unlocks" if gm.profile.all else "Unlock all"),func():pass,yellow)
 	b.set_meta("held",true)
@@ -1487,7 +1490,9 @@ var want_seat:=false      # they chose the seat, so the next mission starts ther
 func in_cab()->bool:return seated() or aboard()
 func aboard()->bool:return inside and stage=="train"
 func seated()->bool:return inside and stage=="drive" and moon_world.launch_view()<=0.0
-func can_sit()->bool:return Cab.all().has(car.vehicle_type)
+## The driver's view is a setting now, and it is off until somebody turns it on. The car wash has its own, which is always there.
+func seats_on()->bool:return bool(gm.profile.get("seat",false))
+func can_sit()->bool:return seats_on() and Cab.all().has(car.vehicle_type)
 func add_view_button():
 	if not can_sit():return
 	make_view_button(swap_seat)
@@ -3270,6 +3275,15 @@ func prepare_task():
 		"pop_bubbles":
 			for j in 6:
 				path_points.append(Vector2(280+j*148,250+90*sin(j*1.7+id)))
+			soap=Soapy.new()
+			soap.room=Rect2(150,126,980,404)
+			soap.gust=110.0
+			soap.lift=24.0
+			gifts.clear()
+			for j in 6:
+				var b:=soap.add(path_points[j],62.0,Vector2.ZERO,j)
+				b.home=path_points[j]
+				b.pull=2.6
 			total=6
 		"scrub":
 			total=5
@@ -3333,12 +3347,13 @@ func task_input(e):
 		if task=="pattern":
 			if cursor.distance_to(Vector2(436+204*pattern[step],610))<94:advance(step)
 		elif task=="pop_bubbles":
-			for k in total:
-				if not k in hits:
-					var bp=path_points[k]+Vector2(sin(clock*2.2+k)*26,cos(clock*2.6+k)*22)
-					if cursor.distance_to(bp)<90:
-						advance(k)
-						return
+			var b:=soap.at(cursor,30.0)
+			if not b.is_empty():
+				gifts.append({"p":b.p,"v":b.v*0.5+Vector2(0,-190),"k":b.what,"t":0.0})
+				Sound.play("pop",Soapy.pitch(b))
+				soap.pop(b,cursor)
+				advance(b.what)
+				return
 		elif task=="count_tap":
 			if step<total and cursor.distance_to(path_points[step])<96:
 				advance(step)
@@ -3400,6 +3415,10 @@ func task_input(e):
 				if scrub_dist>=160.0:
 					scrub_dist=0.0
 					advance(step)
+			pointer=cursor
+			return
+		if task=="pop_bubbles":
+			soap.breeze(cursor,(cursor-pointer)*30.0)
 			pointer=cursor
 			return
 		if task=="spin_crank" and grabbed:
@@ -3466,7 +3485,7 @@ func paint_task_hint():
 	match task:
 		"pattern":paint_hand(Vector2(436+204*pattern[mini(step,pattern.size()-1)],610),tap)
 		"pop_bubbles":
-			if next<path_points.size():paint_hand(path_points[next]+Vector2(sin(clock*2.2+next)*26,cos(clock*2.6+next)*22),tap)
+			if not soap.list.is_empty():paint_hand(soap.list[0].p,tap)
 		"catch_drop":
 			if next<path_points.size():paint_hand(Vector2(path_points[next].x,fposmod(path_points[next].y+action_time*68.0-165.0,310.0)+165.0),tap)
 		"count_tap":
@@ -3522,10 +3541,14 @@ func task_draw():
 			disc(Vector2(430+140*i,219),52+(pulse if step==i else 0),SIGNS[pattern[i]],mint if i<step else (yellow if i==step else cream))
 		for i in 3:disc(Vector2(436+204*i,610),62,SIGNS[i],cream)
 	elif task=="pop_bubbles":
-		for k in total:
-			var bp=path_points[k]+Vector2(sin(clock*2.2+k)*26,cos(clock*2.6+k)*22)
-			if k in hits:pic("✨",bp.x,bp.y,54)
-			else:disc(bp,56+pulse,["💧","🎈","⭐"][k%3],["d2efff","ffe2db","fff2b9"][k%3])
+		for b in soap.list:
+			ui.draw_circle(b.p,b.r*0.94,Color(paper(["d2efff","ffe2db","fff2b9"][b.what%3]),0.62),true,-1,true)
+			var deep:Vector2=b.p-(b.v*0.03).limit_length(b.r*0.2)
+			pic(["💧","🎈","⭐"][b.what%3],deep.x,deep.y,b.r*1.1)
+			soap.paint_one(ui,b,0.16)
+		soap.paint_wet(ui)
+		for g in gifts:
+			pic(["💧","🎈","⭐"][g.k%3],g.p.x,g.p.y,66.0*clampf(1.5-g.t,0.0,1.0))
 		label("Pop all the floating bubbles!",0,607,1280,31)
 	elif task=="scrub":
 		var center=Vector2(640,335)
@@ -3760,6 +3783,13 @@ func _process(delta):
 			ui.queue_redraw()
 	elif stage=="action":
 		action_time+=delta
+		if task=="pop_bubbles":
+			soap.step(delta)
+			for g in gifts:
+				g.t+=delta
+				# What was in it falls out, but a balloon goes up
+				g.v.y+=(-260.0 if g.k%3==1 else 760.0)*delta
+				g.p+=g.v*delta
 		wave_green=fmod(action_time,2.6)<1.95
 		flash=maxf(0,flash-delta)
 		step_pulse=maxf(0.0,step_pulse-delta*2.1)

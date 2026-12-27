@@ -36,6 +36,7 @@ var fingers:={}
 var before:={}
 var soap:Array=[]            # where soap goes: {p, n, a, at, bub}
 var suds:MultiMesh
+var air:=Soapy.new()         # bubbles that came loose and float in front of everything
 var bits:Array=[]
 var loops:={}
 var btns:={}
@@ -213,8 +214,11 @@ func bubbles(p:Vector3,n:Vector3,cols:Array,count:int,far:float)->Dictionary:
 	for i in count:
 		var a:=randf()*TAU
 		var d:=sqrt(randf())*far
-		out.append([p+u*cos(a)*d+v*sin(a)*d+n*randf_range(0.0,0.07)/k,randf_range(0.2,0.42)/k*(far*k/0.34),cols.pick_random()])
-	return {"p":p,"n":n,"a":0.0,"at":Vector2.ZERO,"bub":out}
+		# where, how big, color, how big it is right now, how fast that changes, seconds until it bursts
+		out.append([p+u*cos(a)*d+v*sin(a)*d+n*randf_range(0.0,0.07)/k,randf_range(0.2,0.42)/k*(far*k/0.34),cols.pick_random(),0.0,0.0,randf_range(1.0,9.0)])
+	# down: the way soap runs on this piece of the vehicle. Flat on top it hardly runs at all
+	var down:=Vector3.DOWN-n*Vector3.DOWN.dot(n)
+	return {"p":p,"n":n,"a":0.0,"at":Vector2.ZERO,"bub":out,"down":down,"o":Vector3.ZERO,"v":Vector3.ZERO,"sag":0.0,"wet":0.0}
 func make_suds():
 	suds=MultiMesh.new()
 	var total:=0
@@ -229,7 +233,8 @@ func round_things(mm:MultiMesh,n:int)->MultiMeshInstance3D:
 	mm.mesh=game.toys._get_shared_mesh(1).duplicate()
 	var m:=PaperMat.new(Color.WHITE,0,0.0)
 	m.set_shader_parameter("tinted",true)
-	m.set_shader_parameter("glow",0.16)
+	m.set_shader_parameter("glow",0.3)
+	m.set_shader_parameter("soap",1.0)
 	mm.mesh.material=m
 	mm.instance_count=n
 	var node:=MultiMeshInstance3D.new()
@@ -238,21 +243,48 @@ func round_things(mm:MultiMesh,n:int)->MultiMeshInstance3D:
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in n:mm.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*0.0001),Vector3.ZERO))
 	return node
-func fill_suds():
+## Every bubble in the foam is on a spring of its own: it puffs up, jiggles, bursts now and then and grows back.
+## The whole dab slides: a finger drags it along, it sags down the side, and water washes it off downhill.
+func fill_suds(dt:=0.0):
 	if suds==null:return
 	var i:=0
 	for s in soap:
-		if s.get("drawn",-1.0)==s.a and s.a<=0.0:
+		if s.a<=0.0 and s.get("still",false):
 			i+=s.bub.size()
 			continue
-		s.drawn=s.a
+		var pull:Vector3=s.down*(minf(s.sag,0.16)+s.wet*0.55)/k
+		s.sag+=dt*0.035*s.a
+		s.v+=((pull-s.o)*(46.0 if s.wet<=0.0 else 16.0)-s.v*(5.5 if s.wet<=0.0 else 3.0))*dt
+		s.o=(s.o+s.v*dt).limit_length(0.75/k)
+		var awake:=false
 		for j in s.bub.size():
 			var b:Array=s.bub[j]
-			var big:float=b[1]*clampf(s.a*1.7-j*0.1,0.0001,1.0)
-			if s.a>0.0 and not Art.calm():big*=1.0+0.06*sin(t*3.0+i)
-			suds.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*big),b[0]))
+			var want:=clampf(s.a*1.7-j*0.1,0.0,1.0)
+			if s.a>0.0 and dt>0.0 and not Art.calm():
+				b[5]-=dt
+				if b[5]<0.0:
+					b[5]=randf_range(3.0,10.0)
+					b[3]*=0.25
+			b[4]+=((want-b[3])*210.0-b[4]*9.0)*dt
+			b[3]=clampf(b[3]+b[4]*dt,0.0,1.35)
+			if b[3]>0.004 or want>0.0:awake=true
+			# Squeezed a little while it slides
+			var go_:float=minf(s.v.length()*k*0.12,0.3)
+			var big:float=maxf(0.0001,b[1]*b[3])
+			suds.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(big*(1.0-go_*0.5),big*(1.0+go_),big*(1.0-go_*0.5))),b[0]+s.o*(1.0+0.12*sin(j*2.4))))
 			suds.set_instance_color(i,b[2])
 			i+=1
+		s.still=not awake
+		if not awake:
+			s.o=Vector3.ZERO
+			s.v=Vector3.ZERO
+			s.wet=0.0
+			s.sag=0.0
+## A bubble comes loose and floats off.
+func let_loose(at:Vector2,r:float,v:Vector2):
+	if air.list.size()>=(8 if Art.calm() else 22):return
+	var b:=air.add(at,r,v)
+	b.life=randf_range(4.0,9.0)
 
 # ---------------------------------------------------------------- one thing after another
 func go(what:String):
@@ -349,6 +381,11 @@ func _input(e):
 func press(id:int,at:Vector2):
 	fingers[id]=at
 	before.erase(id)
+	var loose:=air.at(at,16.0)
+	if not loose.is_empty():
+		Sound.play("pop",Soapy.pitch(loose))
+		air.pop(loose,at)
+		if part=="ride":return
 	if part=="ride" and seat and cab.horn_at(size,at):
 		cab.pushed=1.0
 		game.car.play_horn()
@@ -380,7 +417,12 @@ func _process(dt):
 		# The big buttons stand at the bottom, so look a little lower while they are there
 		look=move_toward(look,0.62 if part in ["menu","after"] else 1.22,dt*1.6)
 		cam.look_at(HOME+Vector3(0,look,0))
-	if part in ["soap","rinse","after"]:fill_suds()
+	if part in ["soap","rinse","after"]:fill_suds(minf(dt,0.034))
+	air.room=Rect2(Vector2(0,112),size-Vector2(0,112))
+	air.gust=70.0
+	air.lift=64.0
+	air.sticky=true
+	air.step(dt)
 	noises(dt)
 	queue_redraw()
 func noises(dt):
@@ -419,6 +461,9 @@ func hand_work(dt):
 		var moved:=from.distance_to(at)
 		before[id]=at
 		var worked:=false
+		if moved>2.0:air.breeze(at,(at-from)/maxf(dt,0.008)*0.6,130.0)
+		# The same push, on the vehicle: right and up as the camera sees it
+		var rub:Vector3=stand.global_transform.basis.inverse()*(cam.global_transform.basis*Vector3(at.x-from.x,from.y-at.y,0.0))
 		for s in list:
 			var d:float=Geometry2D.get_closest_point_to_segment(s.at,from,at).distance_to(s.at)
 			if d>REACH:continue
@@ -428,6 +473,10 @@ func hand_work(dt):
 				"spray":s.a=maxf(0.0,s.a-hard*(dt*2.3+moved*0.0016))
 				"soap":s.a=minf(1.0,s.a+hard*(dt*1.2+moved*0.0042))
 				"rinse":s.a=maxf(0.0,s.a-hard*(dt*2.6+moved*0.002))
+			if part!="spray" and s.a>0.0:
+				var slide:Vector3=(rub-s.n*rub.dot(s.n))*hard*(0.05 if part=="soap" else 0.02)/k
+				s.v=(s.v+slide).limit_length(3.2/k)
+				if part=="rinse":s.wet=minf(1.0,s.wet+dt*3.0)
 			if s.a!=had:
 				worked=true
 				if part=="spray":
@@ -437,6 +486,7 @@ func hand_work(dt):
 				elif part=="rinse" and randf()<dt*10:fly(s.at,SUDS.pick_random(),200.0)
 				elif part=="soap":
 					if randf()<dt*7:fly(s.at,SUDS.pick_random(),150.0,-200.0)
+					if randf()<dt*1.6:let_loose(s.at,randf_range(15.0,42.0),(at-from)*3.0+Vector2(randf_range(-60,60),-110))
 					if s.a>=1.0 and had<1.0:Sound.play("pop",randf_range(1.2,1.6))
 		if part!="soap" and randf()<dt*40:fly(at,Color("a9d3ea"),230.0)
 		if worked:idle=0.0
@@ -574,7 +624,9 @@ func tunnel():
 	bay.add_child(glow)
 	drops=MultiMesh.new()
 	bay.add_child(round_things(drops,230))
-	for i in 230:wet.append({"p":Vector3.ZERO,"v":Vector3.ZERO,"t":0.0,"r":0.0,"g":9.0})
+	# The tunnel is dark, so what falls there shines a little by itself
+	drops.mesh.material.set_shader_parameter("glow",0.55)
+	for i in 230:wet.append({"p":Vector3.ZERO,"v":Vector3.ZERO,"t":0.0,"r":0.0,"g":9.0,"foam":false,"s":randf()*TAU,"on":false})
 	# Mud that is still on, and places where the candy-colored soap lands
 	if muddy:skin.splash(26)
 	for i in 400:
@@ -664,7 +716,14 @@ func ride(dt):
 		var z:float=gone+model.position.z+s.p.z*k
 		s.a=clampf(smoothstep(FOAM-0.6,FOAM+1.0,z)-0.35*smoothstep(BRUSH[0],BRUSH[1]+2.0,z)-0.66*smoothstep(RINSE-0.6,RINSE+1.2,z),0.0,1.0)
 		if z>RINSE+1.2:s.a=0.0
-	fill_suds()
+		if z>RINSE-0.6:s.wet=minf(1.0,s.wet+dt*2.0)
+	fill_suds(minf(dt,0.034))
+	# Soap in the air, from the foam to the rinse
+	if gone>FOAM-3.0 and gone<RINSE and randf()<dt*(3.2 if near(FOAM,4.0) else 0.9):
+		let_loose(Vector2(randf_range(size.x*0.12,size.x*0.88),size.y*randf_range(0.45,0.8)),randf_range(18.0,52.0),Vector2(randf_range(-90,90),randf_range(-160,-40)))
+	# Driving on makes them come closer and slide past to the sides, and the big dryer blows them away
+	for b in air.list:
+		b.v+=(b.p-size*Vector2(0.5,0.45))*dt*pace*(0.16 if not near(DRY,4.0) else 1.6)
 	if gone-half()>BRUSH[1]+3.0:muddy=false
 	rain(dt)
 	cab.tick(dt)
@@ -691,11 +750,24 @@ func rain(dt):
 		d.t-=dt
 		if d.t<=0.0:
 			d.r=0.0
-			if fresh>0 and randf()<dt*34.0:new_drop(d,i)
+			if fresh>0 and randf()<dt*(60.0 if near(FOAM,9.0) else 34.0):new_drop(d,i)
 		else:
-			d.v.y-=d.g*dt
+			if d.foam:
+				# Foam is mostly air: it soon falls at one slow speed, sways, and spreads out where it lands
+				d.v+=(Vector3(sin(t*2.1+d.s)*0.5,-1.75-d.r,cos(t*1.7+d.s)*0.35)-d.v)*minf(1.0,dt*3.4)
+				if d.on:d.v=Vector3(signf(d.p.x)*0.5,-0.5,pace*0.8)
+			else:d.v.y-=d.g*dt
 			d.p+=d.v*dt
-			if d.p.y<0.05:d.t=0.0
+			if d.p.y<0.05:
+				if d.foam:
+					d.p.y=0.05
+					d.v=Vector3.ZERO
+					d.t=minf(d.t,0.45)
+				else:d.t=0.0
+			elif d.foam:
+				if not d.on and absf(d.p.x)<skin.box.size.x*k*0.46 and absf(d.p.z-gone)<half()*0.94 and d.p.y<skin.box.size.y*k*0.86:
+					d.on=true
+					d.t=minf(d.t,0.6)
 			elif d.r<0.3 and absf(d.p.x)<skin.box.size.x*k*0.46 and absf(d.p.z-gone)<half()*0.94 and d.p.y<skin.box.size.y*k*0.8 and d.v.y<0:
 				# Splashes off the vehicle
 				d.v=Vector3(signf(d.p.x)*randf_range(1.0,2.6),randf_range(1.0,2.4),randf_range(-1,1))
@@ -703,7 +775,13 @@ func rain(dt):
 				d.t=minf(d.t,0.5)
 		# Nothing big right in front of the eyes
 		var r:float=d.r*clampf(d.t*4.0,0.0,1.0)*smoothstep(1.6,4.2,(HOME+d.p).distance_to(cam.position))
-		drops.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(1,1.5 if d.r<0.2 else 1.0,1)*maxf(0.0001,r)),d.p))
+		var form:=Vector3(1,1.5,1)
+		if d.foam:
+			# Puffs up as it comes out, stretches a little in the fall and goes flat when it lands
+			r=d.r*smoothstep(1.6,4.2,(HOME+d.p).distance_to(cam.position))*clampf(d.t*5.0,0.0,1.0)*clampf((2.6-d.t)*6.0,0.0,1.0)
+			var jig:=0.1*sin(t*13.0+d.s)
+			form=Vector3(1.45,0.5,1.45) if d.p.y<0.06 or d.on else Vector3(1.0-jig*0.5,1.06+jig,1.0-jig*0.5)
+		drops.set_instance_transform(i,Transform3D(Basis.from_scale(form*maxf(0.0001,r)),d.p))
 func new_drop(d:Dictionary,i:int):
 	var spots:=[]
 	for q in [SOAK,FOAM,RINSE]:
@@ -711,11 +789,15 @@ func new_drop(d:Dictionary,i:int):
 	var z:float=spots.pick_random()
 	if z==FOAM:
 		d.p=Vector3(randf_range(-2.7,2.7),3.75,z+randf_range(-0.5,0.5))
-		d.v=Vector3(randf_range(-0.2,0.2),-0.6,0)
-		d.g=4.5
-		d.r=randf_range(0.26,0.5)
-		drops.set_instance_color(i,CANDY[clampi(int((d.p.x+2.7)/5.4*3),0,2)])
+		d.v=Vector3(randf_range(-0.4,0.4),-1.2,randf_range(-0.3,0.3))
+		d.foam=true
+		d.on=false
+		d.r=randf_range(0.13,0.34)
+		drops.set_instance_color(i,CANDY[clampi(int((d.p.x+2.7)/5.4*3),0,2)].lerp(Color.WHITE,randf_range(0.15,0.65)))
+		d.t=2.6
+		return
 	else:
+		d.foam=false
 		d.g=7.0
 		d.r=randf_range(0.12,0.2)
 		drops.set_instance_color(i,[Color("d8eef9"),Color("8cc8ea"),Color("b7def2")].pick_random())
@@ -754,7 +836,18 @@ func windshield(dt):
 		for g in glass:g.r-=dt*70.0
 	for g in glass:
 		g.t+=dt
-		g.p.y+=dt*(14.0 if g.r>20 else 120.0)
+		if g.r>20:
+			# Soap creeps down, heavier dabs faster
+			g.p.y+=dt*(6.0+g.r*0.28)
+		else:
+			# Water holds on to the glass, lets go, and runs until it gets stuck again
+			g.go=g.get("go",0.0)-dt
+			if g.go<-g.get("hold",0.3):
+				g.go=randf_range(0.12,0.5)
+				g.hold=randf_range(0.1,0.7)
+			g.run=lerpf(g.get("run",0.0),randf_range(240,420) if g.go>0.0 else 6.0,minf(1.0,dt*9.0))
+			g.p.y+=dt*g.run
+			g.p.x+=dt*g.run*0.12*sin(g.p.y*0.05+g.r)
 		var hit:=false
 		for foot in wiper_feet():hit=hit or Geometry2D.get_closest_point_to_segment(g.p,foot,foot+way).distance_to(g.p)<g.r*0.5+12.0
 		for f in fingers.values():hit=hit or f.distance_to(g.p)<g.r+34.0
@@ -769,6 +862,7 @@ func _draw():
 	if part in ["ride","out"]:
 		if seat and part=="ride":paint_seat()
 	else:paint_hand()
+	if not (seat and part=="ride"):air.paint(self,0.24)
 	for b in bits:draw_circle(b.p,b.r*clampf(1.3-b.t,0.2,1.0),b.c)
 	if shine>0.0:
 		var r:=frame() if part=="after" else Rect2(size*0.3,size*0.4)
@@ -814,7 +908,17 @@ func tool(at:Vector2,on:bool):
 func paint_seat():
 	cab.paint_outside(self,size)
 	for g in glass:
-		draw_circle(g.p,g.r,g.c)
-		if g.r>20:draw_circle(g.p-Vector2(g.r,g.r)*0.3,g.r*0.24,Color(1,1,1,0.8))
+		if g.r>20:
+			# A dab of foam: a few bubbles with one shine
+			for q in [[Vector2(0.62,0.42),0.55],[Vector2(-0.66,0.3),0.48],[Vector2(0.1,-0.6),0.5],[Vector2.ZERO,0.8]]:
+				draw_circle(g.p+q[0]*g.r,g.r*q[1],Color(g.c,0.9),true,-1,true)
+				draw_arc(g.p+q[0]*g.r,g.r*q[1]*0.97,0,TAU,20,Color(1,1,1,0.55),2.0,true)
+				draw_arc(g.p+q[0]*g.r,g.r*q[1]*0.68,PI*1.1,PI*1.45,6,Color(1,1,1,0.9),g.r*0.08,true)
+		else:
+			var tail:float=clampf(g.get("run",0.0)*0.09,0.0,34.0)
+			if tail>4.0:draw_line(g.p-Vector2(0,tail),g.p,Color(g.c,0.45),g.r*0.9,true)
+			draw_circle(g.p,g.r,Color(g.c,0.85),true,-1,true)
+			draw_circle(g.p-Vector2(g.r,g.r)*0.32,g.r*0.25,Color(1,1,1,0.9),true,-1,true)
+	air.paint(self,0.24)
 	cab.paint_wipers(self,size,wiper_angle())
 	cab.paint_inside(self,size)

@@ -400,7 +400,7 @@ func room_test() -> void:
 	await tap(on.call(r.pane().get_center()))
 	check(r.sky == 1, "it rains outside")
 	await tap(on.call(r.tub().get_center() + Vector2(0, 20)))
-	check(r.bubbles.size() >= 5, "bubbles")
+	check(r.soap.list.size() >= 5, "bubbles")
 	for i in 8:
 		await tap(on.call(r.bar(i).get_center()))
 		check(r.bars.get(i, 0) > 0, "bar %d rings" % i)

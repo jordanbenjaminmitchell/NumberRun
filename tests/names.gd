@@ -150,7 +150,7 @@ func run() -> void:
 	g.settings()
 	await frames(3)
 	for q in buttons(g.ui):
-		if absf(middle(q).x - g.off.x - 286) < 4 and middle(q).y > 600:
+		if str(q.get_meta("tip", "")) == "talk":
 			await tap(middle(q))
 			break
 	check(save.call_of() == "liam" and town_said() == file_of("Welcome, Liam!"), "Siren City's settings change it too, %s" % save.call_of())

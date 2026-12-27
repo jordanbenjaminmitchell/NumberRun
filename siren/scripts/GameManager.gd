@@ -204,7 +204,7 @@ func read_save():
 	read_name()
 	turn_taking=bool(Save.people.get_value("siren","turns",false)) and get_turn_roster().size()>1
 	var path=save_file()
-	profile={"hold":false,"stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"coop":false,"secret_zones":[],"stickers":[],"twin_stick":false,"custom_slot":0,"custom_trucks":[]}
+	profile={"hold":false,"stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"seat":false,"coop":false,"secret_zones":[],"stickers":[],"twin_stick":false,"custom_slot":0,"custom_trucks":[]}
 	var data=_parse_save(path)
 	if not (data is Dictionary):data=_parse_save(path+".bak")
 	if data is Dictionary:

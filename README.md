@@ -53,6 +53,7 @@ godot --headless --fixed-fps 60 --script tests/why.gd
 godot --headless --fixed-fps 60 --script tests/alpha.gd
 godot --headless --fixed-fps 60 --script tests/hints.gd
 godot --headless --fixed-fps 60 --script tests/check.gd
+godot --headless --fixed-fps 60 --script tests/soap.gd
 godot --headless --fixed-fps 60 --script tests/help.gd
 godot --headless --fixed-fps 60 --script tests/about.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
@@ -67,6 +68,15 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.12.0:** bubbles that behave like bubbles. No new games this time, only better ones.
+- **One set of bubble physics everywhere.** Bubbles rise, slow down in the air, wobble like jelly, bump into each other and cling together with a flat film in between. A finger blows them along, and they burst from the spot that was touched. Sound Bubbles, the bubble rescues, the bathtub and the car wash all use it.
+- **Car wash foam.** Suds puff up, slide with the sponge, sag down the side and wash off downhill. In the tunnel the foam falls slowly and spreads where it lands, and on the windshield water sticks, lets go and runs.
+- **The driver's view is a setting now.** It is off at first: Siren City settings, Driver. The car wash always has its Inside button.
+
+| ![Foam on the fire truck](docs/soap-wash.png) | ![The tunnel](docs/soap-tunnel.png) |
+|---|---|
+| ![The windshield](docs/soap-glass.png) | ![Sound Bubbles](docs/soap-letters.png) |
 
 **2.11.0:** the Skill Check. Play has hints and second tries, so it can not say what a child can do alone. This can.
 - **For the kids:** three skills at a time, up to five questions each, read out loud. No hints, no clock, and nothing says right or wrong. "I don't know yet" is always an answer. The blue button at the end of My Path starts it.

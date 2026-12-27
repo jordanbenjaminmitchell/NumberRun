@@ -367,7 +367,12 @@ func bit(ci: CanvasItem, kind: String, p: Vector2, i: int, a := 1.0, phase := 0.
 	match kind:
 		"rainbow": for q in 5: ci.draw_rect(Rect2(p + Vector2(-2, -30 + q * 12), Vector2(33, 13)), Color(["c4472d", "e07a2f", "e9b23b", "4e7f4b", "2f5d8a"][q], a))
 		"stars": ci.draw_colored_polygon(Btn.star(p, r + 1), Color("e9b23b", a))
-		"bubbles": ci.draw_colored_polygon(snipped(p, r, 9), Color(CREAM, a * 0.8))
+		"bubbles":
+			ci.draw_circle(p, r, Color(0.8, 0.93, 0.96, a * 0.4), true, -1, true)
+			ci.draw_arc(p, r * 0.86, 0.3, 2.2, 12, Color(Color("f59fc0"), a * 0.6), 3, true)
+			ci.draw_arc(p, r * 0.86, 2.9, 5.0, 12, Color(Color("7cc4ee"), a * 0.6), 3, true)
+			ci.draw_arc(p, r, 0, TAU, 22, Color(1, 1, 1, a * 0.95), 2.4, true)
+			ci.draw_arc(p, r * 0.66, PI * 1.1, PI * 1.42, 6, Color(1, 1, 1, a), 3.4, true)
 		"hearts":
 			var pts := PackedVector2Array()
 			for q in 20:

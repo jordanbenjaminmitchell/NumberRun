@@ -57,7 +57,7 @@ func run() -> void:
 		app.screen.settings()
 		await frames(6)
 		list = buttons(app.screen).filter(func(q): return q.has_meta("tip"))
-		check(list.size() == 11, "eleven settings in Siren City, %d" % list.size())
+		check(list.size() == 12, "twelve settings in Siren City, %d" % list.size())
 		for b in list:
 			used[b.get_meta("tip")] = true
 			await hold_it(b)

@@ -392,7 +392,7 @@ L.update({"dr_in": "Now you are the driver! Hold your finger on the street to go
 # The Skill Check (scripts/Check.gd, tools/check_bank.py)
 L |= json.loads((pathlib.Path(__file__).parents[1] / "tools/check_say.json").read_text())
 L.update({"sc_hi": "Show me what you know! Some will be easy, and some will be new. Just do your best.", "sc_how": "Tap your answer, and then tap the arrow. If you don't know it yet, tap the question mark. That is fine too!", "sc_next": "Thank you! Here is something else.", "sc_more": "Welcome back! Let's go on.", "sc_bye": "All done! Thank you for showing me what you know."})
-for _w in ("Start", "I don't know yet", "All done", "Show what you know", "Skill Check"): L.setdefault("ui_" + _re.sub("[^a-z0-9]+", "_", _w.lower().replace("'", "")).strip("_"), _w)
+for _w in ("Saver: on", "Saver: off", "Driver: on", "Driver: off", "Start", "I don't know yet", "All done", "Show what you know", "Skill Check"): L.setdefault("ui_" + _re.sub("[^a-z0-9]+", "_", _w.lower().replace("'", "")).strip("_"), _w)
 # Color by Number (scripts/Coloring.gd)
 L.update({"co_hi": "Pick a picture to paint!", "co_num": "Pick a paint, and look at its number. Then paint every piece with that number.", "co_count": "Count the dots on a piece. Then find the paint with that number.",
   "co_add": "Add the two numbers on a piece. Then find the paint with the answer.", "co_sub": "Take away on every piece. Then find the paint with the answer.", "co_tens": "Put the tens and the ones together. Then find the paint with that number.",

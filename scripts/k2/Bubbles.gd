@@ -2,6 +2,8 @@ extends "res://scripts/k2/ReadAct.gd"
 ## Sound Bubbles: listen, and pop the letter that makes the sound. Later the sound hides at the start, the end or the middle of a word.
 var popped := -1
 var pop_t := 0.0
+var soap := Soapy.new()
+var last := Vector2.ZERO
 func recipe() -> Array: return Kit.bubbles((level - 1) % 6 + 1, salt)
 func fact() -> String: return "letter sounds"
 func words() -> String:
@@ -10,11 +12,29 @@ func words() -> String:
 func fresh_round() -> void:
 	popped = -1
 	pop_t = 0
+	soap.list.clear()
+	soap.roof = true
+	soap.gust = 85.0
+	soap.lift = 40.0
+	# They are blown in from below, one after another
+	for i in q.answers.size():
+		var b := soap.add(home(i) + Vector2(rng.randf_range(-40, 40), size.y - 230 + i * 70), radius(), Vector2(0, -300), i)
+		b.pull = 1.4
+	settle()
+## Where each one likes to be. The screen can change its size.
+func settle() -> void:
+	soap.room = Rect2(left() + 366, 152, size.x - left() - 386, 2000)
+	for b in soap.list:
+		if popped < 0: b.home = home(b.what)
+		b.want = radius()
+func build() -> void:
+	super()
+	settle()
 func room() -> float: return size.x - left() - 420
+func home(i: int) -> Vector2: return Vector2(left() + 400 + (i + 0.5) * room() / q.answers.size(), 300 + (i % 2) * 118)
 func bubble_at(i: int) -> Vector2:
-	var n: int = q.answers.size()
-	var rise := pow(maxf(0, 1 - anim * 1.3 + i * 0.1), 2) * 460 if stage == "play" and tried.is_empty() else 0.0
-	return Vector2(left() + 400 + (i + 0.5) * room() / n + sway(i, 12), 300 + (i % 2) * 118 + sway(i + 2.0, 18) + rise)
+	var b := soap.find(i)
+	return b.p if not b.is_empty() else home(i)
 func radius() -> float: return minf(82, room() / q.answers.size() * 0.46)
 func spots() -> Array:
 	var out: Array = [[Vector2(left() + 180, 330), Vector2(170, 150), "ear"]]
@@ -26,13 +46,23 @@ func touch(w: Variant) -> void:
 	var c: String = q.answers[w]
 	if w != q.right:
 		tried.append(w)
+		# It only shakes its head
+		var b := soap.find(w)
+		b.off = true
+		Soapy.dent(b, Vector2.RIGHT, 7.0)
+		b.v += Vector2(0, -150)
 		Sound.play("squeak")
 		miss(teams(c) + ["bb_says", "sd_" + c] + ask_lines().slice(-1 if q.at >= 0 else 1), "Listen again.", "first" if q.at == 0 else "")
 		return
 	popped = w
 	pop_t = 0
 	Sound.play("pop")
-	burst(bubble_at(w), 20, 1.0, ["ffffff", "cfe9ee", "8fc0c4"])
+	soap.pop(soap.find(w), finger)
+	# The others are let go, and drift away over the top
+	soap.roof = false
+	for b in soap.list:
+		b.home = null
+		b.lift = rng.randf_range(4.0, 6.5)
 	right("yes%d" % (round_i % 3), "", 3.4)
 	Sound.say(["yes%d" % (round_i % 3)] + teams(c) + ["bb_says", "sd_" + q.sound] + ([say(q.word)] if q.word != "" else []))
 ## Two letters are named one by one.
@@ -40,6 +70,13 @@ static func teams(c: String) -> Array: return Array(c.split("")).map(func(x): re
 func _process(d: float) -> void:
 	super(d)
 	pop_t += d
+	for b in soap.list: b.pull = minf(5.0, b.pull + d * 1.6)
+	soap.step(d)
+## A finger that slides past blows them along.
+func moved(p: Vector2) -> void:
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and last != Vector2.ZERO: soap.breeze(p, (p - last) * 30.0)
+	last = p
+func let_go(_p: Vector2) -> void: last = Vector2.ZERO
 func draw_bubbles() -> void:
 	var c := Vector2(left() + 180, 300)
 	Art.panel(self, Rect2(c - Vector2(170, 130), Vector2(340, 290)), Art.CREAM)
@@ -58,17 +95,12 @@ func draw_bubbles() -> void:
 		pic(self, q.word, c - Vector2(0, 40 + (hop() if done else 0.0)), 160)
 		spell(c + Vector2(0, 104), q.word, q.at, not done)
 		ear(self, c + Vector2(134, -96), 0.9)
-	for i in q.answers.size():
-		if i == popped: continue
-		var p := bubble_at(i) - Vector2(0, pop_t * 300 if popped >= 0 else 0.0)
-		if p.y < 200: continue
-		bubble(p, radius(), q.answers[i], i in tried)
-func bubble(p: Vector2, r: float, w: String, off: bool) -> void:
-	draw_circle(p, r, Color(1, 1, 1, 0.9) if not off else Color(0.8, 0.82, 0.8, 0.6), true, -1, true)
-	draw_circle(p, r * 0.93, Color("bfe3ea") if not off else Color("b9c3c2"), true, -1, true)
-	draw_arc(p, r * 0.78, PI * 1.05, PI * 1.45, 10, Color(1, 1, 1, 0.95), r * 0.11, true)
-	draw_circle(p + Vector2(r * 0.45, r * 0.5), r * 0.09, Color(1, 1, 1, 0.8), true, -1, true)
-	ink(self, w, p, int(r * (1.15 if w.length() == 1 else 0.85)), Art.INK if not off else Color("6b6257"))
+	for b in soap.list:
+		soap.paint_one(self, b, 0.8)
+		var w: String = q.answers[b.what]
+		# The letter hangs in the middle, and swings behind a little
+		ink(self, w, b.p - (b.v * 0.02).limit_length(b.r * 0.16), int(b.r * (1.15 if w.length() == 1 else 0.85)), Art.INK if not b.off else Color("6b6257"))
+	soap.paint_wet(self)
 ## The word with one part in red, or with a gap there.
 func spell(p: Vector2, w: String, at: int, gap := false) -> void:
 	var px := 66

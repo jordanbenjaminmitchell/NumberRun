@@ -442,7 +442,7 @@ func solve(o: Vector2) -> void:
 				for k in g.total:
 					if g.stage != "action" or k in g.hits: continue
 					var q: Vector2 = g.path_points[k]
-					if g.task == "pop_bubbles": q += Vector2(sin(g.clock * 2.2 + k) * 26, cos(g.clock * 2.6 + k) * 22)
+					if g.task == "pop_bubbles": q = g.soap.find(k).p
 					else: q.y = fposmod(q.y + g.action_time * 68.0 - 165.0, 310.0) + 165.0
 					await tap(q + o)
 		_:

@@ -21,5 +21,6 @@ const SAY := {
 	s_map = "Shows the small map in the corner while driving.",
 	s_turns = "Brothers and sisters take turns: after every rescue, it is the next player's turn.",
 	s_sticks = "One finger: the car drives to where you touch. Twin stick: steer with one thumb, and drive with the other.",
+	s_seat = "Adds an Inside button, to drive from the driver's seat. The car wash always has one.",
 	s_eco = "Draws a little less, so the phone stays cool and the battery lasts longer.",
 	s_players = "Changes who is playing."}

@@ -15,7 +15,7 @@ var t := 0.0
 var k := 1.0
 var kids: Array = []         # {who, face, wear, p, v, held, sit, naps}
 var things: Array = []       # food and toys: {pic, food, p, v, held, turn}
-var bubbles: Array = []
+var soap := Soapy.new()        # what floats out of the tub
 var bars := {}
 var open := false            # the fridge
 var show_n := 0              # 0 is off
@@ -118,6 +118,7 @@ func slide(f: Dictionary, p: Vector2) -> void:
 	f.speed = f.speed.lerp((p - f.at) * 40, 0.4)
 	f.at = p
 	if p.distance_to(f.from) > 14: f.moved = true
+	if f.what.is_empty(): soap.breeze(p, f.speed)
 	if not f.what.is_empty(): f.what.p = Vector2(clampf(p.x, 40, wide() - 40), clampf(p.y + (30.0 if f.what.has("pic") else 64.0), 150, FLOOR))
 
 func let_go(f: Dictionary, p: Vector2) -> void:
@@ -155,9 +156,10 @@ func toss(list: Array, from: Vector2, food: bool) -> void:
 	Sound.play("boing" if not food else "pop")
 
 func touch(p: Vector2) -> void:
-	for b in bubbles: if b.p.distance_to(p) < b.r + 18:
-		bubbles.erase(b)
-		Sound.play("pop", rng.randf_range(1.0, 1.6))
+	var hit := soap.at(p, 18)
+	if not hit.is_empty():
+		Sound.play("pop", Soapy.pitch(hit))
+		soap.pop(hit, p)
 		return
 	if absf(p.x - cat.x) < 60 and p.y > FLOOR - 78 and p.y < FLOOR + 40:
 		cat.hop = 1.0
@@ -176,8 +178,7 @@ func touch(p: Vector2) -> void:
 		toss(FOOD, fridge().get_center() - Vector2(0, 40), true)
 	elif tub().has_point(p):
 		Sound.play("splash", 1.3)
-		for n in 7: bubbles.append({p = Vector2(tub().position.x + rng.randf_range(40, 230), tub().position.y + 50), r = rng.randf_range(13, 30), v = rng.randf_range(40, 100), s = rng.randf() * 6})
-		if bubbles.size() > 40: bubbles = bubbles.slice(12)
+		blow(7)
 	elif telly().has_point(p):
 		show_n = (show_n + 1) % (SHOWS.size() + 1)
 		Sound.play("tap", 0.8)
@@ -208,9 +209,13 @@ func _process(d: float) -> void:
 			var soft: bool = w.food or w.pic == "e_teddy"
 			if w.v.y > 160 and not soft: Sound.play("thud", 1.6)
 			w.v = Vector2(w.v.x * (0.5 if soft else 0.8), -w.v.y * (0.2 if soft else 0.62) if w.v.y > 120 else 0.0)
-	for b in bubbles:
-		b.p += Vector2(sin(t * 2 + b.s) * 20, -b.v) * d
-	bubbles = bubbles.filter(func(b): return b.p.y > 60)
+	soap.room = Rect2(16, 128, wide() - 32, FLOOR - 118)
+	soap.step(d)
+	# Balls, toys and children push them out of the way
+	for w in things: soap.shove(w.p - Vector2(0, 30), 30, w.v if not w.held else Vector2.ZERO)
+	for w in kids: if w.sit != "tub": soap.shove(w.p - Vector2(0, 64), 44, Vector2(0, w.v.y))
+	# Somebody in the tub keeps making more
+	if kids.any(func(w): return w.sit == "tub") and rng.randf() < d * 0.9 and soap.list.size() < 26: blow(1)
 	for i in bars: bars[i] = maxf(0, bars[i] - d * 2.4)
 	cat.hop = maxf(0, cat.hop - d * 1.8)
 	cat.idle -= d
@@ -221,6 +226,20 @@ func _process(d: float) -> void:
 		cat.dir = int(signf(cat.to - cat.x))
 		cat.x = move_toward(cat.x, cat.to, 110 * d)
 	world.queue_redraw()
+
+## Some float off one by one, and some stay on the water as foam.
+func blow(n: int) -> void:
+	soap.sticky = true
+	soap.melt = true
+	soap.gust = 34.0
+	soap.lift = 52.0
+	for i in n:
+		var b := soap.add(Vector2(tub().position.x + rng.randf_range(44, 232), tub().position.y + 40), rng.randf_range(13, 34), Vector2(rng.randf_range(-70, 70), rng.randf_range(-190, -60)))
+		b.life = rng.randf_range(9, 20)
+		if i % 3 == 2:
+			b.lift = 0.0
+			b.home = Vector2(b.p.x, tub().position.y + 34)
+			b.pull = 9.0
 
 func move_kid(w: Dictionary, d: float) -> void:
 	w.fun = maxf(0, w.fun - d)
@@ -304,10 +323,7 @@ func paint() -> void:
 		if not q.held: Art.shadow(world, Vector2(q.p.x, FLOOR + 26), 56)
 		Act.pin(world, q.pic, q.p - Vector2(0, 30), 64, 0.0 if q.food else q.turn)
 	for q in kids: if q.held: child(q)
-	for b in bubbles:
-		world.draw_circle(b.p, b.r, Color(0.8, 0.95, 1, 0.35), true, -1, true)
-		world.draw_arc(b.p, b.r, 0, TAU, 28, Color(1, 1, 1, 0.8), 3, true)
-		world.draw_circle(b.p - Vector2(b.r, b.r) * 0.35, b.r * 0.18, Color(1, 1, 1, 0.9), true, -1, true)
+	soap.paint(world, 0.34)
 	if dim:
 		world.draw_rect(Rect2(0, 0, w, tall()), Color(0.08, 0.08, 0.24, 0.5))
 		# The lamp and the television still shine

@@ -20,6 +20,17 @@ func run() -> void:
 	await frames(3); app.play("siren")
 	while app.where != "siren": await process_frame
 	await frames(10); g = app.screen
+	# Off until a grown-up turns it on: no button anywhere, and nothing starts in the seat
+	check(not g.seats_on(), "the driver's view is off at first")
+	g.want_seat = true
+	g.garage(2); g.pick("police_car"); await frames(4)
+	check(not g.inside and not is_instance_valid(g.view_btn), "no Inside button in the street")
+	g.garage(2); await frames(2); g.want_seat = true; g.start_train_mode(); await frames(5)
+	check(not g.inside and not is_instance_valid(g.view_btn), "and none on the train")
+	g.want_seat = false
+	g.settings(); await frames(2)
+	g.toggle_setting("seat"); await frames(2)
+	check(g.seats_on(), "the setting turns it on")
 	for k in ["dr_in", "dr_back", "dr_train", "ui_inside", "ui_outside"]: check(ResourceLoader.exists("res://voice/%s.mp3" % k), k)
 	var every: Array = g.gm.VEHICLE_CATALOG.keys() + ["custom_truck", "safari_jeep", "moon_rover", "space_shuttle"]
 	var free: Vector3 = Vector3(100, 0, 100)
