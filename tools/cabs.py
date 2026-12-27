@@ -156,6 +156,45 @@ def custom_truck(p):
     for i in range(10): p.o(728 + i % 5 * 62, 280 + i // 5 * 58, 25, 25, INK); p.o(728 + i % 5 * 62, 275 + i // 5 * 58, 21, 21, [RED, YELLOW, GREEN, SKY, PINK, ORANGE, "8d78a8", RED, YELLOW, GREEN][i])
     p.b(1090, 244, 420, 90, YELLOW, r=12); p.has["name"] = [1300, 288, 380]; [p.star(x, 176, 27) for x in (1120, 1480)]; p.star(1040, 184, 21, PINK); p.vent(110, 250)
 
+# ---- The boats of Siren Bay
+def ring_buoy(p, x, y, r=70, c=ORANGE): p.o(x, y, r, r, c, holes=[[(x + r * .5 * math.cos(a / 5), y + r * .5 * math.sin(a / 5)) for a in range(31)]]); [p.l([(x + r * .52 * math.cos(a), y + r * .52 * math.sin(a)), (x + r * math.cos(a), y + r * math.sin(a))], r * .3, CREAM, sh=0) for a in (.78, 2.36, 3.93, 5.5)]
+def twin(p, x, y, a="lever_red", b="lever_black"): p.b(x - 78, y - 26, 156, 70, COAL, r=12); p.stick(a, x - 34, y, .72); p.stick(b, x + 34, y, .72)
+def bell(p, x, y): p.l([(x, y - 96), (x, y - 70)], 9, INK); p.cv([(x - 14, y - 74), (x + 14, y - 74), (x + 24, y - 30), (x + 40, y - 8), (x - 40, y - 8), (x - 24, y - 30)], "d9a441"); p.o(x, y - 2, 10, 10, "8a5a1e")
+@cab("fire_boat", "bridge", hood="bow")
+def fire_boat(p):
+    p.dash(COAL, LEAD, top=214, sag=14, low=RED); p.binnacle(420, 236, 300); p.dial(350, 246, 46); p.dial(470, 236, 50); p.wheel_at("plain", 420, 398, 330); twin(p, 690, 346)
+    p.b(812, 226, 270, 134, SHINE, r=8); p.dial(880, 292, 44, c="f6d68a"); p.dial(1000, 292, 44, c="f6d68a"); p.lamp(940, 250, 10, RED); p.lamp(940, 336, 10, GREEN); p.screen(1130, 96, 170, 118, "sonar"); p.switches(1122, 246, [RED, YELLOW, BLUE, RED]); p.radio(1124, 322); p.hat(1470, 224, RED, YELLOW)
+@cab("police_boat", "speed", hood="point")
+def police_boat(p):
+    p.dash("35405f", "4a5880", top=206, low="2b3350"); police_wheelspot(p, 430); p.wheel_at("badge", 430, 386, 320); p.screen(690, 60, 200, 128, "sonar"); p.b(770, 190, 40, 40, LEAD); twin(p, 690, 346, "lever_black", "lever_black"); p.switches(800, 250, [RED, BLUE, RED, BLUE, YELLOW]); p.radio(1100, 246); p.specs(1000, 200); p.cup(1370, 350); p.glove(1412, 262, 170, 86, "2b3350")
+@cab("coast_guard_boat", "bridge", hood="bow")
+def coast_guard_boat(p):
+    p.dash(PALE, CREAM, top=212, sag=14, low=ORANGE); p.binnacle(430, 230, 330, SMOKE); p.dial(340, 246, 44); p.dial(434, 226, 50); p.dial(528, 246, 44, red=False); p.wheel_at("plain", 430, 392, 330); p.screen(700, 92, 190, 122, "sonar"); p.screen(930, 92, 190, 122, "map"); twin(p, 700, 348); p.switches(816, 250, [ORANGE, SKY, ORANGE, YELLOW], back=SMOKE); p.radio(1066, 250); ring_buoy(p, 1440, 170, 74); p.specs(1230, 216)
+@cab("tug_boat", "bridge", hood="round")
+def tug_boat(p):
+    p.dash("7a4a2a", "9a6238", top=222, sag=8, low="5f3820"); [p.kr([(x, 344), (x + 120, 348)], 3, "4a2a16", .7) for x in range(40, 1560, 190)]
+    for x, c in ((210, CREAM), (590, "f6d68a"), (690, CREAM)): p.dial(x, 290, 42, c=c, rim="b9822a")
+    p.wheel_at("ship", 400, 352, 400); p.l([(800, 372), (800, 250)], 34, "b9822a"); p.o(800, 232, 62, 62, "d9a441"); p.o(800, 232, 48, 48, CREAM, 0); [p.f([(800, 232), (800 + 45 * math.cos(a - .3), 232 + 45 * math.sin(a - .3)), (800 + 45 * math.cos(a + .3), 232 + 45 * math.sin(a + .3))], c, 0) for a, c in ((-2.6, GREEN), (-1.57, YELLOW), (-.5, RED))]; p.stick("lever_yellow", 800, 268, .7, boot=False)
+    bell(p, 960, 226); p.radio(1010, 262); p.cup(1290, 330, BLUE); [p.o(1440, 196 - i * 17, 74 - i * 9, 21, "d8b382") for i in range(3)]; p.lamp(910, 320, 14, RED); p.lamp(956, 320, 14, GREEN)
+@cab("hovercraft", "speed", hood="skirt")
+def hovercraft(p):
+    p.dash("2c5a57", TEAL, top=212, sag=10, low="23484a"); p.screen(560, 100, 200, 118, "horizon"); p.screen(800, 100, 200, 118, "map"); p.dial(620, 300, 44); p.dial(730, 300, 44, c="f6d68a"); p.dial(840, 300, 44); p.dial(950, 300, 44, c="f6d68a"); p.stick("joystick", 400, 330, 1.15); twin(p, 1130, 340, "lever_yellow", "lever_red")
+    p.o(1420, 236, 92, 92, INK); p.o(1420, 236, 80, 80, SMOKE, 0); [p.cv([(1420, 236), (1420 + 72 * math.cos(a), 236 + 72 * math.sin(a)), (1420 + 72 * math.cos(a + .7), 236 + 72 * math.sin(a + .7))], YELLOW, 0) for a in (0, 1.57, 3.14, 4.71)]; p.o(1420, 236, 17, 17, RED); [p.lamp(140 + i * 46, 300, 14, [RED, YELLOW, GREEN][i]) for i in range(3)]
+@cab("mail_ferry", "bridge", hood="ramp")
+def mail_ferry(p):
+    p.dash(BLUE, "4a7aa8", top=214, sag=8, low="244a70"); p.dial(190, 292, 44); p.dial(630, 292, 44, c="f6d68a"); p.wheel_at("ship", 410, 372, 380); p.screen(720, 246, 170, 104, "map")
+    for j in range(9): q = 950 + j * 31; t = 96 + (j * 37 % 26); p.f([(q, t), (q + 62, t - 7), (q + 66, 250), (q + 4, 250)], [CREAM, "f6e3b8", SKY, CREAM, PINK][j % 5]); p.b(q + 42, t + 6, 13, 16, [RED, GREEN, BLUE][j % 3], sh=0)
+    p.f([(926, 176), (1256, 176), (1240, 322), (942, 322)], "e6dfcf"); p.b(1046, 210, 92, 26, SMOKE, r=10); bell(p, 1330, 220); p.b(1400, 128, 142, 96, TAN); p.b(1462, 128, 18, 96, "e9d9a8", sh=0); p.radio(1290, 270)
+# ---- The engine of the train: the round end of the boiler, with the fire in the middle
+@cab("train", "engine", hood="boiler")
+def train(p):
+    p.f([(-20, 300), (330, 300), (330, 400), (-20, 400)], "3f4a3c"); p.f([(1270, 300), (1620, 300), (1620, 400), (1270, 400)], "3f4a3c"); p.b(-20, 288, 360, 22, "56654f", sh=0); p.b(1260, 288, 360, 22, "56654f", sh=0)
+    p.cv([(330, 420), (350, 230), (500, 110), (800, 72), (1100, 110), (1250, 230), (1270, 420)], INK, n=9); p.cv([(356, 420), (376, 244), (516, 132), (800, 96), (1084, 132), (1224, 244), (1244, 420)], COAL, 0, n=9); [p.o(800 + math.cos(a) * 428, 440 + math.sin(a) * 330, 9, 9, SMOKE, 0) for a in [-2.9 + i * .235 for i in range(12)]]
+    p.dial(660, 176, 46, rim="b9822a"); p.dial(800, 154, 54, c="f6d68a", rim="b9822a"); p.dial(940, 176, 46, rim="b9822a")
+    p.b(664, 262, 272, 150, INK, r=20); p.b(684, 282, 232, 130, "8a2f1c", r=14, sh=0); [p.cv([(x - w, 400), (x - w * .7, 400 - h * .5), (x, 400 - h), (x + w * .7, 400 - h * .5), (x + w, 400)], c, 0) for x, w, h, c in ((742, 48, 92, ORANGE), (806, 58, 112, ORANGE), (866, 44, 84, ORANGE), (760, 26, 58, YELLOW), (822, 32, 72, YELLOW))]; [p.b(684, y, 232, 9, INK, sh=0) for y in (312, 346)]
+    for x, y in ((470, 250), (560, 330), (1130, 250), (1040, 330)): p.o(x, y, 38, 38, RED, holes=[[(x + 24 * math.cos(a / 4), y + 24 * math.sin(a / 4)) for a in range(25)]]); [p.l([(x, y), (x + 30 * math.cos(a), y + 30 * math.sin(a))], 7, RED, sh=0) for a in (.5, 2.6, 4.7)]; p.o(x, y, 9, 9, "b9822a", 0)
+    p.l([(420, 200), (520, 160), (600, 150)], 13, "b9822a"); p.l([(1180, 200), (1080, 160), (1000, 150)], 13, "b9822a"); p.stick("throttle", 1370, 356, 1.25); p.stick("lever_black", 1490, 356, .8); p.hat(170, 270, BLUE); p.lamp(620, 246, 11, GREEN); p.lamp(980, 246, 11, RED)
+
 # ---- The part of the vehicle in front of the glass. White takes the color of the vehicle, and the rest is a picture of its own.
 def hood(p, kind):
     w = "f1eee6"
@@ -164,7 +203,21 @@ def hood(p, kind):
     if kind == "truck": p.cv([(250, 420), (330, 176), (560, 120), (800, 110), (1040, 120), (1270, 176), (1350, 420)], w, n=9); [p.kr([(q, 126), (800 + (q - 800) * 1.4, 380)], 9, "c9c4b8") for q in (640, 960)]
     if kind == "jeep": p.f([(330, 420), (420, 170), (1180, 170), (1270, 420)], w); p.kr([(800, 176), (800, 380)], 7, "c9c4b8")
     if kind == "dozer": p.f([(560, 420), (610, 130), (990, 130), (1040, 420)], w); [p.kr([(q, 150), (q, 380)], 7, "c9c4b8") for q in (700, 800, 900)]
+    if kind == "bow": p.cv([(120, 420), (330, 250), (620, 150), (800, 92), (980, 150), (1270, 250), (1480, 420)], w, n=9); p.kr([(800, 120), (800, 380)], 8, "c9c4b8")
+    if kind == "point": p.cv([(280, 420), (520, 230), (760, 100), (800, 84), (840, 100), (1080, 230), (1320, 420)], w, n=9); [p.kr([(800 + q * 26, 126), (800 + q * 210, 380)], 8, "c9c4b8") for q in (-1, 1)]
+    if kind == "round": p.cv([(200, 420), (260, 240), (460, 150), (800, 120), (1140, 150), (1340, 240), (1400, 420)], w, n=9)
+    if kind == "skirt": p.cv([(120, 420), (190, 220), (440, 140), (800, 116), (1160, 140), (1410, 220), (1480, 420)], w, n=9)
+    if kind == "ramp": p.f([(250, 420), (330, 170), (1270, 170), (1350, 420)], w); [p.kr([(q, 190), (800 + (q - 800) * 1.12, 380)], 8, "c9c4b8") for q in (560, 800, 1040)]
+    if kind == "boiler": p.f([(560, 420), (650, 60), (950, 60), (1040, 420)], w)
 def front(p, kind):
+    if kind in ("bow", "point"):
+        # A rail that follows the bow
+        P = [(250, 250), (520, 130), (800, 40), (1080, 130), (1350, 250)] if kind == "bow" else [(420, 250), (640, 120), (800, 44), (960, 120), (1180, 250)]; p.l(P, 11, SHINE); [p.l([(x, y), (x, y + 52)], 9, SHINE) for x, y in P]
+    if kind == "round": p.cv([(170, 420), (236, 226), (450, 128), (800, 96), (1150, 128), (1364, 226), (1430, 420), (1370, 420), (1310, 256), (1120, 176), (800, 150), (480, 176), (290, 256), (230, 420)], INK, n=9); [p.o(x, y, 30, 30, SMOKE) for x, y in ((420, 168), (800, 122), (1180, 168))]
+    if kind == "skirt": p.cv([(70, 420), (150, 190), (430, 100), (800, 74), (1170, 100), (1450, 190), (1530, 420), (1450, 420), (1380, 236), (1130, 166), (800, 142), (470, 166), (220, 236), (150, 420)], INK, n=9)
+    if kind == "ramp": p.b(300, 150, 1000, 30, YELLOW, r=6); [p.f([(330 + i * 98, 152), (372 + i * 98, 152), (352 + i * 98, 178), (310 + i * 98, 178)], INK, 0) for i in range(10)]
+    if kind == "boiler":
+        [p.f([(800 - w0, y), (800 + w0, y), (800 + w0 + 5, y + 19), (800 - w0 - 5, y + 19)], "d9a441") for y, w0 in ((110, 163), (210, 188))]; p.b(752, -20, 96, 96, INK, r=8); p.b(738, -24, 124, 24, COAL, r=6); p.o(800, 172, 44, 30, "d9a441"); p.o(800, 158, 24, 17, "f2cf7a", 0)
     if kind == "patrol": [p.l([(q, 170), (q, 96)], 21, INK) for q in (620, 980)]; p.l([(590, 100), (1010, 100)], 21, INK)
     if kind == "truck": p.b(784, 78, 32, 38, STEEL, r=6)
     if kind == "jeep": p.o(800, 268, 108, 62, INK); p.o(800, 262, 64, 34, SHINE, 0); p.o(800, 262, 26, 13, SMOKE, 0)
@@ -200,6 +253,12 @@ def frame(p, kind):
     if kind == "shuttle":
         panes("5d646e", [[(150, 130), (500, 96), (510, 470), (120, 540)], [(552, 92), (1048, 92), (1040, 460), (560, 460)], [(1100, 96), (1450, 130), (1480, 540), (1090, 470)]])
         [p.b(330 + (i % 14) * 68, 12 + i // 14 * 34, 40, 22, [CREAM, SKY, RED, CREAM, YELLOW, GREEN][(i * 5) % 6], r=4) for i in range(28)]
+    if kind == "bridge":
+        panes("e8e4d8", [[(70, 56), (516, 56), (510, 860), (30, 860)], [(550, 56), (1050, 56), (1050, 860), (550, 860)], [(1084, 56), (1530, 56), (1570, 860), (1090, 860)]]); [p.o(x, 27, 9, 9, SMOKE, 0) for x in range(60, 1600, 148)]; p.b(690, -8, 220, 34, SMOKE, r=8)
+    if kind == "speed": panes("cfd6da", [[(110, 90), (784, 60), (784, 860), (24, 860)], [(816, 60), (1490, 90), (1576, 860), (816, 860)]]); p.l([(60, 70), (420, 36), (800, 28), (1180, 36), (1540, 70)], 13, LEAD)
+    if kind == "engine":
+        panes("3f4a3c", [[(120, 110), (690, 110), (690, 480), (560, 520), (430, 860), (60, 860), (60, 170)], [(910, 110), (1480, 110), (1540, 170), (1540, 860), (1170, 860), (1040, 520), (910, 480)], [(716, 110), (884, 110), (884, 500), (716, 500)]]); [p.o(x, 60, 8, 8, "6d7a62", 0) for x in range(40, 1600, 76)]
+        p.b(-10, -10, 1620, 34, "56654f", sh=0); p.l([(1240, 20), (1240, 190)], 7, INK); p.b(1206, 186, 68, 30, RED, r=10)
     if kind == "open": panes(SHINE, [[(46, 40), (1554, 40), (1572, 860), (28, 860)]])
     if kind == "jeep": panes("75693f", [[(90, 60), (786, 60), (786, 860), (60, 860)], [(814, 60), (1510, 60), (1540, 860), (814, 860)]]); [p.o(x, y, 8, 8, INK, 0) for x in (40, 800, 1560) for y in (30, 260, 520)]
     if kind in ("car", "patrol", "truck"): mirror(back="cage" if kind == "patrol" else None)
@@ -215,11 +274,15 @@ def wheels(p, kind):
         else: p.o(200, 202, 29, 29, SMOKE)
     if kind == "big": ring(p, INK, 23, 186); [p.l([(200, 200), (200 + 172 * math.cos(a), 200 + 172 * math.sin(a))], 25, SMOKE, 18) for a in (.42, 2.72, -math.pi / 2)]; p.o(200, 200, 54, 54, COAL); p.o(200, 200, 30, 30, RED)
     if kind == "thin": ring(p, BROWN, 17, 182); [p.l([(200, 200), (200 + 172 * math.cos(a), 200 + 172 * math.sin(a))], 15, SHINE) for a in (.52, 2.62, -math.pi / 2)]; p.o(200, 200, 34, 34, INK); p.o(200, 200, 21, 21, SHINE, 0)
+    if kind == "ship":
+        for i in range(8): a = i * math.pi / 4 + .2; p.l([(200, 200), (200 + 194 * math.cos(a), 200 + 194 * math.sin(a))], 17, "8a5a3a"); p.o(200 + 184 * math.cos(a), 200 + 184 * math.sin(a), 14, 14, "a8713f")
+        p.o(200, 200, 142, 142, "7a4a2a", holes=[[(200 + 110 * math.cos(a / 8), 200 + 110 * math.sin(a / 8)) for a in range(50)]]); p.o(200, 200, 42, 42, "7a4a2a"); p.o(200, 200, 24, 24, "d9a441")
     if kind == "fun":
         ring(p, RED, 36); [p.o(200 + 162 * math.cos(i * math.tau / 12), 200 + 162 * math.sin(i * math.tau / 12), 11, 11, CREAM, 0) for i in range(12)]; [p.l([(200, 200), (200 + 150 * math.cos(a), 200 + 150 * math.sin(a))], 29, YELLOW) for a in (0, math.pi, math.pi / 2)]; p.o(200, 200, 56, 56, BLUE); p.star(200, 200, 40, YELLOW)
 def sticks(p, kind):
     if kind == "joystick": p.l([(100, 290), (100, 190)], 23, SMOKE); p.cv([(74, 210), (70, 120), (80, 70), (112, 60), (134, 84), (130, 130), (124, 210)], INK); p.o(98, 84, 14, 11, RED); p.b(124, 100, 13, 32, YELLOW, r=5)
     if kind.startswith("lever"): p.l([(100, 290), (100, 100)], 15, SHINE); p.o(100, 76, 36, 38, {"red": RED, "black": INK, "yellow": YELLOW}[kind[6:]]); p.o(88, 64, 9, 9, CREAM, 0, alpha=.6)
+    if kind == "throttle": p.l([(100, 290), (100, 90)], 21, SHINE); p.b(56, 48, 88, 52, RED, r=17); p.b(66, 58, 68, 13, CREAM, 0, sh=0, alpha=.45)
     if kind == "gear": p.l([(100, 290), (96, 120)], 17, SHINE); p.o(96, 92, 39, 39, INK); p.kr([(80, 78), (80, 106)], 5, CREAM); p.kr([(96, 78), (96, 106)], 5, CREAM); p.kr([(112, 78), (112, 92)], 5, CREAM); p.kr([(80, 92), (112, 92)], 5, CREAM)
     if kind == "cyclic": p.l([(100, 290), (92, 200), (104, 150)], 21, SMOKE); p.cv([(82, 176), (74, 84), (86, 44), (118, 38), (138, 66), (128, 176)], INK); p.o(104, 62, 13, 11, RED); p.o(122, 86, 9, 9, YELLOW)
     if kind == "collective": p.l([(100, 290), (138, 120)], 25, SMOKE); p.l([(128, 170), (150, 66)], 37, INK); p.o(150, 62, 15, 11, YELLOW)
@@ -232,7 +295,7 @@ def out(job):
         p = Cab(name); CABS[name][0](p); save(p, "dash_" + name); d = {k: v for k, v in p.has.items() if v}; d["frame"] = CABS[name][1]; d.update(CABS[name][2]); return name, d
     size = {"wheel": (400, 400), "stick": (200, 320), "frame": (W, FH), "hood": (W, H), "front": (W, H), "arm": (W, FH), "armf": (W, FH)}[what]; p = Cab(name + what, *size)
     dict(wheel=wheels, stick=sticks, frame=frame, hood=hood, front=front, arm=arm, armf=arm_front)[what](p, name); save(p, {"arm": "hood_", "armf": "front_"}.get(what, what + "_") + name); return None, None
-JOBS = [("cab", n) for n in CABS] + [("wheel", n) for n in ("plain", "badge", "big", "thin", "fun")] + [("stick", n) for n in ("joystick", "lever_red", "lever_black", "lever_yellow", "gear", "cyclic", "collective", "handle")] + [("frame", n) for n in ("car", "patrol", "van", "wide", "boxy", "truck", "tall", "bubble", "shuttle", "open", "jeep")] + [("hood", n) for n in ("patrol", "snub", "truck", "jeep", "dozer")] + [("front", n) for n in ("patrol", "truck", "jeep", "dozer")] + [("arm", "digger"), ("armf", "digger"), ("armf", "hook"), ("armf", "hook2")]
+JOBS = [("cab", n) for n in CABS] + [("wheel", n) for n in ("plain", "badge", "big", "thin", "fun", "ship")] + [("stick", n) for n in ("joystick", "lever_red", "lever_black", "lever_yellow", "gear", "cyclic", "collective", "handle", "throttle")] + [("frame", n) for n in ("car", "patrol", "van", "wide", "boxy", "truck", "tall", "bubble", "shuttle", "open", "jeep", "bridge", "speed", "engine")] + [("hood", n) for n in ("patrol", "snub", "truck", "jeep", "dozer", "bow", "point", "round", "skirt", "ramp", "boiler")] + [("front", n) for n in ("patrol", "truck", "jeep", "dozer", "bow", "point", "round", "skirt", "ramp", "boiler")] + [("arm", "digger"), ("armf", "digger"), ("armf", "hook"), ("armf", "hook2")]
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True); want = sys.argv[1:]; jobs = [j for j in JOBS if not want or j[1] in want]; at = ROOT / "siren/data/cabs.json"; at.parent.mkdir(exist_ok=True)
     book = json.loads(at.read_text()) if at.exists() else {}

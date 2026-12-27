@@ -67,6 +67,15 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.10.0:** the driver's seat, everywhere.
+- **Boats.** All six have a cabin of their own: a brass bell and a big wooden wheel in the tugboat, a radar in the police boat, a joystick in the hovercraft, mail on the dash of the ferry.
+- **The train.** Sit in the engine, behind the fire and the brass gauges. Slide a finger up to go faster and down to stop or back up, and pull the red cord for the whistle. The track has ties now, and a tunnel at each end of town.
+- **Missions.** Rescue, Build, Math and Reading missions can be driven from the seat, and the next one starts there too.
+
+| ![The engine of the train](docs/seat-train.png) | ![The tugboat](docs/seat-tugboat.png) |
+|---|---|
+| ![The police boat](docs/seat-police-boat.png) | ![A mission](docs/seat-mission.png) |
+
 **2.9.0:** the driver's seat, small pieces and a crayon.
 - **Drive from the inside.** Every vehicle in Free Drive, the moon rover, the shuttle and the safari jeep have an Inside button. Hold a finger on the street to go and slide it to turn, or turn the steering wheel. The car slows down before a wall, backs up by itself when it is stuck, and follows the street when the wheel is straight. An arrow shows the way to a job, and the wipers go when it rains.
 - **Small pieces.** All 21 coloring pictures also come in 57 to 106 pieces with up to 14 paints, like a stained glass window.

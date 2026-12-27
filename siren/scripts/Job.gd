@@ -31,7 +31,11 @@ static func paint_houses(m) -> void:
 	for i in m.math_sites.size():
 		var q: Dictionary = m.math_sites[i]
 		var at: Vector2 = m.on_ui(Vector3(q.at.x, 2.6, q.at.z))
-		var side := at.clamp(Vector2(96, 206), Vector2(1030 if m.hud_retract < 0.5 and m.gm.profile.get("minimap", true) else 1184, 474))
+		var side: Vector2 = at.clamp(Vector2(96, 206), Vector2(1030 if m.hud_retract < 0.5 and m.gm.profile.get("minimap", true) else 1184, 474))
+		if m.seated():
+			# From the seat a house stands where it is, or at the side of the window it is on
+			side = at.clamp(Vector2(300, 180), Vector2(980, 440))
+			if side.distance_to(at) > 4: side.y = 200 + i * 104
 		var far := side.distance_to(at) > 4
 		var bob := 0.0 if Art.calm() else sin(m.clock * 4 + i) * 5
 		if far:

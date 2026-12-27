@@ -388,7 +388,7 @@ L.update({"wa_muddy": "Splash! Look how muddy you are! Drive to the car wash.", 
   "wa_missed": "Almost! Look for the yellow circles.", "wa_clean": "Squeaky clean! Do you want to ride through the big car wash?", "wa_ride": "Here we go! Hold your finger down to go faster.",
   "wa_foam": "Here comes the rainbow soap!", "wa_rollers": "Look out! Here come the big rollers!", "wa_dry": "Whoosh! Time to dry off.", "wa_honk": "Now you are in the driver's seat! Tap the steering wheel to honk.", "wa_done": "Shiny and clean! Beep beep!"})
 for _w in ("Wash by hand", "Ride through", "All done", "Inside", "Outside", "Car Wash", "Horn"): L.setdefault("ui_" + _w.lower().replace(" ", "_"), _w)
-L.update({"dr_in": "Now you are the driver! Hold your finger on the street to go, and slide it to the side to turn.", "dr_back": "Oops! Let's back up."})
+L.update({"dr_in": "Now you are the driver! Hold your finger on the street to go, and slide it to the side to turn.", "dr_train": "You are the engineer! Slide your finger up to go faster, and down to stop.", "dr_back": "Oops! Let's back up."})
 # Color by Number (scripts/Coloring.gd)
 L.update({"co_hi": "Pick a picture to paint!", "co_num": "Pick a paint, and look at its number. Then paint every piece with that number.", "co_count": "Count the dots on a piece. Then find the paint with that number.",
   "co_add": "Add the two numbers on a piece. Then find the paint with the answer.", "co_sub": "Take away on every piece. Then find the paint with the answer.", "co_tens": "Put the tens and the ones together. Then find the paint with that number.",

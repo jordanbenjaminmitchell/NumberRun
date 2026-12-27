@@ -13,9 +13,11 @@ Drive through a puddle and the mud sticks to whatever you are driving. The blue 
 
 ## Driving from the inside
 
-Tap **Inside** in Free Drive, on the Moon or in Dino Park. Hold a finger on the street to go, and slide it to the side to turn. Tapping the steering wheel honks. Boats do not have a seat yet.
+Tap **Inside** while driving anything: in town, on a mission, in a boat, on the train, on the Moon or in Dino Park. Hold a finger on the street to go, and slide it to the side to turn. Tapping the steering wheel honks. In the train, slide a finger up to go faster and down to stop, and pull the red cord for the whistle.
 
 ![Inside the police car](drive-police.png)
+
+![The engine of the train](seat-train.png)
 
 ## Math Rescues
 

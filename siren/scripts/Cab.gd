@@ -9,6 +9,7 @@ static var book:Dictionary={}
 var kind:=""
 var plan:Dictionary={}
 var body:=Color.WHITE
+var throttle:=0.0                 # the lever of the train, -1 to 1.8
 var steer:=0.0                    # -1 to 1
 var speed:=0.0                    # 0 to 1
 var far:=0.0                      # 0 to 1, how much of the way is done
@@ -40,6 +41,7 @@ static func of(game)->RefCounted:
 	var c=load("res://siren/scripts/Cab.gd").new(what,paint)
 	if what=="custom_truck":c.name_plate=str(info.get("name",""))
 	return c
+func has_wipers()->bool:return kind!="train"
 func wiper_feet(size:Vector2)->Array:return [spot(size,430,TOP+24),spot(size,1170,TOP+24)]
 func paint_wipers(ci:CanvasItem,size:Vector2,a:float):
 	var way:=Vector2(sin(a),-cos(a))
@@ -100,6 +102,7 @@ func paint_inside(ci:CanvasItem,size:Vector2):
 		# Each stick stands on its own foot and leans a little, the way it does in a hand
 		var lean:=0.0
 		if q[0] in ["cyclic","joystick","handle"]:lean=steer*0.24
+		elif q[0]=="throttle":lean=-throttle*0.3+0.1
 		elif q[0]=="collective":lean=(speed-0.5)*0.16
 		elif not Art.calm():lean=sin(t*0.9+i*1.9)*0.07
 		ci.draw_set_transform(spot(size,q[1],q[2]),lean,Vector2.ONE*k*float(q[3]))
