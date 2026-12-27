@@ -76,6 +76,8 @@ static func night(q: CanvasItem, world: String, r: Rect2) -> void:
 # ---------------------------------------------------------------- friends who visit
 ## Who stands on the prize card: the pilot with the player's own name, or Omi the teacher.
 static func kid_pilot() -> int:
+	# An avatar from the crew plays as itself
+	if Save.face() < 0: return [0, 1, 2, 3, 4, 5, 5, 0][-Save.face() - 1]
 	return {liam = 0, ezra = 1}.get(Save.call_of(), 3)
 
 ## A rescue truck drives past from the left with somebody riding on top. t counts from the start.

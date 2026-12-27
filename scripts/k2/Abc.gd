@@ -5,7 +5,9 @@ const ABC := "abcdefghijklmnopqrstuvwxyz"
 static func rk() -> GDScript: return load("res://siren/scripts/ReadKit.gd")
 static var _data := {}
 static func data() -> Dictionary:
-	if _data.is_empty(): _data = JSON.parse_string(FileAccess.get_file_as_string("res://data/abc.json"))
+	if _data.is_empty():
+		_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/abc.json"))
+		for part in [_data.slide, _data.more]: for l in part: for w in l: w.step = int(w.step)
 	return _data
 
 static func say(w: String) -> String: return rk().say(w)
@@ -150,8 +152,16 @@ static func bubbles(level: int, salt := 0) -> Array:
 		var q := {kind = "bubbles", std = ["RF.K.3a"], word = "", at = -1}
 		match level:
 			1, 2, 6:
-				var from: Array = [Array("smtbfpnc".split("")), Array("dghjklrvwyzsmtbfpnc".split("")), [], [], [], ["sh", "ch", "th", "ng"]][level - 1]
+				# Letters come in the order they are taught. X has two sounds, so it is only heard inside words.
+				var from: Array = ["sh", "ch", "th", "ng"]
+				if level < 6: from = Phonics.letters(Phonics.top(level)).filter(func(x): return x.length() == 1 and x != "x")
 				var c: String = one(r, from)
+				q.step = Phonics.step_of(c)
+				# Half of the time it is one of the newest
+				if level < 6 and r.randf() < 0.5:
+					var new_ones := from.filter(func(x): return Phonics.step_of(x) == Phonics.top(level))
+					if new_ones.size(): c = one(r, new_ones)
+					q.step = Phonics.step_of(c)
 				q.key = c
 				q.word = d.key[c]
 				q.sound = c
@@ -311,11 +321,16 @@ static func drum(level: int, salt := 0) -> Array:
 
 # ---------------------------------------------------------------- Word Slide
 static func slide(level: int, salt := 0) -> Array:
-	return Kit.rounds("slide", level, salt, 4, func(r: RandomNumberGenerator, _i: int) -> Dictionary:
+	return Kit.rounds("slide", level, salt, 4, func(r: RandomNumberGenerator, i: int) -> Dictionary:
 		var pool: Array = data().slide[level - 1]
-		var w: Dictionary = one(r, pool)
-		var q := {kind = "slide", key = w.word, word = w.word, parts = w.parts, lines = ["gl_ride"], std = [["RF.K.3a"], ["RF.K.3b"], ["RF.1.3a"], ["RF.1.2b"], ["RF.1.3c"], ["RF.1.3c", "RF.2.3b"]][level - 1] + (["RF.1.3b"] if level > 2 else [])}
+		var w: Dictionary = Phonics.pick(r, level, Phonics.pool(level))
+		var hello := i == 0 and Phonics.fresh(Phonics.top(level))
+		if hello: while w.step != Phonics.top(level): w = Phonics.pick(r, level, Phonics.pool(level))
+		var q := {kind = "slide", step = w.step, key = w.word, word = w.word, parts = w.parts, lines = ["gl_ride"], std = [["RF.K.3a"], ["RF.K.3b"], ["RF.1.3a"], ["RF.1.2b"], ["RF.1.3c"], ["RF.1.3c", "RF.2.3b"]][level - 1] + (["RF.1.3b"] if level > 2 else [])}
 		if level == 5: q.lines = ["gl_ride", "gl_e"]
+		# The first time, the new letters are shown and heard before the ride
+		q.news = Phonics.news(w) if hello else []
+		if q.news.size(): q.hello = ["ph_new1" if q.news.size() == 1 and w.parts[q.news[0]][0].length() == 1 else "ph_new", "sd_" + w.parts[q.news[0]][1]] + (["sd_" + w.parts[q.news[1]][1]] if q.news.size() == 2 and w.parts[q.news[1]][1] != "" else [])
 		# The other pictures share a letter with the word, so guessing from the first one is not enough
 		var rest := mix(r, pool.map(func(x): return x.word)).filter(func(x): return x != w.word)
 		rest.sort_custom(func(a, b): return int(a[0] == w.word[0]) + int(a[-1] == w.word[-1]) > int(b[0] == w.word[0]) + int(b[-1] == w.word[-1]))
@@ -329,14 +344,19 @@ static func bake(level: int, salt := 0) -> Array:
 		var few := Array("abcdefghilmnoprstuw".split(""))
 		match level:
 			1, 2:
-				var w: Dictionary = one(r, all_slide([0, 1]))
+				var w: Dictionary = Phonics.pick(r, level, Phonics.pool(level, true))
+				q.step = w.step
 				q.word = w.word
 				q.parts = w.parts.map(func(p): return p[0])
 				q.sounds = w.parts.map(func(p): return "sd_" + p[1])
-				q.tray = q.parts + mix(r, few.filter(func(c): return not c in q.parts)).slice(0, level)
+				# The other cookies are letters that were taught too. C and k make one sound, so they are never both there.
+				var known := Phonics.letters(maxi(3, Phonics.top(level))).filter(func(c): return c.length() == 1 and c in few)
+				q.tray = q.parts + mix(r, known.filter(func(c): return not c in q.parts and not (c == "c" and "k" in q.parts))).slice(0, level)
 			3:
 				# One chain for the whole level, so every word grows out of the last one
-				var chain: Array = d.chains[Kit.rng("bakechain", level, salt).randi() % d.chains.size()]
+				var can: Array = d.chains.filter(func(ws): return ws.all(func(x): return Phonics.short_step(x) <= Phonics.step()))
+				if can.size() < 3: can = d.chains
+				var chain: Array = can[Kit.rng("bakechain", level, salt).randi() % can.size()]
 				q.from = chain[i]
 				q.word = chain[i + 1]
 				q.parts = Array(q.word.split(""))
@@ -344,13 +364,16 @@ static func bake(level: int, salt := 0) -> Array:
 				q.sounds = q.parts.map(func(c): return "sd_" + c)
 				q.tray = [q.word[q.at]] + mix(r, few.filter(func(c): return c != q.from[q.at] and c != q.word[q.at] and (c in "aeiou") == (q.word[q.at] in "aeiou"))).slice(0, 3)
 			4:
-				var w: Dictionary = one(r, all_slide([2, 3]))
+				var band := 3 if Phonics.step() < Phonics.BANDS[3][0] or r.randf() < 0.4 else 4
+				var w: Dictionary = Phonics.pick(r, band, Phonics.pool(band, true))
+				q.step = w.step
 				q.word = w.word
 				q.parts = w.parts.map(func(p): return p[0])
 				q.sounds = w.parts.map(func(p): return "sd_" + p[1])
 				q.tray = q.parts + mix(r, ["sh", "ch", "ck", "ng", "a", "o", "t", "m", "e"].filter(func(c): return not c in q.parts)).slice(0, 2)
 			5:
-				var w: Dictionary = one(r, data().slide[4])
+				var w: Dictionary = Phonics.pick(r, 5, Phonics.pool(5, true))
+				q.step = w.step
 				q.word = w.word
 				q.parts = w.parts.map(func(p): return p[0])
 				q.sounds = w.parts.map(func(p): return "sd_" + p[1] if p[1] != "" else "ck_quiet")

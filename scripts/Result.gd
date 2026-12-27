@@ -18,7 +18,7 @@ static func open(host: Control, at: Vector2, stars: int, to_map: Callable, again
 		# The crew from the other two games stands on the card and cheers
 		for i in 2:
 			var hop := 0.0 if Art.calm() else absf(sin(Time.get_ticks_msec() * 0.006 + i * 1.4)) * 16
-			Fam.stand(box, "res://blocky/assets/art/pilot_%d.png" % [Fam.kid_pilot(), 2][i], Vector2(84 + i * 532, 10 - hop), 118)
+			Fam.stand(box, "res://blocky/assets/art/pilot_%d.png" % [Fam.kid_pilot(), 2 if Fam.kid_pilot() != 2 else 3][i], Vector2(84 + i * 532, 10 - hop), 118)
 		Art.panel(box, Rect2(Vector2.ZERO, box.size), Color("fbf3e0"), 44, 8)
 		for i in 3: Art.star(box, Vector2(350 + (i - 1) * 150, 134 - (12 if i == 1 else 0)), 74 if i == 1 else 62, i < stars)
 		Art.star(box, Vector2(590, 36), 17)

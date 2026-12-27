@@ -130,6 +130,13 @@ func become(id: int) -> void:
 	arrive.call_deferred()
 
 func build_start() -> void:
+	start_cards(self, func():
+		stood[Save.who] = 0
+		arrive.call_deferred())
+
+## Three places to begin. Our Town asks the same question.
+static func start_cards(host: Control, then: Callable) -> void:
+	var size := host.size
 	var w := minf(340, (size.x - 120) / 3 - 24)
 	for i in 3:
 		var id: String = ["little", "middle", "big"][i]
@@ -137,14 +144,13 @@ func build_start() -> void:
 		var b := Btn.make(Rect2(size.x / 2 + (i - 1.5) * (w + 24) + 12, size.y / 2 - 130, w, 320), "", "", Color(["2a7f7a", "2f5d8a", "7a3e5d"][i]), func():
 			Way.start(Save.cfg, id)
 			Save.write()
-			stood[Save.who] = 0
-			arrive.call_deferred())
+			then.call())
 		b.set_meta("read", words)
 		b.draw_more = func(q: Btn, c: Vector2):
 			Art.panel(q, Rect2(20, 22, w - 40, 206), Art.CREAM)
 			var m := Vector2(c.x, 124)
 			match i:
-				0: for k in 5: Act.pin(q, "e_duck", m + Vector2((k % 3 - 1) * 84 + (42 if k > 2 else 0), -40 + (k / 3) * 84), 76, 0.0 if Art.calm() else sin(t * 3 + k) * 0.06)
+				0: for k in 5: Act.pin(q, "e_duck", m + Vector2((k % 3 - 1) * 84 + (42 if k > 2 else 0), -40 + (k / 3) * 84), 76, 0.0 if Art.calm() else sin(host.t * 3 + k) * 0.06)
 				1:
 					Art.piece(q, Rect2(m - Vector2(118, 40), Vector2(84, 84)), true)
 					Art.text(q, "8", m - Vector2(76, 0), 52, Art.CREAM)
@@ -152,8 +158,8 @@ func build_start() -> void:
 					Art.piece(q, Rect2(m + Vector2(34, -40), Vector2(84, 84)), true)
 					Art.text(q, "5", m + Vector2(76, 0), 52, Art.CREAM)
 				2: Act.blocks(q, m, 143, minf(12.0, (w - 80) / Act.blocks_wide(143)))
-			Art.text(q, words, Vector2(c.x, 274), fit(words, w - 30, 42), Art.CREAM)
-		add_child(b)
+			Art.text(q, words, Vector2(c.x, 274), host.fit(words, w - 30, 42), Art.CREAM)
+		host.add_child(b)
 
 func kind_at(i: int) -> String:
 	var k: String = Way.KINDS[i]

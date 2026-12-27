@@ -17,6 +17,14 @@ func _ready() -> void:
 	who = people.get_value("now", "id", 1)
 	if not people.has_section(str(who)): who = 1
 	open_save()
+	lion_for_liam()
+
+## Liam is a lion now, with Jack. This happens once, and after that he can be anybody.
+func lion_for_liam() -> void:
+	if people.get_value("now", "lion", false): return
+	people.set_value("now", "lion", true)
+	for i in players(): if call_of(i) == "liam": people.set_value(str(i), "face", -1)
+	keep_list()
 
 ## Somebody whose things are here but who is missing from the list gets their place back.
 func find_lost() -> void:
@@ -76,7 +84,7 @@ func enlist(id: int, face: int, name: String) -> void:
 	if fresh != str(people.get_value(str(id), "name", "")):
 		if people.has_section_key(str(id), "call"): people.erase_section_key(str(id), "call")
 		if FileAccess.file_exists(own_name(id)): DirAccess.remove_absolute(ProjectSettings.globalize_path(own_name(id)))
-	people.set_value(str(id), "face", clampi(face, 1, 9))
+	people.set_value(str(id), "face", real_face(face))
 	people.set_value(str(id), "name", fresh)
 	write_file(people, LIST)
 
@@ -85,8 +93,9 @@ func players() -> Array:
 	for i in range(1, MOST + 1): if people.has_section(str(i)): out.append(i)
 	return out
 
-func face(id := who) -> int:
-	return clampi(people.get_value(str(id), "face", 1), 1, 9)
+func face(id := who) -> int: return real_face(int(people.get_value(str(id), "face", 1)))
+## A number from 1 to 9, or somebody from the crew, who have numbers below zero.
+static func real_face(f: int) -> int: return f if f < 0 and f >= -8 else clampi(f, 1, 9)
 
 func name_of(id := who) -> String:
 	var n: String = people.get_value(str(id), "name", "")
@@ -455,6 +464,7 @@ func watered(code: String, got: int) -> void:
 
 ## A story book or a reading rescue counts when the path is waiting for one, however the child got there.
 func path_break(what: String) -> void:
+	Help.tick(what)
 	var n: Dictionary = Way.get_(cfg, "now", {})
 	if n.get("kind", "") != "break" or n.what != what: return
 	path_stop(3)
@@ -518,6 +528,7 @@ func fam_day() -> Dictionary:
 
 ## Finishing something in a game ticks off its stop, however the child got there.
 func fam_tick(game: String) -> void:
+	Help.tick(game)
 	var d := fam_day()
 	if game in d.done: return
 	d.done.append(game)

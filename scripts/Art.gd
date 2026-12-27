@@ -227,8 +227,34 @@ func signs_width(s: String, h: float) -> float:
 	for ch in s: w += (boxes[ch][2] - boxes[ch][0]) * h / 456.0
 	return w - (s.length() - 1) * h * 0.05
 
-## Painted number standing on the point "foot".
-func number(ci: CanvasItem, v: int, foot: Vector2, h: float) -> void: signs(ci, str(v), foot, h)
+## The crew as avatars. A player with one of these has a face below zero: -1 is the lion with Jack.
+## name, the middle of the body, the eyes, where a hat sits, and how wide the head is, in the pixels of art/av_N.png.
+const CREW := [["Lion and Jack", 152, 90, 34, 110], ["Eagle", 140, 164, 60, 215], ["Mako", 153, 135, 62, 220], ["Omi", 208, 133, 50, 200], ["Opi", 134, 195, 85, 215], ["Lizzy", 189, 155, 70, 210], ["Nova", 140, 147, 60, 230], ["Lemur", 142, 75, 35, 100]]
+
+## Painted number standing on the point "foot". Below zero it is somebody from the crew.
+func number(ci: CanvasItem, v: int, foot: Vector2, h: float) -> void:
+	if v >= 0: return signs(ci, str(v), foot, h)
+	var tx := pic("av_%d" % -v)
+	var z := tx.get_size() * minf(h * 1.32 / tx.get_height(), h * 1.4 / tx.get_width())
+	ci.draw_texture_rect(tx, Rect2(foot + Vector2(-z.x / 2, h * 0.12 - z.y), z), false)
+
+## The same crew on their feet: they bob, hop, and wear what was bought in the shop. Shoes stay their own.
+func critter(ci: CanvasItem, v: int, foot: Vector2, h: float, phase: float, air: bool, happy: bool) -> void:
+	var q: Array = CREW[-v - 1]
+	var tx := pic("av_%d" % -v)
+	var s := h * 1.32 / tx.get_height()
+	var k := h / 150.0
+	var up := absf(sin(phase)) * 6 * k
+	var lean := sin(phase) * 0.045 + (0.05 if happy else 0.0) * sin(phase * 2)
+	var at := func(x: float, y: float) -> Vector2: return Vector2(x - q[1], y - tx.get_height()) * s
+	ci.draw_set_transform_matrix(ci.get_meta("base", Transform2D.IDENTITY) * Transform2D(lean, Vector2(1, 1.04 if air else 1.0), 0, foot - Vector2(0, up)))
+	var big: float = q[4] * s / 100.0
+	on_back(ci, wearing("back"), at.call(q[1] - q[4] * 0.4, tx.get_height() * 0.62), k)
+	ci.draw_texture_rect(tx, Rect2(at.call(0, 0), tx.get_size() * s), false)
+	on_face(ci, wearing("face"), at.call(q[1], q[2]), big * 1.05)
+	hat(ci, wearing("hat"), at.call(q[1], q[3]), big)
+	ci.draw_set_transform_matrix(ci.get_meta("base", Transform2D.IDENTITY))
+
 func signs(ci: CanvasItem, s: String, foot: Vector2, h: float) -> void:
 	var x := foot.x - signs_width(s, h) / 2
 	for ch in s:
@@ -272,6 +298,7 @@ func _hand(ci: CanvasItem, c: Vector2, a: float, l: float, w: float, color: Colo
 ## The whole character. foot is where the shoes touch the ground.
 func runner(ci: CanvasItem, mode: String, v: float, foot: Vector2, h: float, phase: float, air := false, happy := false) -> void:
 	if calm(): phase *= 0.5
+	if v < 0 and mode == "num": return critter(ci, int(v), foot, h, phase, air, happy)
 	var k := h / 150.0
 	var leg := 34.0 * k
 	var bob := absf(sin(phase)) * 5 * k
@@ -380,14 +407,14 @@ func buddy(ci: CanvasItem, foot: Vector2, world: String, h := 92.0, tilt := 0.0)
 	ci.draw_set_transform(Vector2.ZERO)
 
 ## Painted layers slide at different speeds. The top of the track is at height ground.
-func scenery(ci: CanvasItem, size: Vector2, cam: float, world: String, ground: float) -> void:
+func scenery(ci: CanvasItem, size: Vector2, cam: float, world: String, ground: float, sky := "") -> void:
 	if size.x < 50 or ground < 200: return
 	if Save.on("contrast", false):
 		ci.draw_rect(Rect2(Vector2.ZERO, size), Color("fffbea") if world != "town" else Color("e6eef2"))
 		ci.draw_rect(Rect2(0, ground, size.x, size.y - ground), Color("1d1a18"))
 		return
 	var k := maxf(size.x / 1600, ground / 800)
-	ci.draw_texture_rect(pic(world + "_sky"), Rect2(0, minf(0, (ground - 900 * k) * 0.3), 1600 * k, 900 * k), false)
+	ci.draw_texture_rect(pic((sky if sky != "" else world) + "_sky"), Rect2(0, minf(0, (ground - 900 * k) * 0.3), 1600 * k, 900 * k), false)
 	var still := calm()
 	_strip(ci, world + "_far", cam * (0.0 if still else 0.1), ground + 6, size.x)
 	_strip(ci, world + "_mid", cam * 0.32, ground + 6, size.x)

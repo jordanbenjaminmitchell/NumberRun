@@ -2,10 +2,12 @@ extends Control
 const Fam := preload("res://scripts/Fam.gd")
 ## The home screen: four paper windows, one for each game and one for the town they build together.
 const GAMES := [["numbers", "ABC 123 Journey", "4e7f4b"], ["blocky", "Blocky Blaster", "2f5d8a"], ["siren", "Siren City", "c4472d"], ["town", "Our Town", "b0476a"]]
+const KID_PICS := {liam = "res://blocky/assets/art/pilot_0.png", ezra = "res://blocky/assets/art/pilot_1.png"}
 var main
 var t := 0.0
 var cards: Array = []
 var held := {}
+var big: Btn
 
 func _ready() -> void:
 	Sound.tune("meadow")
@@ -43,10 +45,22 @@ func build() -> void:
 		b.add_child(win)
 		cards.append(win)
 	var full := w * 4 + gap * 3
+	# The big one: straight to somebody in town who needs help
 	var jw := full * 0.38
-	var trip := Btn.make(Rect2(left, mid, jw, 112), "", "", Color("e9b23b"), next_stop)
-	trip.draw_more = func(q: Btn, c: Vector2): journey(q, c)
-	add_child(trip)
+	var wish: Array = Help.WISHES[Help.waiting()[Help.helps() % 3]]
+	var go := Btn.make(Rect2(left, mid - 6, jw, 120), "", "", Color("4e7f4b"), play_now)
+	go.set_meta("read", "Play")
+	go.picked = true
+	go.draw_more = func(q: Btn, c: Vector2):
+		q.draw_colored_polygon(PackedVector2Array([Vector2(40, c.y - 34), Vector2(40, c.y + 34), Vector2(98, c.y)]), Art.CREAM)
+		Art.text(q, "Play", Vector2(108 + (jw - 318) / 2, c.y), 76 if jw > 480 else 62, Art.CREAM)
+		var hop := 0.0 if Art.calm() else maxf(0, sin(t * 3)) * 8
+		var at := Vector2(jw - 150, c.y + 48)
+		Fam.stand(q, preload("res://scripts/TownView.gd").face_of(wish[0]), at - Vector2(0, hop), 100)
+		Art.panel(q, Rect2(jw - 98, c.y - 48, 82, 74), Art.CREAM)
+		Fam.fit(q, Art.pic(wish[2]), Vector2(jw - 57, c.y - 11), Vector2(58, 52))
+	add_child(go)
+	big = go
 	var pw := full * 0.2
 	var way := Btn.make(Rect2(left + jw + 16, mid, pw, 112), "", "", Color("c4472d"), func(): main.play("numbers", "path"))
 	way.draw_more = func(q: Btn, c: Vector2): preload("res://scripts/Menu.gd").way_card(q, c, pw)
@@ -65,17 +79,12 @@ func build() -> void:
 		Art.text(q, Save.name_of(), Vector2(182, c.y), fit(Save.name_of(), 190, 34), Art.CREAM)
 	add_child(me)
 	var right := left + full
-	# Whose name the voice says, in all three games
+	# Whose name the voice says is in the settings of every game
 	var from := left + 316
 	var room := right - 404 - from
-	var tw := minf(room, 400)
-	var talk := Btn.make(Rect2(from + (room - tw) / 2, size.y - 116, tw, 88), "", "", Color("7a3e5d"), func(): pass)
-	talk.draw_more = func(q: Btn, c: Vector2): face_row(q, c)
-	talk.pressed.connect(func():
-		Save.next_call()
-		Sound.greet()
-		talk.queue_redraw())
-	add_child(talk)
+	var trip := Btn.make(Rect2(from, size.y - 116, room, 88), "", "", Color("e9b23b"), next_stop)
+	trip.draw_more = func(q: Btn, c: Vector2): journey(q, c)
+	add_child(trip)
 	add_child(Btn.make(Rect2(right - 88, size.y - 116, 88, 88), "gear", "", Color("4a4e8a"), func(): main.play("numbers", "settings")))
 	add_child(Reader.button(Rect2(right - 388, size.y - 116, 88, 88)))
 	var n := 0
@@ -88,21 +97,6 @@ func build() -> void:
 			b.queue_redraw())
 		add_child(b)
 		n += 1
-
-const KID_PICS := {liam = "res://blocky/assets/art/pilot_0.png", ezra = "res://blocky/assets/art/pilot_1.png"}
-func face_row(q: Btn, c: Vector2) -> void:
-	var who := Save.call_of()
-	var kids: Array = {both = ["liam", "ezra"], none = [], name = []}.get(who, [who])
-	for i in kids.size():
-		var tx := keep(KID_PICS[kids[i]])
-		var s := tx.get_size() * minf(70.0 / tx.get_height(), 70.0 / tx.get_width())
-		q.draw_texture_rect(tx, Rect2(Vector2(48 + i * 56, c.y) - s / 2, s), false)
-	var words: String = preload("res://scripts/Settings.gd").talk_words()
-	if who == "name":
-		Art.number(q, Save.face(), Vector2(46, c.y + 26), 52)
-		kids = ["name"]
-	var x := 16.0 + kids.size() * 56 + (14 if kids.size() else 0)
-	Art.text(q, words, Vector2((x + q.size.x - 12) / 2, c.y), fit(words, q.size.x - x - 24, 34), Art.CREAM)
 
 ## Three stops on a paper road, one in each game, and a prize at the end.
 func journey(q: Btn, c: Vector2) -> void:
@@ -127,6 +121,11 @@ func journey(q: Btn, c: Vector2) -> void:
 	var ready: bool = d.done.size() >= 3 and not d.prize
 	if ready: Art.halo(q, end, 52)
 	Art.star(q, end, 34 + (sin(t * 5) * 4 if ready and not Art.calm() else 0.0), d.done.size() >= 3)
+
+func play_now() -> void:
+	wait_for(["hp_go"], 1.3)
+	await done_waiting
+	if is_inside_tree() and main: main.open("town", {flow = true})
 
 ## Goes straight to the next thing to do.
 func next_stop() -> void:
@@ -169,6 +168,7 @@ func _process(d: float) -> void:
 	t += d * (0.4 if Art.calm() else 1.0)
 	queue_redraw()
 	for c in cards: c.queue_redraw()
+	if big and is_instance_valid(big): big.queue_redraw()
 	if Save.fam_day().done.size() == 3: for b in get_children(): if b is Btn: b.queue_redraw()
 
 func _draw() -> void:
@@ -189,6 +189,7 @@ func scene(game: String, win: Control) -> void:
 	# The worlds are drawn for a whole screen, so a small window shows them at a smaller scale
 	var small := minf(1.0, win.size.y / 310.0)
 	win.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * small)
+	win.set_meta("base", Transform2D(0, Vector2.ONE * small, 0, Vector2.ZERO))
 	var s := win.size / small
 	match game:
 		"numbers":

@@ -1,5 +1,7 @@
 extends Control
 ## Story books: the words light up as they are read, every word can be tapped, and each page asks one thing.
+## Behind them is a shelf of little books that a child reads alone. Nothing is read out loud until the child has had a turn.
+## They only use sounds that were taught (Phonics.gd). A tapped word is sounded out, letter by letter.
 ## The child in the story is Liam or Ezra, or for anybody else their own name and their own number.
 const Act := preload("res://scripts/Act.gd")
 const HubGd := preload("res://scripts/Hub.gd")
@@ -9,7 +11,9 @@ static var star := ""        # liam, ezra or me
 var main
 var app
 var t := 0.0
-var state := "shelf"         # shelf, read, ask, done, end
+var state := "shelf"         # shelf, mine, read, ask, done, end. mine: the child is reading
+var own := false             # which shelf
+var sounding := -1           # the word that is being sounded out
 var n := 0                   # which book
 var i := 0                   # which page
 var misses := 0
@@ -43,6 +47,12 @@ func _ready() -> void:
 	build()
 	Sound.say(["bk_shelf"])
 
+## The shelf that is showing, as book numbers.
+func shown() -> Array: return range(all.size()).filter(func(b): return all[b].has("own") == own)
+func hi() -> String: return "bo_shelf" if own else "bk_shelf"
+func mine() -> bool: return all[n].has("own")
+func last() -> int: return all[n].pages.size() - 1
+
 func who() -> String:
 	if star != "me": return star.capitalize()
 	var own := str(Save.people.get_value(str(Save.who), "name", "")).strip_edges()
@@ -68,21 +78,39 @@ func turn(to: int) -> void:
 	tried = []
 	tapped = -1
 	bumps = {}
-	state = "read"
+	sounding = -1
+	state = "mine" if mine() else "read"
 	wait = 0.5
-	choices = page().answers.duplicate()
+	choices = page().get("answers", []).duplicate()
 	var r := RandomNumberGenerator.new()
 	r.seed = hash("%d %d %d" % [n, i, stars(n)])
 	choices = Kit.mix(r, choices)
 	build()
 	Sound.play("whoosh")
-	Sound.say((["bt_%d" % n] if i == 0 else []) + says())
+	if state == "mine": Sound.say(["bt_%d" % n, "bo_turn"] if i == 0 else [])
+	else: Sound.say((["bt_%d" % n] if i == 0 else []) + says())
+
+## The child has read the page. Now the voice reads it too, to compare.
+func read_it() -> void:
+	tapped = -1
+	sounding = -1
+	state = "read"
+	wait = 0.5
+	Save.earn(1)
+	build()
+	Sound.play("sparkle")
+	Sound.say((["bo_check"] if i == 0 else []) + says())
 
 func again() -> void:
 	tapped = -1
+	sounding = -1
+	if state == "mine": return Sound.say(["bo_turn"])
 	Sound.say(says() + (["bq_%d_%d" % [n, i]] if state == "ask" else []))
 
 func ask() -> void:
+	if not page().has("ask"):
+		state = "done"
+		return build()
 	state = "ask"
 	build()
 	Sound.say(["bq_%d_%d" % [n, i]])
@@ -110,7 +138,7 @@ func choose(k: int) -> void:
 	build.call_deferred()
 
 func go_on() -> void:
-	if i < 7: turn(i + 1)
+	if i < last(): turn(i + 1)
 	else: finish()
 
 func finish() -> void:
@@ -121,7 +149,7 @@ func finish() -> void:
 	Save.write()
 	Save.path_break("book")
 	Sound.play("win")
-	Sound.say(["bk_end"])
+	Sound.say(["bo_end" if mine() else "bk_end"])
 	for k in 5: burst(Vector2(size.x * (k + 0.5) / 5, 200))
 	build()
 
@@ -134,11 +162,21 @@ func pic_box() -> Rect2: return Rect2(40, 16, size.x - 80, size.y - 352)
 func text_box() -> Rect2: return Rect2(40, size.y - 328, size.x - 80, 116)
 
 func build() -> void:
+	# The alphabet lays itself out, so turning the phone does not mix the letters again
+	if state == "alpha" and get_children().any(func(c): return c.has_method("mix_up") and not c.is_queued_for_deletion()): return
 	for c in get_children(): c.queue_free()
 	stage = null
 	match state:
 		"shelf": build_shelf()
 		"end": build_end()
+		"alpha":
+			var a: Control = load("res://scripts/AlphaBook.gd").new()
+			a.shut = func():
+				state = "shelf"
+				Sound.say([hi()])
+				build.call_deferred()
+			a.set_anchors_preset(PRESET_FULL_RECT)
+			add_child(a)
 		_: build_page()
 	queue_redraw()
 
@@ -158,10 +196,32 @@ func build_shelf() -> void:
 				kid_pic(q, kid, Vector2(50, c.y), 84)
 				Art.text(q, kid.capitalize(), Vector2(134, c.y), 36, Art.CREAM)
 			add_child(b)
-	var w := minf(200, (size.x - 60) / 6 - 14)
-	for b in all.size():
+	# Two shelves to choose from
+	for k in 2:
+		var tab := Btn.make(Rect2(size.x / 2 - 336 + k * 342, size.y - 104, 330, 88), "", ["Stories", "I can read"][k], Color("7a3e5d") if own == (k == 1) else Color("8d867b"), func():
+			own = k == 1
+			Sound.say([hi()])
+			build.call_deferred())
+		tab.size_px = 38
+		tab.picked = own == (k == 1)
+		add_child(tab)
+	if own: return build_own()
+	var w := minf(200, (size.x - 60) / 7 - 14)
+	# The first one is Liam's idea: an alphabet to put in order
+	var abc := Btn.make(Rect2(size.x / 2 - 3.5 * (w + 14) + 7, size.y / 2 - 170, w, 330), "", "", Color("d9772e"), func():
+		state = "alpha"
+		build.call_deferred())
+	abc.set_meta("read", "Mixed-Up Alphabet")
+	abc.draw_more = func(q: Btn, c: Vector2):
+		Art.panel(q, Rect2(16, 18, w - 32, 152), Art.CREAM)
+		for k in 3: Art.text(q, ["B", "A", "C"][k], Vector2(c.x + (k - 1) * w * 0.24, 70 + absf(k - 1) * 14 + (0.0 if Art.calm() else sin(t * 2.4 + k) * 5)), 58, Color(["c4472d", "2f5d8a", "4e7f4b"][k]))
+		Act.pin(q, "e_jack", Vector2(c.x, 134), 62)
+		for k in 2: Art.text(q, ["Mixed-Up", "Alphabet"][k], Vector2(c.x, 202 + k * 36), fit(["Mixed-Up", "Alphabet"][k], w - 22, 34), Art.CREAM)
+		for k in 3: Art.star(q, Vector2(c.x + (k - 1) * 40, 284), 17, k < int(Save.cfg.get_value("books", "alpha_stars", 0)))
+	add_child(abc)
+	for b in shown():
 		var book: Dictionary = all[b]
-		var btn := Btn.make(Rect2(size.x / 2 + (b - 3) * (w + 14) + 7, size.y / 2 - 150, w, 330), "", "", Color(book.tint), open_book.bind(b))
+		var btn := Btn.make(Rect2(size.x / 2 + (b - 2.5) * (w + 14) + 7, size.y / 2 - 170, w, 330), "", "", Color(book.tint), open_book.bind(b))
 		btn.set_meta("read", book.name)
 		btn.draw_more = func(q: Btn, c: Vector2):
 			Art.panel(q, Rect2(16, 18, w - 32, 152), Art.CREAM)
@@ -169,6 +229,28 @@ func build_shelf() -> void:
 			var two: Array = Act.halve(book.name)
 			for k in 2: Art.text(q, two[k], Vector2(c.x, 202 + k * 36), fit(two[k], w - 22, 34), Art.CREAM)
 			for k in 3: Art.star(q, Vector2(c.x + (k - 1) * 40, 284), 17, k < stars(b))
+		add_child(btn)
+
+## The little books, in the order of their sounds. Jack sits on the one that fits this child best.
+func own_rows() -> Array: return [size.y / 2 - 222, size.y / 2 + 22]
+func build_own() -> void:
+	var list := shown()
+	var best := Phonics.book()
+	var w := minf(196, (size.x - 60) / 7 - 12)
+	for k in list.size():
+		var b: int = list[k]
+		var book: Dictionary = all[b]
+		var row := k / 7
+		var in_row := 7 if row == 0 else list.size() - 7
+		var btn := Btn.make(Rect2(size.x / 2 + (k % 7 - in_row / 2.0) * (w + 12) + 6, own_rows()[row], w, 208), "", "", Color(book.tint), open_book.bind(b))
+		btn.set_meta("read", book.name)
+		btn.draw_more = func(q: Btn, c: Vector2):
+			Art.panel(q, Rect2(14, 12, w - 28, 96), Art.CREAM)
+			Act.pin(q, art(book.cover), Vector2(c.x, 60), 86, 0.0 if Art.calm() else sin(t * 2 + b) * 0.05)
+			var two: Array = Act.halve(book.name)
+			for j in 2: Art.text(q, two[j], Vector2(c.x, 124 + j * 28), fit(two[j], w - 18, 27), Art.CREAM)
+			for j in 3: Art.star(q, Vector2(c.x + (j - 1) * 34, 184), 13, j < stars(b))
+			if b == best: Act.pin(q, "e_jack", Vector2(w - 22, 14 - (0.0 if Art.calm() else absf(sin(t * 3)) * 10)), 74)
 		add_child(btn)
 
 func build_page() -> void:
@@ -181,7 +263,7 @@ func build_page() -> void:
 	add_child(stage)
 	add_child(Btn.make(Rect2(60, 34, 88, 88), "back", "", Color("2a7f7a"), func():
 		state = "shelf"
-		Sound.say(["bk_shelf"])
+		Sound.say([hi()])
 		build.call_deferred()))
 	add_child(Btn.make(Rect2(size.x - 148, 34, 88, 88), "voice", "", Color("7a3e5d"), again))
 	lay_words()
@@ -200,7 +282,11 @@ func build_page() -> void:
 				for j in two.size(): Art.text(q, two[j], c + Vector2(0, (j - (two.size() - 1) / 2.0) * 42), fit(two[j], w - 30, 36), Art.CREAM)
 			add_child(b)
 	elif state == "done":
-		var b := Btn.make(Rect2(size.x / 2 - 170, size.y - 140, 340, 122), "next", "Next" if i < 7 else "The end", Color("4e7f4b"), go_on)
+		var b := Btn.make(Rect2(size.x / 2 - 170, size.y - 140, 340, 122), "next", "Next" if i < last() else "The end", Color("4e7f4b"), go_on)
+		b.size_px = 48
+		add_child(b)
+	elif state == "mine":
+		var b := Btn.make(Rect2(size.x / 2 - 210, size.y - 140, 420, 122), "check", "I read it!", Color("4e7f4b"), read_it)
 		b.size_px = 48
 		add_child(b)
 	elif state == "read":
@@ -211,7 +297,7 @@ func build_end() -> void:
 	var a := Btn.make(Rect2(size.x / 2 - 400, size.y - 136, 390, 112), "again", "Read it again", Color("2f5d8a"), func(): open_book(n))
 	var b := Btn.make(Rect2(size.x / 2 + 10, size.y - 136, 390, 112), "", "Books", Color("4e7f4b"), func():
 		state = "shelf"
-		Sound.say(["bk_shelf"])
+		Sound.say([hi()])
 		build.call_deferred())
 	for x in [a, b]:
 		x.size_px = 42
@@ -222,6 +308,7 @@ static func fit(s: String, w: float, sz: int) -> int:
 	return sz
 
 ## Every word in its place, on one line or two, as big as fits.
+func face() -> Font: return Art.read if mine() else Art.font
 func lay_words() -> void:
 	words.clear()
 	var text: String = page().text
@@ -231,9 +318,11 @@ func lay_words() -> void:
 		text = text.substr(4)
 	list.append_array(Array(text.split(" ")))
 	var r := text_box().grow_individual(-26, -8, -26, -8)
-	for px in range(60, 21, -2):
-		var gap := px * 0.32
-		var wide: Array = list.map(func(w): return Art.font.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+	# Words to sound out have marks under them, so they need more air
+	var high := 1.42 if mine() else 1.2
+	for px in range(66 if mine() else 60, 21, -2):
+		var gap := px * (0.5 if mine() else 0.32)
+		var wide: Array = list.map(func(w): return face().get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
 		# Breaks into lines
 		var lines: Array = [[]]
 		var x := 0.0
@@ -252,12 +341,12 @@ func lay_words() -> void:
 				if maxf(a, b) < best:
 					best = maxf(a, b)
 					lines = [range(cut), range(cut, list.size())]
-		if lines.size() * px * 1.2 > r.size.y + px * 0.2 or wide.max() > r.size.x: continue
+		if lines.size() * px * high > r.size.y + px * 0.2 or wide.max() > r.size.x: continue
 		for l in lines.size():
 			var total: float = lines[l].reduce(func(s, k): return s + wide[k] + gap, -gap)
 			var at := r.get_center().x - total / 2
 			for k in lines[l]:
-				words.append({s = list[k], px = px, at = Rect2(at, r.get_center().y + (l - lines.size() / 2.0) * px * 1.2, wide[k], px * 1.2)})
+				words.append({s = list[k], px = px, at = Rect2(at, r.get_center().y + (l - lines.size() / 2.0) * px * high, wide[k], px * high)})
 				at += wide[k] + gap
 		return
 
@@ -287,7 +376,45 @@ func reading() -> int:
 		if part <= run: return k
 	return words.size() - 1
 
+## Where one sound of a word sits: how far in, and how wide.
+func piece(k: int, j: int) -> Vector2:
+	var cut: Array = page().cuts[k]
+	var before := "".join(cut.slice(0, j).map(func(p): return p[0]))
+	var from := face().get_string_size(words[k].s.left(before.length()), HORIZONTAL_ALIGNMENT_LEFT, -1, words[k].px).x
+	return Vector2(from, face().get_string_size(words[k].s.left(before.length() + cut[j][0].length()), HORIZONTAL_ALIGNMENT_LEFT, -1, words[k].px).x - from)
+
+## Sound by sound, and then the whole word. Little words that do not play fair are just said.
+var step := -1               # which sound is being said
+var heard := ""
+var heard_at := 0.0
+var told := false
+func sound_out(k: int) -> void:
+	sounding = k
+	step = -1
+	heard = ""
+	var word := "wd_" + Reader.slug(words[k].s)
+	var cut: Array = page().cuts[k]
+	if cut.is_empty():
+		Sound.say(([] if told else ["bo_heart"]) + [word])
+		told = true
+	else: Sound.say(cut.filter(func(p): return p[1] != "").map(func(p): return "sd_" + p[1]) + [word])
+
+func follow() -> void:
+	if sounding < 0: return
+	if not Sound.voice.playing and Sound.quiet():
+		sounding = -1
+		return
+	var pos := Sound.voice.get_playback_position()
+	if Sound.now.begins_with("sd_") and (Sound.now != heard or pos < heard_at - 0.05):
+		var cut: Array = page().cuts[sounding]
+		step += 1
+		while step < cut.size() - 1 and cut[step][1] == "": step += 1
+	elif Sound.now.begins_with("wd_"): step = 99
+	heard = Sound.now
+	heard_at = pos
+
 func say_word(k: int) -> void:
+	if state == "mine": return sound_out(k)
 	if state == "read": wait = 1.2
 	tapped = k
 	if k == 0 and "{k}" in page().text:
@@ -295,7 +422,7 @@ func say_word(k: int) -> void:
 	else: Sound.say(["wd_" + Reader.slug(words[k].s)])
 
 func _gui_input(e: InputEvent) -> void:
-	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed) or state in ["shelf", "end"]: return
+	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed) or state in ["shelf", "end", "alpha"]: return
 	for k in words.size(): if words[k].at.grow_individual(8, 6, 8, 6).has_point(e.position):
 		say_word(k)
 		return
@@ -319,6 +446,7 @@ func _process(d: float) -> void:
 		b.p += b.v * d
 	bits = bits.filter(func(b): return b.p.y < size.y + 40)
 	wait = maxf(0, wait - d)
+	follow()
 	# The question comes when the page has been read
 	if state == "read" and wait == 0 and Sound.quiet(): ask()
 	if stage: stage.queue_redraw()
@@ -342,10 +470,36 @@ func child(q: CanvasItem, foot: Vector2, h: float, jump := 0.0) -> void:
 	if star == "me": Art.runner(q, "num", Save.face(), foot - Vector2(0, jump), h, t * 3, jump > 4, state in ["done", "end"])
 	else: kid_pic(q, star, foot - Vector2(0, h * 0.62 * 1.18 - h * 0.13 + jump), h * 1.5)
 
+## On top of the water, which the other pictures of the sea are not: sky, sun, clouds, three paper waves and a bit of beach.
+func sea(q: Control) -> void:
+	var s := q.size
+	var g := ground()
+	var k := scale_of()
+	q.draw_rect(Rect2(Vector2.ZERO, s), Color("bfe0e2"))
+	if not page().world.ends_with("night"): q.draw_colored_polygon(Art.snipped(Vector2(s.x * 0.16, 74 * k), 40 * k, 14), Color("e9b23b"))
+	for c in [[0.3, 60, 1.0], [0.62, 44, 0.8], [0.88, 86, 1.1]]:
+		for b in [[-46, 8, 26], [0, -6, 38], [48, 8, 28]]: q.draw_colored_polygon(Art.snipped(Vector2(s.x * c[0], c[1] * k) + Vector2(b[0], b[1]) * c[2] * k, b[2] * c[2] * k, 10), Color("fbf3e0"))
+	for w in 3:
+		var top := g + (-86 + w * 40) * k
+		var pts := PackedVector2Array([Vector2(s.x, s.y), Vector2(0, s.y)])
+		var way := 0.0 if Art.calm() else sin(t * 0.9 + w * 2) * 10 * k
+		for x in 41: pts.append(Vector2(s.x * x / 40.0, top + absf(sin(x * 0.55 + w * 1.1 + way * 0.02)) * -13 * k + way * 0.3))
+		var under := PackedVector2Array()
+		for v in pts: under.append(v - Vector2(0, 5 * k) if v.y < s.y else v)
+		q.draw_colored_polygon(under, Color(0.13, 0.09, 0.12, 0.13))
+		q.draw_colored_polygon(pts, Color(["8fc4cb", "57979f", "2f7d86"][w]))
+	if n >= 0 and page().art.any(func(a): return a[0] == "coat" or a[0] == "soap"):
+		var shore := PackedVector2Array([Vector2(s.x, s.y), Vector2(s.x * 0.42, s.y)])
+		for x in 13: shore.append(Vector2(s.x * lerpf(0.42, 1.0, x / 12.0), g + lerpf(34, -14, minf(1, x / 4.0)) * k + sin(x * 1.7) * 2 * k))
+		q.draw_colored_polygon(shore, Color("ead3a0"))
+
 func scene(q: Control) -> void:
 	var p := page()
 	var k := scale_of()
-	Art.scenery(q, q.size, 300 + n * 420 + i * 160, p.world, ground())
+	var world: String = p.world.split(" ")[0]
+	if world == "sea": sea(q)
+	else: Art.scenery(q, q.size, 300 + n * 420 + i * 160, world, ground(), "space" if p.world.ends_with("night") else "")
+	if p.world.ends_with("night"): q.draw_rect(Rect2(Vector2.ZERO, q.size), Color(0.07, 0.09, 0.27, 0.62 if world == "sea" else 0.42))
 	var calm := Art.calm()
 	if p.kid >= 0: child(q, Vector2(q.size.x * p.kid, ground()), 170 * k, absf(sin(t * 6)) * 22 * k if state == "done" and not calm else 0.0)
 	for j in p.art.size():
@@ -366,20 +520,23 @@ func scene(q: Control) -> void:
 		var name: String = a[0]
 		Act.stand(q, art(name), at, a[3] * k, tilt)
 	# How far along the book is
-	for j in 8: q.draw_circle(Vector2(q.size.x / 2 + (j - 3.5) * 30, 22), 9 if j != i else 12, Color("e9b23b") if j <= i else Color(1, 1, 1, 0.6), true, -1, true)
+	for j in all[n].pages.size(): q.draw_circle(Vector2(q.size.x / 2 + (j - last() / 2.0) * 30, 22), 9 if j != i else 12, Color("e9b23b") if j <= i else Color(1, 1, 1, 0.6), true, -1, true)
 
 func _draw() -> void:
 	match state:
+		"alpha": pass
 		"shelf":
 			Art.scenery(self, size, 500, "candy", size.y - 60)
-			Art.text(self, "Story Books", Vector2(size.x / 2 if star == "me" else size.x * 0.42, 68), 62, Art.INK, 20)
-			var y := size.y / 2 + 186
-			draw_rect(Rect2(20, y, size.x - 40, 26), Color("a8713f"))
-			draw_rect(Rect2(20, y, size.x - 40, 8), Color("c99a55"))
-			draw_rect(Rect2(20, y + 26, size.x - 40, 10), Color(0.13, 0.09, 0.12, 0.25))
-			for x in [60.0, size.x - 86]: draw_rect(Rect2(x, y + 26, 26, size.y - y), Color("7a4e2c"))
+			Art.text(self, "I Can Read" if own else "Story Books", Vector2(size.x / 2 if star == "me" else size.x * 0.42, 68), 62, Art.INK, 20)
+			var rows: Array = own_rows().map(func(v): return v + 212) if own else [size.y / 2 + 166]
+			for x in [60.0, size.x - 86]: draw_rect(Rect2(x, rows[0] + 20, 26, size.y - rows[0]), Color("7a4e2c"))
+			for y in rows:
+				var thick := 18 if own else 26
+				draw_rect(Rect2(20, y, size.x - 40, thick), Color("a8713f"))
+				draw_rect(Rect2(20, y, size.x - 40, 7), Color("c99a55"))
+				draw_rect(Rect2(20, y + thick, size.x - 40, 10), Color(0.13, 0.09, 0.12, 0.25))
 		"end":
-			Art.scenery(self, size, 800, all[n].pages[7].world, size.y - 170)
+			Art.scenery(self, size, 800, "ocean" if "sea" in all[n].pages[-1].world else all[n].pages[-1].world.split(" ")[0], size.y - 170)
 			Art.text(self, "The End", Vector2(size.x / 2, 90), 90, Art.INK, 26)
 			for k in 3: Art.star(self, Vector2(size.x / 2 + (k - 1) * 110, 200), 44, k < stars(n))
 			var g := size.y - 170
@@ -393,7 +550,33 @@ func _draw() -> void:
 			var on := reading()
 			for k in words.size():
 				var w: Dictionary = words[k]
+				if mine():
+					draw_mine(k, on)
+					continue
 				if k == on: draw_rect(w.at.grow_individual(8, 0, 8, 0), Color("f3c64f"))
 				Art.text(self, w.s, w.at.get_center(), w.px, Art.INK)
-			if state != "read": Art.text(self, page().ask, Vector2(size.x / 2, size.y - 180), fit(page().ask, size.x - 100, 40), Art.CREAM)
+			if state in ["ask", "done"] and page().has("ask"): Art.text(self, page().ask, Vector2(size.x / 2, size.y - 180), fit(page().ask, size.x - 100, 40), Art.CREAM)
 	for b in bits: Art._scrap(self, b.p, b.p.y * 0.02 + b.r, b.r * 0.8, b.c)
+
+## A word to read alone. A dot sits under every letter that makes a sound, a line under letters that work as a team,
+## and a heart under a word that has to be known by sight.
+func draw_mine(k: int, on: int) -> void:
+	var w: Dictionary = words[k]
+	var cut: Array = page().cuts[k]
+	var lit := k == on or (k == sounding and (step == 99 or cut.is_empty()))
+	if lit: draw_rect(w.at.grow_individual(8, 0, 8, 0), Color("f3c64f"))
+	elif k == sounding and step >= 0 and step < cut.size():
+		var p := piece(k, step)
+		draw_rect(Rect2(w.at.position.x + p.x - 2, w.at.position.y, p.y + 4, w.at.size.y), Color("f3c64f"))
+	var base: float = w.at.position.y + w.px * 0.98
+	draw_string(Art.read, Vector2(w.at.position.x, base), w.s, HORIZONTAL_ALIGNMENT_LEFT, -1, w.px, Art.INK)
+	var y: float = w.at.position.y + w.px * 1.3
+	if cut.is_empty():
+		Geo.cut(self, Geo.shape("heart", Vector2(w.at.get_center().x, y - 1), Vector2(17, 16)), Color("c4472d"))
+		return
+	for j in cut.size():
+		var p := piece(k, j)
+		var x: float = w.at.position.x + p.x + p.y / 2
+		if cut[j][1] == "": draw_arc(Vector2(x, y), 4.5, 0, TAU, 14, Color("a89c84"), 2, true)
+		elif cut[j][0].length() > 1: draw_line(Vector2(x - p.y / 2 + 4, y), Vector2(x + p.y / 2 - 4, y), Color("2f5d8a"), 6, true)
+		else: draw_circle(Vector2(x, y), 5.5, Color("2f5d8a"), true, -1, true)

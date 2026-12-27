@@ -12,7 +12,11 @@ const KINDS := {
 	post = ["Post Office", 25, "t_post", 0.88, "work"], tower = ["Block Tower", 30, "t_crane", 0.86, "blocky"], school = ["School", 35, "t_school", 0.86, "path"], band = ["Music Stage", 40, "t_band", 0.9, ""], library = ["Library", 45, "t_library", 0.9, "books"],
 	shop = ["Star Shop", 50, "t_shop", 0.88, "shop"], clock = ["Clock Tower", 60, "t_clock", 0.8, ""], wheel = ["Big Wheel", 70, "t_wheel", 0.92, ""], rocket = ["Rocket", 80, "t_rocket", 0.86, ""]}
 ## Small things that can stand anywhere on the grass: picture, how tall.
-const DECO := [["e_tree", 150], ["e_pine", 160], ["t_lamp", 190], ["t_bench", 74], ["e_tulip", 76], ["e_sunflower", 104], ["e_mailbox", 92], ["e_snowman", 116], ["e_pumpkin", 66], ["e_flag", 124], ["e_mushroom", 58], ["e_teddy", 84]]
+const DECO := [["e_tree", 150], ["e_pine", 160], ["t_lamp", 190], ["t_bench", 74], ["e_tulip", 76], ["e_sunflower", 104], ["e_mailbox", 92], ["e_snowman", 116], ["e_pumpkin", 66], ["e_flag", 124], ["e_mushroom", 58], ["e_teddy", 84],
+	["e_igloo", 120], ["e_robot", 128], ["e_tent", 130], ["e_giraffe", 190], ["e_rainbow", 150], ["e_trex", 170], ["e_mirrorball", 90], ["e_elephant", 160], ["e_sailboat", 130], ["e_panda", 110], ["e_hedgehog", 62], ["e_whale", 140]]
+## The last ones are presents: each party of the neighbors brings one more.
+const GIFTS := 12
+static func shelf() -> Array: return range(DECO.size() - GIFTS + mini(GIFTS, get_("gifts", 0)))
 const DECO_COST := 2
 const MOST_DECO := 60
 ## Where there is work to do.
@@ -132,7 +136,7 @@ static func shift(i: int, x: float) -> void:
 	set_("deco", d)
 
 # ---------------------------------------------------------------- moving to another phone
-static func pack() -> Dictionary: return {lots = lots(), work = work(), deco = deco(), best = get_("best", 0), towers = get_("towers", 0), left = stars()}
+static func pack() -> Dictionary: return {lots = lots(), work = work(), deco = deco(), best = get_("best", 0), towers = get_("towers", 0), left = stars(), gifts = get_("gifts", 0), helps = get_("helps", 0), uses = get_("uses", {})}
 
 ## A town that comes with a player is only used where nothing has been built yet.
 static func unpack(d: Variant) -> void:
@@ -152,6 +156,9 @@ static func unpack(d: Variant) -> void:
 	set_("lots", d.lots)
 	set_("work", {})
 	set_("deco", things)
+	if d.get("gifts") is int: set_("gifts", clampi(d.gifts, 0, GIFTS))
+	if d.get("helps") is int: set_("helps", maxi(0, d.helps))
+	if d.get("uses") is Dictionary and d.uses.keys().all(func(q): return KINDS.has(q) and d.uses[q] is int): set_("uses", d.uses)
 	# It was paid for on the other phone, with stars that came along with the player
 	var used := things.size() * DECO_COST
 	for k in seen: used += cost(k)

@@ -2,7 +2,7 @@
 
 # Mitchell Fam Games
 
-Three games for young kids in one app: ABC 123 Journey, Blocky Blaster and Siren City. One home screen, one set of players, one star wallet, and one town that the whole family builds.
+Three games for young kids in one app: ABC 123 Journey, Blocky Blaster and Siren City. One home screen, one set of players, one star wallet, and one town that the whole family builds and helps.
 
 **[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
@@ -13,15 +13,15 @@ Three games for young kids in one app: ABC 123 Journey, Blocky Blaster and Siren
 | **[ABC 123 Journey](docs/abc-123-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories, sound out words and read books, with 420 levels on sixteen maps. | ![ABC 123 Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
-| **Our Town:** every star from all three games helps to put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
+| **Our Town:** the big Play button leads here. Three neighbors always need a hand, and every one of them asks for something in a game that fits the child. Stars put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
 
 ## What they share
 
-- **Players:** up to four, each with their own stars, stickers, paint jobs and saved games in all three.
+- **Players:** up to four, each with a number or one of the crew as their face, and each with their own stars, stickers, paint jobs and saved games in all three.
 - **Stars:** every game pays into one wallet, and the ABC 123 Journey shop spends them.
 - **Music and voice:** switched once, for everything.
 - **Our Town:** built by everybody, with the stars from all three games.
-- **Story books:** six of them, read out loud, starring the player.
+- **Books:** six stories that are read out loud and star the player, thirteen little books that a child sounds out alone, and a mixed-up alphabet to put in order.
 - **Moving to a new phone:** one code in the grown-ups page brings a player and all three games.
 
 There are no ads, accounts or tracking, and nothing to buy with money. Everything works offline.
@@ -44,6 +44,11 @@ godot --headless --fixed-fps 60 --script tests/world.gd
 godot --headless --fixed-fps 60 --script tests/read.gd
 godot --headless --fixed-fps 60 --script tests/books.gd
 godot --headless --fixed-fps 60 --script tests/k2.gd
+godot --headless --fixed-fps 60 --script tests/phonics.gd
+godot --headless --fixed-fps 60 --script tests/why.gd
+godot --headless --fixed-fps 60 --script tests/alpha.gd
+godot --headless --fixed-fps 60 --script tests/help.gd
+godot --headless --fixed-fps 60 --script tests/about.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
 godot --headless --fixed-fps 60 --script tests/work.gd
@@ -56,6 +61,23 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.3.0:** a town that needs you, a real order for learning to read, and help that knows what went wrong.
+
+| ![Neighbors in Our Town](docs/town-neighbors.png) | ![I Can Read](docs/i-can-read.png) |
+|---|---|
+| ![A page to sound out](docs/little-book.png) | ![What happened](docs/what-happened.png) |
+
+- **One big Play button:** it opens the town, where three neighbors need help. One asks for math, one for reading, and one for anything else, always at the right level. Every fifth good deed is a party with a present for the town.
+- **Buildings keep giving:** a neighbor belongs to a building, and buildings that were helped often get flags and flowers. Twelve new decorations only come as presents.
+- **Sounds in order:** nineteen steps, from c a t h n to ar, or and er. A child only gets words made of sounds that were taught, plus the newest ones. Five good answers open the next step. The word slide, cookie words, sound bubbles, My Path and the neighbors all follow it, and each child has their own place.
+- **I Can Read:** thirteen little books that only use those sounds. Nobody reads them for the child. A tapped word is sounded out, letter by letter, and after "I read it!" the voice reads the page too. Jack the pup sits on the best book for each child.
+- **The Mixed-Up Alphabet:** Liam's idea. Jack ran through a big open book, and some letters of the alphabet are in the wrong place. Tap two letters, or drag one, and they trade places. Eight pages, from two neighbors that traded to the whole alphabet, with big and little letters, help when it is wanted, and no clock.
+
+  ![The Mixed-Up Alphabet](docs/alphabet-book.png)
+- **Help that knows what went wrong:** instead of "Count again", it says "You added 3 and 4. Make 3 groups of 4", with a picture. This works for adding, taking away, times tables, missing numbers, story problems, battles, town jobs and the ride-along rescues. It never tells the answer.
+- **About page:** the grown-ups page has one, with the version. A tip button is ready behind a PIN, and stays off for now.
+- **Pick your face:** any of the crew, Lion with Jack, Eagle, Mako, Omi, Opi, Lizzy, Nova or the old lemur. Tap Change next to a player. Hats and glasses fit them too.
 
 **2.2.1:** Blocky Blaster could stop by itself after about ten seconds on phones with a PowerVR graphics chip, such as the newest Pixels. The board was a small live 3D scene. Now it is drawn flat, with the same wooden blocks. The problem report says more, in case it ever happens again.
 

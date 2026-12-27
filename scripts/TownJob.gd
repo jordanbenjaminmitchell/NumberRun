@@ -312,7 +312,10 @@ func build_tale() -> void: row(picks, answer_tale)
 func answer_tale(v: int) -> void:
 	if not ready_now(): return
 	if v == int(q.answer): good(["n_%d" % v], 3.4)
-	else: miss(v, "tj_no")
+	else:
+		var why := Why.steps(q.sum, v)
+		if why.is_empty(): miss(v, "tj_no")
+		else: bad(v, why.lines + ["tj_again", q.say], why.text, 0.9)
 
 func draw_tale() -> void:
 	place()

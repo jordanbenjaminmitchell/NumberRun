@@ -54,7 +54,7 @@ func _ready() -> void:
 	Sound.tune(place)
 	resized.connect(build)
 	begin(0)
-	Sound.say((["boss"] if boss else []) + ask_lines())
+	Sound.say((["boss"] if boss else []) + q.get("hello", []) + ask_lines())
 
 
 ## Only the rounds about one skill.
@@ -125,12 +125,13 @@ func note(ok: bool) -> void:
 	fresh = false
 	if fact() != "": Save.note(fact(), ok)
 	if q.has("std"): Save.note_std(q.std, ok)
+	if q.has("step"): Phonics.note(q.step, ok)
 
 
 func next() -> void:
 	if round_i + 1 < rounds.size():
 		begin(round_i + 1)
-		Sound.say(ask_lines())
+		Sound.say(q.get("hello", []) + ask_lines())
 	else: win()
 
 
@@ -143,6 +144,7 @@ func win() -> void:
 	# A few questions in the garden are not a whole level
 	if focus == "": Save.add_stars(mode_id(), level, stars)
 	else: Save.watered(focus, stars)
+	if main.get("errand"): Help.tick("act")
 	Sound.play("win")
 	Sound.say(["win%d" % (rng.randi() % 4)] + Battle.ending(self))
 	if not Art.calm():
@@ -153,6 +155,10 @@ func win() -> void:
 func finish(stars: int) -> void:
 	if focus != "":
 		main.open("patch", {grew = focus, trail_on = main.trail})
+		return
+	if main.get("errand"):
+		Save.fam_tick("numbers")
+		main.tour_home()
 		return
 	if Battle.follows(self, mode_id(), stars): return
 	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open(Levels.screen(mode_id(), level), {mode = mode_id(), level = level, salt = salt + 1}), func():
@@ -226,6 +232,13 @@ func miss(lines: Array, text: String, tip := "", slow := 1.4) -> void:
 	note(false)
 	var now := round_i
 	if tip != "": Tip.after(self, tip, slow, func(): return stage in ["play", "ask"] and round_i == now)
+
+## A miss that can be explained: what this answer means, from Why.gd. Without a reason it is an ordinary miss.
+func explain(w: Dictionary, lines: Array, text: String, tip := "", slow := 1.4) -> void:
+	if w.is_empty(): return miss(lines, text, tip, slow)
+	var now := round_i
+	var card := Tip.why(self, w, 0.7, func(): return stage in ["play", "ask"] and round_i == now)
+	miss([] if card else w.lines, w.text)
 
 ## Answers in a row along the bottom. draw(button, middle, value) paints one that is not plain words.
 func answers(list: Array, act: Callable, wide := 220.0, draw := Callable(), px := 62, tried: Array = []) -> void:

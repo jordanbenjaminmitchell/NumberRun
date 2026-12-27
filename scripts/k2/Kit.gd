@@ -605,7 +605,13 @@ static func where(level: int, salt := 0) -> Array:
 static func flash_card(r: RandomNumberGenerator, a: int, d: int, std: Array) -> Dictionary:
 	var n := a + d
 	var q := {kind = "flash", a = a, d = d, n = n, back = false, std = std, key = "%d%+d" % [a, d], lines = ["ask_%d_%s%d" % [a, "p" if d > 0 else "m", absi(d)]]}
-	q.answers = answers(r, n, mix(r, [n + 1, n - 1, n + 2, n - 2]))
+	# One hop off, or the other sign, because those are the slips that can be explained.
+	# How many of them are smaller is picked first, so the right one is not always in the same place.
+	var other := absi(a - d)
+	var near := mix(r, [n - 1, n + 1] + ([other] if other != n and absi(other - n) > 1 else [])) + [n - 2, n + 2, n + 3]
+	var low := near.filter(func(v): return v < n and v >= 0)
+	var place := mini(r.randi() % 3, low.size())
+	q.answers = answers(r, n, low.slice(0, place) + near.filter(func(v): return v > n).slice(0, 2 - place))
 	q.right = q.answers.find(n)
 	return q
 

@@ -16,6 +16,7 @@ var host: Control
 var key := ""
 var other := false       # use the second example, so the card never shows the answer
 var still := Callable()
+var reason := {}         # from Why.gd: a card about this very answer, in place of an idea
 var delay := 1.0
 var t := 0.0
 var up := false
@@ -40,6 +41,23 @@ static func after(from: Control, id: String, wait := 1.0, still_ok := Callable()
 	from.add_child(tip)
 	return true
 
+## A card about what this child just did. Each kind comes once in a level, and after that the voice says it.
+static func why(from: Control, w: Dictionary, wait := 0.7, still_ok := Callable()) -> bool:
+	if w.is_empty() or not w.has("sign") or coming(from): return false
+	var id: String = "why_" + w.key
+	if id in from.get_meta("tips", []): return false
+	from.set_meta("tips", from.get_meta("tips", []) + [id])
+	var tip := Tip.new()
+	tip.host = from
+	tip.key = id
+	tip.reason = w
+	tip.delay = wait
+	tip.still = still_ok
+	tip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	from.add_child(tip)
+	return true
+
 ## True while a card is on its way or open.
 static func coming(from: Control) -> bool:
 	for c in from.get_children(): if c is Tip and not c.is_queued_for_deletion(): return true
@@ -54,7 +72,7 @@ func open() -> void:
 	was_keys = host.is_processing_unhandled_key_input()
 	host.set_process(false)
 	host.set_process_unhandled_key_input(false)
-	Sound.say(["tip_" + key])
+	Sound.say(["tip_" + key] if reason.is_empty() else reason.lines)
 
 func close() -> void:
 	if up:
@@ -97,6 +115,16 @@ func _draw() -> void:
 	Art.panel(self, r.grow(10), Color("e9b23b"))
 	Art.panel(self, r, Art.CREAM)
 	var c := r.get_center()
+	if not reason.is_empty():
+		var two: Array = [reason.text]
+		if Art.font.get_string_size(reason.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x > WIDE - 70: 
+			var stop: int = reason.text.find(". ") if ". " in reason.text else reason.text.find("! ")
+			two = [reason.text.left(stop + 1), reason.text.substr(stop + 2)] if stop > 0 and absi(stop * 2 - reason.text.length()) < 22 else Act.halve(reason.text)
+		for i in two.size(): Art.text(self, two[i], Vector2(c.x, r.position.y + 58 + (i - (two.size() - 1) / 2.0) * 42), 36, Art.INK)
+		Why.paint(self, reason, Vector2(c.x, r.position.y + 218), t)
+		Art.text(self, "Tap to go on", Vector2(c.x, r.end.y - 24), 22, Color("6b6257"))
+		draw_set_transform(Vector2.ZERO)
+		return
 	draw_circle(Vector2(c.x - 112, r.position.y + 33), 13, Color("e9b23b"), true, -1, true)
 	draw_line(Vector2(c.x - 117, r.position.y + 51), Vector2(c.x - 107, r.position.y + 51), Art.INK, 4)
 	Art.text(self, "Remember", Vector2(c.x + 8, r.position.y + 38), 30, Color("7a3e5d"))

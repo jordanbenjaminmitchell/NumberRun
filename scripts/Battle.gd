@@ -255,10 +255,12 @@ func _process(d: float) -> void:
 			if st > 1.35:
 				state = "look"
 				st = 0
-				Sound.say(["fizzle"])
+				var why := Why.quiz(q, ball_v)
+				if Tip.why(self, why, 0.9, func(): return state == "look"): Sound.say(["fizzle"])
+				else: Sound.say(["fizzle"] + why.get("lines", []))
 				var id := Tip.for_quiz(q, mode_now)
 				var peek: Dictionary = q.pic
-				Tip.after(self, id, 2.0, func(): return state == "look", Tip.shows_answer(id, peek))
+				if why.is_empty(): Tip.after(self, id, 2.0, func(): return state == "look", Tip.shows_answer(id, peek))
 		"look":
 			if st > 2.8 and not Tip.coming(self):
 				state = "ask"

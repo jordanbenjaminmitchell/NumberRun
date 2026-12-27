@@ -46,7 +46,7 @@ func build_ask() -> void:
 		var p: Array = picks[i]
 		var r := spot(i, 4)
 		var b := Btn.make(r, "", "", Color(p[2]), func():
-			if p[1] in ["liam", "ezra"]: Save.enlist(Save.who, Save.face(), p[0])
+			if p[1] in ["liam", "ezra"]: Save.enlist(Save.who, -1 if p[1] == "liam" else -2, p[0])
 			Save.set_call(p[1])
 			asking = false
 			if p[1] == "none":
@@ -87,7 +87,7 @@ func build_list() -> void:
 			while sz > 18 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > r.size.x - 30: sz -= 1
 			Art.text(q, s, Vector2(c.x, r.size.y - 48), sz, Color("7a3e5d"))
 		add_child(b)
-		var e := Btn.make(Rect2(r.get_center().x - 60, r.end.y + 14, 120, 72), "brush", "", Color("8d867b"), func():
+		var e := Btn.make(Rect2(r.get_center().x - 112, r.end.y + 14, 224, 76), "brush", "Change", Color("8d867b"), func():
 			editing = id
 			face = Save.face(id)
 			build.call_deferred())
@@ -104,16 +104,20 @@ func build_list() -> void:
 
 func build_form(kept: String) -> void:
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("7a3e5d"), func(): close()))
-	for i in 9:
-		var n := i + 1
-		var b := Btn.make(Rect2(size.x / 2 - 9 * 58 + i * 116 + 4, 150, 108, 150), "", "", Art.CREAM, func():
+	# The crew on top, and the numbers below
+	for i in 17:
+		var n := -i - 1 if i < 8 else i - 7
+		var r := Rect2(size.x / 2 - 8 * 62 + i * 124 + 4, 18, 116, 138) if i < 8 else Rect2(size.x / 2 - 9 * 55 + (i - 8) * 110 + 4, 166, 102, 112)
+		var b := Btn.make(r, "", "", Art.CREAM, func():
 			face = n
+			Sound.say(["av_%d" % -n if n < 0 else "n_%d" % n])
 			build.call_deferred())
 		b.picked = face == n
-		b.draw_more = func(q: Btn, c: Vector2): Art.number(q, n, Vector2(c.x, c.y + 50), 100)
+		b.set_meta("read", Art.CREW[-n - 1][0] if n < 0 else str(n))
+		b.draw_more = func(q: Btn, c: Vector2): Art.number(q, n, Vector2(c.x, c.y + (47 if n < 0 else 37)), 80 if n < 0 else 74)
 		add_child(b)
 	typed = LineEdit.new()
-	typed.position = Vector2(size.x / 2 - 260, 330)
+	typed.position = Vector2(size.x / 2 - 260, 300)
 	typed.size = Vector2(520, 84)
 	typed.max_length = 16
 	typed.placeholder_text = "Name"
@@ -135,14 +139,15 @@ func build_form(kept: String) -> void:
 	# One tap instead of typing
 	for i in 2:
 		var n: String = ["Liam", "Ezra"][i]
-		var b := Btn.make(Rect2(size.x / 2 + (-526 if i == 0 else 276), 326, 250, 92), "", "", Color(["2f5d8a", "c4472d"][i]), func():
+		var b := Btn.make(Rect2(size.x / 2 + (-526 if i == 0 else 276), 296, 250, 92), "", "", Color(["2f5d8a", "c4472d"][i]), func():
 			typed.text = n
+			face = -1 if n == "Liam" else -2
 			name_row.call_deferred())
 		b.draw_more = func(q: Btn, c: Vector2):
 			kid_pic(q, n.to_lower(), Vector2(56, c.y), 74)
 			Art.text(q, n, Vector2(160, c.y), 40, Art.CREAM)
 		add_child(b)
-	var ok := Btn.make(Rect2(size.x / 2 - 160, 440, 320, 104), "check", "OK", Color("4e7f4b"), save_it)
+	var ok := Btn.make(Rect2(size.x / 2 - 160, 410, 320, 104), "check", "OK", Color("4e7f4b"), save_it)
 	ok.size_px = 48
 	add_child(ok)
 	know = null
@@ -167,7 +172,7 @@ func name_row() -> void:
 	var can := slug != "" or own_id() >= 0
 	note = "The voice can say %s!" % n if can else "The voice does not know %s yet, so it will just say hi." % n
 	if not can: return queue_redraw()
-	know = Btn.make(Rect2(size.x / 2 - 130, 612, 260, 92), "voice", "Hear it", Color("7a3e5d"), func():
+	know = Btn.make(Rect2(size.x / 2 - 130, 600, 260, 92), "voice", "Hear it", Color("7a3e5d"), func():
 		if slug != "": Sound.say(["names/%s_hi" % slug])
 		else: Sound.play_own(own_id()))
 	know.size_px = 36
@@ -215,8 +220,8 @@ func _process(d: float) -> void:
 
 func _draw() -> void:
 	Art.scenery(self, size, 300, "meadow", size.y - 40)
-	Art.text(self, "Who is playing?" if not (making or editing) else "Pick your number", Vector2(size.x / 2, 74), 62, Art.INK, 22)
+	if not (making or editing): Art.text(self, "Who is playing?", Vector2(size.x / 2, 74), 62, Art.INK, 22)
 	if note != "" and (making or editing):
 		var w := minf(size.x - 60, Art.font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x + 50)
-		Art.panel(self, Rect2(size.x / 2 - w / 2, 552, w, 52), Art.CREAM)
-		Art.text(self, note, Vector2(size.x / 2, 578), 30 if w < size.x - 61 else 24, Art.INK)
+		Art.panel(self, Rect2(size.x / 2 - w / 2, 528, w, 52), Art.CREAM)
+		Art.text(self, note, Vector2(size.x / 2, 554), 30 if w < size.x - 61 else 24, Art.INK)

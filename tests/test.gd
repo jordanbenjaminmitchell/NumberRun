@@ -1254,7 +1254,7 @@ func tip_test(main, save) -> void:
 			elif m[0] == "battle" and g.state == "ask" and g.st > 0.3: g.ask()
 		check(found != null, "a reminder opens in %s, %d misses" % [m, missed])
 		if found:
-			check(sound.voice.stream.resource_path.contains("tip_"), "and talks in %s" % [m])
+			check(sound.voice.stream.resource_path.contains("tip_" if found.reason.is_empty() else found.reason.lines[0]), "and talks in %s" % [m])
 			found.close()
 			await process_frame
 			check(g.is_processing(), "and the game goes on in %s" % [m])

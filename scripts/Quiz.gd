@@ -32,6 +32,7 @@ static func sum_quiz(a: int, d: int, r: RandomNumberGenerator, mode := "num") ->
 	var why: Array = ["eq_%d_%s%d" % [a, side, absi(d)]] if mode == "num" else ["now_%d" % (a + d)]
 	var q := pack("%d %s %d = ?" % [a, sign_text, absi(d)], lines, Levels.choices(mode, a, d, r), a + d, "num", Levels.fact(mode, a, d), "%d %s %d = %d" % [a, sign_text, absi(d), a + d], why)
 	q.pic = {hint = "frames" if mode == "num" else "rods", a = a, d = d}
+	q.why_op = "sum"
 	return q
 
 static func num(page: int, r: RandomNumberGenerator, shaky: Dictionary) -> Dictionary:
@@ -87,6 +88,7 @@ static func times(page: int, r: RandomNumberGenerator, shaky: Dictionary) -> Dic
 				if r.randf() < 0.5: break
 	var q := pack("%d \u00d7 %d = ?" % [a, b], ["tq_%d_%d" % [a, b]], TimesKit.choices(a, b, r), a * b, "num", TimesKit.fact(a, b), "%d \u00d7 %d = %d" % [a, b, a * b], ["tm_%d_%d" % [a, b]])
 	q.pic = {hint = "rows", a = a, d = b}
+	q.why_op = "times"
 	return q
 
 ## "7 + ? = 12": the thinking behind the scale, the tower and the tank.
@@ -101,6 +103,7 @@ static func missing(page: int, r: RandomNumberGenerator) -> Dictionary:
 	out.sort()
 	var q := pack("%d + ? = %d" % [a, n], ["mw_%d" % a, "mk_%d" % n], out, b, "num", Levels.fact("num", a, b), "%d + %d = %d" % [a, b, n], ["eq_%d_p%d" % [a, b]])
 	q.pic = {hint = "frames", a = a, d = b}
+	q.why_op = "missing"
 	return q
 
 ## Which of three numbers is the biggest?
@@ -131,6 +134,7 @@ static func teen(_page: int, r: RandomNumberGenerator) -> Dictionary:
 	for v in FracKit.mix(r, [b + 1, b - 1, b + 10, b + 2]): if out.size() < 3 and v > 0: out.append(v)
 	var q := pack("10 + ? = %d" % (10 + b), ["te_part", "n_%d" % (10 + b)], FracKit.mix(r, out), b, "num", "ten and some more", "10 + %d = %d" % [b, 10 + b], ["n_10", "ui_and", "n_%d" % b, "te_makes", "n_%d" % (10 + b)])
 	q.pic = {hint = "frames", a = 10, d = b}
+	q.why_op = "missing"
 	return q
 
 ## An hour later, over noon or not.

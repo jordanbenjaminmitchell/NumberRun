@@ -9,6 +9,7 @@ var where := "menu"
 var mode := "num"
 var tour := false        # true while playing a stop on today's journey, or on the path
 var trail := false       # true while playing a stop on the path
+var errand := false      # true while helping a neighbor in town
 var secs := 0.0
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func open(name: String, data := {}) -> void:
 	where = name
 	tour = data.get("tour", false)
 	trail = tour and data.get("trail", false)
+	errand = tour and app != null and data.get("errand", false)
 	Art.outfit = {}
 	Sound.names = name != "duo"
 	if name in ["menu", "shop", "paint", "settings", "grown", "duo", "daily", "path", "patch", "make", "stickers", "arena", "players"]: Sound.tune("meadow")
@@ -33,12 +35,14 @@ func open(name: String, data := {}) -> void:
 	screen = load("res://scripts/k2/%s.gd" % Levels.act(mode, data.get("level", 1)) if name == "act" else "res://scripts/%s.gd" % SCREENS[name]).new()
 	screen.set("main", self)
 	if name == "act": screen.mode = mode
-	for k in data: if not k in ["tour", "trail"]: screen.set(k, data[k])
+	for k in data: if not k in ["tour", "trail", "errand"]: screen.set(k, data[k])
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
 
 ## Where a stop goes when it is over.
-func tour_home() -> void: open("path" if trail else "daily")
+func tour_home() -> void:
+	if errand: app.open("town")
+	else: open("path" if trail else "daily")
 
 func _process(d: float) -> void:
 	if where in PLAYING:
@@ -63,7 +67,7 @@ func back() -> void:
 			leave()
 		"run", "puzzle", "times", "frac", "meas", "act", "water": screen.to_map()
 		"battle": screen.home()
-		"grown": open("settings")
+		"grown": if not screen.dismiss(): open("settings")
 		"stickers", "patch": screen.go_back()
 		"make": screen.leave()
 		_: open("menu")

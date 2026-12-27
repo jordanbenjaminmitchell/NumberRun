@@ -53,6 +53,7 @@ func open_levels(_kind: String) -> void:
 	build.call_deferred()
 
 func math_solved() -> void:
+	Help.tick("work")
 	proud = task.job.level
 	build.call_deferred()
 	Sound.say(["tj_done"])

@@ -247,9 +247,10 @@ func answer(v: int) -> void:
 	if not right:
 		slips += 1
 		Sound.play("bump")
-		tell("%d is not it. Count again!" % v)
-		Sound.say(["countagain"])
-		Tip.after(self, "groups", 0.6, func(): return state in ["count", "ask"], Tip.shows_answer("groups", {a = x, b = y}))
+		var why := Why.times(x, y, v)
+		tell(why.get("text", "%d is not it. Count again!" % v))
+		if not Tip.why(self, why, 0.6, func(): return state in ["count", "ask"]): Sound.say(why.get("lines", ["countagain"]))
+		if why.is_empty(): Tip.after(self, "groups", 0.6, func(): return state in ["count", "ask"], Tip.shows_answer("groups", {a = x, b = y}))
 		peek = true
 		count()
 		return

@@ -5,13 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # A picture for every letter and team, for hearing its sound in a word
 KEY = dict(a="apple", b="ball", c="cat", d="dog", e="egg", f="fish", g="goat", h="hat", i="igloo", j="jar", k="kite", l="lion", m="moon", n="nose", o="octopus", p="pig", q="queen", r="rain", s="sun", t="tent", u="umbrella", v="van", w="web", x="fox", y="yoyo", z="zebra", sh="ship", ch="cheese", th="tooth", ng="king")
-# Words to slide through. Letters that make one sound stay together, and after a colon comes the sound when the letters say something else.
-SLIDE = ["c-a-t h-a-t b-a-t c-a-n f-a-n v-a-n m-a-n p-a-n d-o-g l-o-g f-o-x b-o-x",
-  "p-i-g b-e-d h-e-n n-e-t p-e-n w-e-b l-e-g b-u-s s-u-n b-u-g m-u-g c-u-p n-u-t",
-  "sh-i-p f-i-sh d-u-ck s-o-ck r-o-ck l-o-ck ch-i-ck k-i-ng r-i-ng w-i-ng sh-e-ll b-r-u-sh",
-  "f-r-o-g d-r-u-m c-r-a-b f-l-a-g s-l-e-d c-l-o-ck t-r-u-ck p-l-a-n-t n-e-s-t t-e-n-t h-a-n-d s-w-i-m",
-  "c-a:ai-k-e: s-n-a:ai-k-e: b-i:igh-k-e: k-i:igh-t-e: n-o:oa-s:z-e: b-o:oa-n-e: s-k-a:ai-t-e: p-l-a:ai-n-e: g-l-o:oa-b-e: r-o:oa-s:z-e:",
-  "r-ai-n t-r-ai-n b-oa-t g-oa-t c-oa-t m-oo-n s-p-oo-n b-ee t-r-ee sh-ee-p s-t-ar c-ar c-or-n h-or-n l-igh-t n-igh-t l-ea:ee-f s-ea:ee-l r-oa-d"]
+# Words to slide through and to spell come in the order that sounds are taught, from readers.py.
+import sys; sys.path.insert(0, str(Path(__file__).parent)); import readers
 RIMES = dict(at="cat hat bat", an="can fan van man pan", og="dog log frog", ox="fox box", ig="pig", ed="bed sled", en="hen pen", et="net", eg="leg", eb="web", un="sun", us="bus", ug="bug mug", up="cup", ock="sock rock lock clock", ing="king ring wing", oat="goat boat coat", ee="bee tree", ar="star car jar", oon="moon spoon")
 SAME = [["big", "huge"], ["little", "tiny"], ["fast", "quick"], ["happy", "glad"], ["yell", "shout"], ["jump", "leap"], ["begin", "start"], ["tired", "sleepy"], ["scared", "afraid"], ["mad", "angry"], ["rock", "stone"], ["gift", "present"], ["close", "shut"], ["smart", "clever"], ["cold", "chilly"], ["pretty", "lovely"]]
 THINGS = "cat dog fish bear tree house car truck boat ball hat bed cup book apple cake star moon chair shoe".split()
@@ -60,8 +55,8 @@ for c in DO["colors"]: SAY[f"dt_{c}"] = f"Tap the {c} ball."; SAY[f"dh_{c}"] = f
 bare = lambda s: [w for w in re.sub(r"[^a-z' ]", " ", s.lower()).replace("'", "").split()]
 WORDS = set(KEY.values()) | set(THINGS) | set(DOINGS) | {w for p in MANY + SAME for w in p} | {"because", "but", "or", "so", "and"}
 for v in RIMES.values(): WORDS |= set(v.split())
-SL = [[dict(word="".join(p.split(":")[0] for p in w.split("-")), parts=[[p.split(":")[0], p.split(":")[1] if ":" in p else dict(k="c", ck="c", ll="l").get(p, p)] for p in w.split("-")]) for w in l.split()] for l in SLIDE]
-for l in SL: WORDS |= {w["word"] for w in l}
+SL = readers.slide(); MORE = readers.more()
+for l in SL + MORE: WORDS |= {w["word"] for w in l}
 for t in ASKS + TELLS + [x for j in JOIN for x in j[:3]] + list(SAY.values()): WORDS |= set(bare(t)) if not t in RIMES else set()
 for n, s in enumerate(TALES):
     s["say"] = f"tt_{n}"; SAY[f"tt_{n}"] = s["name"] + "."
@@ -85,5 +80,5 @@ if __name__ == "__main__":
     for a, v in RIMES.items():
         for w in v.split():
             if not (ROOT / f"art/e_{w}.png").exists(): print("no picture", w)
-    (ROOT / "data/abc.json").write_text(json.dumps(dict(key=KEY, slide=SL, rimes={k: v.split() for k, v in RIMES.items()}, same=SAME, things=THINGS, doings=DOINGS, many=MANY, asks=ASKS, tells=TELLS, join=[dict(a=a, b=b, right=w, wrong=x) for a, b, w, x in JOIN], do=DO, tales=TALES, words=sorted(WORDS)), separators=(",", ":")))
+    (ROOT / "data/abc.json").write_text(json.dumps(dict(key=KEY, steps=readers.letters(), slide=SL, more=MORE, rimes={k: v.split() for k, v in RIMES.items()}, same=SAME, things=THINGS, doings=DOINGS, many=MANY, asks=ASKS, tells=TELLS, join=[dict(a=a, b=b, right=w, wrong=x) for a, b, w, x in JOIN], do=DO, tales=TALES, words=sorted(WORDS)), separators=(",", ":")))
     print(len(SAY), "lines", len(WORDS), "words", sum(not (ROOT / f"voice/wd_{w}.mp3").exists() for w in WORDS), "new")

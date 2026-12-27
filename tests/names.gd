@@ -73,18 +73,23 @@ func run() -> void:
 	save.enlist(1, 1, "Zyler")
 	check(save.call_of() == "none" and gm.has_method("read_name"), "no made up names")
 
-	# ---- the setting on the home screen
+	# ---- the setting, which every game has in its settings
 	save.enlist(1, 1, "Liam")
+	app.play("numbers", "settings")
+	await until("numbers")
+	await frames(20)
+	var heard: Array = []
+	for i in 4:
+		var talk: Array = buttons(app.screen).filter(func(q): return q.label == load("res://scripts/Settings.gd").talk_words())
+		if not check(talk.size() == 1, "the settings ask whose name to say"): break
+		await tap(middle(talk[0]))
+		await frames(3)
+		heard.append(said())
+	check(heard == ["hey_ezra", "hey_both", "hey_none", "hey_liam"], "the setting goes round, %s" % [heard])
+
 	app.open("menu")
 	await until("hub")
 	await frames(20)
-	var talk: Button
-	for q in buttons(app.screen): if q.size.x > 200 and q.position.x > app.screen.size.x * 0.25 and q.position.y > 500: talk = q
-	var heard: Array = []
-	for i in 4:
-		await tap(middle(talk))
-		heard.append(said())
-	check(heard == ["hey_ezra", "hey_both", "hey_none", "hey_liam"], "the setting goes round, %s" % [heard])
 
 	# ---- ABC 123 Journey
 	await tap(middle(app.screen.cards[0]))

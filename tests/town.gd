@@ -338,7 +338,9 @@ func garden_test() -> void:
 	await frames(4)
 	check(s.state == "deco", "decorating")
 	var pot: int = T.stars()
-	for i in T.DECO.size():
+	# The last twelve only come as presents, tests/help.gd looks at those
+	var n_deco: int = T.DECO.size() - T.GIFTS
+	for i in n_deco:
 		check(Rect2(Vector2.ZERO, s.size).encloses(s.tray(i)), "thing %d is on the screen" % i)
 		var from: Vector2 = s.tray(i).get_center()
 		var to := Vector2(140 + (i % 6) * 150, 380)
@@ -350,11 +352,11 @@ func garden_test() -> void:
 		up(to)
 		await frames(2)
 		check(T.deco().size() == i + 1, "thing %d stands in town" % i)
-	check(T.stars() == pot - T.DECO.size() * T.DECO_COST, "each costs a little")
+	check(T.stars() == pot - n_deco * T.DECO_COST, "each costs a little")
 	# Pick one up again and put it back in the box
 	var last: Array = s.deco[-1]
 	var at := Vector2((last[1] - s.cam) * s.k, (s.deco_y(s.deco.size() - 1) - 24) * s.k)
-	var bin: Vector2 = s.tray(T.DECO.size()).get_center()
+	var bin: Vector2 = s.tray(n_deco).get_center()
 	down(at)
 	await process_frame
 	for n in 6:
@@ -362,13 +364,13 @@ func garden_test() -> void:
 		await process_frame
 	up(bin)
 	await frames(2)
-	check(T.deco().size() == T.DECO.size() - 1 and T.stars() == pot - (T.DECO.size() - 1) * T.DECO_COST, "and the stars come back, %d things" % T.deco().size())
+	check(T.deco().size() == n_deco - 1 and T.stars() == pot - (n_deco - 1) * T.DECO_COST, "and the stars come back, %d things" % T.deco().size())
 	# Dropped on the tray from the tray: nothing happens
 	down(s.tray(0).get_center())
 	await process_frame
 	up(s.tray(0).get_center())
 	await frames(2)
-	check(T.deco().size() == T.DECO.size() - 1, "a tap on the box puts nothing down")
+	check(T.deco().size() == n_deco - 1, "a tap on the box puts nothing down")
 
 func room_test() -> void:
 	await town()

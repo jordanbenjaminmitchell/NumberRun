@@ -306,12 +306,14 @@ import re as _re
 for n, b in enumerate(BOOKS):
     L[f"bt_{n}"] = L["ba_" + _re.sub("[^a-z]+", "_", b["name"].lower())] = b["name"] + "."
     for i, p in enumerate(b["pages"]):
-        t = p["text"]; L[f"bq_{n}_{i}"] = p["ask"]
+        t = p["text"]
+        if "ask" in p: L[f"bq_{n}_{i}"] = p["ask"]
         if "{k}" in t:
             for c, k in (("liam", "Liam"), ("ezra", "Ezra"), ("friend", "My friend")): L[f"bk_{n}_{i}_{c}"] = t.replace("{k}", k)
             L[f"bk_{n}_{i}_rest"] = t.replace("{k} ", "")
         else: L[f"bk_{n}_{i}"] = t
         for w in _re.sub(r"[^a-z' ]", "", t.lower().replace("{k}", "")).replace("'", "").split(): L.setdefault("wd_" + w, w + ".")
+        if "ask" not in p: continue
         if not p["pics"]:
             for a in p["answers"]: L["ba_" + _re.sub("[^a-z]+", "_", a.lower()).strip("_")] = a.rstrip(".") + "."
         else:
@@ -330,6 +332,33 @@ L |= dict(gd_hi="Welcome to your garden! The droopy plants are thirsty.", gd_any
   wq_ruler="Which one tells how long something is?", wq_scale="Which one tells how heavy something is?", wq_cup="Which one tells how much something holds?", wq_thermo="Which one tells how hot or cold it is?",
   wy_ruler="A ruler tells how long.", wy_scale="A scale tells how heavy.", wy_cup="A cup tells how much it holds.", wy_thermo="A thermometer tells how hot or cold.",
   wq_heavier="Which one is heavier?", wq_lighter="Which one is lighter?", wq_squares="How many squares long is it?")
+L |= dict(av_1="Lion, and Jack!", av_2="Eagle!", av_3="Mako!", av_4="Omi!", av_5="Opi!", av_6="Lizzy!", av_7="Nova!", av_8="Lemur!", ui_lion_and_jack="Lion, and Jack.", ui_eagle="Eagle.", ui_mako="Mako.", ui_omi="Omi.", ui_opi="Opi.", ui_lizzy="Lizzy.", ui_nova="Nova.", ui_lemur="Lemur.", ui_change="Change")
+# Neighbors in Our Town who need help
+_help = (Path(__file__).parents[1] / "scripts/Help.gd").read_text()
+for _k, _n in _re.findall(r'(\w+) = "([^"]+)"', _help[_help.index("const SAY"):_help.index("const THANKS")]): L["hw_" + _k] = _n
+for _k, _n in _re.findall(r'(\w+) = "([^"]+)"', _help[_help.index("const THANKS"):_help.index("## The help that")]): L["th_" + _k] = _n
+L |= dict(hp_go="Let's see who needs your help!", hp_more="Somebody else is waving! Do you want to help?", hp_party="Five good deeds! It is time for a party!", hp_gift="The neighbors have a present for the town!", hp_stars="The neighbors have ten stars for the town!",
+  ui_play="Play", ui_i_can_help="I can help!", ui_put_it_in_town="Put it in town", ui_where_should_we_start="Where should we start?")
+# Sounds in order (tools/readers.py), and the little books that a child reads alone
+L |= dict(ph_new="Here is something new! These letters say", ph_new1="Here is a new letter! It says", ph_step="You know new sounds now! There is a new book for you.", bo_shelf="These are books that you can read all by yourself! Jack is sitting on the best one for you.", bo_turn="Your turn to read! Tap a word if you need help.", bo_heart="You just have to know this word. It says", bo_check="Great reading! Now listen, and see if it was the same.",
+  bo_end="You read a whole book, all by yourself!", ui_i_can_read="I can read", ui_i_read_it="I read it!", ui_stories="Stories", ui_sounds_in_order="Sounds, in order")
+
+# What probably happened when a math answer was wrong (scripts/Why.gd)
+L |= dict(wh_close="So close! You are standing on", wh_hop="so the first hop goes to", wh_over="So close! That is one hop too many.", wh_took="You took away! This sign says add.", wh_plus="You added! This sign says take away.",
+  wh_onepart="That is only one part. Put both parts together.", wh_gone="That is how many went away. How many are left?", wh_none="Nothing went away yet. Some have to go!", wh_trade="There are not enough ones to take from. Open a ten first.",
+  wh_turned="The numbers got turned around. The tens come first, and then the ones.", wh_ten_less="The ones are right! But there is one more ten.", wh_ten_more="The ones are right! But that is one ten too many.",
+  wh_times="This sign means equal groups.", wh_need="We need", wh_every="But every group should have", wh_near="So close! Count the groups one more time.", wh_onenumber="That is one of the numbers in the question.",
+  wh_all="You added! The big number is already everything.", wh_whole="That is everything. How much is still missing?", wh_known="We know that part already. How much is still missing?", wh_onehop="So close! It needs one more hop.",
+  wh_left_out="One part of the story is left out. Listen for everything that happens.", wh_first_part="That is only the first part. Then one more thing happened.", wh_one_away="So close! That is only one away.",
+  wh_s_join="You took away. But in this story, they go together.", wh_s_before="You took away. But before some went away, there were more.", wh_s_more="You took away. But this one has more.", wh_s_away="You added. But in this story, some went away.", wh_s_gap="You added. But how big is the gap between them?", wh_s_fewer="You added. But this one has fewer.")
+
+for a in range(1, 12):
+    for b in range(1, 12): L[f"tg_{a}_{b}"] = f"That is {num(a)} {'group' if a == 1 else 'groups'} of {num(b)}."; L[f"ya_{a}_{b}"] = f"You added {num(a)} and {num(b)}."; L.setdefault(f"gr_{a}_{b}", f"Make {num(a)} {'group' if a == 1 else 'groups'} of {num(b)}.")
+
+# The Mixed-Up Alphabet, which was Liam's idea (scripts/AlphaBook.gd)
+L |= dict(al_hi="Oh no! Jack ran through the alphabet book, and now some letters are in the wrong place! Can you put them back in order?", al_more="Jack did it again! Which letters are in the wrong place?", al_all="Uh oh! Jack mixed up the whole alphabet!", al_how="Tap two letters, and they trade places. You can drag them too.",
+  al_idea="This book was Liam's idea!", al_next="Hmm. What letter should come next?", al_done="You did it! Now the whole alphabet is in order!", ui_mixed_up_alphabet="The Mixed-Up Alphabet", ui_help_me="Help me")
+
 # Everybody except Liam and Ezra hears the same stories about Lion and Eagle
 for k in [k for k in L if k.startswith(("sm_", "rd_"))] + ["ui_liam", "ui_ezra", "wd_liam", "wd_ezra"]:
     if k in L and _re.search("Liam|Ezra|liam|ezra", L[k]): L[k + "_pal"] = _re.sub("Liam|liam", "Lion", _re.sub("Ezra|ezra", "Eagle", L[k]))

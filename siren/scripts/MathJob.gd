@@ -464,7 +464,20 @@ func answer_n(v: int) -> void:
 		good(q.won, 3.2)
 		leave = 0
 		return
-	bad(v, ["mk_countthem"], "Let's count them.")
+	# What this answer says about the ride or the two things, when there is a reason for it
+	var why := {}
+	if q.has("start") and q.steps.size():
+		var ride := str(q.start)
+		var end: int = q.start
+		for s in q.steps:
+			ride += (" + " if s > 0 else " - ") + str(absi(s))
+			end += int(s)
+		if end == q.answer: why = Why.steps("%s = %d" % [ride, end], v)
+	else:
+		var two: Array = [q.big, q.small] if q.has("big") and q.has("small") else [q.long, q.short] if q.has("long") else []
+		if two.size() and int(two[0]) - int(two[1]) == int(q.answer): why = Why.story({how = "comp", unknown = "d", n = int(q.answer), nums = [int(two[0]), int(q.answer), int(two[1])]}, v)
+	if why.is_empty(): bad(v, ["mk_countthem"], "Let's count them.")
+	else: bad(v, why.lines, why.text, 1.6)
 
 func bus_x() -> float:
 	var x := size.x / 2 - 30

@@ -112,7 +112,7 @@ func journey_test() -> void:
 	app.open("menu")
 	await until("hub")
 	if save.cfg.has_section_key("fam", "day"): save.cfg.erase_section_key("fam", "day")
-	var trip := func(q): return q.size.y == 112 and middle(q).x < app.screen.size.x * 0.4
+	var trip := func(q): return q.size.y == 88 and q.size.x > 330
 	app.open("menu")
 	await until("hub")
 	await frames(3)

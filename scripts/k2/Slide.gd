@@ -78,6 +78,9 @@ func draw_slide() -> void:
 		var lift := (14.0 if i == said - 1 and not asked else 0.0) + (hop(i, 12) if stage != "play" else 0.0)
 		draw_line(p + Vector2(0, 50), p + Vector2(0, 112), Color("7a4e2c"), 8, true)
 		card(p - Vector2(0, lift), Vector2(minf(118, gap() - 12), 124), q.parts[i][0], "", Color("f6d68a") if on else Art.CREAM, Color("a89c84") if quiet else Color("c4472d") if on else Art.INK)
+		if i in q.get("news", []) and stage == "play":
+			draw_arc(p - Vector2(0, lift), minf(62, gap() / 2), 0, TAU, 32, Color("e9b23b"), 7, true)
+			Art.star(self, p + Vector2(minf(48, gap() / 2 - 10), -58 - lift), 20, true)
 	var s := sled() - Vector2(0, 4)
 	if asked: s = hill(n() + 0.3)
 	Art.shadow(self, s, 120)

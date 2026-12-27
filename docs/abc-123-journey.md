@@ -73,7 +73,8 @@ There are 420 levels across sixteen maps, each with its own music, weather and g
 - Blocks are solid. Grab one and it bursts into the balls, tens rods or coins it is worth, which bounce around and then fly up to be counted.
 - Beasts can be bonked. Hit one with the cannon, or drop a block on its head, and it squashes, sees stars and wobbles around. Tap one to tickle it. The block always comes back, and none of it changes the math.
 - Missing the number is not a game over. The track keeps going with new pieces, and the ones that work glow.
-- The first miss in a level brings a small Remember card: one picture and one idea, such as part over whole. A tap puts it away.
+- A miss in adding, taking away or times tables says what probably happened: "You added 3 and 4. Make 3 groups of 4." A small card shows it once in a level, and it never gives the answer. Other misses bring a Remember card: one picture and one idea, such as part over whole. A tap puts it away.
+- Words to sound out come in nineteen steps, and only use sounds that were taught. Five good answers open the next step.
 - Missed facts come back more often.
 - Everything is spoken and works offline. There are no ads, accounts or tracking.
 - Every level is open from the start. The replay button makes a new puzzle.

@@ -54,7 +54,7 @@ func choose(i: int) -> void:
 		again.back = true
 		rounds.append(again)
 	peek = true
-	miss(["fl_picture"], "Count the picture.", "more" if q.d > 0 else "less")
+	explain(Why.sum(q.a, "+" if q.d > 0 else "-", absi(q.d), q.answers[i]), ["fl_picture"], "Count the picture.", "more" if q.d > 0 else "less")
 	controls()
 
 func win() -> void:

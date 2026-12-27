@@ -130,7 +130,8 @@ func choose(i: int) -> void:
 		burst(Vector2(size.x / 2, 250), 24, 1.1)
 		return
 	tried.append(i)
-	miss(["st_no"], "Let's watch it again.")
+	var why := Why.story(q, q.answers[i]) if q.answers[i] is int else {}
+	miss(why.lines if why.has("lines") else ["st_no"], why.get("text", "Let's watch it again."))
 	# The first miss plays the story once more. After that the pictures stay for counting.
 	if tried.size() == 1: replay()
 	else: controls()

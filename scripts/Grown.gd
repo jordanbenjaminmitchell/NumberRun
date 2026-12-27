@@ -18,6 +18,12 @@ const STANDARDS := [
 	{"RF.K.1a": "Words go left to right", "RF.K.1d": "Know every letter", "RF.K.2a": "Rhymes", "RF.K.2b": "Beats in a word", "RF.K.2c": "Word families", "RF.K.2d": "First and last sounds", "RF.K.2e": "Change one sound", "RF.K.3a": "A sound for each letter", "RF.K.3b": "Short vowels", "RF.K.3c": "First sight words", "RF.K.3d": "Look-alike words", "RF.K.4": "First sentences", "L.K.1a": "Write many letters", "L.K.1b": "Things and doings", "L.K.1e": "In, on, under", "L.K.1f": "Build a sentence", "L.K.2a": "Big letter at the start", "L.K.2b": "Period or question mark", "L.K.2d": "Spell simple words", "L.K.5a": "Sort into groups", "L.K.5b": "Opposites", "RL.K.1": "Questions about a story", "RL.K.3": "Who and where in a story", "RI.K.1": "Questions about true facts"},
 	{"RF.1.1a": "What a sentence looks like", "RF.1.2a": "Short or long vowel", "RF.1.2b": "Blend sounds", "RF.1.2d": "Every sound in a word", "RF.1.3a": "Letter teams: sh, ch", "RF.1.3b": "Sound out a word", "RF.1.3c": "Quiet e, vowel teams", "RF.1.3d": "Count beats to read", "RF.1.3e": "Two-part words", "RF.1.3f": "Words with -ed, -ing", "RF.1.3g": "Grade 1 sight words", "RF.1.4a": "Read and understand", "L.1.1a": "Write every letter", "L.1.1c": "One or more than one", "L.1.1e": "Now, or before", "L.1.1g": "And, but, or, because", "L.1.1j": "Longer sentences", "L.1.2b": "Marks at the end", "L.1.2d": "Spell with letter teams", "L.1.5b": "Words from clues", "L.1.5d": "Words that mean the same", "RL.1.1": "Who and what", "RL.1.2": "Tell a story again", "RL.1.3": "What a story is about", "RI.1.1": "Learn from true facts", "RF.2.3a": "Short and long vowels", "RF.2.3b": "More vowel teams", "RF.2.3f": "Grade 2 sight words", "L.2.1b": "Feet, mice, children", "L.2.4b": "Word beginnings", "L.2.4d": "Two words in one", "RL.2.1": "Why it happened", "RL.2.2": "What a story teaches", "RL.2.3": "What people do about it", "RL.2.5": "First, next, last"}]
 
+const About := preload("res://scripts/About.gd")
+## The back swipe closes what is open on the About page first.
+func dismiss() -> bool:
+	for c in get_children(): if c is About and not c.is_queued_for_deletion(): return c.dismiss()
+	return false
+
 func _ready() -> void:
 	main.bank_time()
 	resized.connect(build)
@@ -26,16 +32,17 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("settings")))
-	var tabs := ["path", "week", "facts", "standards"] + (["cheers"] if range(3).any(Sound.has_cheer) else []) + ["players"]
+	var tabs := ["path", "week", "facts", "standards"] + (["cheers"] if range(3).any(Sound.has_cheer) else []) + ["players", "about"]
 	if not tab in tabs: tab = "path"
 	for i in tabs.size():
 		var id: String = tabs[i]
-		var b := Btn.make(Rect2(size.x / 2 - 488 + (i + (6 - tabs.size()) / 2.0) * 180, 24, 172, 84), "", {path = "My Path", week = "This week", facts = "Facts", standards = "Standards", cheers = "Cheers", players = "Players"}[id], Color("2f5d8a") if tab == id else Color("8d867b"), func():
+		var wide := minf(180, (size.x - 176) / tabs.size())
+		var b := Btn.make(Rect2(152 + maxf(0, size.x / 2 - 152 - wide * tabs.size() / 2) + i * wide, 24, wide - 8, 84), "", {about = "About", path = "My Path", week = "This week", facts = "Facts", standards = "Standards", cheers = "Cheers", players = "Players"}[id], Color("2f5d8a") if tab == id else Color("8d867b"), func():
 			tab = id
 			note = ""
 			sure = 0
 			build.call_deferred())
-		b.size_px = 27
+		b.size_px = 27 if wide > 165 else 23
 		b.picked = tab == id
 		add_child(b)
 	if tab == "cheers":
@@ -48,6 +55,11 @@ func build() -> void:
 					Sound.erase_cheer(i)
 					build.call_deferred()))
 	if tab == "players": build_players()
+	if tab == "about":
+		var a := About.new()
+		a.set_anchors_preset(PRESET_FULL_RECT)
+		a.offset_top = 124
+		add_child(a)
 	if tab == "path": build_path()
 	if tab == "standards":
 		for i in 5:
@@ -58,6 +70,8 @@ func build() -> void:
 			b.picked = grade == i
 			add_child(b)
 	queue_redraw()
+
+func draw_about() -> void: pass      # About.gd draws itself
 
 # ---------------------------------------------------------------- my path
 func path_card() -> Rect2: return Rect2(size.x / 2 - 408, 132, 978, size.y - 168)
@@ -131,6 +145,7 @@ func path_words(id: int) -> String:
 	if w.waiting.size(): out += "Time to check again: %s.\n" % ", ".join(w.waiting.slice(0, 8).map(plain))
 	out += "Known so far: %d of %d skills tried.\n" % [w.known, w.seen]
 	for s in Way.STRANDS: out += "%s: %s.\n" % [Way.STRAND_NAMES[s], Way.grade(Way.skill(c, s))]
+	out += "Sounds to read with: step %d of %d (%s).\n" % [Phonics.step(c), Phonics.LAST, Phonics.NAMES[Phonics.step(c) - 1]]
 	return out
 
 func draw_path() -> void:
@@ -159,7 +174,7 @@ func draw_path() -> void:
 		var bar := Rect2(r.position.x + 440, y + 18, 350, 16)
 		for g in 3: draw_rect(Rect2(bar.position.x + g * bar.size.x / 3, bar.position.y, bar.size.x / 3 - 4, 16), Color("e3d7bd"))
 		for g in 3: draw_rect(Rect2(bar.position.x + g * bar.size.x / 3, bar.position.y, (bar.size.x / 3 - 4) * clampf(v / 4 - g, 0, 1), 16), Color("4e7f4b"))
-		words_at(Way.grade(v), Vector2(r.position.x + 440, y + 45), 19, Color("6b6257"))
+		words_at(Way.grade(v) + (". Sounds: %d of %d, now %s" % [Phonics.step(c), Phonics.LAST, Phonics.NAMES[Phonics.step(c) - 1]] if s == "read" else ""), Vector2(r.position.x + 440, y + 45), 19, Color("6b6257"))
 	# What is new and what needs work
 	var lists := [["Learned this week", w.learned, Color("4e7f4b"), "It takes proof on two different days."], ["Practicing now", w.working, Color("b55a1c"), "Nothing needs practice right now."]]
 	var top := r.position.y + 170

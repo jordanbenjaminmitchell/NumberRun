@@ -100,6 +100,8 @@ static func lines(words: String) -> Array:
 	if have("sn_" + s): return ["sn_" + s]
 	if have("ba_" + s): return ["ba_" + s]
 	# Letters say their name, letter teams their sound, and pieces of a word say themselves
+	var twin: String = {ck = "c", ll = "l", ss = "s", ay = "ai", ea = "ee"}.get(s, "")
+	if twin != "": return ["sd_" + twin]
 	for k in ["lt_", "sd_", "pt_"]: if have(k + s): return [k + s]
 	var sum := counted(words)
 	if not sum.is_empty(): return sum

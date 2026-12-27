@@ -12,6 +12,7 @@ var ticks := 60
 var veil := ColorRect.new()
 var reader := Reader.new()
 var stale := false        # the finger on the glass belongs to a screen that is gone
+var flow := false         # the Play button started this, so one neighbor follows the other
 var in_town := false      # whatever is open was opened from town, so going home goes back there
 var shape := "numbers"    # the game the window is set up for
 
@@ -62,16 +63,19 @@ func open(name: String, data := {}) -> void:
 			show_screen(name, load("res://scripts/%s.gd" % {shop = "Shop", book = "Book", books = "Books", prize = "Prize"}[name]).new())
 		"town":
 			leave_game()
-			show_screen("town", load("res://scripts/TownView.gd").new())
+			var town: Node = load("res://scripts/TownView.gd").new()
+			town.flow = data.get("flow", false) or flow and not Help.now.is_empty()
+			flow = town.flow
+			show_screen("town", town)
 		"players":
 			after = data.get("back", "")
 			leave_game()
 			show_screen("players", preload("res://scripts/Players.gd").new())
 
 ## Out of town and into one of the games, a book or the shop.
-func from_town(to: String, first := "") -> void:
+func from_town(to: String, first := "", data := {}) -> void:
 	in_town = true
-	if to in GAMES: play(to, first)
+	if to in GAMES: play(to, first, data)
 	else:
 		open(to)
 

@@ -134,6 +134,9 @@ static func choose(c: ConfigFile, kind: String, shun := "", garden := true) -> D
 		"break":
 			# Books and reading rescues take turns
 			if l % 2 == 0:
+				# A little book that this child can read alone comes first
+				var own := Phonics.book(c)
+				if own >= 0 and l % 4 == 0: return keep(c, {kind = "break", what = "book", book = own})
 				var best := 0
 				for b in 6: if c.get_value("books", str(b), 0) < c.get_value("books", str(best), 0): best = b
 				return keep(c, {kind = "break", what = "book", book = best})
@@ -179,9 +182,13 @@ static func pick(c: ConfigFile, s: String, above: float, kind: String, shun := "
 				# Too hard is worse than too easy, and much too hard is out of the question
 				var over := maxf(0, d - goal)
 				var cost := absf(d - goal) + over * 0.6 + over * over
+				# Sounding out goes by the sounds a child was taught, not by the rest of their reading
+				var ph := Phonics.gap(c, mode, page, i)
+				if ph > 0: cost += 5.0
+				if ph < 0 and d < goal + 0.4: cost = minf(cost, 0.5)
 				# Levels in a place build on each other, so big skips cost something
 				if i > open: cost += (i - open) * 0.12
-				match stars(c, mode, level):
+				match stars(c, mode, level) if ph >= 0 else 0:
 					3: cost += 3.0
 					2: cost += 1.6
 					1: cost += 0.8
@@ -212,7 +219,7 @@ static func practice(c: ConfigFile, shun := "") -> Dictionary:
 			if why == "" and not got in [1, 2]: continue
 			var d := hard(mode, level)
 			var goal := skill(c, strand(mode, level)) - 0.3
-			if d > goal + 0.8: continue
+			if d > goal + 0.8 or Phonics.gap(c, mode, (level - 1) / 6, (level - 1) % 6 + 1) > 0: continue
 			# Practice should feel easy enough to win
 			var cost := absf(d - goal) + (0.0 if why != "" else 1.4 if got == 1 else 2.2) + randf() * 0.2
 			for r in recent: if place(r) == place(k): cost += 0.3

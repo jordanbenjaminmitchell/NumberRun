@@ -61,8 +61,11 @@ book("The Bridge Monster", "Grade 2", "@k_bridge", "8a5a3a",
  ("meadow", [["@monster_meadow", .56, 0, 240, "hop"], ["pig", .76, 0, 100, "hop"], ["sheep", .9, 0, 110, "hop"], ["heart", .42, 190, 70, "fly"]], .3, "Nobody says monster now. They say friend.", "What did everybody learn?", ["The monster is kind.", "Bridges are scary.", "Cake is bad."], "RL.2.1"))
 def words(s): return [w for w in re.sub(r"[^a-z' ]", "", s.lower().replace("{k}", "")).replace("'", "").split()]
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parents[1]; ok = True
+    root = Path(__file__).resolve().parents[1]
+    # The little books that a child reads alone come after the story books, so that nobody's stars move
+    import readers; B += readers.books()
     for n, b in enumerate(B):
+        if b.get("own"): continue
         assert len(b["pages"]) == 8
         for i, p in enumerate(b["pages"]):
             assert p["text"].count("{k}") == p["text"].startswith("{k} "), p["text"]

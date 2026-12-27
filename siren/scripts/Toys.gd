@@ -989,7 +989,7 @@ func decorate(p,t):
 	var drv=Sprite3D.new()
 	drv.name="Driver"
 	# The player's own number drives, in the player's own paint
-	drv.texture=Art.tex[str(Save.face())]
+	drv.texture=Art.tex[str(Save.face())] if Save.face()>0 else Art.pic("av_%d"%-Save.face())
 	drv.billboard=BaseMaterial3D.BILLBOARD_ENABLED
 	drv.pixel_size=0.0023
 	drv.render_priority=3

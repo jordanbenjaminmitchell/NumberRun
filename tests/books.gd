@@ -30,10 +30,10 @@ func run() -> void:
 	var Reader = load("res://scripts/Reader.gd")
 
 	# ---- every page can be read, asked and answered out loud
-	check(all.size() == 6, "six books")
+	check(all.filter(func(b): return not b.has("own")).size() == 6, "six story books. The little ones are in tests/phonics.gd")
 	var known := {}
 	for g in load("res://scripts/Grown.gd").STANDARDS: for c in g: known[c] = true
-	for n in all.size():
+	for n in 6:
 		check(have("bt_%d" % n) and all[n].pages.size() == 8, "book %d has a title and eight pages" % n)
 		for i in 8:
 			var p: Dictionary = all[n].pages[i]
@@ -160,7 +160,7 @@ func run() -> void:
 		await until("books")
 		var b = app.screen
 		await frames(16)
-		check(buttons(b).size() == (8 if b.star == "me" else 10), "%d buttons on the shelf for %s" % [buttons(b).size(), kids[n]])
+		check(buttons(b).size() == (11 if b.star == "me" else 13), "%d buttons on the shelf for %s" % [buttons(b).size(), kids[n]])
 		heard.clear()
 		await press(b, all[n].name)
 		for i in 8:

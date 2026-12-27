@@ -21,7 +21,12 @@ var t := 0.0
 var k := 1.0                 # screen pixels for one town pixel
 var cam := 0.0
 var look := false            # a finger is looking around, so the picture does not follow anybody
-var state := "walk"          # walk, pick, deco
+var state := "walk"          # walk, pick, deco, wish, gift, age
+var flow := false            # the Play button is on: after one neighbor comes the next
+var wishes: Array = []       # three neighbors who need help
+var asking := 0              # the one who is talking
+var thanks := {}             # somebody who was just helped, and the party after every fifth time
+var leaf := 0                # the page of small things
 var lot := 0                 # the land that is being chosen for
 var pot := 0
 var lots: Array = []
@@ -62,11 +67,23 @@ func _ready() -> void:
 	glow.draw.connect(paint_glow)
 	over.draw.connect(paint_over)
 	refresh()
+	var got := Help.back()
+	wishes = Help.waiting()
 	people()
+	if not got.is_empty(): welcome_back(got)
 	resized.connect(build)
 	cam = clampf(kids[lead].x - wide() / 2, 0, maxf(0, land() - wide()))
 	build()
 	Sound.tune("meadow")
+	if thanks.size(): return
+	if flow and not Way.guess(Save.cfg):
+		state = "age"
+		build()
+		Sound.say(["path_start"])
+		return
+	if flow and Town.built().any(Town.done):
+		get_tree().create_timer(0.5).timeout.connect(next_wish)
+		return
 	var can := Town.choices().any(func(q): return Town.cost(q) <= pot) and lots.slice(0, Town.open_lots()).has("")
 	Sound.say(["tw_first" if Town.built().is_empty() else "tw_hi"] + (["tw_build"] if can and not Town.built().is_empty() else []))
 
@@ -95,6 +112,8 @@ func people() -> void:
 	var who: Array = []
 	for w in ["meadow", "farm", "town", "snow", "ocean", "candy", "space"]: if Save.saved(w): who.append("res://art/buddy_%s.png" % w)
 	for p in ["3", "2", "4", "5"]: who.append("res://blocky/assets/art/pilot_%s.png" % p)
+	# Whoever is waiting for help is not out for a walk
+	who = who.filter(func(q): return not wishes.any(func(w): return face_of(Help.WISHES[w][0]) == q))
 	for i in mini(who.size(), Town.built().size() / 2 + (1 if Town.built().size() else 0)):
 		pals.append({pic = who[i], x = rng.randf_range(300, maxf(900, land() - 300)), to = 600.0, dir = 1, phase = i * 0.9, hop = 0.0, idle = rng.randf_range(0, 5), y = [-6, 10, 24][i % 3]})
 
@@ -117,9 +136,19 @@ func build() -> void:
 	for c in get_children(): if c is Btn: c.queue_free()
 	door = null
 	labor = null
-	if state == "pick":
-		build_pick()
-		return
+	over.z_index = 0 if state in ["wish", "gift", "age"] else 2     # the big card lies under its buttons
+	match state:
+		"pick": return build_pick()
+		"wish": return build_wish()
+		"gift": return build_gift()
+		"age":
+			add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("c4472d"), func(): main.open("menu")))
+			preload("res://scripts/Path.gd").start_cards(self, func():
+				state = "walk"
+				build.call_deferred()
+				if Town.built().any(Town.done): get_tree().create_timer(0.4).timeout.connect(next_wish)
+				else: Sound.say(["tw_first"]))
+			return
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("c4472d"), func(): main.open("menu")))
 	add_child(Reader.button(Rect2(152, 24, 88, 88)))
 	var garden := Btn.make(Rect2(size.x - 136, 24, 88, 88), "", "", Color("4e7f4b"), func():
@@ -212,6 +241,211 @@ func go_in() -> void:
 		"work": main.work(id)
 		"books", "shop": main.from_town(Town.KINDS[id][4])
 
+# ---------------------------------------------------------------- neighbors who need help
+static func face_of(who: String) -> String:
+	return "res://blocky/assets/art/pilot_%s.png" % who.right(1) if who.length() == 2 else "res://art/buddy_%s.png" % who
+
+## Each one stands between two buildings, next to their own building when it is there. Never two in one place.
+func wish_x(i: int) -> float:
+	var used := {}
+	var room := Town.open_lots() - 1
+	for k in i + 1:
+		var id: String = wishes[k]
+		var g: int = lots.find(Help.WISHES[id][1]) if Help.WISHES[id][1] != "" else -1
+		if g < 0 or g >= room: g = hash(id) % room
+		while used.has(g): g = (g + 1) % room
+		used[g] = true
+		if k == i: return lot_x(g) + LAND / 2 - 26
+	return 0.0
+
+func ask(i: int) -> void:
+	if state != "walk" or thanks.size(): return
+	asking = i
+	state = "wish"
+	held = {}
+	Sound.play("ding", 1.3)
+	var x := wish_x(i)
+	kids[lead].x = x - 120
+	kids[lead].to = x - 120
+	kids[lead].dir = 1
+	kids[lead].goal = {}
+	look = false
+	Sound.say(["hw_" + wishes[i]])
+	build.call_deferred()
+
+func next_wish() -> void:
+	if not is_inside_tree() or state != "walk" or thanks.size(): return
+	# The third one is a surprise, so it comes up after some math and some reading
+	ask(Help.helps() % 3)
+
+func build_wish() -> void:
+	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func():
+		Sound.hush()
+		flow = false
+		state = "walk"
+		build.call_deferred()))
+	add_child(Btn.make(Rect2(152, 24, 88, 88), "voice", "", Color("7a3e5d"), func(): Sound.say(["hw_" + wishes[asking]])))
+	var c := card()
+	var b := Btn.make(Rect2(size.x / 2 - 210, c.end.y - 60, 420, 124), "check", "I can help!", Color("4e7f4b"), help)
+	b.size_px = 50
+	add_child(b)
+
+func card() -> Rect2: return Rect2(size.x / 2 - minf(520, size.x / 2 - 50), size.y / 2 - 230, minf(1040, size.x - 100), 390)
+
+func help() -> void:
+	if state != "wish": return
+	state = "gone"
+	Save.switch_to(kids[lead].id)
+	# Another child may need another level, so it is picked now
+	var how := Help.begin(asking)
+	Help.now.x = kids[lead].x
+	if app == null: return
+	match how[0]:
+		"act": main.from_town("numbers", "act", {mode = how[1], level = Help.fit(Save.cfg, how[1], how[2])[0], tour = true, errand = true})
+		"book": main.from_town("books")
+		"siren": main.from_town("siren", how[1])
+		"blocky": main.from_town("blocky", "begin")
+		"work": main.work(how[1])
+
+func welcome_back(got: Dictionary) -> void:
+	thanks = got
+	thanks.t = 0.0
+	var x: float = clampf(got.get("x", FIRST), 200, land() - 300)
+	kids[lead].x = x
+	kids[lead].to = x
+	for w in kids: w.hop = 1.0
+	Sound.play("win")
+	Sound.say(["th_" + got.who] + (["hp_party"] if got.party else []))
+	for n in 4: burst(Vector2(x + (n - 1) * 110, G - 160), 18, 1.0)
+
+func tick_thanks(d: float) -> void:
+	thanks.t += d
+	var last := 8.0 if thanks.party else 3.6
+	if thanks.party and int(thanks.t * 2.4) != int((thanks.t - d) * 2.4):
+		var n := int(thanks.t * 2.4)
+		Sound.play("ding", pow(2.0, STEPS[TUNE[n % TUNE.size()]] / 12.0))
+		for w in kids + pals: if w.hop <= 0: w.hop = 1.0
+		burst(Vector2(cam + rng.randf_range(100, wide() - 100), G - 330), 12, 0.8)
+	if thanks.t < last: return
+	var was := thanks
+	thanks = {}
+	refresh()
+	if was.party:
+		thanks_gift = was.gift
+		state = "gift"
+		Sound.say(["hp_gift" if was.gift >= 0 else "hp_stars"])
+		build.call_deferred()
+	elif flow: next_wish()
+	else: Sound.say(["hp_more"])
+
+var thanks_gift := -1
+func build_gift() -> void:
+	var c := card()
+	if thanks_gift >= 0:
+		var put_it := Btn.make(Rect2(size.x / 2 - 420, c.end.y - 60, 410, 124), "", "Put it in town", Color("7a3e5d"), func():
+			state = "deco"
+			flow = false
+			leaf = Town.shelf().find(thanks_gift) / SHELF
+			Sound.say(["tw_deco"])
+			build.call_deferred())
+		put_it.size_px = 46
+		add_child(put_it)
+	var b := Btn.make(Rect2(size.x / 2 + 10 if thanks_gift >= 0 else size.x / 2 - 170, c.end.y - 60, 340, 124), "next", "Go on", Color("4e7f4b"), func():
+		state = "walk"
+		build.call_deferred()
+		if flow: get_tree().create_timer(0.3).timeout.connect(next_wish))
+	b.size_px = 50
+	add_child(b)
+
+## Somebody waves, with a picture of what they need over their head.
+func paint_wish(i: int) -> void:
+	if thanks.size() and absf(wish_x(i) - kids[lead].x) < 260: return
+	var x := sx(wish_x(i))
+	if absf(x - wide() / 2) > wide() / 2 + 120: return
+	var w: Array = Help.WISHES[wishes[i]]
+	var calm := Art.calm()
+	var up := 0.0 if calm else maxf(0, sin(t * 3.2 + i * 2)) * 14
+	Art.shadow(world, Vector2(x, WALK), 92 - up)
+	stand(face_of(w[0]), Vector2(x, WALK - up), 104)
+	bubble(world, Vector2(x + 8, WALK - 158 - (0.0 if calm else sin(t * 2 + i) * 4)), w[2])
+
+func stand(pic: String, foot: Vector2, h: float, tilt := 0.0) -> void:
+	var tx := Fam.pic(pic)
+	var z := tx.get_size() * h / tx.get_height()
+	world.draw_set_transform(foot, tilt)
+	world.draw_texture_rect(tx, Rect2(Vector2(-z.x / 2, -z.y * 0.97), z), false)
+	world.draw_set_transform(Vector2.ZERO)
+
+func bubble(on: Control, c: Vector2, pic: String) -> void:
+	on.draw_colored_polygon(PackedVector2Array([c + Vector2(-22, 34), c + Vector2(8, 34), c + Vector2(-14, 62)]), Art.CREAM)
+	Art.panel(on, Rect2(c - Vector2(50, 46), Vector2(100, 88)), Art.CREAM)
+	Fam.fit(on, Art.pic(pic), c - Vector2(0, 2), Vector2(70, 62))
+
+func paint_thanks() -> void:
+	var x: float = sx(kids[lead].x) + 120
+	var up := 0.0 if Art.calm() else absf(sin(thanks.t * 6)) * 40
+	Art.shadow(world, Vector2(x, WALK), 92 - up * 0.5)
+	stand(face_of(thanks.who), Vector2(x, WALK - up), 112, 0.0 if Art.calm() else sin(thanks.t * 6) * 0.12)
+	Act.pin(world, "e_heart", Vector2(x + 6, WALK - 160 - up * 0.4), 64)
+
+## What a building shows for all the help it had: a star sign, then flowers, then balloons.
+func paint_proud(id: String, x: float, base: float) -> void:
+	var n := Help.uses(id)
+	if n < 1: return
+	var c := Vector2(x - 184, base)
+	if n >= 3: for i in 2: Act.stand(world, ["e_tulip", "e_daisy"][i], c + Vector2(-34 + i * 68, 10), 62)
+	world.draw_rect(Rect2(c.x - 4, c.y - 66, 8, 70), Color("7a4e2c"))
+	Art.panel(world, Rect2(c.x - 44, c.y - 104, 88, 50), Art.CREAM)
+	Art.star(world, c + Vector2(-20, -79), 16)
+	Art.text(world, str(n), c + Vector2(18, -79), 30, Art.INK)
+	if n >= 6: for i in 3: Act.pin(world, "e_balloon", c + Vector2((i - 1) * 40, -160 - (i % 2) * 26 - (0.0 if Art.calm() else sin(t * 1.6 + i) * 6)), 66, sin(t + i) * 0.08)
+
+## Five good deeds make a party.
+func paint_jar() -> void:
+	var r := Rect2(470, 28, 236, 76)
+	Art.panel(over, r, Art.CREAM)
+	var n := Help.helps() % Help.PARTY
+	if thanks.get("party", false): n = Help.PARTY
+	for i in Help.PARTY:
+		var c := r.position + Vector2(34 + i * 42, 38)
+		Fam.fit(over, Art.pic("e_heart"), c, Vector2(38, 38), Color.WHITE if i < n else Color(0.55, 0.5, 0.45, 0.28))
+
+func paint_party() -> void:
+	var w := size.x
+	for i in 22:
+		var a := Vector2(w * i / 21.0, 128 + sin(i / 21.0 * PI * 3) * 12)
+		var b := Vector2(w * (i + 1) / 21.0, 128 + sin((i + 1) / 21.0 * PI * 3) * 12)
+		over.draw_line(a, b, Color("7a4e2c"), 3)
+		over.draw_colored_polygon(PackedVector2Array([a + Vector2(6, 2), b + Vector2(-6, 2), (a + b) / 2 + Vector2(0, 46)]), Color(BARS[i % 8]))
+	for i in 9:
+		var f := fposmod(thanks.t * 0.16 + i * 0.37, 1.15)
+		Act.pin(over, "e_balloon", Vector2(w * (0.06 + i * 0.11) + sin(thanks.t * 1.4 + i) * 14, size.y * (1.05 - f)), 104, sin(thanks.t + i) * 0.1)
+
+func paint_card() -> void:
+	over.draw_rect(Rect2(Vector2.ZERO, size), Color(0.13, 0.09, 0.12, 0.35))
+	if state == "age":
+		Art.text(over, "Where should we start?", Vector2(size.x / 2, 66), 52, Art.INK, 16)
+		return
+	var c := card()
+	Art.panel(over, c, Art.CREAM)
+	if state == "gift":
+		if thanks_gift >= 0:
+			Art.halo(over, c.get_center() + Vector2(0, 4), 100)
+			Fam.fit(over, Art.pic(Town.DECO[thanks_gift][0]), c.get_center() + Vector2(0, 4), Vector2(200, 180))
+			Art.text(over, "A present for the town!", Vector2(size.x / 2, c.position.y + 44), 40, Art.INK)
+		else:
+			for i in 10: Art.star(over, c.get_center() + Vector2((i % 5 - 2) * 90, -70 + (i / 5) * 80), 32)
+			Art.text(over, "10 stars for the town!", Vector2(size.x / 2, c.position.y + 44), 40, Art.INK)
+		return
+	var w: Array = Help.WISHES[wishes[asking]]
+	var bob := 0.0 if Art.calm() else absf(sin(t * 3)) * 10
+	Fam.stand(over, face_of(w[0]), Vector2(c.position.x + 150, c.end.y - 62 - bob), 270)
+	Art.text(over, Help.WHO[w[0]], Vector2(c.position.x + 300 + (c.size.x - 330) / 2, c.position.y + 46), 40, Color("c4472d"))
+	Fam.fit(over, Art.pic(w[2]), Vector2(c.end.x - 130, c.end.y - 122), Vector2(170, 130))
+	var words: String = Help.SAY[wishes[asking]]
+	var wd := c.size.x - 360
+	over.draw_multiline_string(Art.read, Vector2(c.position.x + 310, c.position.y + 122), words, HORIZONTAL_ALIGNMENT_LEFT, wd, 42 if words.length() < 74 else 36, 5, Art.INK)
+
 # ---------------------------------------------------------------- fingers
 ## Two sets of buttons, one in each bottom corner: left, right and play.
 func pad(who: int, what: int) -> Rect2:
@@ -252,6 +486,9 @@ func _input(e: InputEvent) -> void:
 ## The play button uses whatever stands closest.
 func near_play(w: int) -> void:
 	if kids[w].ride != "": return
+	for i in wishes.size(): if absf(wish_x(i) - kids[w].x) < 110:
+		lead = w
+		return ask(i)
 	kids[w].hop = 1.0
 	use(lot_at(kids[w].x), w, Vector2(kids[w].x, G - 40))
 
@@ -280,6 +517,7 @@ func _gui_input(e: InputEvent) -> void:
 	elif state == "walk" and not moved: touch(world_of(e.position))
 
 func touch(p: Vector2) -> void:
+	for i in wishes.size(): if absf(p.x - wish_x(i)) < 66 and p.y > WALK - 214 and p.y < WALK + 14: return ask(i)
 	for w in kids + pals:
 		var at: Vector2 = Vector2(w.x, WALK + w.get("y", 0)) if w.get("ride", "") == "" else w.at
 		if absf(p.x - at.x) < 44 and p.y > at.y - 104 and p.y < at.y + 12:
@@ -350,6 +588,9 @@ func hammer(i: int, id: String) -> void:
 	Sound.say(["tw_built", "tb_" + ("house" if id.begins_with("house") else id)])
 	for q in 5: burst(Vector2(lot_x(i) + (q - 2) * 90, G - 260), 20, 1.0)
 	for w in kids: w.hop = 1.0
+	# Work and block games can be asked for from now on
+	wishes = Help.waiting()
+	if flow: get_tree().create_timer(3.6).timeout.connect(next_wish)
 	build.call_deferred()
 
 # ---------------------------------------------------------------- the toys
@@ -582,19 +823,27 @@ func slide(i: int, f: float) -> Vector2:
 
 # ---------------------------------------------------------------- small things on the grass
 func tray(i: int) -> Rect2:
-	var n := Town.DECO.size() + 1
+	var n := shown().size() + 1 + int(leaves() > 1)
 	var w := minf(96, (size.x - 60) / n - 6)
 	return Rect2(size.x / 2 + (i - n / 2.0) * (w + 6) + 3, size.y - 112, w, 96)
+
+const SHELF := 12
+func leaves() -> int: return (Town.shelf().size() - 1) / SHELF + 1
+func shown() -> Array: return Town.shelf().slice(leaf * SHELF, (leaf + 1) * SHELF)
 
 func deco_y(i: int) -> float: return G + 12 + (i % 3) * 5
 
 func grab(p: Vector2) -> void:
-	for i in Town.DECO.size(): if tray(i).has_point(p):
+	if leaves() > 1 and tray(shown().size() + 1).has_point(p):
+		leaf = (leaf + 1) % leaves()
+		Sound.play("tap")
+		return
+	for i in shown().size(): if tray(i).has_point(p):
 		if pot < Town.DECO_COST or deco.size() >= Town.MOST_DECO:
 			Sound.play("bump")
 			Sound.say(["tw_more" if pot < Town.DECO_COST else "tw_full"])
 			return
-		carry = {what = i, at = p, from = -1}
+		carry = {what = shown()[i], at = p, from = -1}
 		Sound.play("pop")
 		return
 	var w := world_of(p)
@@ -647,10 +896,11 @@ func _process(d: float) -> void:
 		b.p += b.v * d
 	bits = bits.filter(func(b): return b.p.y < 760)
 	tick_toys(d)
-	if state != "pick":
+	if state in ["walk", "deco"]:
 		move_kids(d)
 		move_pals(d)
 	drive(d)
+	if thanks.size(): tick_thanks(d)
 	# The picture follows the child, or the middle of two
 	var aim: float = kids[lead].x
 	if two: aim = (kids[walkers()[0]].x + kids[walkers()[1]].x) / 2
@@ -783,7 +1033,9 @@ func paint() -> void:
 			Act.stand(world, q[0], Vector2(sx(p.x), minf(p.y + q[1] / 2, G + 14)), q[1])
 	var all: Array = pals + kids
 	all.sort_custom(func(a, b): return a.get("y", 0) < b.get("y", 0))
+	for i in wishes.size(): paint_wish(i)
 	for q in all: if q.get("ride", "") == "": walker(q)
+	if thanks.size(): paint_thanks()
 	for c in cars:
 		var tx := Fam.pic("res://siren/art/%s.png" % c.pic)
 		vehicle(tx, Vector2(sx(c.x), ROAD - 8 - sin(c.hop * PI) * 26), 96, c.dir)
@@ -837,6 +1089,7 @@ func paint_lot(i: int) -> void:
 		scaffold(x, base, id)
 		return
 	paint_kind(id, i, x, base, 1.0)
+	paint_proud(id, x, base)
 
 func scaffold(x: float, base: float, id: String) -> void:
 	var n: int = work[id]
@@ -1047,6 +1300,7 @@ func paint_glow() -> void:
 func paint_over() -> void:
 	# The family's stars
 	var r := Rect2(256, 28, 200, 76)
+	if state in ["wish", "gift", "age"]: return paint_card()
 	if state != "pick":
 		Art.panel(over, r, Art.CREAM)
 		Art.star(over, r.position + Vector2(44, 38), 24)
@@ -1056,17 +1310,23 @@ func paint_over() -> void:
 		Art.panel(over, Rect2(size.x / 2 - 105, 128, 210, 72), Art.CREAM)
 		Art.star(over, Vector2(size.x / 2 - 61, 164), 23)
 		Art.text(over, str(pot), Vector2(size.x / 2 + 21, 164), fit(str(pot), 120, 40), Art.INK)
+	if state == "walk": paint_jar()
+	if thanks.get("party", false): paint_party()
 	if state == "deco":
-		var n := Town.DECO.size()
+		var n := shown().size()
 		over.draw_rect(Rect2(0, size.y - 122, size.x, 122), Color("7a4e2c"))
 		over.draw_rect(Rect2(0, size.y - 122, size.x, 8), Color("a8713f"))
 		for i in n:
 			var c := tray(i)
 			Art.panel(over, c, Art.CREAM if pot >= Town.DECO_COST else Color("c9bfa8"))
-			Fam.fit(over, Art.pic(Town.DECO[i][0]), c.get_center() - Vector2(0, 8), Vector2(c.size.x - 18, 66))
+			Fam.fit(over, Art.pic(Town.DECO[shown()[i]][0]), c.get_center() - Vector2(0, 8), Vector2(c.size.x - 18, 66))
 		var bin := tray(n)
 		Art.panel(over, bin, Color("8d867b"))
 		Fam.fit(over, Art.pic("k_bin"), bin.get_center(), Vector2(bin.size.x - 20, 60))
+		if leaves() > 1:
+			var m := tray(n + 1)
+			Art.panel(over, m, Color("2f5d8a"))
+			over.draw_colored_polygon(PackedVector2Array([m.get_center() + Vector2(20, -4), m.get_center() + Vector2(-14, -28), m.get_center() + Vector2(-14, 20)]), Art.CREAM)
 		Art.star(over, Vector2(486, 66), 15)
 		Art.text(over, "%d each" % Town.DECO_COST, Vector2(556, 66), 27, Art.INK, 16)
 		if not carry.is_empty() and carry.at.y >= size.y - 118: Fam.fit(over, Art.pic(Town.DECO[carry.what][0]), carry.at, Vector2(100, 100))
