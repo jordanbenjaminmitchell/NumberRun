@@ -466,6 +466,7 @@ func clear():
 	VoiceManager.stop()
 	wipe()
 	cam.rotation_degrees.y=0.0
+	if is_instance_valid(wash_job):shut_wash()
 	if is_instance_valid(preview):preview.hide();preview.queue_free()
 	if is_instance_valid(shop_bay):shop_bay.hide();shop_bay.queue_free()
 	shop_bay=null
@@ -652,6 +653,7 @@ func swipe_back():
 		"title":
 			go_home()
 		"drive","swap","action","train","handoff","math":pass
+		"wash":wash_job.back()
 		"garage","stickers","builder","mathpick":open_title()
 		"words","mathlevels":open_jobs()
 		"shop":leave_shop()
@@ -1140,9 +1142,70 @@ func pick(t):
 		beacon.show()
 		VoiceManager.named("Roll out, {kid}! Follow the arrow to the yellow circle!")
 	else:VoiceManager.named("Have fun, {kid}! Touch the grass or road to drive.")
+# ---- The car wash
+func wash_near()->bool:
+	return mode==2 and stage=="drive" and jail_time<=0 and hospital_time<=0 and Vector2(car.position.x-wash.x,car.position.z-wash.z).length()<5.2
+## Mud that stays on until it is washed off, on whatever they are driving.
+func get_muddy(n:int):
+	if coat==null:coat=Dirt.new(car.model)
+	coat.splash(n)
+	dirty=true
+	if not mud_said:
+		mud_said=true
+		Sound.say(["wa_muddy"])
+func open_wash():
+	if stage!="drive" or is_instance_valid(wash_job):return
+	hud_retract=0.0
+	steer_hold_t=0.0
+	_update_hud_retract(1.0)
+	stage="wash"
+	car.enabled=false
+	car.steering=false
+	car.reset_sticks()
+	car.velocity=Vector3.ZERO
+	if car.siren_active:car.toggle_siren()
+	car.audio_player.volume_db=-80
+	VoiceManager.stop()
+	for b in ui.get_children():b.hide()
+	town.hide()
+	car.hide()
+	wash_job=Wash.new()
+	wash_job.position=-off
+	wash_job.size=Vector2(1280+off.x*2,get_viewport().get_visible_rect().size.y)
+	ui.add_child(wash_job)
+	wash_job.open(self,coat.spots.size() if coat!=null and dirty else 0)
+	ui.queue_redraw()
+func shut_wash():
+	wash_job.close()
+	wash_job=null
+	cam.make_current()
+## Back in town, in front of the wash.
+func wash_over(clean:bool):
+	if stage!="wash":return
+	shut_wash()
+	town.show()
+	car.show()
+	car.audio_player.volume_db=-14
+	for b in ui.get_children():
+		if not b.is_queued_for_deletion():b.show()
+	stage="drive"
+	car.enabled=true
+	if clean:
+		if coat!=null:coat.clear()
+		dirty=false
+		car.position=Vector3(wash.x,car.position.y,wash.z+5.6)
+		car.rotation.y=0
+		if toybox.rainbow_timer<=0.0:toybox.trigger_rainbow_wash()
+		toybox.spawn_splash(car.position,"b2e6ff",7)
+	else:wash_left=true
+	follow()
+	set_weather(weather)
+	update_unified_action_button(true)
 func start_drive(t):
 	clear_event()
 	wipe()
+	coat=null
+	dirty=false
 	car.twin_stick=gm.is_twin_stick()
 	car.reset_sticks()
 	if car.siren_active:car.toggle_siren()
@@ -1271,7 +1334,8 @@ func update_unified_action_button(force:bool=false):
 		return
 	var job=is_job_ready()
 	var in_hq=stations.is_in_station()
-	var key=("job:" if job else ("hq:"+str(stations.active_station_idx) if in_hq else "toy:"))+car.vehicle_type+":"+str(toybox.equip_active)+":"+str(not toybox.attached_prop.is_empty())+":"+str(toybox.stretcher_out)+":"+str(toybox.dump_loaded)+":"+str(toybox.heli_landed)
+	var at_wash:bool=wash_near()
+	var key=("job:" if job else ("wash:" if at_wash else ("hq:"+str(stations.active_station_idx) if in_hq else "toy:")))+car.vehicle_type+":"+str(toybox.equip_active)+":"+str(not toybox.attached_prop.is_empty())+":"+str(toybox.stretcher_out)+":"+str(toybox.dump_loaded)+":"+str(toybox.heli_landed)
 	if not force and key==action_btn_mode and is_instance_valid(event_button):
 		event_button.visible=(jail_time<=0 and hospital_time<=0)
 		return
@@ -1285,6 +1349,10 @@ func update_unified_action_button(force:bool=false):
 	if job:
 		icon=event_of(car.vehicle_type)[1]
 		title="Rescue!" if car.vehicle_type=="ambulance" else event_of(car.vehicle_type)[2]
+		col=yellow
+	elif at_wash:
+		icon="🚿"
+		title="Car Wash"
 		col=yellow
 	elif in_hq:
 		var hq_lbl=stations.current_station_label()
@@ -1312,6 +1380,9 @@ func on_unified_action():
 		return
 	if is_job_ready():
 		do_event()
+	elif wash_near():
+		open_wash()
+		return
 	elif stations.is_in_station():
 		stations.trigger_station_alarm()
 	else:
@@ -1810,6 +1881,12 @@ func _rest_town_anims():
 var buddy
 var train=AnimatableBody3D.new()
 var rollers=[]
+const Dirt=preload("res://siren/scripts/Dirt.gd")
+const Wash=preload("res://siren/scripts/Wash.gd")
+var wash_job              # the car wash screen, while it is open
+var wash_left:=false      # they came out without washing, so do not open it again right away
+var coat                  # the outside of the vehicle, with the mud that is on it
+var mud_said:=false
 var weather=0
 var wash=Vector3(-22,0,12)
 var mud=[Vector3(-22,0,-9),Vector3(0,0,16),Vector3(11,0,-22)]
@@ -1876,6 +1953,9 @@ func setup_town():
 		for i in 5:toys.part(n,Vector3(0,-0.4+i*0.2,0),Vector3(1.04,0.08,1.04),cream,2)
 		toys.part(n,Vector3(0.5,0,0),Vector3(0.16,1,0.19),mint)
 	toys.part(town,wash+Vector3(0,4.1,0),Vector3(7.4,0.9,2),yellow)
+	for i in 6:toys.part(town,wash+Vector3(-3.05+i*1.22,4.62,0),Vector3(0.6,0.16,2.04),["ff3935","2375ee"][i%2])
+	for i in 7:toys.part(town,wash+Vector3(-3.0+i,4.1,1.06),Vector3(0.36,0.36,0.2),[cream,"ff3935","5cd65c","27b3ff"][i%4],1)
+	for q in [[-3.3,5.3,0.4,0.9],[-2.5,5.7,-0.3,0.65],[-3.6,6.0,-0.2,0.5],[3.2,5.3,-0.2,0.85],[2.5,5.75,0.3,0.55]]:toys.part(town,wash+Vector3(q[0],q[1],q[2]),Vector3.ONE*q[3],"ffffff",1)
 	for pos in mud:
 		toys.part(town,pos+Vector3.UP*0.1,Vector3(5.2,0.08,4.2),"915334",2)
 	for pos in ramps:
@@ -2253,16 +2333,20 @@ func drive_tick(dt):
 				lamp.light_energy=4.0
 				lamp.visible=near_b and (sin(clock*11)*lamp.position.x>0)
 	foam=maxf(0,foam-dt)
+	var to_wash:float=Vector2(car.position.x-wash.x,car.position.z-wash.z).length()
+	if to_wash>7.0:wash_left=false
+	elif to_wash<2.4 and dirty and not wash_left and jail_time<=0 and hospital_time<=0:
+		open_wash()
+		return
 	if not car.flight:
 		for pos in mud:
 			if car.position.distance_to(pos)<2.7:
-				dirty=true
 				toybox.trigger_mud_tracks()
 				if mud_splash_cd<=0.0:
 					mud_splash_cd=0.65
+					get_muddy(7)
 					toybox.spawn_splash(car.position,"8d5b34",5)
-		if car.position.distance_to(wash)<3:
-			dirty=false
+		if car.position.distance_to(wash)<3 and not dirty:
 			foam=1.3
 			if toybox.rainbow_timer<=0.0:toybox.trigger_rainbow_wash()
 			if wash_splash_cd<=0.0:
@@ -2539,12 +2623,20 @@ func paint_free():
 			if weather==1:ui.draw_line(a,a+Vector2(-3,18),paper("b2e6ffee"),3)
 			elif weather==4:ui.draw_circle(a,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][i%3]))
 			else:ui.draw_circle(a,4,Color.WHITE)
-	if dirty or foam>0:
-		for i in 12:
-			ui.draw_circle(Vector2(640+sin(i*37)*31,342+cos(i*5)*42)-(Vector2.UP*foam*35 if foam>0 else Vector2.ZERO),9,paper("defaffdd" if foam>0 else "834420de"))
 	if car.jumping>0:confetti(Vector2(640,380),1-car.jumping)
 	var pt=on_ui(wash+Vector3.UP*4)
 	pic("🚿",pt.x,pt.y,64)
+	if dirty and mode==2 and stage=="drive":
+		# Somebody muddy can always see which way the car wash is
+		var side:Vector2=pt.clamp(Vector2(96,206),Vector2(1030 if hud_retract<0.5 and gm.profile.get("minimap",true) else 1184,474))
+		var hop:float=0.0 if Art.calm() else sin(clock*4)*6
+		if side.distance_to(pt)>4:
+			var d:Vector2=(pt-side).normalized()
+			var n:=Vector2(-d.y,d.x)*24
+			ui.draw_colored_polygon(PackedVector2Array([side+d*88,side+d*50+n,side+d*50-n]),paper("2375ee"))
+		ui.draw_circle(side+Vector2(0,hop),52,paper("2375ee"))
+		ui.draw_circle(side+Vector2(0,hop),44,paper(cream))
+		ui.draw_texture_rect(Art.pic("e_carwash"),Rect2(side+Vector2(-36,hop-36),Vector2(72,72)),false)
 	if car.vehicle_type in ["police_car","ambulance"]:
 		var is_amb=(car.vehicle_type=="ambulance")
 		if not active and people.size()>0 and nearby<0:
@@ -2620,7 +2712,7 @@ func paint_free():
 				ui.draw_rect(Rect2(cx+2,cy+2,cell-4,cell-4),paper(z.map_col))
 				pic(z.icon,cx+cell*0.5,cy+cell*0.5,32)
 			var to_mm=func(v):return Vector2(mx+clampf((v.x+45.0)/180.0,0.04,0.96)*ms,my+clampf((v.z+45.0)/180.0,0.04,0.96)*ms)
-			ui.draw_circle(to_mm.call(wash),4.5,paper("38bbec"))
+			ui.draw_circle(to_mm.call(wash),4.5+(2.5+sin(clock*7.0)*1.8 if dirty else 0.0),paper("38bbec"))
 			ui.draw_circle(to_mm.call(JAIL),4.5,paper("ff832a"))
 			ui.draw_circle(to_mm.call(HOSPITAL),4.5,paper("ff424b"))
 			var cur_ev:Dictionary=zones.get_active_event()

@@ -382,6 +382,12 @@ for _w in range(1, 7): L[f"ui_my_song_{_w}"] = f"This is my song number {_w}."
 for _w in ("Keyboard", "Xylophone", "Guitar", "Drums", "Beat", "Piano", "Organ", "Music box", "Harp", "Violin", "Flute", "Clarinet", "Saxophone", "Trumpet", "Robot", "Cats", "Dogs", "Songs", "Copy Me", "Slower", "Faster", "New beat", "Clear", "With the band", "Play again", "By myself", "More songs", "Erase", "Keep it", "Music",
   "Hot Cross Buns", "Mary Had a Little Lamb", "Twinkle Twinkle Little Star", "The Alphabet Song", "Liam's Jump and Run", "Ode to Joy", "London Bridge", "Row, Row, Row Your Boat", "Baa, Baa, Black Sheep", "This Old Man", "Old MacDonald", "Skip to My Lou", "Jingle Bells", "We Wish You a Merry Christmas", "Auld Lang Syne", "Pop! Goes the Weasel", "Are You Sleeping", "The Itsy Bitsy Spider", "Happy Birthday"):
     L.setdefault("ui_" + _re.sub("[^a-z0-9]+", "_", _w.lower().replace("'", "")).strip("_"), _w)
+# The car wash (siren/scripts/Wash.gd)
+L.update({"wa_muddy": "Splash! Look how muddy you are! Drive to the car wash.", "wa_menu": "Welcome to the car wash! Do you want to wash by hand, or ride through?",
+  "wa_spray": "What a muddy mess! Drag your finger to spray off the mud.", "wa_soap": "Now the sponge! Rub the soap all over.", "wa_rinse": "So many bubbles! Spray them all off.",
+  "wa_missed": "Almost! Look for the yellow circles.", "wa_clean": "Squeaky clean! Do you want to ride through the big car wash?", "wa_ride": "Here we go! Hold your finger down to go faster.",
+  "wa_foam": "Here comes the rainbow soap!", "wa_rollers": "Look out! Here come the big rollers!", "wa_dry": "Whoosh! Time to dry off.", "wa_honk": "Now you are in the driver's seat! Tap the steering wheel to honk.", "wa_done": "Shiny and clean! Beep beep!"})
+for _w in ("Wash by hand", "Ride through", "All done", "Inside", "Outside", "Car Wash", "Horn"): L.setdefault("ui_" + _w.lower().replace(" ", "_"), _w)
 # What every setting does (scripts/Hints.gd)
 for _k, _t in _re.findall(r'^\t(\w+) = "([^"]+)"', (pathlib.Path(__file__).parents[1] / "scripts/Hints.gd").read_text(), _re.M): L["ht_" + _k] = _t
 # Where a name goes when it is a recording of its own (scripts/Sound.gd)

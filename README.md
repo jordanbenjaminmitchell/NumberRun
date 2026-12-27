@@ -67,6 +67,17 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.7.0:** a real car wash in Siren City.
+- **Mud you can see.** Drive through a puddle and mud sticks to the vehicle, whatever it is, and stays on until it is washed off. A blue sign points the way to the car wash.
+- **Wash by hand.** A finger sprays the mud off, rubs soap on with a sponge and rinses the bubbles away. Two fingers work too, and there is no clock.
+- **Ride through.** The same vehicle rolls through the tunnel: water jets, rainbow soap, big rollers that climb over the roof, blinking lights and a dryer. Hold a finger down to go faster, and honk the horn.
+- **From the driver's seat.** One button moves inside, and every vehicle has a cab of its own: a laptop and a radio in the police car, a pump panel and an air horn cord in the fire truck, joysticks in the digger, a stick and flight dials in a helicopter, and in the mail truck the wheel is on the right. The needles move, the screens work, and tapping the wheel honks. Soap lands on the windshield, and the wipers or a finger wipe it off.
+
+| ![A muddy truck](docs/wash-mud.png) | ![Soap](docs/wash-soap.png) |
+|---|---|
+| ![The rollers](docs/wash-ride.png) | ![Inside the police car](docs/wash-inside.png) |
+| ![Inside the fire truck](docs/wash-fire-truck.png) | ![Inside the mail truck](docs/wash-mail-truck.png) |
+
 **2.6.0:** the Music Room.
 
 | ![The keyboard](docs/music-keyboard.png) | ![Jingle Bells](docs/music-song.png) |

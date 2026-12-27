@@ -3,6 +3,14 @@
 Pick one of 25 vehicles and head out into town. Kids can answer a call, work on a construction site, or spend the afternoon delivering mail. Turn on the siren and watch traffic pull over as people wave from the sidewalk.
 
 
+## The Car Wash
+
+Drive through a puddle and the mud sticks to whatever you are driving. The blue sign shows the way to the car wash. Spray, soap and rinse with a finger, and then ride through the tunnel with the rollers, the rainbow soap and the lights. The ride can also be watched from the driver's seat.
+
+![Washing the mud off](wash-mud.png)
+
+![The rollers](wash-ride.png)
+
 ## Math Rescues
 
 Tap **Math Rescues** on the title. There are six jobs with six levels each, and every level teaches one math standard for kindergarten, grade 1 or grade 2. Pick any level, drive to the yellow circle, and do three rounds of the job there. All levels are open, and each one can earn three stars.
