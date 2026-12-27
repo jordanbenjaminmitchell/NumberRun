@@ -757,6 +757,7 @@ func build_song() -> void:
 	else: button(Rect2(size.x - 230, 20, 206, 88), "voice" if phase == "follow" else "wait", "Listen" if phase == "follow" else "Stop", Color("7a3e5d"), listen if phase == "follow" else stop_listening)
 
 func listen() -> void:
+	if song.is_empty(): return      # two fingers: the song was closed with the other one
 	Sound.hush()
 	phase = "listen"
 	won = at                     # where the child was
@@ -772,6 +773,7 @@ func stop_listening() -> void:
 	build.call_deferred()
 
 func encore() -> void:
+	if song.is_empty(): return
 	Sound.hush()
 	phase = "encore"
 	play_auto(arranged(true), finish_encore)

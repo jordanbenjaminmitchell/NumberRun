@@ -389,6 +389,10 @@ L.update({"wa_muddy": "Splash! Look how muddy you are! Drive to the car wash.", 
   "wa_foam": "Here comes the rainbow soap!", "wa_rollers": "Look out! Here come the big rollers!", "wa_dry": "Whoosh! Time to dry off.", "wa_honk": "Now you are in the driver's seat! Tap the steering wheel to honk.", "wa_done": "Shiny and clean! Beep beep!"})
 for _w in ("Wash by hand", "Ride through", "All done", "Inside", "Outside", "Car Wash", "Horn"): L.setdefault("ui_" + _w.lower().replace(" ", "_"), _w)
 L.update({"dr_in": "Now you are the driver! Hold your finger on the street to go, and slide it to the side to turn.", "dr_train": "You are the engineer! Slide your finger up to go faster, and down to stop.", "dr_back": "Oops! Let's back up."})
+# The Skill Check (scripts/Check.gd, tools/check_bank.py)
+L |= json.loads((pathlib.Path(__file__).parents[1] / "tools/check_say.json").read_text())
+L.update({"sc_hi": "Show me what you know! Some will be easy, and some will be new. Just do your best.", "sc_how": "Tap your answer, and then tap the arrow. If you don't know it yet, tap the question mark. That is fine too!", "sc_next": "Thank you! Here is something else.", "sc_more": "Welcome back! Let's go on.", "sc_bye": "All done! Thank you for showing me what you know."})
+for _w in ("Start", "I don't know yet", "All done", "Show what you know", "Skill Check"): L.setdefault("ui_" + _re.sub("[^a-z0-9]+", "_", _w.lower().replace("'", "")).strip("_"), _w)
 # Color by Number (scripts/Coloring.gd)
 L.update({"co_hi": "Pick a picture to paint!", "co_num": "Pick a paint, and look at its number. Then paint every piece with that number.", "co_count": "Count the dots on a piece. Then find the paint with that number.",
   "co_add": "Add the two numbers on a piece. Then find the paint with the answer.", "co_sub": "Take away on every piece. Then find the paint with the answer.", "co_tens": "Put the tens and the ones together. Then find the paint with that number.",

@@ -25,7 +25,7 @@ const STANDARDS := [
 const About := preload("res://scripts/About.gd")
 ## The back swipe closes what is open on the About page first.
 func dismiss() -> bool:
-	for c in get_children(): if c is About and not c.is_queued_for_deletion(): return c.dismiss()
+	for c in get_children(): if (c is About or c.has_method("dismiss")) and not c.is_queued_for_deletion(): return c.dismiss()
 	return false
 
 func _ready() -> void:
@@ -36,12 +36,12 @@ func _ready() -> void:
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("2a7f7a"), func(): main.open("settings")))
-	var tabs := ["path", "week", "facts", "standards"] + (["cheers"] if range(3).any(Sound.has_cheer) else []) + ["players", "about"]
+	var tabs := ["path", "week", "facts", "standards", "mastery"] + (["cheers"] if range(3).any(Sound.has_cheer) else []) + ["players", "about"]
 	if not tab in tabs: tab = "path"
 	for i in tabs.size():
 		var id: String = tabs[i]
 		var wide := minf(180, (size.x - 176) / tabs.size())
-		var b := Btn.make(Rect2(152 + maxf(0, size.x / 2 - 152 - wide * tabs.size() / 2) + i * wide, 24, wide - 8, 84), "", {about = "About", path = "My Path", week = "This week", facts = "Facts", standards = "Standards", cheers = "Cheers", players = "Players"}[id], Color("2f5d8a") if tab == id else Color("8d867b"), func():
+		var b := Btn.make(Rect2(152 + maxf(0, size.x / 2 - 152 - wide * tabs.size() / 2) + i * wide, 24, wide - 8, 84), "", {about = "About", path = "My Path", week = "This week", facts = "Facts", standards = "Standards", mastery = "Mastery", cheers = "Cheers", players = "Players"}[id], Color("2f5d8a") if tab == id else Color("8d867b"), func():
 			tab = id
 			party = 0
 			note = ""
@@ -65,6 +65,12 @@ func build() -> void:
 		a.set_anchors_preset(PRESET_FULL_RECT)
 		a.offset_top = 124
 		add_child(a)
+	if tab == "mastery":
+		var m: Control = load("res://scripts/MasteryPage.gd").new()
+		m.main = main
+		m.set_anchors_preset(PRESET_FULL_RECT)
+		m.offset_top = 124
+		add_child(m)
 	if tab == "path": build_path()
 	if tab == "standards":
 		for i in 5:
@@ -77,6 +83,7 @@ func build() -> void:
 	queue_redraw()
 
 func draw_about() -> void: pass      # About.gd draws itself
+func draw_mastery() -> void: pass    # and so does MasteryPage.gd
 
 # ---------------------------------------------------------------- my path
 static func name_px(s: String) -> int:

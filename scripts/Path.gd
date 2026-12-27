@@ -108,6 +108,19 @@ func build() -> void:
 			Act.pin(q, "g_drop", Vector2(q.size.x - 14, 12), 50)
 			Art.text(q, str(mini(dry, 99)), Vector2(q.size.x - 14, 18), 20, Color.WHITE)
 	add_child(patch)
+	# The Skill Check, with the number of skills that are ready to be confirmed
+	var ready := Mastery.codes().filter(func(c): return Mastery.due(Save.cfg, c)).size()
+	var show := Btn.make(Rect2(size.x / 2 + 482, size.y - 128, 134, 108), "", "", Color("2f5d8a"), func(): main.open("check"))
+	show.set_meta("read", "Show what you know")
+	show.draw_more = func(q: Btn, c: Vector2):
+		Art.panel(q, Rect2(c.x - 34, c.y - 40, 68, 80), Art.CREAM)
+		for i in 3:
+			q.draw_circle(Vector2(c.x - 18, c.y - 22 + i * 22), 7, Color(["c4472d", "e9b23b", "4e7f4b"][i]), true, -1, true)
+			q.draw_line(Vector2(c.x - 4, c.y - 22 + i * 22), Vector2(c.x + 23, c.y - 22 + i * 22), Art.INK, 5, true)
+		if ready:
+			Art.star(q, Vector2(q.size.x - 16, 14), 25)
+			Art.text(q, str(mini(ready, 99)), Vector2(q.size.x - 16, 15), 20, Art.INK)
+	add_child(show)
 
 ## Everybody who plays here. One tap goes to their own path.
 func faces() -> void:

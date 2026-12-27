@@ -52,6 +52,7 @@ godot --headless --fixed-fps 60 --script tests/phonics.gd
 godot --headless --fixed-fps 60 --script tests/why.gd
 godot --headless --fixed-fps 60 --script tests/alpha.gd
 godot --headless --fixed-fps 60 --script tests/hints.gd
+godot --headless --fixed-fps 60 --script tests/check.gd
 godot --headless --fixed-fps 60 --script tests/help.gd
 godot --headless --fixed-fps 60 --script tests/about.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
@@ -66,6 +67,16 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.11.0:** the Skill Check. Play has hints and second tries, so it can not say what a child can do alone. This can.
+- **For the kids:** three skills at a time, up to five questions each, read out loud. No hints, no clock, and nothing says right or wrong. "I don't know yet" is always an answer. The blue button at the end of My Path starts it.
+- **Four levels for each standard.** Beginning, Developing, Proficient (four right, with one miss at most) and Mastered (Proficient again a week or more later, with other questions). The last result counts, so a level can go down too.
+- **128 standards.** 109 of them have ten questions each, 1,090 in all. The other 19 have to be heard or seen, like writing, counting out loud or telling a story again. For those a grown-up gets a prompt and says how it went.
+- **For grown-ups:** the new Mastery tab has the level of every skill, and behind each one the questions, the answers, and the likely mix-up behind a wrong one. Copy it as a message, or as a table for a spreadsheet. [How it works](docs/skill-check.md).
+
+| ![A question](docs/check-question.png) | ![The levels](docs/check-levels.png) |
+|---|---|
+| ![One skill](docs/check-skill.png) | ![Words](docs/check-words.png) |
 
 **2.10.0:** the driver's seat, everywhere.
 - **Boats.** All six have a cabin of their own: a brass bell and a big wooden wheel in the tugboat, a radar in the police boat, a joystick in the hovercraft, mail on the dash of the ferry.

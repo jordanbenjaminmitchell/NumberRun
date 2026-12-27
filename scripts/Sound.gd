@@ -76,9 +76,13 @@ func hush() -> void:
 	now = ""
 	voice.stop()
 
+## The Skill Check asks out loud even when the voice is turned off: many of its questions can only be heard.
+var must := false
+func talks() -> bool: return must or Save.on("voice")
+
 func say(lines: Array) -> void:
 	hush()
-	if not Save.on("voice"): return
+	if not talks(): return
 	queue = lines.duplicate()
 	_next()
 
@@ -89,7 +93,7 @@ func say_label(lines: Array) -> void:
 ## Say this after whatever is already being said.
 func add(lines: Array) -> void:
 	if label or (not voice.playing and queue.is_empty()): say(lines)
-	elif Save.on("voice"): queue.append_array(lines)
+	elif talks(): queue.append_array(lines)
 
 func _next() -> void:
 	if queue.is_empty(): return
