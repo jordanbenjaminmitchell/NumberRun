@@ -46,14 +46,17 @@ func build() -> void:
 		cards.append(win)
 	var full := w * 4 + gap * 3
 	# The big one: straight to somebody in town who needs help
-	var jw := full * 0.33
+	var jw := full * (0.29 if full > 1300 else 0.34)
 	var wish: Array = Help.WISHES[Help.waiting()[Help.helps() % 3]]
 	var go := Btn.make(Rect2(left, mid - 6, jw, 120), "", "", Color("4e7f4b"), play_now)
 	go.set_meta("read", "Play")
 	go.picked = true
 	go.draw_more = func(q: Btn, c: Vector2):
 		q.draw_colored_polygon(PackedVector2Array([Vector2(40, c.y - 34), Vector2(40, c.y + 34), Vector2(98, c.y)]), Art.CREAM)
-		Art.text(q, "Play", Vector2(108 + (jw - 318) / 2, c.y), 76 if jw > 480 else 62, Art.CREAM)
+		# As big as fits between the arrow and whoever is waiting
+		var big_px := 76
+		while big_px > 30 and Art.font.get_string_size("Play", HORIZONTAL_ALIGNMENT_LEFT, -1, big_px).x > jw - 318: big_px -= 1
+		Art.text(q, "Play", Vector2(108 + (jw - 318) / 2, c.y), big_px, Art.CREAM)
 		var hop := 0.0 if Art.calm() else maxf(0, sin(t * 3)) * 8
 		var at := Vector2(jw - 150, c.y + 48)
 		Fam.stand(q, preload("res://scripts/TownView.gd").face_of(wish[0]), at - Vector2(0, hop), 100)
@@ -61,17 +64,22 @@ func build() -> void:
 		Fam.fit(q, Art.pic(wish[2]), Vector2(jw - 57, c.y - 11), Vector2(58, 52))
 	add_child(go)
 	big = go
-	var pw := full * 0.19
+	var pw := full * (0.16 if full > 1300 else 0.15)
 	var way := Btn.make(Rect2(left + jw + 16, mid, pw, 112), "", "", Color("c4472d"), func(): main.play("numbers", "path"))
 	way.draw_more = func(q: Btn, c: Vector2): preload("res://scripts/Menu.gd").way_card(q, c, pw)
 	add_child(way)
-	var sw := (full - jw - pw - 80) / 4
-	for i in 4:
-		var b := Btn.make(Rect2(left + jw + pw + 32 + i * (sw + 16), mid, sw, 112), "", "", Color(["4e7f4b", "2a7f7a", "b98147", "7a3e5d"][i]), func(): main.open(["books", "music", "shop", "book"][i]))
+	var small := ["Books", "Music", "Color", "Shop", "Stickers"]
+	var sw := (full - jw - pw - 32 - 64) / 5
+	# One size for all five, so none of them looks more important
+	var px := 36
+	for n in small: px = mini(px, fit(n, sw - 20, 36))
+	for i in 5:
+		var b := Btn.make(Rect2(left + jw + pw + 32 + i * (sw + 16), mid, sw, 112), "", "", Color(["4e7f4b", "2a7f7a", "b0476a", "b98147", "7a3e5d"][i]), func(): main.open(["books", "music", "color", "shop", "book"][i]))
 		b.draw_more = func(q: Btn, c: Vector2):
 			var many := 3
-			for k in many: Fam.fit(q, [[Art.pic("k_redhat"), Art.pic("e_book"), Art.pic("e_rocket")], [Art.pic("e_drum"), Art.pic("e_note"), Art.pic("e_guitar")], [Art.pic("hat_wizard"), Fam.pic("res://siren/art/helicopter.png"), Fam.pic("res://blocky/assets/art/block_3.png")], [Art.pic("sticker_b_town"), Art.pic("sticker_fam_trio"), Art.pic("sticker_rocket")]][i][k], Vector2(c.x + (k - 1) * sw * 0.29, c.y - 18), Vector2(sw * 0.3, 58))
-			Art.text(q, ["Books", "Music", "Shop", "Stickers"][i], Vector2(c.x, c.y + 32), fit(["Books", "Music", "Shop", "Stickers"][i], sw - 24, 36), Art.CREAM)
+			if i == 2: palette(q, Vector2(c.x, c.y - 18), sw)
+			else: for k in many: Fam.fit(q, [[Art.pic("k_redhat"), Art.pic("e_book"), Art.pic("e_rocket")], [Art.pic("e_drum"), Art.pic("e_note"), Art.pic("e_guitar")], [], [Art.pic("hat_wizard"), Fam.pic("res://siren/art/helicopter.png"), Fam.pic("res://blocky/assets/art/block_3.png")], [Art.pic("sticker_b_town"), Art.pic("sticker_fam_trio"), Art.pic("sticker_rocket")]][i][k], Vector2(c.x + (k - 1) * sw * 0.29, c.y - 18), Vector2(sw * 0.3, 58))
+			Art.text(q, small[i], Vector2(c.x, c.y + 32), px, Art.CREAM)
 		add_child(b)
 	var me := Btn.make(Rect2(left, size.y - 116, 300, 88), "", "", Color("2a7f7a"), func(): main.open("players"))
 	me.draw_more = func(q: Btn, c: Vector2):
@@ -97,6 +105,14 @@ func build() -> void:
 			b.queue_redraw())
 		add_child(b)
 		n += 1
+
+## Three pots of paint with a number on each.
+func palette(q: Btn, c: Vector2, w: float) -> void:
+	var r := minf(24, w * 0.15)
+	for k in 3:
+		var at := c + Vector2((k - 1) * r * 2.05, -5 if k == 1 else 4)
+		q.draw_colored_polygon(Art.snipped(at, r, 14), Color(["e9b23b", "6aa5c9", "5f8f4f"][k]))
+		Art.text(q, str(k + 1), at, int(r * 1.3), Art.INK)
 
 ## Three stops on a paper road, one in each game, and a prize at the end.
 func journey(q: Btn, c: Vector2) -> void:

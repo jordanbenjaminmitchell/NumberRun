@@ -388,6 +388,13 @@ L.update({"wa_muddy": "Splash! Look how muddy you are! Drive to the car wash.", 
   "wa_missed": "Almost! Look for the yellow circles.", "wa_clean": "Squeaky clean! Do you want to ride through the big car wash?", "wa_ride": "Here we go! Hold your finger down to go faster.",
   "wa_foam": "Here comes the rainbow soap!", "wa_rollers": "Look out! Here come the big rollers!", "wa_dry": "Whoosh! Time to dry off.", "wa_honk": "Now you are in the driver's seat! Tap the steering wheel to honk.", "wa_done": "Shiny and clean! Beep beep!"})
 for _w in ("Wash by hand", "Ride through", "All done", "Inside", "Outside", "Car Wash", "Horn"): L.setdefault("ui_" + _w.lower().replace(" ", "_"), _w)
+# Color by Number (scripts/Coloring.gd)
+L.update({"co_hi": "Pick a picture to paint!", "co_num": "Pick a paint, and look at its number. Then paint every piece with that number.", "co_count": "Count the dots on a piece. Then find the paint with that number.",
+  "co_add": "Add the two numbers on a piece. Then find the paint with the answer.", "co_sub": "Take away on every piece. Then find the paint with the answer.", "co_tens": "Put the tens and the ones together. Then find the paint with that number.",
+  "co_abc": "Every little letter has a big letter. Find the paint with the big one.", "co_words": "Every piece has the name of a color. Read it, and paint it that color!", "co_free": "Paint it any way you like!", "co_more": "Your picture is still here! Let's paint some more.",
+  "co_next": "That paint is all done! Pick another one.", "co_that": "That piece wants", "co_look": "Look for the stripes!", "co_wash": "Do you want to start over? Then tap the button again.", "co_done": "Wow! Look what you painted!"})
+for _w in ('Lion', 'Puppy', 'Eagle', 'Fire Truck', 'Police Car', 'Helicopter', 'Rocket', 'Train', 'Dinosaur', 'Butterfly', 'Fish', 'Turtle', 'Castle', 'Cupcake', 'Robot', 'Hot Air Balloon', 'Sailboat', 'Snowman', 'Flowers', 'Digger', 'Ice Cream', 'Heart', 'Cat', 'Duck', 'Race Car', 'Numbers', 'Count', 'Add', 'Take away', 'Tens and ones', 'Letters', 'Color words', 'Any colors', 'Mystery', 'More pictures', 'Again', 'Color', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Brown', 'Black', 'Gray', 'White'): L.setdefault("ui_" + _w.lower().replace(" ", "_"), _w)
+L["ui_mystery"] = "A mystery picture!"
 # What every setting does (scripts/Hints.gd)
 for _k, _t in _re.findall(r'^\t(\w+) = "([^"]+)"', (pathlib.Path(__file__).parents[1] / "scripts/Hints.gd").read_text(), _re.M): L["ht_" + _k] = _t
 # Where a name goes when it is a recording of its own (scripts/Sound.gd)

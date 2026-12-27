@@ -67,6 +67,17 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.8.0:** Color by Number.
+- **21 pictures and 6 mysteries.** A lion, a puppy, an eagle, a fire truck, a rocket and many more. The mystery pictures are only squares until they are painted.
+- **Seven ways to find the right paint:** numbers, dots to count, adding, taking away, tens and ones, big and little letters, and the names of the colors. There is also a way without rules, with any color anywhere.
+- **Made for small fingers.** Tap a piece or slide over many. The wrong paint never sticks: the voice reads the piece out loud, and the right pot shakes. The light bulb shows where the paint goes.
+- **Nothing is lost.** A picture that is half done waits until next time, and a finished one comes to life.
+- **Straight to the car wash:** a button in Free Drive goes there from anywhere in town.
+
+| ![Color by number](docs/color-number.png) | ![Adding](docs/color-add.png) |
+|---|---|
+| ![A mystery picture](docs/color-mystery.png) | ![The pictures](docs/color-list.png) |
+
 **2.7.0:** a real car wash in Siren City.
 - **Mud you can see.** Drive through a puddle and mud sticks to the vehicle, whatever it is, and stays on until it is washed off. A blue sign points the way to the car wash.
 - **Wash by hand.** A finger sprays the mud off, rubs soap on with a sponge and rinses the bubbles away. Two fingers work too, and there is no clock.

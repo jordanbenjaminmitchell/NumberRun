@@ -71,6 +71,9 @@ func open(name: String, data := {}) -> void:
 			# The instruments need it quiet
 			Sound.send_away()
 			show_screen("music", load("res://scripts/Music.gd").new())
+		"color":
+			leave_game()
+			show_screen("color", load("res://scripts/Coloring.gd").new())
 		"fair":
 			leave_game()
 			in_town = true
@@ -290,5 +293,5 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 		"work": open.call_deferred("fair" if screen.kind in Season.ALL else "town")
 		"room", "fair": open.call_deferred("town")
-		"music": if not screen.step_back(): open.call_deferred("menu")
+		"music", "color": if not screen.step_back(): open.call_deferred("menu")
 		"shop", "book", "books", "prize", "players", "town": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

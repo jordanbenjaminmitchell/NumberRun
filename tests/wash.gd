@@ -176,6 +176,15 @@ func run() -> void:
 		check(dive(w.model, "mud") == 0 and w.soap.all(func(s): return s.a == 0.0) and not w.muddy, t + " comes out clean")
 		w.leave(); await frames(2)
 		check(g.stage == "drive" and not g.dirty and g.car.vehicle_type == t, t + " drives on")
+	# The button in the corner goes there from the other end of town
+	g.garage(2); g.pick("ambulance"); await frames(3)
+	g.car.position = Vector3(90, 0, 90); await frames(3)
+	var there = g.ui.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.visible and b.get_meta("read", "") == "Car Wash" and b.position.y < 200)
+	check(there.size() == 1, "a car wash button in the corner")
+	there[0].pressed.emit(); await frames(2)
+	check(g.stage == "wash" and g.wash_job.part == "menu", "it opens the wash")
+	g.wash_job.back(); await frames(2)
+	check(g.stage == "drive" and g.car.position.distance_to(g.wash) < 8, "and then they are at the wash")
 	# Going home from the wash leaves nothing behind
 	g.garage(2); g.pick("fire_truck"); await frames(2)
 	g.car.position = g.wash + Vector3(0, 0, 4); await frames(3)

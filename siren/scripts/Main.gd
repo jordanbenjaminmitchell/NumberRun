@@ -1153,6 +1153,14 @@ func get_muddy(n:int):
 	if not mud_said:
 		mud_said=true
 		Sound.say(["wa_muddy"])
+## The button that is always there: straight to the car wash, from anywhere in town.
+func go_to_wash():
+	if stage!="drive" or mode!=2 or jail_time>0 or hospital_time>0:return
+	car.position=Vector3(wash.x,car.position.y,wash.z-4.4)
+	car.rotation.y=0
+	car.velocity=Vector3.ZERO
+	car.reset_physics_interpolation()
+	open_wash()
 func open_wash():
 	if stage!="drive" or is_instance_valid(wash_job):return
 	hud_retract=0.0
@@ -1254,6 +1262,8 @@ func start_drive(t):
 		action_btn_mode=""
 		_register_retract(btn(126,20,94,82,"🔁","",open_swap,yellow),Vector2(-150,-110))
 		_register_retract(btn(230,20,90,82,"✨","",toybox.reset_all_toys,cream),Vector2(-150,-110))
+		var go_wash:Button=btn(22,112,192,82,"🚿","Car Wash",go_to_wash,yellow)
+		_register_retract(go_wash,Vector2(-240,0))
 		if gm.turn_taking:
 			_register_retract(btn(910,20,122,82,"🔁",gm.next_turn_name(),open_turn_handoff.bind(true),yellow),Vector2(240,-60))
 		_register_retract(btn(1150,20,104,82,"🚓","",convoy,mint),Vector2(240,-60))
@@ -2628,7 +2638,7 @@ func paint_free():
 	pic("🚿",pt.x,pt.y,64)
 	if dirty and mode==2 and stage=="drive":
 		# Somebody muddy can always see which way the car wash is
-		var side:Vector2=pt.clamp(Vector2(96,206),Vector2(1030 if hud_retract<0.5 and gm.profile.get("minimap",true) else 1184,474))
+		var side:Vector2=pt.clamp(Vector2(96,262),Vector2(1030 if hud_retract<0.5 and gm.profile.get("minimap",true) else 1184,474))
 		var hop:float=0.0 if Art.calm() else sin(clock*4)*6
 		if side.distance_to(pt)>4:
 			var d:Vector2=(pt-side).normalized()
