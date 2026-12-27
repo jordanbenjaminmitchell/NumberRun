@@ -588,14 +588,7 @@ func tunnel():
 		soap.append(bubbles(h.position,h.normal.normalized(),CANDY,5,0.3/k))
 	make_suds()
 	seat=false
-	var kind:String=game.car.vehicle_type
-	var info:Dictionary=game.gm.get_vehicle_info(kind)
-	var own:Dictionary=game.gm.skin(kind)
-	var paint:Color=info.get("color",Color("2a7f7a"))
-	for q in ["body","fill"]:
-		if str(own.get(q,""))!="":paint=Color(str(own[q]))
-	cab=Cab.new(kind,paint)
-	if kind=="custom_truck":cab.name_plate=str(info.get("name",""))
+	cab=Cab.of(game)
 	aim_lens()
 	move_camera(0.0)
 func roller(cols:Array,long:float)->Node3D:
@@ -768,7 +761,7 @@ func windshield(dt):
 		if hit and g.t>0.7:g.r-=dt*420.0
 	glass=glass.filter(func(g):return g.r>4.0 and g.p.y<glass_box.end.y+40)
 func pane()->Rect2:return cab.glass(size)
-func wiper_feet()->Array:return [cab.spot(size,430,Cab.TOP+24),cab.spot(size,1170,Cab.TOP+24)]
+func wiper_feet()->Array:return cab.wiper_feet(size)
 func wiper_angle()->float:return -1.2*cos(wiper*2.2)
 
 # ---------------------------------------------------------------- drawing
@@ -820,14 +813,8 @@ func tool(at:Vector2,on:bool):
 	draw_texture_rect(Art.pic("e_sprayer"),Rect2(nozzle-Vector2(50,84),Vector2(216,216)),false)
 func paint_seat():
 	cab.paint_outside(self,size)
-	var h:=size.y
 	for g in glass:
 		draw_circle(g.p,g.r,g.c)
 		if g.r>20:draw_circle(g.p-Vector2(g.r,g.r)*0.3,g.r*0.24,Color(1,1,1,0.8))
-	var a:=wiper_angle()
-	var way:=Vector2(sin(a),-cos(a))
-	for foot in wiper_feet():
-		draw_line(foot,foot+way*h*0.36,Color("2a2622"),12.0,true)
-		draw_line(foot+way*h*0.2,foot+way*h*0.7,Color("2a2622"),19.0,true)
-		draw_line(foot+way*h*0.21,foot+way*h*0.69,Color("59606e"),6.0,true)
+	cab.paint_wipers(self,size,wiper_angle())
 	cab.paint_inside(self,size)

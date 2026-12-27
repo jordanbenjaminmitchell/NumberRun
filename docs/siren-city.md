@@ -11,6 +11,12 @@ Drive through a puddle and the mud sticks to whatever you are driving. The blue 
 
 ![The rollers](wash-ride.png)
 
+## Driving from the inside
+
+Tap **Inside** in Free Drive, on the Moon or in Dino Park. Hold a finger on the street to go, and slide it to the side to turn. Tapping the steering wheel honks. Boats do not have a seat yet.
+
+![Inside the police car](drive-police.png)
+
 ## Math Rescues
 
 Tap **Math Rescues** on the title. There are six jobs with six levels each, and every level teaches one math standard for kindergarten, grade 1 or grade 2. Pick any level, drive to the yellow circle, and do three rounds of the job there. All levels are open, and each one can earn three stars.

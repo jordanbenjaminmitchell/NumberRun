@@ -137,6 +137,13 @@ var anim_state:Dictionary={}
 var headlights=SpotLight3D.new()
 # Optional Twin-Stick Controls (Toddler 1-Finger Assist remains default!)
 var twin_stick:bool=false
+# Driving from the seat: the wheel (-1 left to 1 right), how hard the pedal is down, and backing up by itself
+var driver:bool=false
+var wheel:float=0.0
+var pedal:float=0.0
+var back_t:float=0.0
+var back_turn:float=0.0
+var ahead:float=1.0          # less when something is close in front
 var left_touch_id:int=-1
 var right_touch_id:int=-1
 var left_origin:=Vector2(188.0,445.0)
@@ -345,6 +352,8 @@ func _setup_procedural_audio() -> void:
 	audio_player.play()
 
 func reset_sticks()->void:
+	wheel=0.0
+	pedal=0.0
 	left_touch_id=-1
 	right_touch_id=-1
 	left_origin=Vector2(188.0,445.0)
@@ -437,7 +446,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				var mag:float=minf(dv.length(),STICK_RADIUS)
 				right_stick=(dv.normalized()*(mag/STICK_RADIUS)) if dv.length()>2.0 else Vector2.ZERO
 				right_drift_active=true
-	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not driver:
 		steering=event.pressed
 	if event.is_action_pressed("toggle_siren"):
 		toggle_siren()
@@ -494,7 +503,8 @@ func _physics_process(delta: float) -> void:
 	var old_speed=velocity.length()
 	var power=1.0
 	var key_input := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	if not twin_stick and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if driver:steering=pedal>0.0
+	elif not twin_stick and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		steering=false
 	wish_dir=Vector3.ZERO
 	if not enabled:
@@ -512,7 +522,33 @@ func _physics_process(delta: float) -> void:
 		if hop_t==0.0:pulse_squash(5.0)
 		return
 	key_input+=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
-	if key_input.length() > 0.1:
+	var backing:=false
+	if driver:
+		var turn_by:=wheel
+		var foot:=pedal
+		if key_input.length()>0.1:
+			turn_by=clampf(key_input.x,-1.0,1.0)
+			foot=clampf(-key_input.y,-1.0,1.0)
+			if absf(key_input.x)>0.1 and absf(key_input.y)<0.1:foot=0.7
+		if back_t>0.0:
+			back_t=maxf(0.0,back_t-delta)
+			foot=-1.0
+			_apply_safe_yaw(rotation.y+back_turn*delta)
+		ahead=lerpf(ahead,_room_ahead(),1.0-exp(-delta*8.0))
+		if foot>0.02:
+			var look:=rotation.y-turn_by*0.19
+			# With the wheel nearly straight the car follows the street
+			if absf(turn_by)<0.12 and follows_streets:
+				var street:=roundf(rotation.y/(PI/2))*(PI/2)
+				if absf(angle_difference(rotation.y,street))<0.3:look=rotation.y+clampf(angle_difference(rotation.y,street),-0.05,0.05)
+			move_dir=Vector3(sin(look),0.0,cos(look))
+			power=foot*DRIVER_SPEED*ahead*(1.0-0.3*absf(turn_by))
+		elif foot<-0.02:
+			backing=true
+			move_dir=-transform.basis.z
+			power=0.28
+		smooth_steer=move_dir
+	elif key_input.length() > 0.1:
 		move_dir = Vector3(key_input.x, 0.0, key_input.y).normalized()
 		smooth_steer = move_dir
 	elif twin_stick and left_stick.length() > 0.12:
@@ -544,7 +580,7 @@ func _physics_process(delta: float) -> void:
 		var desired=move_dir*speed_cap*power
 		var response=4.4 if flight else (boat_drag if is_boat else 7.6)
 		velocity=velocity.lerp(desired,1-exp(-response*accel_mult*delta))
-		var target_angle=atan2(move_dir.x,move_dir.z)
+		var target_angle=rotation.y if backing else atan2(move_dir.x,move_dir.z)
 		target_steer=clampf(angle_difference(rotation.y,target_angle)*1.4,-0.44,0.44)
 		var eff_turn:float=(boat_turn_speed if is_boat else turn_speed)*(1.28 if (twin_stick and right_drift_active) else 1.0)
 		var new_yaw=lerp_angle(rotation.y,target_angle,1-exp(-eff_turn*delta))
@@ -672,6 +708,31 @@ func _physics_process(delta: float) -> void:
 	_animate_siren_lights(delta)
 	audio_player.pitch_scale=lerpf(audio_player.pitch_scale,engine_base_pitch+velocity.length()*.062,1-exp(-delta*7))
 
+const DRIVER_SPEED:=0.72
+var follows_streets:=true
+## How free the way in front is, from 1 down to slow.
+func _room_ahead()->float:
+	if flight:return 1.0
+	var from:=global_position+Vector3.UP*1.0
+	var far:=9.0
+	for side in [-0.75,0.0,0.75]:
+		var at:Vector3=from+transform.basis.x*float(side)
+		var ray:=PhysicsRayQueryParameters3D.create(at,at+transform.basis.z*9.0,LAYER_SOLIDS|LAYER_TRAFFIC|LAYER_WATER|LAYER_BOUNDS)
+		ray.exclude=[get_rid()]
+		var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty():far=minf(far,at.distance_to(hit.position))
+	return clampf((far-1.6)/6.0,0.3,1.0)
+## Back up and swing to the side that has more room.
+func back_up():
+	var room:=[0.0,0.0]
+	for i in 2:
+		var way:=transform.basis.z.rotated(Vector3.UP,-0.9 if i==0 else 0.9)
+		var ray:=PhysicsRayQueryParameters3D.create(global_position+Vector3.UP,global_position+Vector3.UP+way*12.0,LAYER_SOLIDS|LAYER_WATER|LAYER_BOUNDS)
+		ray.exclude=[get_rid()]
+		var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
+		room[i]=12.0 if hit.is_empty() else global_position.distance_to(hit.position)
+	back_turn=-0.75 if room[0]>room[1] else 0.75
+	back_t=1.25
 func _corner_glide_assist(move_dir: Vector3, wall_normal: Vector3, delta: float) -> void:
 	if not is_inside_tree():
 		return

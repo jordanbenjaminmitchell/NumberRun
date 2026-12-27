@@ -4,11 +4,14 @@ extends Control
 ## and a picture that is half done waits until next time.
 const SHADER := preload("res://scripts/coloring.gdshader")
 const GRAIN := preload("res://siren/art/grain.png")
-const PAINT := {red = "c4472d", orange = "e07a2f", yellow = "e9b23b", green = "5f8f4f", blue = "6aa5c9", purple = "7f63a3", pink = "e4919b", brown = "8a5a3a", black = "35343c", gray = "9da3a8", white = "ffffff"}
+const PAINT := {"red": "c4472d", "orange": "e07a2f", "yellow": "e9b23b", "green": "5f8f4f", "blue": "6aa5c9", "purple": "7f63a3", "pink": "e4919b", "brown": "8a5a3a", "black": "35343c", "gray": "9da3a8", "white": "ffffff",
+	"light blue": "a9d0e2", "dark blue": "3f74a3", "dark red": "943325", "coral": "e2826c", "peach": "f0b184", "rust": "b5602a", "light yellow": "f5da8c", "gold": "cf9226", "light green": "9cbf74", "dark green": "3f6b44", "lavender": "b3a0cc", "dark purple": "5a4580",
+	"light pink": "f3c3c4", "rose": "c9667c", "tan": "c9a077", "dark brown": "5f3d28", "dark gray": "5b5c66", "night blue": "34456b", "silver": "cfd3d4", "steel blue": "75879a", "cream": "f3e6c6", "ice blue": "d9ebf0"}
+const ALL_POTS := 11                   # the first eleven, for painting without rules
 ## id, name on the button, color, standards
 const KINDS := [["num", "Numbers", "2f5d8a", ["K.CC.3"]], ["count", "Count", "4e7f4b", ["K.CC.5"]], ["add", "Add", "c4472d", ["K.OA.5", "1.OA.6"]], ["sub", "Take away", "7a3e5d", ["K.OA.5", "1.OA.6"]],
 	["tens", "Tens and ones", "2a7f7a", ["1.NBT.2"]], ["abc", "Letters", "b0476a", ["RF.K.1d"]], ["words", "Color words", "8a5a3a", ["RF.K.3c"]], ["free", "Any colors", "4a4e8a", []]]
-const LETTERS := "ABDEFGHKMNRT"
+const LETTERS := "ABDEFGHJKMNQRTY"
 const WORLD := Vector2(1000, 750)
 static var pages: Dictionary = {}
 static var maps: Dictionary = {}
@@ -16,6 +19,8 @@ static var maps: Dictionary = {}
 var main
 var state := "list"                    # list, paint, done
 var kind := "num"
+var small := false                     # pictures in many small pieces
+var crayon := false                    # coloring with the finger, instead of a tap that fills
 var side := 0                          # which part of the list
 var id := ""
 var page: Dictionary
@@ -55,7 +60,10 @@ static func map_of(n: String) -> Image:
 		maps[n] = im
 	return maps[n]
 ## Which pictures go with a kind. Squares are too small for a word or a heap of dots.
-static func shelf(k: String) -> Array: return all().keys().filter(func(n): return not all()[n].grid or not k in ["words", "count"])
+static func plain(k: String) -> bool: return k in ["words", "count"]
+static func shelf(k: String, tiny := false) -> Array:
+	var some := all().keys().filter(func(n): return not all()[n].grid and all()[n].get("small", false) == (tiny and not plain(k)))
+	return some if plain(k) else some + all().keys().filter(func(n): return all()[n].grid)
 static func paints_of(n: String) -> Array:
 	var out: Array = []
 	for q in all()[n].pieces: if not q[0] in out: out.append(q[0])
@@ -64,6 +72,15 @@ static func stored(n: String, k: String) -> Dictionary: return Save.cfg.get_valu
 static func finished(n: String, k := "") -> bool:
 	var had: Array = Save.cfg.get_value("color", "won", {}).get(n, [])
 	return not had.is_empty() if k == "" else k in had
+static func drawn_at(n: String, k: String) -> String: return Save.folder() + "color/%s_%s.png" % [n, k]
+## What the crayon left on a picture, if anything.
+static func drawn(n: String, k: String) -> Image:
+	var at := drawn_at(n, k)
+	if not FileAccess.file_exists(at): return null
+	var im := Image.load_from_file(ProjectSettings.globalize_path(at))
+	if im == null or im.get_size() != map_of(n).get_size(): return null
+	im.convert(Image.FORMAT_RGBA8)
+	return im
 static func dress(n: String, paint: Dictionary, small: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
@@ -86,6 +103,14 @@ func _ready() -> void:
 	over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	over.draw.connect(paint_over)
 	add_child(easel)
+	add_child(scratch)
+	var loop: AudioStreamWAV = load("res://sfx/crayon.wav").duplicate()
+	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	loop.loop_end = roundi(loop.get_length() * loop.mix_rate)
+	scratch.stream = loop
+	scratch.volume_db = -60
+	small = Save.cfg.get_value("color", "small", false)
+	crayon = Save.cfg.get_value("color", "crayon", false)
 	kind = Save.cfg.get_value("color", "kind", "num")
 	Sound.tune("meadow")
 	resized.connect(build)
@@ -103,7 +128,7 @@ func room() -> Rect2:
 	return Rect2(Vector2(124, (size.y - w * 0.75) / 2), Vector2(w, w * 0.75))
 
 func build() -> void:
-	for c in get_children(): if c != easel: c.queue_free()
+	for c in get_children(): if c != easel and c != scratch: c.queue_free()
 	buttons.clear()
 	hands.clear()
 	easel.visible = state != "list"
@@ -134,10 +159,28 @@ func build_list() -> void:
 				token(on, q[0], Vector2(44, c.y), 21)
 				Art.text(on, q[1], Vector2(44 + w / 2, c.y), fit(q[1], w - 104, 26), Art.CREAM)
 		add_child(b)
-	var top := 118.0 if h > 80 else 158.0
+	# How big the pieces are, and how the color goes on
+	var row := 114.0 if h > 80 else 156.0
+	var opts := [["Big pieces", not small, set_small.bind(false)], ["Small pieces", small, set_small.bind(true)], ["Fill", not crayon, set_crayon.bind(false)], ["Crayon", crayon, set_crayon.bind(true)]]
+	if plain(kind): opts = opts.slice(2)
+	var ow := minf(236, (size.x - 60) / opts.size() - 14)
+	var ox := size.x / 2 - (ow * opts.size() + 8 * (opts.size() - 2) + 30) / 2
+	for i in opts.size():
+		if opts[i][0] == "Fill" and i > 0: ox += 22
+		var b := Btn.make(Rect2(ox, row, ow, 54), "", "", Color("2a7f7a") if opts[i][1] else Color("b9b0a0"), opts[i][2])
+		b.picked = opts[i][1]
+		b.set_meta("read", opts[i][0])
+		b.draw_more = func(on: Btn, c: Vector2):
+			var ink := Art.CREAM if opts[i][1] else Art.INK
+			sign_of(on, opts[i][0], Vector2(34, c.y))
+			Art.text(on, opts[i][0], Vector2(28 + ow / 2, c.y), fit(opts[i][0], ow - 84, 26), ink)
+		add_child(b)
+		buttons[opts[i][0]] = b
+		ox += ow + 8
+	var top := row + 66
 	var across := 5 if size.x / size.y > 1.65 else 4
 	var down := 2
-	var list := shelf(kind)
+	var list := shelf(kind, small)
 	var per := across * down
 	var parts := ceili(list.size() / float(per))
 	side = clampi(side, 0, parts - 1)
@@ -151,6 +194,31 @@ func build_list() -> void:
 		card(list[at], Rect2(x0 + (i % across) * (cw + 14), top + (i / across) * (ch + 12), cw, ch))
 	if side > 0: add_child(Btn.make(Rect2(18, top + (size.y - top) / 2 - 60, 80, 116), "back", "", Color("e07a2f"), turn.bind(-1)))
 	if side < parts - 1: add_child(Btn.make(Rect2(size.x - 98, top + (size.y - top) / 2 - 60, 80, 116), "next", "", Color("e07a2f"), turn.bind(1)))
+func sign_of(on: CanvasItem, what: String, c: Vector2) -> void:
+	match what:
+		"Big pieces": on.draw_rect(Rect2(c - Vector2(14, 14), Vector2(28, 28)), Color("e9b23b"))
+		"Small pieces": for i in 9: on.draw_rect(Rect2(c + Vector2(i % 3 * 10 - 14, i / 3 * 10 - 14), Vector2(8, 8)), Color(["e9b23b", "e07a2f", "6aa5c9"][(i + i / 3) % 3]))
+		"Fill": on.draw_colored_polygon(Art.snipped(c, 16, 12), Color("e07a2f"))
+		"Crayon": wax(on, c + Vector2(-13, 13), Color("c4472d"), 0.42)
+## A crayon with its tip at a point.
+func wax(on: CanvasItem, tip: Vector2, c: Color, k: float) -> void:
+	var a := Vector2(1, -1).normalized()
+	var b := Vector2(-a.y, a.x)
+	var P := func(l: float, w: float) -> Vector2: return tip + (a * l + b * w) * k
+	on.draw_colored_polygon(PackedVector2Array([P.call(6, 3), P.call(30, 15), P.call(110, 15), P.call(110, -15), P.call(30, -15), P.call(6, -3)]), Color("2a2622"))
+	on.draw_colored_polygon(PackedVector2Array([P.call(9, 1), P.call(31, 11), P.call(106, 11), P.call(106, -11), P.call(31, -11), P.call(9, -1)]), c)
+	for l in [40, 92]: on.draw_colored_polygon(PackedVector2Array([P.call(l, 11), P.call(l + 7, 11), P.call(l + 7, -11), P.call(l, -11)]), Color("2a2622"))
+func set_small(v: bool) -> void:
+	small = v
+	side = 0
+	Save.cfg.set_value("color", "small", v)
+	Sound.say(["co_small" if v else "co_big"])
+	build()
+func set_crayon(v: bool) -> void:
+	crayon = v
+	Save.cfg.set_value("color", "crayon", v)
+	Sound.say(["co_crayon" if v else "co_fill"])
+	build()
 func fit(s: String, w: float, px: int) -> int:
 	while px > 14 and Art.read.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > w: px -= 1
 	return px
@@ -185,6 +253,8 @@ func card(n: String, r: Rect2) -> void:
 	win.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	win.texture = load("res://art/color/%s_small.png" % n)
 	win.material = dress(n, had, true)
+	var wax_on := drawn(n, kind)
+	if wax_on: win.material.set_shader_parameter("scribble", ImageTexture.create_from_image(wax_on))
 	b.add_child(win)
 	if secret and had.is_empty():
 		var q := Control.new()
@@ -210,7 +280,11 @@ func open_page(n: String) -> void:
 	slips = int(had.get("slips", 0))
 	rng.seed = int(had.get("seed", randi() % 100000))
 	if had.is_empty(): rng.seed = randi() % 100000
-	if finished(n, kind) and int(had.get("done", {}).size()) >= page.pieces.size(): rng.seed = randi() % 100000      # paint it again from the start
+	if kind != "free" and finished(n, kind) and int(had.get("done", {}).size()) >= page.pieces.size(): 
+		# Paint it again from the start
+		rng.seed = randi() % 100000
+		had = {}
+		DirAccess.remove_absolute(drawn_at(n, kind))
 	else: for p in had.get("done", {}): done[int(p)] = had.done[p]
 	var from := rng.seed
 	set_up()
@@ -224,6 +298,7 @@ func open_page(n: String) -> void:
 	look = dress(n, {}, false)
 	easel.material = look
 	sheet = sheet_of(done)
+	start_wax(had)
 	paints = ImageTexture.create_from_image(sheet)
 	look.set_shader_parameter("paints", paints)
 	pick = ""
@@ -233,7 +308,7 @@ func open_page(n: String) -> void:
 			break
 	shine()
 	build()
-	Sound.say(["co_" + kind] if done.is_empty() else ["co_more"])
+	Sound.say((["co_" + kind] + (["co_crayon"] if crayon else [])) if done.is_empty() else ["co_more"])
 
 ## Gives every paint its key and every piece its riddle. The same seed gives the same picture again.
 func set_up() -> void:
@@ -241,7 +316,7 @@ func set_up() -> void:
 	key.clear()
 	say.clear()
 	if kind == "free":
-		order = PAINT.keys()
+		order = PAINT.keys().slice(0, ALL_POTS)
 		for q in page.pieces: say.append({text = "", dots = 0})
 		return
 	var n := order.size()
@@ -254,7 +329,7 @@ func set_up() -> void:
 	match kind:
 		"num", "count", "sub": pool = range(1, n + 1)
 		"add":
-			pool = range(2, 11)
+			pool = range(2, 11 if n <= 9 else 21)
 			while pool.size() > n: pool.remove_at(rng.randi_range(0, pool.size() - 1))
 		"tens":
 			while pool.size() < n:
@@ -270,14 +345,14 @@ func set_up() -> void:
 	for q in page.pieces: say.append(riddle(key[q[0]], q))
 func riddle(k, q: Array) -> Dictionary:
 	# A small piece gets the plain number, so that nobody has to read tiny sums
-	var tiny: bool = q[3] < 21
+	var tiny: bool = q[3] < (27 if page.get("small", false) else 21)
 	match kind:
 		"count": return {text = str(k) if tiny else "", dots = 0 if tiny else k}
 		"add":
-			var a := rng.randi_range(1, k - 1)
+			var a: int = k - rng.randi_range(1, mini(10, k - 1))
 			return {text = str(k) if tiny else "%d+%d" % [a, k - a], a = a, b = k - a, dots = 0}
 		"sub":
-			var b := rng.randi_range(1, 10 - k)
+			var b := rng.randi_range(1, 10 - k if order.size() <= 9 else mini(10, 20 - k))
 			return {text = str(k) if tiny else "%d-%d" % [k + b, b], a = k + b, b = b, dots = 0}
 		"tens": return {text = str(k) if tiny else "%d+%d" % [k / 10 * 10, k % 10], dots = 0}
 		"abc": return {text = str(k).to_lower(), dots = 0}
@@ -304,6 +379,11 @@ func build_paint() -> void:
 		return
 	add_child(Reader.button(Rect2(20, 116, 88, 88)))
 	if kind != "free": add_child(Btn.make(Rect2(20, 216, 88, 88), "hint", "", Color("e07a2f"), hint))
+	else:
+		# Without rules it is finished whenever they say so
+		var ok := Btn.make(Rect2(20, 216, 88, 88), "star", "", Color("4e7f4b"), func(): if not done.is_empty() or waxed: finish())
+		ok.set_meta("read", "All done")
+		add_child(ok)
 	add_child(Btn.make(Rect2(20, size.y - 104, 88, 88), "trash", "", Color("7a3e5d"), wash_out))
 	var x := r.end.x + 18
 	var room_w := size.x - x - 14
@@ -375,7 +455,10 @@ func touch(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion and e.device != InputEvent.DEVICE_ID_EMULATION and hands.has(-1): stroke(-1, e.position, false)
 func lift(i: int) -> void:
 	hands.erase(i)
-	keep()
+	held.erase(i)
+	over.queue_redraw()
+	if not crayon or fresh_done: keep()
+	fresh_done = false
 func piece_at(at: Vector2) -> int:
 	var im := map_of(id)
 	var p := at / easel.size * Vector2(im.get_size())
@@ -390,6 +473,9 @@ func stroke(who: int, at: Vector2, first: bool) -> void:
 	var from: Vector2 = at if first else hands[who]
 	hands[who] = at
 	idle = 0
+	if crayon:
+		scribble(who, from, at, first)
+		return
 	if first:
 		var i := piece_at(at)
 		if not wants(i):
@@ -411,7 +497,9 @@ func stroke(who: int, at: Vector2, first: bool) -> void:
 		var i := piece_at(p)
 		if wants(i) and (kind != "free" or first): fill(i, p)
 func fill(i: int, at: Vector2) -> void:
+	var more := not done.has(i)
 	done[i] = pick
+	fresh_done = true
 	sheet.set_pixel(i, 0, Color(PAINT[pick]))
 	runs.append([i, at / easel.size, 0.02])
 	if runs.size() > 8: runs.pop_front()
@@ -420,7 +508,7 @@ func fill(i: int, at: Vector2) -> void:
 	for k in 5: bits.append([easel.position + at, Vector2(rng.randf_range(-190, 190), rng.randf_range(-260, -40)), pick, 0.0])
 	if bits.size() > 90: bits = bits.slice(bits.size() - 90)
 	if kind == "free":
-		if done.size() >= page.pieces.size() and not has_meta("full"): finish()
+		if more and done.size() >= page.pieces.size(): finish()
 		return
 	var q: Dictionary = say[i - 1]
 	if kind in ["add", "sub"] and q.text != str(key[pick]) and Sound.quiet(): Sound.say(["eq_%d_%s%d" % [q.a, "p" if kind == "add" else "m", q.b]])
@@ -460,7 +548,11 @@ func shine() -> void:
 	look.set_shader_parameter("glow", Color(PAINT[pick] if pick != "" and pick != "white" else "e9b23b", 1.0))
 	over.queue_redraw()
 func keep() -> void:
-	if id == "" or state != "paint" or done.is_empty(): return
+	if id == "" or state != "paint" or (done.is_empty() and not waxed): return
+	if wax_new:
+		wax_new = false
+		DirAccess.make_dir_recursive_absolute(Save.folder() + "color")
+		canvas.save_png(drawn_at(id, kind))
 	var list := {}
 	for p in done: list[str(p)] = done[p]
 	Save.cfg.set_value("color", id + "/" + kind, {seed = get_meta("seed", 0), done = list, slips = slips})
@@ -484,11 +576,12 @@ func finish() -> void:
 	build.call_deferred()
 func again() -> void:
 	Save.cfg.set_value("color", id + "/" + kind, null)
+	DirAccess.remove_absolute(drawn_at(id, kind))
 	open_page(id)
 ## The picture starts over. It asks first.
 var sure := 0.0
 func wash_out() -> void:
-	if done.is_empty(): return
+	if done.is_empty() and not waxed: return
 	if sure > 0:
 		sure = 0
 		again()
@@ -510,7 +603,170 @@ func step_back() -> bool:
 func leave() -> void: if not step_back(): main.open("menu")
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED and is_node_ready(): keep()
-func _exit_tree() -> void: keep()
+func _exit_tree() -> void:
+	keep()
+	wait_masks()
+
+# ---------------------------------------------------------------- the crayon
+var scratch := AudioStreamPlayer.new()
+var canvas: Image                      # everything the crayon drew, as big as the map
+var canvas_tex: ImageTexture
+var canvas_new := false                # it has to go to the screen
+var wax_new := false                   # it has to be saved
+var waxed := false
+var fresh_done := false
+var masks := {}                        # piece: {at, img}, the shape of each piece
+var dots := {}                         # piece: places that have no wax yet
+var many := {}                         # piece: how many places there were
+var job := -1
+var held := {}                         # finger: piece. The crayon stays in the piece where it started.
+var tips := {}
+var rubbed := 0.0
+
+func start_wax(had: Dictionary) -> void:
+	wait_masks()
+	masks = {}
+	dots = {}
+	many = {}
+	held.clear()
+	var old := drawn(id, kind) if not had.is_empty() or kind == "free" else null
+	waxed = old != null
+	canvas = old if old else Image.create_empty(map_of(id).get_width(), map_of(id).get_height(), false, Image.FORMAT_RGBA8)
+	canvas_tex = ImageTexture.create_from_image(canvas)
+	look.set_shader_parameter("scribble", canvas_tex)
+	canvas_new = false
+	wax_new = false
+	if crayon: job = WorkerThreadPool.add_task(cut_masks.bind(map_of(id).get_data(), map_of(id).get_width(), map_of(id).get_height(), page.pieces.size()))
+func wait_masks() -> void:
+	if job < 0: return
+	WorkerThreadPool.wait_for_task_completion(job)
+	job = -1
+## Cuts out the shape of every piece. This runs beside the game, because it goes over every point of the picture.
+func cut_masks(b: PackedByteArray, w: int, h: int, n: int) -> void:
+	var x0 := PackedInt32Array(); var y0 := PackedInt32Array(); var x1 := PackedInt32Array(); var y1 := PackedInt32Array(); var area := PackedInt32Array()
+	x0.resize(n + 1)
+	x0.fill(9999); y0.resize(n + 1); y0.fill(9999); x1.resize(n + 1); x1.fill(-1); y1.resize(n + 1); y1.fill(-1); area.resize(n + 1)
+	var i := 0
+	for y in h:
+		var x := 0
+		while x < w:
+			var p := b[i + x]
+			var from := x
+			while x < w and b[i + x] == p: x += 1
+			area[p] += x - from
+			if from < x0[p]: x0[p] = from
+			if x - 1 > x1[p]: x1[p] = x - 1
+			if y < y0[p]: y0[p] = y
+			if y > y1[p]: y1[p] = y
+		i += w
+	var bytes: Array = []
+	var step := PackedInt32Array()
+	step.resize(n + 1)
+	var found := {}
+	for p in n + 1:
+		var a := PackedByteArray()
+		if x1[p] >= 0: a.resize((x1[p] - x0[p] + 1) * (y1[p] - y0[p] + 1) * 2)
+		bytes.append(a)
+		step[p] = maxi(4, int(sqrt(area[p] / 200.0)))
+		found[p] = PackedVector2Array()
+	i = 0
+	for y in h:
+		var x := 0
+		while x < w:
+			var p := b[i + x]
+			var a: PackedByteArray = bytes[p]
+			var at := ((y - y0[p]) * (x1[p] - x0[p] + 1) + x - x0[p]) * 2 + 1
+			var st := step[p]
+			var spots: PackedVector2Array = found[p]
+			var on := y % st == st / 2
+			while x < w and b[i + x] == p:
+				a[at] = 255
+				at += 2
+				if on and x % st == st / 2: spots.append(Vector2(x, y))
+				x += 1
+			bytes[p] = a
+			found[p] = spots
+		i += w
+	var out := {}
+	for p in range(1, n + 1):
+		if x1[p] < 0: continue
+		out[p] = {at = Vector2i(x0[p], y0[p]), img = Image.create_from_data(x1[p] - x0[p] + 1, y1[p] - y0[p] + 1, false, Image.FORMAT_LA8, bytes[p])}
+	masks = out
+	dots = found
+## The end of the crayon: round, with a rough edge.
+func tip_of(p: String, r: int) -> Image:
+	var name_of := "%s%d%d" % [p, r, randi() % 3]
+	if tips.has(name_of): return tips[name_of]
+	var im := Image.create_empty(r * 2 + 1, r * 2 + 1, false, Image.FORMAT_RGBA8)
+	var c := Color(PAINT[p])
+	for y in r * 2 + 1:
+		for x in r * 2 + 1:
+			var d := Vector2(x - r, y - r).length() / r
+			var a := clampf((1.02 - d) * 5.0, 0, 1) * randf_range(0.45, 1.0)
+			if a > 0: im.set_pixel(x, y, Color(c, a))
+	tips[name_of] = im
+	return im
+func wax_size(i: int) -> int: return int(clampf(sqrt(page.pieces[i - 1][4] * 0.49) * 0.12, 13, 42))
+func scribble(who: int, from: Vector2, at: Vector2, first: bool) -> void:
+	wait_masks()
+	var scale_to := Vector2(canvas.get_size()) / easel.size
+	if first:
+		var i := piece_at(at)
+		if not may_wax(i):
+			for a in 12:
+				var near := piece_at(at + Vector2.RIGHT.rotated(a * TAU / 12) * 20)
+				if may_wax(near):
+					i = near
+					break
+		if may_wax(i): held[who] = i
+		else:
+			if i > 0 and not done.has(i): help(i)
+			return
+	if not held.has(who): return
+	var i: int = held[who]
+	if not may_wax(i):
+		# That one is full. The same crayon may go on in the next piece that wants it.
+		var next := piece_at(at)
+		if next == i or not may_wax(next): return
+		i = next
+		held[who] = i
+	var r := wax_size(i)
+	var n := maxi(1, int((at - from).length() * scale_to.x / (r * 0.45)))
+	for q in range(1, n + 1):
+		dab(i, from.lerp(at, q / float(n)) * scale_to, r)
+		if state != "paint" or not may_wax(i): break
+	rubbed = 0.12
+	over.queue_redraw()
+	if many.get(i, 0) > 0 and dots[i].size() <= many[i] * 0.12 and not (kind == "free" and done.has(i)):
+		if kind == "free":
+			var more := not done.has(i)
+			done[i] = pick
+			Sound.play("pop", 1.1)
+			if more and done.size() >= page.pieces.size():
+				keep()
+				finish()
+		else:
+			waxed = true
+			fill(i, at)
+func may_wax(i: int) -> bool:
+	if i < 1 or pick == "": return false
+	return kind == "free" or wants(i)
+## One dab of wax, cut off at the edge of the piece.
+func dab(i: int, p: Vector2, r: int) -> void:
+	var tip := tip_of(pick, r)
+	var corner := Vector2i(p) - Vector2i(r, r)
+	var m: Dictionary = masks[i]
+	var shape: Image = Image.create_empty(r * 2 + 1, r * 2 + 1, false, Image.FORMAT_LA8)
+	shape.blit_rect(m.img, Rect2i(corner - m.at, Vector2i(r * 2 + 1, r * 2 + 1)).intersection(Rect2i(Vector2i.ZERO, m.img.get_size())), (m.at - corner).maxi(0))
+	canvas.blend_rect_mask(tip, shape, Rect2i(Vector2i.ZERO, tip.get_size()), corner)
+	canvas_new = true
+	wax_new = true
+	waxed = true
+	if not many.has(i): many[i] = dots[i].size()
+	var left_over := PackedVector2Array()
+	var far := r * r * 0.9
+	for d in dots[i]: if d.distance_squared_to(p) > far: left_over.append(d)
+	dots[i] = left_over
 
 # ---------------------------------------------------------------- every moment
 func _process(d: float) -> void:
@@ -522,7 +778,14 @@ func _process(d: float) -> void:
 	if not bits.is_empty():
 		bits = bits.filter(func(b): return b[3] < 0.9)
 		queue_redraw()
+	rubbed = maxf(0.0, rubbed - d)
+	if rubbed > 0 and not scratch.playing: scratch.play()
+	scratch.volume_db = move_toward(scratch.volume_db, -13.0 if rubbed > 0 else -60.0, d * (400.0 if rubbed > 0 else 220.0))
+	if scratch.volume_db <= -59 and scratch.playing: scratch.stop()
 	if state == "list": return
+	if canvas_new:
+		canvas_new = false
+		canvas_tex.update(canvas)
 	if not runs.is_empty():
 		for r in runs: r[2] += d * (0.5 + r[2] * 3.4)
 		runs = runs.filter(func(r): return r[2] < 1.7)
@@ -553,7 +816,9 @@ func _process(d: float) -> void:
 	else: easel.scale = Vector2.ONE
 
 func paint_over() -> void:
-	if state != "paint" or kind == "free": return
+	if state != "paint": return
+	if crayon and pick != "": for w in held: if hands.has(w): wax(over, hands[w], Color(PAINT[pick]), 1.0)
+	if kind == "free": return
 	var k := over.size.x / WORLD.x
 	for i in page.pieces.size():
 		if done.has(i + 1): continue

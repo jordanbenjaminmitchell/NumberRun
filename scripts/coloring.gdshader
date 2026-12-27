@@ -2,6 +2,7 @@ shader_type canvas_item;
 // One picture of Color by Number: which piece is where, the paint of each piece, and the lines on top.
 uniform sampler2D pieces : filter_nearest;
 uniform sampler2D paints : filter_nearest;
+uniform sampler2D scribble : filter_linear, hint_default_transparent;   // what the crayon has drawn so far
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform vec4 splash[8];          // piece, where the finger was, how far the paint has run
 uniform vec4 glow : source_color = vec4(0.0);
@@ -28,7 +29,11 @@ void fragment() {
 			if (length(d) + edge > splash[i].w) { wet = false; }
 		}
 	}
-	vec3 c = wet ? paint.rgb * mix(0.84, 1.12, g) : blank * mix(0.95, 1.03, g);
+	vec4 wax = texture(scribble, uv);
+	// Wax skips over the grain of the paper
+	float rub = wax.a * smoothstep(0.02, 0.30, g - 0.28 + wax.a * 0.32);
+	vec3 under = mix(blank * mix(0.95, 1.03, g), wax.rgb / max(wax.a, 0.001) * mix(0.86, 1.10, g), clamp(rub, 0.0, 1.0));
+	vec3 c = wet ? paint.rgb * mix(0.84, 1.12, g) : under;
 	vec4 ink = texture(TEXTURE, uv);
 	COLOR = vec4(mix(c, ink.rgb, ink.a), 1.0);
 }

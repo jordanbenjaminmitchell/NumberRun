@@ -1,6 +1,6 @@
 """The pictures of Color by Number. A picture is a stack of paper shapes, each with one of eleven paints. Every part that can be seen
 becomes a piece to paint. art/color/<name>.png holds the lines, and data/color.json which piece is where and where it writes its number."""
-import base64, io, json, math, pathlib, sys
+import base64, io, json, math, pathlib, sys, zlib
 from concurrent.futures import ProcessPoolExecutor
 import cairocffi as cairo, numpy as np
 from PIL import Image
@@ -170,7 +170,77 @@ grid("m_dino", "Dinosaur", ["ooooooggggoo", "ooooooggkgoo", "ooooooggggoo", "ooo
 def raster(pts, w, h, k):
     f = cairo.ImageSurface(cairo.FORMAT_A8, w, h); c = cairo.Context(f); c.set_antialias(cairo.ANTIALIAS_NONE); c.scale(k, k); [c.line_to(*map(float, q)) for q in pts]; c.close_path(); c.set_source_rgba(1, 1, 1, 1); c.fill()
     return np.frombuffer(f.get_data(), np.uint8).reshape(h, f.get_stride())[:, :w] > 127
+SHADES = {BLU: ["blue", "light blue", "dark blue"], RED: ["red", "dark red", "coral"], ORA: ["orange", "peach", "rust"], YEL: ["yellow", "light yellow", "gold"], GRE: ["green", "light green", "dark green"], PUR: ["purple", "lavender", "dark purple"],
+    PIN: ["pink", "light pink", "rose"], BRO: ["brown", "tan", "dark brown"], BLA: ["black", "dark gray", "night blue"], GRA: ["gray", "silver", "steel blue"], WHI: ["white", "cream", "ice blue"]}
+def split(ids, cols, kk, seed):
+    """The same picture in many more pieces: rays behind it, patches on it, and two or three shades of every big paint."""
+    rng = np.random.default_rng(seed); h, w = ids.shape; u = kk * kk; area = np.bincount(ids.ravel(), minlength=len(cols) + 1) / u; yy, xx = np.mgrid[:h, :w].astype(np.float32); yy /= kk; xx /= kk
+    # Which paints get shades: the biggest ones, as long as there are pots for them
+    tot = {}
+    for i, c in enumerate(cols, 1):
+        if area[i] > 5200: tot[c] = tot.get(c, 0) + area[i]
+    pots = len(set(cols)); many = {}
+    for c in sorted(tot, key=tot.get, reverse=True):
+        if pots < 14: many[c] = 2; pots += 1
+    for c in sorted(tot, key=tot.get, reverse=True):
+        if pots < 14 and c in many: many[c] = 3; pots += 1
+    out = np.zeros_like(ids); par, base, fix = [0], [None], [None]; n = 0
+    for i, c in enumerate(cols, 1):
+        me = ids == i
+        if not me.any(): continue                                             # it went to a neighbor before
+        bx = ndimage.find_objects(me.astype(np.int32))[0]; m = me[bx]; X, Y = xx[bx], yy[bx]
+        if c not in many or area[i] < 5200: part = np.zeros(m.shape, np.int32)
+        elif area[i] > 120000:   # what is behind everything: rays from the middle, a little bent
+            a = np.arctan2(Y - 390, X - 500) + .12 * np.sin(np.hypot(X - 500, Y - 390) / 85); rad = np.hypot(X - 500, Y - 390); ray = np.floor((a + math.pi) / math.tau * 20).astype(np.int32) % 20; far = (rad > 330 + 24 * np.sin(a * 6)).astype(np.int32) + (rad > 480 + 20 * np.sin(a * 5)); tone = (ray + far) % 2; tone = np.where((far == 1) & (tone == 1) & (many[c] == 3), 2, tone); part = (ray * 3 + far) * 4 + tone
+        elif many[c] == 2:       # two shades: a crooked checkerboard
+            step = 84 if area[i] > 30000 else 68; t0 = .35 + (i % 5) * .16; A = X * math.cos(t0) + Y * math.sin(t0) + 9 * np.sin(Y / 31 + i); B = Y * math.cos(t0) - X * math.sin(t0) + 9 * np.sin(X / 37 + i); A = np.floor(A / step).astype(np.int32) + 100; B = np.floor(B / (step * .86)).astype(np.int32) + 100; part = (A * 300 + B) * 4 + (A + B) % 2
+        else:                    # everything else: patches around points that keep their distance
+            step = 80 if area[i] > 30000 else 66; ys, xs = np.nonzero(m); pts = []
+            for q in rng.permutation(len(ys))[:3000]:
+                v = (X[ys[q], xs[q]], Y[ys[q], xs[q]])
+                if all((v[0] - z[0]) ** 2 + (v[1] - z[1]) ** 2 > step * step for z in pts): pts.append(v)
+            wob = 7 * np.sin(Y / 17 + i), 7 * np.sin(X / 19 + i); D = np.stack([(X + wob[0] - a) ** 2 + (Y + wob[1] - b) ** 2 for a, b in pts]); part = D.argmin(0).astype(np.int32) * 4 + 3
+        for v in np.unique(part[m]):
+            lab, k = ndimage.label(m & (part == v))
+            for j in range(1, k + 1): n += 1; t = out[bx]; t[lab == j] = n; par.append(i); base.append(c); fix.append(None if c not in many or area[i] < 5200 or v % 4 == 3 else int(v % 4))
+    # Slivers join a neighbor from the same part of the picture
+    while True:
+        done = True
+        for i, bx in enumerate(ndimage.find_objects(out), 1):
+            if bx is None: continue
+            y0, x0 = max(0, bx[0].start - 4), max(0, bx[1].start - 4); t = out[y0:bx[0].stop + 4, x0:bx[1].stop + 4]; m = t == i
+            if ndimage.distance_transform_edt(np.pad(m, 1)).max() / kk >= 16: continue
+            ring = t[ndimage.binary_dilation(m, iterations=3) & ~m]; ring = ring[np.array([par[q] == par[i] for q in ring], bool)] if len(ring) else ring
+            if len(ring): t[m] = np.bincount(ring).argmax(); done = False
+        if done: break
+    # Neighbors get different shades. Two that end up the same become one piece.
+    near = {i: set() for i in np.unique(out)}
+    for a, b in ((out[:, :-1], out[:, 1:]), (out[:-1], out[1:])):
+        d = a != b
+        for p, q in np.unique(np.stack([a[d], b[d]], 1), axis=0): near[p].add(q); near[q].add(p)
+    shade = {}
+    for i in near:
+        if fix[i] is not None: shade[i] = SHADES[base[i]][fix[i]]
+    for i in sorted((q for q in near if q not in shade), key=lambda q: -len(near[q])):
+        opts = SHADES[base[i]][:many.get(base[i], 1)]; hits = {o: sum(shade.get(q) == o for q in near[i]) for o in opts}; low = min(hits.values()); shade[i] = [o for o in opts if hits[o] == low][int(rng.integers(sum(v == low for v in hits.values())))]
+    fin = np.zeros_like(out); cc = []; k0 = 0; names = sorted(set(shade.values())); code = np.zeros(max(near) + 1, np.int32)
+    for i in near: code[i] = names.index(shade[i]) + 1
+    key = code[out] * 1000 + np.array(par)[out]
+    for v in np.unique(key):
+        lab, k = ndimage.label(key == v)
+        for j in range(1, k + 1): k0 += 1; fin[lab == j] = k0; cc.append(names[v // 1000 - 1])
+    # The last specks, where two patches only touched at a corner
+    while True:
+        done = True
+        for i, bx in enumerate(ndimage.find_objects(fin), 1):
+            if bx is None: continue
+            y0, x0 = max(0, bx[0].start - 4), max(0, bx[1].start - 4); t = fin[y0:bx[0].stop + 4, x0:bx[1].stop + 4]; m = t == i
+            if ndimage.distance_transform_edt(np.pad(m, 1)).max() / kk >= 14.6: continue
+            ring = t[ndimage.binary_dilation(m, iterations=3) & ~m]; same = [q for q in np.unique(ring) if cc[q - 1] == cc[i - 1]]; t[m] = same[0] if same else np.bincount(ring).argmax(); done = False
+        if done: break
+    return fin, cc
 def make(name):
+    small = name.endswith("_x"); full, name = name, name.removesuffix("_x")
     kk = K * S; w, h = int(W * kk), int(H * kk); inks = []
     if name in PAGES:
         title, f = PAGES[name]; p = Page(); f(p); inks = p.ink; stack = np.zeros((h, w), np.int32); paint = [s[1] for s in p.shapes]
@@ -182,18 +252,20 @@ def make(name):
             for j in range(1, m + 1): n += 1; ids[lab == j] = n; cols.append(paint[i])
         # Slivers go to the neighbor with the longest border
         while True:
-            small = None
+            tiny = None
             for i, box_ in enumerate(ndimage.find_objects(ids), 1):
                 if box_ is None: continue
                 y0, x0 = max(0, box_[0].start - 4), max(0, box_[1].start - 4); part = ids[y0:box_[0].stop + 4, x0:box_[1].stop + 4]; me = np.pad(part == i, 1); r = ndimage.distance_transform_edt(me).max() / kk
-                if r < 15: small = (i, y0, x0, part, me[1:-1, 1:-1]); break
-            if small is None: break
-            i, y0, x0, part, me = small; ring = part[ndimage.binary_dilation(me, iterations=3) & ~me]; same = [q for q in np.unique(ring) if cols[q - 1] == cols[i - 1]]
+                if r < 15: tiny = (i, y0, x0, part, me[1:-1, 1:-1]); break
+            if tiny is None: break
+            i, y0, x0, part, me = tiny; ring = part[ndimage.binary_dilation(me, iterations=3) & ~me]; same = [q for q in np.unique(ring) if cols[q - 1] == cols[i - 1]]
             part[me] = same[0] if same else np.bincount(ring).argmax()
     else:
         title, rows, key = GRIDS[name]; R, C = len(rows), len(rows[0]); ids = np.zeros((h, w), np.int32); cols = []
         for a, row in enumerate(rows):
             for b, q in enumerate(row): cols.append(key[q]); ids[h * a // R:h * (a + 1) // R, w * b // C:w * (b + 1) // C] = len(cols)
+    if small: ids, cols = split(ids, cols, kk, zlib.crc32(name.encode()))
+    name = full
     use = np.unique(ids); again = np.zeros(ids.max() + 1, np.int32); again[use] = np.arange(1, len(use) + 1); ids = again[ids]; cols = [cols[u - 1] for u in use]; assert len(cols) < 250, name
     pieces = []
     for i, bx in enumerate(ndimage.find_objects(ids), 1):
@@ -211,7 +283,7 @@ def make(name):
             v = d[y, x]
             if v > best: best, at = v, (y, x)
         pieces.append([cols[i - 1], round((at[1] + bx[1].start - 1) / kk), round((at[0] + bx[0].start - 1) / kk), round(best / kk, 1), int(me.sum() / kk / kk), int(tag)])
-    thick = 3.1 if name in PAGES else 1.7; e = np.zeros((h, w), bool); e[:, 1:] |= ids[:, 1:] != ids[:, :-1]; e[1:] |= ids[1:] != ids[:-1]; d = ndimage.distance_transform_edt(~e) / kk
+    thick = 2.3 if small else 3.1 if name in PAGES else 1.7; e = np.zeros((h, w), bool); e[:, 1:] |= ids[:, 1:] != ids[:, :-1]; e[1:] |= ids[1:] != ids[:-1]; d = ndimage.distance_transform_edt(~e) / kk
     wob = ndimage.gaussian_filter(np.random.default_rng(3).normal(size=(h, w)).astype(np.float32), 22); wob /= wob.std(); a = np.clip((thick + wob * .45 - d) * 1.6 + .5, 0, 1).astype(np.float32); out = np.zeros((h, w, 4), np.float32); out[..., :3] = (42, 38, 34); out[..., 3] = a
     f = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h); c = cairo.Context(f); c.scale(kk, kk); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
     for q in inks:
@@ -221,9 +293,9 @@ def make(name):
     m = np.frombuffer(f.get_data(), np.uint8).reshape(h, w, 4).astype(np.float32); ma = m[..., 3:] / 255; rgb = m[..., 2::-1]; A = ma + out[..., 3:] * (1 - ma); out[..., :3] = (rgb + out[..., :3] * out[..., 3:] * (1 - ma)) / np.maximum(A, 1e-4); out[..., 3:] = A * 255
     out[..., :3] = np.where(A > .002, out[..., :3], (42, 38, 34)); size = (int(W * K), int(H * K)); im = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).resize(size, Image.BOX); im.save(ROOT / f"art/color/{name}.png"); im.resize((420, 315), Image.BOX).save(ROOT / f"art/color/{name}_small.png")
     buf = io.BytesIO(); Image.fromarray(ids[2::4, 2::4].astype(np.uint8)).save(buf, "PNG", optimize=True)
-    return name, dict(title=title, grid=name in GRIDS, pieces=pieces, map=base64.b64encode(buf.getvalue()).decode())
+    return name, dict(title=title, small=small, grid=name in GRIDS, pieces=pieces, map=base64.b64encode(buf.getvalue()).decode())
 if __name__ == "__main__":
-    names = sys.argv[1:] or list(PAGES) + list(GRIDS); at = ROOT / "data/color.json"; old = json.loads(at.read_text()) if at.exists() else {}
+    EVERY = list(PAGES) + list(GRIDS) + [n + "_x" for n in PAGES]; names = sys.argv[1:] or EVERY; at = ROOT / "data/color.json"; old = json.loads(at.read_text()) if at.exists() else {}
     with ProcessPoolExecutor(2) as ex:
         for n, d in ex.map(make, names): old[n] = d; print(n, len(d["pieces"]), "pieces", len({q[0] for q in d["pieces"]}), "paints", "smallest", min(q[3] for q in d["pieces"]))
-    at.write_text(json.dumps({n: old[n] for n in list(PAGES) + list(GRIDS) if n in old}, separators=(",", ":")))
+    at.write_text(json.dumps({n: old[n] for n in EVERY if n in old}, separators=(",", ":")))

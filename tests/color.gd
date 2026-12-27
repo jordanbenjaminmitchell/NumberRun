@@ -53,11 +53,12 @@ func run() -> void:
 	c = app.screen
 	var C = load("res://scripts/Coloring.gd")
 	var all: Dictionary = C.all()
-	check(all.size() == 27, "27 pictures, %d" % all.size())
-	for k in ["hi", "num", "count", "add", "sub", "tens", "abc", "words", "free", "more", "next", "that", "look", "wash", "done"]: check(have("co_" + k), "co_" + k)
+	check(all.size() == 48, "21 pictures twice and 6 mysteries, %d" % all.size())
+	for n in all: if n.ends_with("_x"): check(all[n].small and all[n].pieces.size() >= 55 and all[n].pieces.size() > all[n.trim_suffix("_x")].pieces.size() * 1.8, "%s has many more pieces, %d" % [n, all[n].pieces.size()])
+	for k in ["hi", "num", "count", "add", "sub", "tens", "abc", "words", "free", "more", "next", "that", "look", "wash", "done", "small", "big", "fill", "crayon"]: check(have("co_" + k), "co_" + k)
 	for n in range(1, 100): check(have("n_%d" % n), "number %d" % n)
 	for l in C.LETTERS: check(have("lt_" + l.to_lower()), "letter " + l)
-	for p in C.PAINT: check(have("ui_" + p), "paint " + p)
+	for p in C.PAINT: check(have("ui_" + p.replace(" ", "_")), "paint " + p)
 	var known := {}
 	for g in load("res://scripts/Grown.gd").STANDARDS: for s in g: known[s] = true
 	for q in C.KINDS: for s in q[3]: check(known.has(s), "standard " + s)
@@ -77,11 +78,11 @@ func run() -> void:
 			check(q[3] >= 14.5, "%s: piece %d is big enough for a finger, %s" % [n, i + 1, q[3]])
 			check(C.PAINT.has(q[0]), n + " paint")
 		check(not seen.has(0) and seen.size() == p.pieces.size(), "%s: nothing is left over" % n)
-		check(C.paints_of(n).size() >= 3 and C.paints_of(n).size() <= 9, n + " number of paints")
+		check(C.paints_of(n).size() >= 3 and C.paints_of(n).size() <= (14 if all[n].get("small", false) else 9), n + " number of paints")
 	# Every riddle has one right paint
 	for q in C.KINDS:
 		c.pick_kind(q[0]); await frames(1)
-		for n in C.shelf(q[0]):
+		for n in C.shelf(q[0]) + (C.shelf(q[0], true) if not C.plain(q[0]) else []):
 			for again in 3:
 				c.open_page(n)
 				c.done = {}
@@ -94,7 +95,7 @@ func run() -> void:
 					check(str(w).to_lower() == str(k).to_lower(), "%s %s: %s is not %s" % [q[0], n, w, k])
 					if q[0] in ["add", "sub"] and c.say[i].text != str(k):
 						check(have("eq_%d_%s%d" % [c.say[i].a, "p" if q[0] == "add" else "m", c.say[i].b]), "sum %s" % c.say[i].text)
-						check(c.say[i].a <= 10 and c.say[i].b >= 1 and k <= 10, "within ten " + c.say[i].text)
+						check(c.say[i].a <= (10 if c.order.size() <= 9 else 20) and c.say[i].b >= 1 and c.say[i].b <= 10 and k <= 20, "small numbers " + c.say[i].text)
 			c.state = "list"
 	print(all.size(), " pictures and all riddles checked, ", done, " checks")
 	c.to_list(); await frames(2)
@@ -160,6 +161,62 @@ func run() -> void:
 	finger(on_glass(33), false); await frames(2)
 	for i in range(1, 34): check(c.done.has(i) == (c.page.pieces[i - 1][0] == "yellow"), "sliding, square %d" % i)
 	check(c.slips == 0, "sliding is never wrong")
+	# The crayon: it stays in its piece, however wild the finger is
+	c.to_list(); await frames(2); c.set_crayon(true); await frames(2)
+	for q in [["num", "puppy"], ["add", "castle_x"], ["free", "fish"]]:
+		c.pick_kind(q[0]); c.open_page(q[1]); await frames(3); buttons_fit("crayon " + q[1])
+		c.wait_masks()
+		for i in c.page.pieces.size(): check(c.masks.has(i + 1) and c.dots[i + 1].size() > 5, "%s: the shape of piece %d" % [q[1], i + 1])
+		var im: Image = C.map_of(q[1])
+		var tried := 0
+		for i in range(1, c.page.pieces.size() + 1):
+			if tried >= 5 or c.page.pieces[i - 1][4] > 60000: continue
+			tried += 1
+			if q[0] != "free": c.take(c.page.pieces[i - 1][0])
+			var clean: PackedByteArray = c.canvas.get_data()
+			var at := on_glass(i)
+			finger(at, true)
+			check(c.held.get(0, 0) == i, "the crayon is in piece %d" % i)
+			for n in 14: slide(at + Vector2(cos(n * 1.9), sin(n * 2.7)) * (20 + n * 14)); await frames(1)
+			if not c.done.has(i) or q[0] == "free":
+				var now: PackedByteArray = c.canvas.get_data()
+				var out := 0; var inn := 0
+				for p in range(3, now.size(), 28):
+					if now[p] != clean[p]:
+						var w := (p / 4) % im.get_width(); var h := (p / 4) / im.get_width()
+						if int(round(im.get_pixel(w, h).r * 255)) == i: inn += 1
+						else: out += 1
+				check(out == 0 and inn > 0, "%s: no wax over the line (%d in, %d out)" % [q[1], inn, out])
+			finger(at, false); await frames(1)
+			check(c.held.is_empty(), "lifted")
+	# A piece that is nearly full counts, and what was drawn is still there next time
+	c.pick_kind("num"); c.open_page("puppy"); await frames(2)
+	c.again(); await frames(3)
+	check(c.done.is_empty() and not c.waxed, "blank again")
+	var one := 0
+	for i in c.page.pieces.size(): if c.page.pieces[i][3] > 30 and c.page.pieces[i][4] < 20000: one = i + 1
+	c.take(c.page.pieces[one - 1][0])
+	finger(on_glass(one), true)
+	var k: float = c.easel.size.x / 1000.0
+	for n in 900:
+		if c.done.has(one): break
+		if not c.dots[one].is_empty(): slide(c.easel.get_global_transform_with_canvas() * (c.dots[one][n % c.dots[one].size()] / 0.7 * k))
+		if n % 6 == 0: await frames(1)
+	finger(on_glass(one), false); await frames(2)
+	check(c.done.get(one, "") == c.page.pieces[one - 1][0], "coloring a whole piece finishes it")
+	c.pick_kind("free"); c.open_page("lion"); await frames(3)
+	c.take("purple"); finger(on_glass(2), true)
+	for n in 10: slide(on_glass(2) + Vector2(n * 9, 0))
+	finger(on_glass(2), false); await frames(1)
+	var was: int = c.canvas.get_data().count(0)
+	c.to_list(); await frames(3); c.open_page("lion"); await frames(3)
+	check(c.waxed and c.canvas.get_data().count(0) == was, "the crayon drawing waits")
+	for b in c.get_children(): if b is BaseButton and b.get_meta("read", "") == "All done": b.pressed.emit()
+	await frames(3)
+	check(c.state == "done", "without rules it is done when they say so")
+	c.to_list(); await frames(2); c.set_crayon(false); c.set_small(true); await frames(2); buttons_fit("list small")
+	c.pick_kind("num"); c.open_page("eagle_x"); await frames(3); buttons_fit("eagle_x")
+	c.to_list(); await frames(2); c.set_small(false); c.open_page("m_heart"); await frames(3); c.take("yellow"); dab(1); await frames(1)
 	# Starting over asks first
 	c.wash_out(); await frames(2)
 	check(not c.done.is_empty(), "one tap does not wash it off")

@@ -67,6 +67,15 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.9.0:** the driver's seat, small pieces and a crayon.
+- **Drive from the inside.** Every vehicle in Free Drive, the moon rover, the shuttle and the safari jeep have an Inside button. Hold a finger on the street to go and slide it to turn, or turn the steering wheel. The car slows down before a wall, backs up by itself when it is stuck, and follows the street when the wheel is straight. An arrow shows the way to a job, and the wipers go when it rains.
+- **Small pieces.** All 21 coloring pictures also come in 57 to 106 pieces with up to 14 paints, like a stained glass window.
+- **A crayon.** Color with a finger instead of tapping. The crayon stays in the piece where it started, so it never goes over a line.
+
+| ![Inside the police car](docs/drive-police.png) | ![Inside the helicopter](docs/drive-helicopter.png) |
+|---|---|
+| ![Small pieces](docs/color-small.png) | ![The crayon](docs/color-crayon.png) |
+
 **2.8.0:** Color by Number.
 - **21 pictures and 6 mysteries.** A lion, a puppy, an eagle, a fire truck, a rocket and many more. The mystery pictures are only squares until they are painted.
 - **Seven ways to find the right paint:** numbers, dots to count, adding, taking away, tens and ones, big and little letters, and the names of the colors. There is also a way without rules, with any color anywhere.

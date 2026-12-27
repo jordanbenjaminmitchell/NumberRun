@@ -64,6 +64,10 @@ func _ready():
 	add_child(car)
 	car.horn_honked.connect(_on_vehicle_horn)
 	world()
+	add_child(cabin)
+	cabin.hide()
+	cabin.draw.connect(paint_cabin)
+	cabin.gui_input.connect(seat_input)
 	add_child(ui)
 	ui.size=Vector2(1280,720)
 	ui.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -213,10 +217,36 @@ func fit_screen():
 	off=Vector2(maxf(0.0,(get_viewport().get_visible_rect().size.x-1280.0)/2),0)
 	ui.position=off
 	overlay.position=off
+	cabin.size=get_viewport().get_visible_rect().size
+	if inside:
+		seat_layout()
+		update_unified_action_button(true)
 	ui.queue_redraw()
 # Where something in town appears on the menu layer
 func on_ui(spot:Vector3)->Vector2:
+	if seated() and cam.is_position_behind(spot):
+		# Behind the driver: far off to the side that is the shorter way round
+		return Vector2(640+signf(cam.to_local(spot).x+0.001)*3000,330)
 	return cam.unproject_position(spot)-off
+## Which way something is, seen from above in the usual view and from the seat otherwise (up is straight ahead).
+func way_to(spot:Vector3)->Vector2:
+	if not seated():return on_ui(spot)-Vector2(640,360)
+	var at:Vector3=car.to_local(spot)
+	return Vector2(-at.x,-at.z)*30.0
+## Signs above a place stand higher when they are seen from the street.
+func mark(spot:Vector3)->Vector2:return on_ui(spot+Vector3.UP*3.2 if seated() else spot)
+## Where signs may stand: not under a button, and not on the dash.
+func sign_room(low:float,x1:float,x2:float)->Rect2:
+	if seated():return Rect2(300,196,680,250)
+	return Rect2(65,low,(x1 if hud_retract<0.5 and gm.profile.get("minimap",true) else x2)-65,505-low)
+func in_room(p:Vector2,r:Rect2)->Vector2:return p.clamp(r.position,r.end)
+func arrow(d:Vector2,far:float):
+	var center:=Vector2(640,360)+d*(far+sin(clock*5)*8)
+	if seated():center=Vector2(640,196)+d*sin(clock*5)*5
+	for size in [50,34]:
+		var points=PackedVector2Array()
+		for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:points.append(center+v.rotated(d.angle())*size)
+		ui.draw_colored_polygon(points,Color(cream if size==50 else "c4472d"))
 var burst_cache:Dictionary={}
 var static_road_mats:Array=[]
 func box(x,y,w,h,c,r=24):
@@ -450,6 +480,7 @@ func wipe():
 	dragging=false
 	holding=false
 func clear():
+	if inside:step_out()
 	crossings.whistle.stop()
 	crossings.bell.stop()
 	zones.stop_ambience()
@@ -1210,8 +1241,12 @@ func wash_over(clean:bool):
 	set_weather(weather)
 	update_unified_action_button(true)
 func start_drive(t):
+	var sit:=inside
+	if inside:step_out()
 	clear_event()
 	wipe()
+	seat_btns.clear()
+	view_btn=null
 	coat=null
 	dirty=false
 	car.twin_stick=gm.is_twin_stick()
@@ -1240,8 +1275,8 @@ func start_drive(t):
 	retract_nodes.clear()
 	if math.has("word"):btn(806,24,76,70,"🔊","",func():Sound.say(Kit.call_out(math)),mint)
 	_register_retract(btn(22,20,88,82,"🏡","",garage.bind(mode) if math.is_empty() else open_jobs),Vector2(-150,-110))
-	btn(28,580,136,106,"🚨","",car.toggle_siren,"ffccbf")
-	btn(1116,580,136,106,"📣","",car.play_horn,yellow)
+	seat_btns=[btn(28,580,136,106,"🚨","",car.toggle_siren,"ffccbf"),btn(1116,580,136,106,"📣","",car.play_horn,yellow)]
+	for b in seat_btns:b.set_meta("home",b.position)
 	weather_button()
 	set_weather(weather)
 	if not car.flight:
@@ -1272,6 +1307,10 @@ func start_drive(t):
 			say_town_job(4.4)
 		update_unified_action_button(true)
 		set_weather(weather)
+	add_view_button()
+	if sit and can_sit():step_in()
+	follow()
+	update_unified_action_button(true)
 func _register_retract(b:Button,offset:Vector2)->Button:
 	retract_nodes.append([b,b.position,offset])
 	return b
@@ -1308,6 +1347,10 @@ func is_job_ready()->bool:
 		return nearby>=0 and jail_time<=0 and hospital_time<=0
 	return active and car.position.distance_to(target)<5.5
 
+func action_box()->Rect2:return Rect2(1030+off.x,330,230,86) if inside else Rect2(411,573,458,110)
+func big_btn(icon,title,fn,color)->Button:
+	var r:=action_box()
+	return btn(r.position.x,r.position.y,r.size.x,r.size.y,icon,title,fn,color)
 func update_unified_action_button(force:bool=false):
 	if stage!="drive" or (mode!=2 and mode!=4 and mode!=7 and mode!=8):return
 	if mode==8:
@@ -1318,7 +1361,7 @@ func update_unified_action_button(force:bool=false):
 		if is_instance_valid(event_button):
 			event_button.hide()
 			event_button.queue_free()
-		event_button=btn(411,573,458,110,"🦖","DINO ROAR!",on_unified_action,"22c55e")
+		event_button=big_btn("🦖","DINO ROAR!",on_unified_action,"22c55e")
 		return
 	if mode==7:
 		var mkey:String="moon:"+car.vehicle_type+":"+moon_world.mission_type
@@ -1328,7 +1371,7 @@ func update_unified_action_button(force:bool=false):
 		if is_instance_valid(event_button):
 			event_button.hide()
 			event_button.queue_free()
-		event_button=btn(411,573,458,110,"🚀","MOON HOP!",on_unified_action,"c084fc")
+		event_button=big_btn("🚀","MOON HOP!",on_unified_action,"c084fc")
 		return
 	if mode==4:
 		var ready_b:bool=harbor_world.is_action_ready()
@@ -1340,7 +1383,7 @@ func update_unified_action_button(force:bool=false):
 		if is_instance_valid(event_button):
 			event_button.hide()
 			event_button.queue_free()
-		event_button=btn(411,573,458,110,str(meta["icon"]),str(meta["label"]),on_unified_action,yellow if ready_b else str(meta["col"]))
+		event_button=big_btn(str(meta["icon"]),str(meta["label"]),on_unified_action,yellow if ready_b else str(meta["col"]))
 		return
 	var job=is_job_ready()
 	var in_hq=stations.is_in_station()
@@ -1374,7 +1417,7 @@ func update_unified_action_button(force:bool=false):
 		icon=lbl[0]
 		title=lbl[1]
 		col=yellow if (toybox.equip_active or not toybox.attached_prop.is_empty()) else mint
-	event_button=btn(411,573,458,110,icon,title,on_unified_action,col)
+	event_button=big_btn(icon,title,on_unified_action,col)
 	event_button.visible=(jail_time<=0 and hospital_time<=0)
 
 func on_unified_action():
@@ -1399,6 +1442,13 @@ func on_unified_action():
 		toybox.trigger_equipment()
 	update_unified_action_button(true)
 func follow(dt=0.0):
+	if seated():
+		seat_view()
+		return
+	if inside:
+		cam.projection=Camera3D.PROJECTION_ORTHOGONAL
+		cabin.hide()
+		car.model.show()
 	cam.rotation_degrees=Vector3(-50,0,0)
 	cam.size=23 if car.flight else 18.8
 	var anchor=car.get_global_transform_interpolated().origin if dt>0 else car.position
@@ -1428,6 +1478,147 @@ func open_swap():
 	swaps=[]
 	grid(gm.get_dino_vehicles() if mode==8 else (gm.get_space_vehicles() if mode==7 else (gm.get_boat_vehicles() if mode==4 else (["custom_truck","safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys()))),swap_to,132,546)
 	swaps.append(btn(28,18,96,82,"❌","",swap_to.bind(car.vehicle_type)))
+# ---- Driving from the inside
+func seated()->bool:return inside and stage=="drive" and moon_world.launch_view()<=0.0
+func can_sit()->bool:return mode in [2,7,8] and Cab.all().has(car.vehicle_type)
+func add_view_button():
+	if not can_sit():return
+	view_btn=Btn.make(Rect2(22,204,192,82) if mode==2 else Rect2(22,112,192,82),"","Outside" if inside else "Inside",Color("2f5d8a"),swap_seat)
+	view_btn.picture="e_steering"
+	view_btn.size_px=26
+	ui.add_child(view_btn)
+	_register_retract(view_btn,Vector2(-240,0))
+func swap_seat():
+	if stage!="drive":return
+	veil=0.8
+	if inside:step_out()
+	else:step_in()
+	follow()
+	update_unified_action_button(true)
+func step_in():
+	inside=true
+	cab=Cab.of(self)
+	car.driver=true
+	car.twin_stick=false
+	car.reset_sticks()
+	car.follows_streets=mode==2
+	car.ahead=1.0
+	seat_hand={}
+	backed=0
+	cabin.size=get_viewport().get_visible_rect().size
+	seat_layout()
+	if names_up.is_empty():names_up=town.find_children("*","Label3D",true,false)
+	for n in names_up:
+		if is_instance_valid(n) and not n.has_meta("up"):
+			n.set_meta("up",true)
+			n.position.y+=1.4
+	light.directional_shadow_max_distance=60.0
+	cam.environment.fog_depth_begin=42.0
+	cam.environment.fog_depth_end=112.0
+	if not seat_said:
+		seat_said=true
+		Sound.say(["dr_in"])
+func step_out():
+	inside=false
+	car.driver=false
+	car.back_t=0.0
+	car.twin_stick=gm.is_twin_stick()
+	car.reset_sticks()
+	if is_instance_valid(car.model):car.model.show()
+	if car.flight:car.hover_alt=5.8
+	cabin.hide()
+	seat_layout()
+	for n in names_up:
+		if is_instance_valid(n) and n.has_meta("up"):
+			n.remove_meta("up")
+			n.position.y-=1.4
+	light.directional_shadow_max_distance=95.0
+	cam.environment.fog_depth_begin=46.0
+	cam.environment.fog_depth_end=128.0
+	cam.projection=Camera3D.PROJECTION_ORTHOGONAL
+	cam.near=0.05
+	cam.far=4000.0
+## In the seat the dash needs the bottom of the screen, so the siren and the horn move up.
+func seat_layout():
+	for i in seat_btns.size():
+		var b=seat_btns[i]
+		if not is_instance_valid(b):continue
+		b.pivot_offset=Vector2.ZERO
+		b.scale=Vector2.ONE*(0.7 if inside else 1.0)
+		b.position=(Vector2(26-off.x+i*98,296 if mode==2 else 204)) if inside else b.get_meta("home")
+	if is_instance_valid(pattern_button):pattern_button.visible=not inside
+	if is_instance_valid(view_btn):
+		view_btn.label="Outside" if inside else "Inside"
+		view_btn.queue_redraw()
+func seat_view():
+	var at:Transform3D=car.get_global_transform_interpolated()
+	var ahead:Vector3=at.basis.z.normalized()
+	if car.flight:car.hover_alt=11.5
+	car.model.hide()
+	cam.projection=Camera3D.PROJECTION_PERSPECTIVE
+	cam.keep_aspect=Camera3D.KEEP_HEIGHT
+	cam.fov=56.0
+	cam.near=0.12
+	cam.far=125.0
+	var up:float=car.model.position.y+(1.3 if car.flight else float(EYES.get(car.vehicle_type,1.9)))
+	cam.position=at.origin+Vector3.UP*up+ahead*0.35
+	var pitch:float=-0.3 if car.flight and not car.landed else -0.05-car.slope_pitch
+	cam.rotation=Vector3(pitch,atan2(ahead.x,ahead.z)+PI,0.0 if Art.calm() else clampf(car.bank*0.25,-0.04,0.04))
+	camera_focus=car.position
+	cam_lead=Vector3.ZERO
+func seat_tick(dt:float):
+	if cab.kind!=car.vehicle_type:cab=Cab.of(self)
+	cab.tick(dt)
+	cab.speed=clampf(car.velocity.length()/9.0,0.0,1.0)
+	cab.far=clampf((car.position.z+42.5)/175.0,0.0,1.0) if mode==2 else 0.5
+	cab.steer=lerpf(cab.steer,car.wheel if car.back_t<=0.0 else -signf(car.back_turn)*0.7,1.0-exp(-dt*12.0))
+	if not seat_hand.is_empty():
+		seat_hand.t+=dt
+		steer_from(seat_hand)
+	cabin.show()
+	cabin.queue_redraw()
+func paint_cabin():
+	if cab==null:return
+	paint_weather(cabin,off)
+	cab.paint_outside(cabin,cabin.size)
+	if weather==1:cab.paint_wipers(cabin,cabin.size,-1.2*cos(clock*(1.0 if Art.calm() else 2.4)))
+	cab.paint_inside(cabin,cabin.size)
+## Hold a finger on the street to go, and slide it to the side to turn. The steering wheel can be held too.
+func steer_from(h:Dictionary):
+	var w:float=cabin.size.x
+	var turn:float
+	if h.on_wheel:
+		turn=(h.at.x-h.from.x)/(cab.plan.wheel[3]*0.42*cab.scale(cabin.size))
+		# A short tap is the horn, and holding on is driving
+		car.pedal=1.0 if h.t>0.22 else 0.0
+	else:
+		turn=(h.at.x-w*0.5)/(w*0.34)
+		car.pedal=1.0
+	var past:=maxf(0.0,absf(turn)-0.1)/0.9
+	car.wheel=signf(turn)*clampf(past,0.0,1.0)
+func seat_input(e):
+	if not seated() or not car.enabled:return
+	var id:=-1
+	if e is InputEventScreenTouch or e is InputEventScreenDrag:id=e.index
+	elif e is InputEventMouse and e.device==InputEvent.DEVICE_ID_EMULATION:return
+	if (e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT)):
+		if e.pressed:
+			if seat_hand.is_empty():
+				seat_hand={"id":id,"from":e.position,"at":e.position,"t":0.0,"on_wheel":cab.horn_at(cabin.size,e.position)}
+				steer_from(seat_hand)
+			elif cab.horn_at(cabin.size,e.position):seat_horn()
+		else:seat_lift(id)
+	elif (e is InputEventScreenDrag or e is InputEventMouseMotion) and not seat_hand.is_empty() and seat_hand.id==id:
+		seat_hand.at=e.position
+func seat_lift(id:int):
+	if seat_hand.is_empty() or seat_hand.id!=id:return
+	if seat_hand.on_wheel and seat_hand.t<0.25:seat_horn()
+	seat_hand={}
+	car.pedal=0.0
+	car.wheel=0.0
+func seat_horn():
+	cab.pushed=1.0
+	car.play_horn()
 func swap_to(t):
 	if t==car.vehicle_type:
 		for b in swaps:b.hide();b.queue_free()
@@ -1893,6 +2084,17 @@ var train=AnimatableBody3D.new()
 var rollers=[]
 const Dirt=preload("res://siren/scripts/Dirt.gd")
 const Wash=preload("res://siren/scripts/Wash.gd")
+const Cab=preload("res://siren/scripts/Cab.gd")
+const EYES:={"police_car":1.5,"safari_jeep":1.7,"moon_rover":1.7,"mail_truck":1.95,"excavator":2.2,"crane":2.2,"bulldozer":2.1,"dump_truck":2.1}
+var inside:=false         # driving from the driver's seat
+var cabin:=Control.new()  # the driver's seat itself, under the buttons
+var cab                   # the pictures of this vehicle's cab
+var view_btn:Btn
+var seat_btns:Array=[]    # siren and horn, which stand somewhere else in the seat
+var seat_hand:={}         # the finger that drives: {id, from, at, t, on_wheel}
+var seat_said:=false
+var backed:=0
+var names_up:Array=[]
 var wash_job              # the car wash screen, while it is open
 var wash_left:=false      # they came out without washing, so do not open it again right away
 var coat                  # the outside of the vehicle, with the mud that is on it
@@ -2427,17 +2629,11 @@ func _apply_moon_lighting():
 
 # Arrow by the vehicle plus a picture bubble that sticks to the screen edge while the goal is far away
 func paint_goal(goal_pos:Vector3,icon:String):
-	var pt=on_ui(goal_pos)
-	var d=(pt-Vector2(640,360)).normalized()
-	var center=Vector2(640,360)+d*(132+sin(clock*5)*8)
-	if pt.distance_to(Vector2(640,360))>136:
-		for size in [50,34]:
-			var points=PackedVector2Array()
-			for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
-				points.append(center+v.rotated(d.angle())*size)
-			ui.draw_colored_polygon(points,Color(cream if size==50 else "c4472d"))
-	var edge=pt.clamp(Vector2(65,190),Vector2(1040 if hud_retract<0.5 else 1215,505))
-	if edge!=pt:
+	var pt=mark(goal_pos)
+	var way:=way_to(goal_pos)
+	if way.length()>136:arrow(way.normalized(),132)
+	var edge=in_room(pt,sign_room(190,1040,1215))
+	if edge!=pt or seated():
 		scrap(edge,44,yellow)
 		pic(icon,edge.x,edge.y+sin(clock*4)*5,58)
 # "How many" without reading or counting: one picture per item, bright once it's done
@@ -2465,7 +2661,7 @@ func paint_drive_hint():
 	# In the right place for the big button: point at it
 	var press_now:bool=(mode==4 and harbor_world.is_action_ready()) or (mode==7 and moon_world.quest.near_poke()) or (mode==8 and dino_world.quest.near_poke()) or (mode==2 and is_job_ready())
 	if press_now:
-		if car.velocity.length()<4.0:paint_press_here(640,573)
+		if car.velocity.length()<4.0:paint_press_here(action_box().get_center().x,action_box().position.y)
 		return
 	if idle_t<DRIVE_HINT_WAIT or car.twin_stick:return
 	var goal_pos=null
@@ -2475,22 +2671,35 @@ func paint_drive_hint():
 	elif mode==8 and dino_world.mission_active:goal_pos=dino_world.mission_pos
 	var d:=Vector2(1,-0.4).normalized()
 	if goal_pos!=null:
-		var to_goal:Vector2=on_ui(goal_pos)-Vector2(640,360)
+		var to_goal:Vector2=way_to(goal_pos)
 		if to_goal.length()<60:return
 		d=to_goal.normalized()
 	var u:=fposmod(idle_t,2.2)/2.2
+	if seated():
+		# Hold here, a little to the side that has to be taken
+		paint_hand(Vector2(640+(0.0 if goal_pos==null else clampf(d.x,-1,1)*260.0),330),u<0.8)
+		return
 	paint_hand(Vector2(640,360)+d*lerpf(40,190,smoothstep(0.1,0.8,u)),u<0.88)
 var stuck_t:float=0.0
 var stuck_from:=Vector3.ZERO
 # Pushing at a building and getting nowhere for a couple of seconds? Hop to the nearest clear spot.
 # Traffic stops when something is in front of it, so the two could wait for each other forever. That hop comes sooner.
 func _stuck_tick(dt:float):
-	var pushing:bool=car.enabled and not car.flight and car.hop_t<=0.0 and car.wish_dir.length()>0.45 and car.wall_contact_t>0.0 and (car.wall_layer&(1|4))!=0 and not car.crossing_slow
+	var pushing:bool=car.enabled and not car.flight and car.hop_t<=0.0 and (car.wish_dir.length()>0.45 or (seated() and car.pedal>0.0)) and car.wall_contact_t>0.0 and (car.wall_layer&(1|4))!=0 and not car.crossing_slow
+	if car.position.distance_to(stuck_from)>6.0:backed=0
 	if not pushing or car.position.distance_to(stuck_from)>1.4:
 		stuck_t=0.0
 		stuck_from=car.position
 		return
 	stuck_t+=dt
+	if seated() and backed<2:
+		if stuck_t<0.9:return
+		# From the seat a hop would be a surprise, so the car backs up first
+		stuck_t=0.0
+		backed+=1
+		car.back_up()
+		if Sound.quiet():Sound.say(["dr_back"])
+		return
 	if stuck_t<(1.1 if car.wall_layer&4 else 2.2):return
 	stuck_t=0.0
 	var spot=_clear_spot_near(car.position,car.wish_dir.normalized())
@@ -2622,23 +2831,24 @@ func paint_harbor():
 			ui.draw_circle(to_hm.call(car.position),6.5,Color.WHITE)
 			ui.draw_circle(to_hm.call(car.position),4.5,paper("123557"))
 			label("SIREN BAY",mx,my+ms+17,ms,15,yellow)
+func paint_weather(on:CanvasItem,by:Vector2):
+	if not weather in [1,2,4]:return
+	if weather==4:
+		var rcols=["ff424b55","ff8c2455","ffd44055","5cd65c55","27b3ff55","a65cef55"]
+		for ri in rcols.size():on.draw_arc(Vector2(640,340)+by,340-ri*16,PI*1.08,PI*1.92,48,paper(rcols[ri]),14.0,true)
+	for i in 85:
+		var a=Vector2(fposmod(i*143-clock*50,1280+off.x*2)-off.x,fposmod(i*89+clock*(496 if weather==1 else (160 if weather==4 else 104)),720))+by
+		if weather==1:on.draw_line(a,a+Vector2(-3,18),paper("b2e6ffee"),3)
+		elif weather==4:on.draw_circle(a,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][i%3]))
+		else:on.draw_circle(a,4,Color.WHITE)
 func paint_free():
-	if weather in [1,2,4]:
-		if weather==4:
-			var rcols=["ff424b55","ff8c2455","ffd44055","5cd65c55","27b3ff55","a65cef55"]
-			for ri in rcols.size():
-				ui.draw_arc(Vector2(640,340),340-ri*16,PI*1.08,PI*1.92,48,paper(rcols[ri]),14.0,true)
-		for i in 85:
-			var a=Vector2(fposmod(i*143-clock*50,1280+off.x*2)-off.x,fposmod(i*89+clock*(496 if weather==1 else (160 if weather==4 else 104)),720))
-			if weather==1:ui.draw_line(a,a+Vector2(-3,18),paper("b2e6ffee"),3)
-			elif weather==4:ui.draw_circle(a,4.5,Color(["fff59acc","72e1ffcc","ff9ebbcc"][i%3]))
-			else:ui.draw_circle(a,4,Color.WHITE)
+	if not seated():paint_weather(ui,Vector2.ZERO)
 	if car.jumping>0:confetti(Vector2(640,380),1-car.jumping)
 	var pt=on_ui(wash+Vector3.UP*4)
 	pic("🚿",pt.x,pt.y,64)
 	if dirty and mode==2 and stage=="drive":
 		# Somebody muddy can always see which way the car wash is
-		var side:Vector2=pt.clamp(Vector2(96,262),Vector2(1030 if hud_retract<0.5 and gm.profile.get("minimap",true) else 1184,474))
+		var side:Vector2=in_room(pt,sign_room(196,0,0)) if seated() else pt.clamp(Vector2(96,304),Vector2(1030 if hud_retract<0.5 and gm.profile.get("minimap",true) else 1184,474))
 		var hop:float=0.0 if Art.calm() else sin(clock*4)*6
 		if side.distance_to(pt)>4:
 			var d:Vector2=(pt-side).normalized()
@@ -2653,9 +2863,12 @@ func paint_free():
 			var nearest=people[0][0]
 			for person in people:
 				if person[0].distance_to(car.position)<nearest.distance_to(car.position):nearest=person[0]
-			var delta_pos=on_ui(nearest)-Vector2(640,360)
+			var delta_pos=way_to(nearest)
 			if delta_pos.length()>270:
 				var tip=Vector2(640,360)+delta_pos.normalized()*200
+				if seated():
+					arrow(delta_pos.normalized(),0)
+					tip=Vector2(730,196)
 				scrap(tip,36,"8fbf7a" if is_amb else yellow)
 				pic("❤" if is_amb else "👥",tip.x,tip.y,54)
 		if is_amb:
@@ -3372,6 +3585,7 @@ func _process(delta):
 	_overlay_tick(delta)
 	if stage in ["title","garage","mathpick","mathlevels"]:_warm_tick()
 	photo_note=maxf(0,photo_note-delta)
+	if cabin.visible and not seated():cabin.hide()
 	if stage in ["title","garage","mathpick","mathlevels"]:
 		# Live 3D Orbital Flyover over Rescue Downtown & Harbor!
 		var ang:float=clock*0.14
@@ -3410,6 +3624,7 @@ func _process(delta):
 	elif stage=="drive":
 		idle_t=0.0 if (car.velocity.length()>0.5 or car.steering) else idle_t+delta
 		follow(delta)
+		if seated():seat_tick(delta)
 		drive_tick(delta)
 		_update_hud_retract(delta)
 		if not math_sites.is_empty():check_houses()
@@ -3660,35 +3875,28 @@ func paint():
 			box(424,by+5,432,54,zones.banner_color,18)
 			pic(zones.banner_icon,464,by+32,42)
 			label(zones.banner_text,492,by+42,350,25,ink)
-		if car.siren_active:ui.draw_circle(Vector2(94,552),12,paper("ff5353" if sin(clock*13)>0 else "3b80ff"))
+		if car.siren_active and not seated():ui.draw_circle(Vector2(94,552),12,paper("ff5353" if sin(clock*13)>0 else "3b80ff"))
 		_draw_twin_sticks()
 		if not math_sites.is_empty():
 			Kit.paint_houses(self)
 			return
 		paint_drive_hint()
 		if mode==2 and not active:return
-		var pt=on_ui(target)
-		var aim=pt
+		var pt=mark(target)
+		var aim:=way_to(target)
 		if not car.flight:
 			var route=district.directions(car.position,target)
 			if route.size()>2:
 				var guide=route[2]
-				aim=on_ui(Vector3(guide.x,0,guide.y))
+				aim=way_to(Vector3(guide.x,0,guide.y))
 				for j in range(2,mini(12,route.size())):
 					var node=route[j]
 					var pixel=on_ui(Vector3(node.x,.15,node.y))
-					if pixel.y>110 and pixel.y<555:
+					if pixel.y>110 and pixel.y<(500 if seated() else 555):
 						ui.draw_circle(pixel,8,paper(ink))
 						ui.draw_circle(pixel,6,paper(yellow))
-		var d=(aim-Vector2(640,360)).normalized()
-		var center=Vector2(640,360)+d*(130+sin(clock*5)*8)
-		if pt.distance_to(Vector2(640,360))>132:
-			for size in [50,34]:
-				var points=PackedVector2Array()
-				for v in [Vector2(1,0),Vector2(-0.7,-0.88),Vector2(-0.36,0),Vector2(-0.7,0.88)]:
-					points.append(center+v.rotated(d.angle())*size)
-				ui.draw_colored_polygon(points,Color(cream if size==50 else "c4472d"))
-		var a=pt.clamp(Vector2(65,162),Vector2(1030 if hud_retract<0.5 and gm.profile.get("minimap",true) else 1215,505))
+		if way_to(target).length()>132:arrow(aim.normalized(),130)
+		var a=in_room(pt,sign_room(162,1030,1215))
 		if a!=pt:scrap(a,50,yellow)
 		if mode==2 and car.vehicle_type=="police_car":
 			box(a.x-52,a.y-48,104,96,ink)

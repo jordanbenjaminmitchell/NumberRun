@@ -29,6 +29,25 @@ func pic(n:String)->Texture2D:
 		var at:="res://siren/art/cabs/%s.png"%n
 		pics[n]=load(at) if ResourceLoader.exists(at) else null
 	return pics[n]
+## The cab of what is being driven right now, in its own color.
+static func of(game)->RefCounted:
+	var what:String=game.car.vehicle_type
+	var info:Dictionary=game.gm.get_vehicle_info(what)
+	var own:Dictionary=game.gm.skin(what)
+	var paint:Color=info.get("color",Color("2a7f7a"))
+	for q in ["body","fill"]:
+		if str(own.get(q,""))!="":paint=Color(str(own[q]))
+	var c=load("res://siren/scripts/Cab.gd").new(what,paint)
+	if what=="custom_truck":c.name_plate=str(info.get("name",""))
+	return c
+func wiper_feet(size:Vector2)->Array:return [spot(size,430,TOP+24),spot(size,1170,TOP+24)]
+func paint_wipers(ci:CanvasItem,size:Vector2,a:float):
+	var way:=Vector2(sin(a),-cos(a))
+	var h:=size.y
+	for foot in wiper_feet(size):
+		ci.draw_line(foot,foot+way*h*0.36,Color("2a2622"),12.0,true)
+		ci.draw_line(foot+way*h*0.2,foot+way*h*0.7,Color("2a2622"),19.0,true)
+		ci.draw_line(foot+way*h*0.21,foot+way*h*0.69,Color("59606e"),6.0,true)
 func tick(dt:float):
 	t+=dt
 	pushed=maxf(0.0,pushed-dt*4.0)
