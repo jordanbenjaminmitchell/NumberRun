@@ -2,7 +2,7 @@
 
 # Mitchell Fam Games
 
-Three games for young kids in one app: ABC 123 Journey, Blocky Blaster and Siren City. One home screen, one set of players, one star wallet, and one town that the whole family builds and helps.
+Four games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren City and Moon Bounce. One home screen, one set of players, one star wallet, and one town that the whole family builds and helps.
 
 **[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
@@ -13,7 +13,8 @@ Three games for young kids in one app: ABC 123 Journey, Blocky Blaster and Siren
 | **[ABC 123 Journey](docs/abc-123-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories, sound out words and read books, with 420 levels on sixteen maps. | ![ABC 123 Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
-| **Our Town:** the big Play button leads here. Three neighbors always need a hand, and every one of them asks for something in a game that fits the child. Stars put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
+| **Moon Bounce:** bounce from the ground to the Moon, past real things at their real heights: a skyscraper, clouds, airplanes, a weather balloon, the northern lights and the space station. Six helpers float by, and a fall never ends the trip for good. | ![Moon Bounce](docs/moon-bounce.png) |
+| **Our Town:** the Help button leads here. Three neighbors always need a hand, and every one of them asks for something in a game that fits the child. Stars put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
 
 ## What they share
 
@@ -55,6 +56,8 @@ godot --headless --fixed-fps 60 --script tests/hints.gd
 godot --headless --fixed-fps 60 --script tests/check.gd
 godot --headless --fixed-fps 60 --script tests/soap.gd
 godot --headless --fixed-fps 60 --script tests/help.gd
+godot --headless --fixed-fps 60 --script tests/home.gd
+godot --headless --fixed-fps 60 --script tests/bounce.gd
 godot --headless --fixed-fps 60 --script tests/about.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
@@ -68,6 +71,17 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.13.0:** Moon Bounce, rescues where the machines do the work, and a simpler home screen.
+- **Moon Bounce.** The player bounces by itself and a finger steers, from Earth through every layer of the sky to the Moon. The heights are real, a ruler counts feet and then miles, and the voice names what is there. Six helpers: rocket, propeller hat, bubble, Jack, blocks and super shoes. A bubble catches every fall, and seven rest stops are places to start from next time.
+- **Real rescue work.** In 66 Siren City jobs the child now sprays, digs, tows, pours, lifts, leads and heals, with ropes that swing and dirt that slides. One short line says what to do.
+- **One clear way on the home screen.** Play is the next stop on the child's own path. Help goes to a neighbor in town. Make has music, coloring, painting and building, and My Things has the shop, stickers, garden and trucks. Today's five stops are in ABC 123 Journey, under Play.
+- **Bigger vehicle cards** in Free Drive and the paint shop, on two pages.
+- **Better feel.** Water pours, sloshes and settles, the scale at the fair swings, and running and puzzle games can say the question again. Blocky Blaster pieces are real wooden blocks in the hand, glide into place, and go back to the tray when they do not fit.
+
+| ![Moon Bounce](docs/moon-bounce.png) |
+|---|
+| ![Rescue work](docs/siren-rescue-work.png) |
 
 **2.12.0:** bubbles that behave like bubbles. No new games this time, only better ones.
 - **One set of bubble physics everywhere.** Bubbles rise, slow down in the air, wobble like jelly, bump into each other and cling together with a flat film in between. A finger blows them along, and they burst from the spot that was touched. Sound Bubbles, the bubble rescues, the bathtub and the car wash all use it.

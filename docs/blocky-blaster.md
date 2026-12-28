@@ -6,7 +6,7 @@ Fit pieces together to clear rows and columns. Two triangles can share a square,
 
 Tap a piece to rotate it, then drag it onto the board. On a touchscreen, the piece floats above your finger. With a mouse, aim at its center.
 
-- Mint outlines and check marks show where the piece fits. Red outlines and crosses mark blocked spaces.
+- A piece clicks into a place where it fits, with a mint outline. Red outlines and crosses mark blocked spaces.
 - Gold highlights preview the lines you’ll clear. Pick up your next piece to speed through a chain reaction.
 - Tap the score to see how each of your last 40 moves scored. The [scoring guide](Balance.md) covers bonuses and balance tests.
 
