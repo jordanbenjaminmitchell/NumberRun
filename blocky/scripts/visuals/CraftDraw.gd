@@ -450,16 +450,16 @@ static func draw_wood_button(ci: CanvasItem, rect: Rect2, color_idx: int, title:
 	art().panel(ci, Rect2(rect.position + Vector2(0, 6), Vector2(rect.size.x, rect.size.y - 6.0)), Color(col.darkened(0.3), alpha))
 	art().panel(ci, top, col, 0, 0, false)
 	var ink := Color(COL_INK if col.get_luminance() > 0.5 else COL_PAPER, alpha)
-	var fs := 27 if rect.size.y >= 62.0 else 22
+	var fs := 32 if rect.size.y >= 84.0 else 27 if rect.size.y >= 62.0 else 22
 	while fs > 13 and CraftFonts.craft_brush.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > rect.size.x - 34.0: fs -= 1
 	var tw := CraftFonts.craft_brush.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var ty := top.position.y + (top.size.y * 0.43 if not subtitle.is_empty() else (top.size.y * 0.44 if charges >= 0 else top.size.y * 0.52)) + float(fs) * 0.31
 	ci.draw_string(CraftFonts.craft_brush, Vector2(top.position.x + (top.size.x - tw) * 0.5, ty), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 	if not subtitle.is_empty():
-		var sfs := 15 if rect.size.y >= 62.0 else 12
+		var sfs := 18 if rect.size.y >= 84.0 else 15 if rect.size.y >= 62.0 else 12
 		while sfs > 9 and CraftFonts.craft_hand.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x > rect.size.x - 26.0: sfs -= 1
 		var sw := CraftFonts.craft_hand.get_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
-		ci.draw_string(CraftFonts.craft_hand, Vector2(top.position.x + (top.size.x - sw) * 0.5, ty + 17.0), subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs, Color(ink, 0.9 * alpha))
+		ci.draw_string(CraftFonts.craft_hand, Vector2(top.position.x + (top.size.x - sw) * 0.5, ty + float(sfs) + 3.0), subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs, Color(ink, 0.9 * alpha))
 	if charges >= 0:
 		for i in range(max_charges):
 			var at := Vector2(top.get_center().x + (float(i) - float(max_charges - 1) * 0.5) * 18.0, top.end.y - 11.0)

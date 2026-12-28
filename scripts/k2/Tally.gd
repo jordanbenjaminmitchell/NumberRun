@@ -6,6 +6,8 @@ var tried: Array = []
 var gust := 0.0
 
 func recipe() -> Array: return Kit.tally((level - 1) % 6 + 1, salt)
+## Fish are counted by the sea, not on a hill.
+func backdrop() -> String: return "ocean" if not q.is_empty() and q.pic == "fish" else place
 func fact() -> String: return "counting to 20"
 func words() -> String:
 	if stage == "ask": return "One more comes. Now how many?" if q.kind == "give" else "How many are there?"
@@ -176,17 +178,19 @@ func field_things() -> void:
 		hill.append(Vector2(lerpf(r.position.x - 70, r.end.x + 70, u), r.position.y + 30 - sin(u * PI) * 62 + pow(absf(u - 0.5) * 2, 6) * (r.size.y - 20)))
 	hill.append(Vector2(r.end.x + 70, ground + 8))
 	hill.append(Vector2(r.position.x - 70, ground + 8))
-	draw_colored_polygon(hill, Color("86a862"))
-	draw_polyline(hill.slice(0, 33), Color("6d9150"), 8, true)
-	for i in 14:
-		var g := r.position + Vector2(r.size.x * (0.08 + 0.84 * fposmod(i * 0.37, 1.0)), r.size.y * (0.22 + 0.74 * fposmod(i * 0.61 + 0.1, 1.0)))
-		for b in [-1, 0, 1]: draw_line(g, g + Vector2(b * 9, -20 + absf(b) * 5), Color("6d9150"), 5, true)
+	var sea: bool = q.pic == "fish"
+	if not sea:
+		draw_colored_polygon(hill, Color("86a862"))
+		draw_polyline(hill.slice(0, 33), Color("6d9150"), 8, true)
+		for i in 14:
+			var g := r.position + Vector2(r.size.x * (0.08 + 0.84 * fposmod(i * 0.37, 1.0)), r.size.y * (0.22 + 0.74 * fposmod(i * 0.61 + 0.1, 1.0)))
+			for b in [-1, 0, 1]: draw_line(g, g + Vector2(b * 9, -20 + absf(b) * 5), Color("6d9150"), 5, true)
 	for k in things.size():
 		var o: Dictionary = things[k]
 		var z: float = 58.0 if o.take else s
 		var up := absf(sin(minf(o.hop, 1.0) * PI)) * 54
 		var wob := sin(o.wig * 30) * 0.2 if o.wig > 0 else 0.0 if Art.calm() else sin(t * 2 + k) * 0.04
-		if not o.take: Art.shadow(self, o.p + Vector2(0, z * 0.5), z * 0.7 - up * 0.3)
+		if not o.take and not sea: Art.shadow(self, o.p + Vector2(0, z * 0.5), z * 0.7 - up * 0.3)
 		pin(self, "e_" + q.pic, o.p - Vector2(0, up), z, wob)
 		if o.n:
 			var c: Vector2 = o.p + Vector2(z * 0.34, -z * 0.4 - up)

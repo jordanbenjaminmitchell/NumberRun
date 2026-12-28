@@ -88,6 +88,7 @@ func _ready() -> void:
 		return
 	Sound.tune(place)
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("2a7f7a"), to_map))
+	add_child(Btn.make(Rect2(152, 24, 88, 88), "voice", "", Color("7a3e5d"), hear_again))
 	resized.connect(func(): if choice_box: rebuild())
 	var lines: Array = [goal_line()]
 	if boss: lines.push_front("boss")
@@ -98,6 +99,9 @@ func to_map() -> void:
 	if main.tour: main.tour_home()
 	elif not custom.is_empty(): main.open("make", {edit = custom_i})
 	else: main.open("map", {mode = mode, page = (level - 1) / 6})
+
+## Says the goal once more.
+func hear_again() -> void: talk([goal_line()])
 
 ## In two-player games the host does the talking.
 func talk(lines: Array, after := false) -> void:

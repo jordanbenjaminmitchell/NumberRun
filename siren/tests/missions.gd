@@ -34,7 +34,17 @@ func go():
 			g._process(.01)
 			assert(g.stage=="action")
 			names[g.task]=1
-			if hold:
+			if g.task=="work":
+				# These are played for real in siren/tests/work.gd
+				if hold:g.start_action()
+				else:
+					gm.profile.hold=true
+					g.start_action()
+				for i in 5400:
+					if g.stage!="action":break
+					g._process(1/60.0)
+				gm.profile.hold=hold
+			elif hold:
 				g.start_action()
 				g._process(1.2)
 				g.stop_action()

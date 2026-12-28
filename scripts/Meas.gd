@@ -5,6 +5,7 @@ const CARDS := ["longer", "best", "more", "tool", "wear"]
 const ANSWERS := ["read", "dial", "level", "temp", "graph"]
 var n := 0                # tiles, cups in halves, inches or degrees, whatever is being set
 var shown := 0.0          # the same, moving smoothly
+var water := Slosh.new()
 var slide := 0.0          # how far the ruler is from lined up, in inches
 var tilt := 0.0
 var spin := 0.0
@@ -26,6 +27,7 @@ func begin(i: int) -> void:
 	var k: Dictionary = rounds[i]
 	n = {tile = 1, feet = 1, cut = 1, set = 50}.get(k.kind, 0)
 	shown = 50.0 if k.kind == "set" else 0.0
+	water = Slosh.new()
 	slide = k.get("start", 0.0)
 	tilt = 0
 	spin = 0
@@ -329,16 +331,24 @@ func _process(d: float) -> void:
 					right("lb_%d" % q.n, "It weighs %d %s!" % [q.n, "pound" if q.n == 1 else "pounds"], 2.8)
 					clear_box()
 		"trade":
-			shown = move_toward(shown, n, d * 1.5)
+			shown = move_toward(shown, n, d * 1.15)
+			# The water arrives while the small one is tipped
+			var f := fposmod(shown, 1.0) if shown < n else 0.0
+			water.hit = 0.45
+			water.step(d, (floorf(shown) + smoothstep(0.3, 0.72, f)) / q.n, 2.4 / q.n)
 			if stage == "play" and n >= q.n and shown >= n and anim > 1.1:
 				stage = "ask"
 				anim = 0
 				Sound.say(["howmany"])
 				controls()
-		"pour": shown = move_toward(shown, n / 2.0, d * 4)
+		"pour":
+			water.step(d, n / 2.0, 1.1)
+			shown = water.level
 		"set": shown = move_toward(shown, n, d * 90)
 		"dial", "temp", "wear": shown = lerpf(shown, q.n, minf(1, d * 5))
-		"level": shown = lerpf(shown, q.h / 2.0, minf(1, d * 5))
+		"level":
+			water.step(d, q.h / 2.0, 1.6)
+			shown = water.level
 
 # ---------------------------------------------------------------- drawing
 func shift() -> float:
@@ -491,12 +501,27 @@ func jug_box() -> Rect2:
 	return Rect2(size.x / 2 + shift() - h * 0.36, 186, h * 0.72, h)
 
 func draw_pour() -> void:
-	Gauge.jug(self, jug_box(), shown, q.top, q.half)
-	if stage == "play":
-		if shown < n / 2.0 - 0.02: draw_rect(Rect2(jug_box().end.x - 52, 160, 14, jug_box().end.y - 170 - shown * 20), Gauge.WATER)
+	draw_jug()
 
-func draw_level() -> void:
-	Gauge.jug(self, jug_box(), shown, q.top, q.half)
+## The jug, with a cup that leans over the edge while the water runs.
+func draw_jug() -> void:
+	var r := jug_box()
+	var x := r.position.x + r.size.x * 0.74
+	water.hit = 0.74
+	Gauge.jug(self, r, shown, q.top, q.half, -1.0, water)
+	var top: float = r.end.y - 8 - shown * (r.size.y - 34) / q.top
+	var out := clampf(water.flow * 1.6, 0, 1)
+	if out > 0.01:
+		var lip := Vector2(x + 10, r.position.y - 6)
+		water.stream(self, lip, Vector2(x, top), 9, Gauge.WATER)
+		var turn := -1.25 * out
+		# The cup turns around its own lip
+		draw_set_transform(lip + Vector2(4, 4) + Vector2(90, 0) * (1 - out), turn, Vector2.ONE)
+		Gauge.vessel(self, "cup", Vector2(38, 84), 200, 0.62, turn)
+		draw_set_transform(Vector2.ZERO)
+	else: water.stream(self, Vector2(x, top), Vector2(x, top), 9, Gauge.WATER)
+
+func draw_level() -> void: draw_jug()
 
 func draw_trade() -> void:
 	var tr: Array = MeasKit.TRADE[q.of]
@@ -505,15 +530,21 @@ func draw_trade() -> void:
 	var small_at := Vector2(size.x / 2 + shift() - 190, ground)
 	Art.shadow(self, big_at + Vector2(0, 4), s)
 	Art.shadow(self, small_at + Vector2(0, 4), s * 0.6)
-	Gauge.vessel(self, tr[1], big_at, s, shown / q.n)
+	Gauge.vessel(self, tr[1], big_at, s, water.level, 0.0, water)
 	var going := shown < n
 	var f := fposmod(shown, 1.0) if going else 0.0
 	if going:
 		# Tip it over the big one, then set it back full
 		var over: Vector2 = big_at - Vector2(s * 0.16, s * Gauge.TALL[tr[1]] + 26)
 		var at: Vector2 = small_at.lerp(over, clampf(sin(f * PI) * 1.6, 0, 1))
-		draw_set_transform(at, 0.9 * clampf(sin(f * PI) * 1.6 - 0.6, 0, 1))
-		Gauge.vessel(self, tr[0], Vector2.ZERO, s, 1 - f)
+		var turn := 1.05 * smoothstep(0.35, 1.0, sin(f * PI))
+		var left := 1.0 - smoothstep(0.3, 0.72, f)
+		var tall: float = s * Gauge.TALL[tr[0]]
+		var lip := at + Vector2(s * Gauge.SHAPE[tr[0]][-1] * {cup = 0.62, pint = 0.68, quart = 0.95, gallon = 1.0}[tr[0]], -tall).rotated(turn)
+		var top := Vector2(big_at.x - s * 0.02, big_at.y - s * Gauge.TALL[tr[1]] * maxf(water.level, 0.02) * 0.94)
+		water.stream(self, lip, top, 8, Gauge.WATER)
+		draw_set_transform(at, turn)
+		Gauge.vessel(self, tr[0], Vector2.ZERO, s, left, turn)
 		draw_set_transform(Vector2.ZERO)
 	else: Gauge.vessel(self, tr[0], small_at, s, 1.0 if n < q.n else 0.0)
 	Art.text(self, tr[0], small_at - Vector2(0, 26), 30, Art.INK, 16)

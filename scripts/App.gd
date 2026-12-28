@@ -60,6 +60,16 @@ func open(name: String, data := {}) -> void:
 		"shop", "book", "prize", "books":
 			leave_game()
 			show_screen(name, load("res://scripts/%s.gd" % {shop = "Shop", book = "Book", books = "Books", prize = "Prize"}[name]).new())
+		"make", "things":
+			leave_game()
+			var doors: Node = load("res://scripts/Doors.gd").new()
+			doors.kind = name
+			show_screen(name, doors)
+		"bounce":
+			# This one stands upright, like Blocky Blaster
+			leave_game()
+			set_up("bounce")
+			show_screen("bounce", load("res://scripts/Bounce.gd").new())
 		"town":
 			leave_game()
 			var town: Node = load("res://scripts/TownView.gd").new()
@@ -255,7 +265,7 @@ func close_note() -> void:
 ## Every game was drawn for its own kind of screen.
 func set_up(game: String) -> void:
 	var win := get_window()
-	var tall := game == "blocky"
+	var tall := game in ["blocky", "bounce"]
 	shape = game
 	win.content_scale_size = TALL if tall else WIDE
 	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
@@ -278,7 +288,7 @@ func leave_game() -> void:
 	if where == "siren":
 		VoiceManager.stop()
 		MusicManager.leave()
-	if where in GAMES: set_up("numbers")
+	if where in GAMES or shape == "bounce": set_up("numbers")
 	Sound.come_back()
 
 func _notification(what: int) -> void:
@@ -294,4 +304,4 @@ func _notification(what: int) -> void:
 		"work": open.call_deferred("fair" if screen.kind in Season.ALL else "town")
 		"room", "fair": open.call_deferred("town")
 		"music", "color": if not screen.step_back(): open.call_deferred("menu")
-		"shop", "book", "books", "prize", "players", "town": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe
+		"shop", "book", "books", "prize", "players", "town", "make", "things", "bounce": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

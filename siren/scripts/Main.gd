@@ -483,6 +483,10 @@ func wipe():
 	holding=false
 func clear():
 	if inside:step_out()
+	if is_instance_valid(work):
+		remove_child(work)
+		work.queue_free()
+	work=null
 	crossings.whistle.stop()
 	crossings.bell.stop()
 	zones.stop_ambience()
@@ -714,6 +718,7 @@ func open_read():
 	Kit=ReadJob
 	open_jobs()
 # The big journey takes turns: math one day, reading the next
+func open_paint():garage(3)
 func open_today():
 	if hash(Save.today())%2:open_read()
 	else:open_math()
@@ -981,6 +986,7 @@ func garage(m):
 	zones.restore_stars()
 	clear()
 	stage="garage"
+	if m!=mode:fleet_page=0
 	mode=m
 	town.show()
 	cam.size=22.0
@@ -1009,14 +1015,37 @@ func garage(m):
 	elif mode==3:
 		btn(76,605,356,88,"🏆","My truck photos",open_album,mint)
 		btn(462,605,356,88,"🛠","Build Super-Truck!",open_truck_builder.bind(0),yellow)
-		var b_lbl:String="🚨 Paint Trucks (18)" if paint_boats_tab else "⛵ Paint Boats (6)"
+		var b_lbl:String="Paint trucks" if paint_boats_tab else "Paint boats"
 		btn(848,605,356,88,"⛵" if not paint_boats_tab else "🚨",b_lbl,func():paint_boats_tab=not paint_boats_tab;gm.haptic(16);garage(3),"72e1ff" if not paint_boats_tab else yellow)
 	var fleet_list:Array=gm.get_dino_vehicles() if m==8 else (gm.get_space_vehicles() if m==7 else (gm.get_boat_vehicles() if (m==4 or (m==3 and paint_boats_tab)) else (gm.get_mode_vehicles() if m<2 else (["custom_truck","safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys() if m==2 else ["safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys()))))
 	grid(fleet_list,pick,315 if m<2 else 212,365 if m<2 else (380 if m==3 else 464))
+var fleet_page:=0
 func grid(fleet,callback,y,h):
+	# A long list comes in two pages, so that the vehicles stay big enough to look at. First everything on wheels
+	var edge:=30.0
+	if fleet.size()>12:
+		fleet=fleet.duplicate()
+		var order:={}
+		for i in fleet.size():order[fleet[i]]=i+(100 if gm.get_vehicle_info(fleet[i]).get("type","")=="air" or fleet[i].ends_with("helicopter") else 0)
+		fleet.sort_custom(func(a,b):return order[a]<order[b])
+		var pages:=ceili(fleet.size()/10.0)
+		# Changing over starts on the page of the one being driven
+		if fleet_page<0:fleet_page=maxi(0,fleet.find(car.vehicle_type))/10
+		fleet_page=posmod(fleet_page,pages)
+		fleet=fleet.slice(fleet_page*10,fleet_page*10+10)
+		edge=104.0
+		var turn:=[]
+		for d in 2:turn.append(btn(14 if d==0 else 1190,y+h/2-52,76,96,["⬅","➡"][d],"",func():
+			fleet_page+=[-1,1][d]
+			gm.haptic(16)
+			if stage=="swap":
+				for b in swaps:b.hide();b.queue_free()
+				fill_swap()
+			else:garage(mode),"72e1ff"))
+		if stage=="swap":swaps.append_array(turn)
 	var cols=8 if fleet.size()>14 else (7 if fleet.size()>10 else (3 if fleet.size()==6 else 5))
 	var rows=ceili(float(fleet.size())/cols)
-	var width=floori(1220.0/cols)
+	var width=floori((1280.0-edge*2)/cols)
 	var height=floori(float(h)/rows)
 	for i in fleet.size():
 		var t=fleet[i]
@@ -1482,6 +1511,9 @@ func open_swap():
 	car.reset_sticks()
 	car.velocity=Vector3.ZERO
 	for b in ui.get_children():b.hide()
+	fleet_page=-1
+	fill_swap()
+func fill_swap():
 	swaps=[]
 	grid(gm.get_dino_vehicles() if mode==8 else (gm.get_space_vehicles() if mode==7 else (gm.get_boat_vehicles() if mode==4 else (["custom_truck","safari_jeep","moon_rover","space_shuttle"]+gm.VEHICLE_CATALOG.keys()))),swap_to,132,546)
 	swaps.append(btn(28,18,96,82,"❌","",swap_to.bind(car.vehicle_type)))
@@ -3157,6 +3189,10 @@ func action_ui():
 		action.button_up.connect(stop_action)
 	else:
 		prompt=instruction
+	if task=="work":
+		VoiceManager.stop()
+		Sound.say([work.line()])
+		return
 	VoiceManager.speak(prompt.to_lower())
 func toggle_action():
 	gm.profile.hold=not gm.profile.hold
@@ -3193,13 +3229,41 @@ var mem_pick=-1
 var scrub_dist=0.0
 var wave_green=true
 var wave_timer=0.0
+const Rescue=preload("res://siren/scripts/Rescue.gd")
+var work:Node3D             # the scene where the machine really does the job
 const SIGNS=["🚨","⭐","💧"]
 
 func prepare_task():
 	var id=int(s.id)
 	var t=s.vehicle_type
 	# 21 distinct, kid-friendly no-lose minigames mapped across all 75 missions!
-	if id in [5,6,7,10,53]:task="pop_bubbles"
+	if is_instance_valid(work):
+		work.queue_free()
+		work=null
+	if Rescue.has(id):
+		task="work"
+		tokens=[]
+		docks=[]
+		path_points=[]
+		carried=-1
+		grabbed=false
+		total=1
+		props.hide()
+		work=Rescue.new()
+		add_child(work)
+		action_side=1.0
+		action_yaw=0.0
+		target=Rescue.PLACE
+		car.terrain_y=0.0
+		if is_instance_valid(car.ground_shadow):car.ground_shadow.position.y=0.055
+		cam.size=Rescue.WIDE
+		cam.rotation=Vector3(deg_to_rad(Rescue.TILT),0,0)
+		cam.position=Rescue.PLACE+Rescue.EYE
+		work.setup(self,id)
+		instruction=work.words()
+		return
+	if id==97:task="ladder"
+	elif id in [5,6,7,10,53]:task="pop_bubbles"
 	elif id in [8,24,52]:task="scrub"
 	elif id in [26,32,40,58,73]:task="pump"
 	elif id in [9,11,13,18,56]:task="count_tap"
@@ -3333,6 +3397,12 @@ func prepare_task():
 
 func task_input(e):
 	last_touch_t=action_time
+	if task=="work":
+		if e is InputEventMouseButton and e.button_index==1:
+			if e.pressed and e.position.y<112:return
+			work.touch(e.position-off,e.pressed)
+		elif e is InputEventMouseMotion and work.pressed:work.slide(e.position-off)
+		return
 	if e is InputEventMouseButton and e.button_index==1:
 		cursor=e.position-off
 		if not e.pressed:
@@ -3479,6 +3549,13 @@ var last_touch_t:float=0.0
 func paint_task_hint():
 	if dragging or action_time-last_touch_t<3.0:return
 	var u:=fposmod(action_time,1.8)/1.8
+	if task=="work":
+		if work.pressed or work.over>0:return
+		var ends:Array=work.hand()
+		if work.kind=="flock":paint_hand(ends[1],fposmod(action_time,0.9)<0.55)
+		elif work.kind=="pour":paint_hand(ends[0]-Vector2(0,150*smoothstep(0.1,0.9,u)))
+		else:paint_hand((ends[0] as Vector2).lerp(ends[1],smoothstep(0.1,0.85,u)))
+		return
 	var tap:=fposmod(action_time,0.9)<0.55
 	var next:=0
 	while next<total and next in hits:next+=1
@@ -3533,6 +3610,23 @@ func paint_ladder(pulse:float):
 	disc(to+Vector2(66*way,-14),60+(pulse if step<total else 0.0),s.pic,yellow)
 	if from.distance_to(tip)>12:Art.ladder(ui,from,tip,70,maxi(1,roundi(from.distance_to(tip)/36.0)),14)
 	disc(tip,44+pulse,"⬆",mint)
+
+## A thin frame around the work: the name of the job, how far it is, and one line that says what to do.
+func paint_work(p:float):
+	box(150,16,980,78,"103255dd",22)
+	pic(s.pic,206,54,62)
+	label(s.title if stage=="action" else "You did it, "+gm.kid+"!",250,60 if stage=="action" else 68,840,34 if stage=="action" else 38,yellow)
+	if stage=="win":
+		for i in 16:pic("⭐",145+i*66,149+fmod(i*73+cheer*105,337),39)
+		return
+	ui.draw_rect(Rect2(400,74,480,10),paper("436383"))
+	if p>0.01:ui.draw_rect(Rect2(400,74,480*p,10),paper(yellow))
+	if gm.profile.hold:
+		if not holding and action_time>2.5:paint_press_here(700,560)
+		return
+	box(140,650,1000,56,"103255dd",20)
+	label(instruction,160,687,960,27,cream)
+	paint_task_hint()
 
 func task_draw():
 	var pulse=sin(clock*4)*4
@@ -3794,7 +3888,7 @@ func _process(delta):
 		flash=maxf(0,flash-delta)
 		step_pulse=maxf(0.0,step_pulse-delta*2.1)
 		_tick_live_rescue_3d(delta)
-		if holding:
+		if holding and task!="work":
 			progress=minf(1,progress+delta/2.5)
 			if progress>=1:win()
 	elif stage=="win":
@@ -3911,7 +4005,7 @@ func paint():
 		if mode<2:
 			pic(s.pic,184,253,76)
 			ui.draw_multiline_string(Art.read,Vector2(242,240),s.dispatch_script,HORIZONTAL_ALIGNMENT_LEFT,875,25,3,Color(cream))
-		label("Tap the yellow police button for jail patrol",0,706,1280,20,mint)
+		if mode!=3:label("Tap the yellow police button for jail patrol",0,706,1280,20,mint)
 	elif stage=="missions":
 		panel()
 		label(("Build" if mode==1 else "Rescue")+" Missions",0,78,1280,44)
@@ -4065,10 +4159,21 @@ func _tick_live_rescue_3d(delta:float)->void:
 	car.squash_vel+=(-180.0*car.squash-19.0*car.squash_vel)*delta
 	car.squash=clampf(car.squash+car.squash_vel*delta,-0.25,0.28)
 	car.model.scale=Vector3(1.0+car.squash*0.16,1.0-car.squash*0.24,1.0+car.squash*0.16)
+	if is_instance_valid(work):
+		ty=0.0
+		stage_center=Rescue.PLACE
 	var hover_y:float=(3.2+sin(clock*3.2)*0.22) if car.flight else (sin(clock*4.0)*0.04 if stage=="win" else 0.0)
+	if is_instance_valid(work) and car.flight:hover_y=work.tall()-1.75+sin(clock*3.2)*0.05
 	car.model.position.y=ty+hover_y
-	cam.position=stage_center+Basis(Vector3.UP,action_yaw)*(_action_eye()+Vector3(sin(clock*0.85)*0.55,0,0))
+	# The camera stands still while a finger is steering something
+	cam.position=stage_center+(Rescue.EYE if is_instance_valid(work) else Basis(Vector3.UP,action_yaw)*(_action_eye()+Vector3(sin(clock*0.85)*0.55,0,0)))
+	if is_instance_valid(work):
+		work.tick(delta)
+		_tick_pops(delta)
+		return
 	props.refresh_mission(vt,stage_center,car.position+Vector3(0,ty,0),clock,1.0 if stage=="win" else progress)
+	_tick_pops(delta)
+func _tick_pops(delta:float):
 	for i in range(action_pops.size()-1,-1,-1):
 		action_pops[i][2]-=delta
 		action_pops[i][0].y-=delta*78.0
@@ -4078,6 +4183,9 @@ func rescue():
 	if s.is_empty():return
 	var p=progress
 	var bounce=sin(p*PI)
+	if is_instance_valid(work):
+		paint_work(p)
+		return
 	# Translucent frame & title banner keeping the Live 3D Hero Rescue Showcase visible in the center!
 	box(0,0,1280,118,"103255dd",0)
 	box(0,516,1280,204,"103255d8",0)

@@ -67,11 +67,16 @@ func _ready() -> void:
 	Sound.tune(place)
 	resized.connect(func(): if state == "play": build())
 	build()
+	var lines := ask_lines()
+	if boss: lines.push_front("boss")
+	Sound.say(lines)
+
+## What to do, and which number to make.
+func ask_lines() -> Array:
 	var lines: Array = ["do_" + kind]
 	if kind != "balance": lines.push_front("get_%d" % pz.goal)
 	elif pz.tray.any(func(n): return n < 0): lines.append("balloon")
-	if boss: lines.push_front("boss")
-	Sound.say(lines)
+	return lines
 
 func to_map() -> void:
 	if main.tour: main.tour_home()
@@ -141,7 +146,8 @@ func build() -> void:
 		var home := Vector2(size.x / 2 + (i - (n - 1) / 2.0) * gap, size.y - 70)
 		blocks.append({n = pz.tray[i], home = home, pos = home, state = "tray", body = null, t = 0.0, lock = false})
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "grid", "", Color("2a7f7a"), to_map))
-	add_child(Btn.make(Rect2(152, 24, 88, 88), "hint", "", Color("7a3e5d"), hint))
+	add_child(Btn.make(Rect2(152, 24, 88, 88), "voice", "", Color("7a3e5d"), func(): Sound.say(ask_lines())))
+	add_child(Btn.make(Rect2(256, 24, 88, 88), "hint", "", Color("b0476a"), hint))
 	call("build_" + kind)
 
 # ---------------------------------------------------------------- balance

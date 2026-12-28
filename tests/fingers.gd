@@ -264,6 +264,10 @@ func town_test(full: bool) -> void:
 		g.paint_boats_tab = t == "police_boat"
 		g.garage(3)
 		await frames(2)
+		if not g.cards.has(t):
+			# It is on the next page
+			await tap(middle(buttons(g).filter(func(b): return b.position.x > 1150 and b.position.y > 300 and b.size.x == 76)[0]))
+			await frames(2)
 		await tap(middle(g.cards[t]))
 		await frames(5)
 		check(g.stage == "shop", "paint shop opens for " + t)
@@ -320,7 +324,7 @@ func rescue_test() -> void:
 			if g.stage != "drive": break
 			await process_frame
 		var held := false
-		for i in 600:
+		for i in 1500:
 			if g.stage != "action": break
 			if not held:
 				for b in buttons(g.ui):
@@ -397,6 +401,29 @@ func rescue_test() -> void:
 func solve(o: Vector2) -> void:
 	await frames(3)
 	match g.task:
+		"work":
+			# With a finger on the glass, along the way that the helping hand shows
+			var w = g.work
+			var p: Vector2 = w.seen(w.at_work())
+			if w.kind != "flock": down(p + o)
+			for i in 3600:
+				if g.stage != "action": break
+				if w.over > 0: await process_frame; continue
+				var to: Vector2 = w.seen(w.guide())
+				if w.kind == "flock":
+					if i % 30 == 0: await tap(to + o)
+				elif not w.pressed:
+					if i % 20 == 0:
+						up(p + o)
+						await process_frame
+						p = w.seen(w.at_work() + (Vector3(0, 0.45, 0) if w.kind == "heal" else Vector3.ZERO))
+						down(p + o)
+				else:
+					p = p.move_toward(to, 9)
+					move(p + o)
+					if w.kind == "mail" and p.distance_to(to) < 30: up(p + o)
+				await process_frame
+			up(p + o)
 		"pattern":
 			for i in g.pattern.duplicate(): await tap(Vector2(436 + 204 * i, 610) + o)
 		"memory_peek":

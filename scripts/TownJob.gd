@@ -20,6 +20,15 @@ var trail: Array = []
 var shown := Vector2.ZERO
 var n := 0                   # the floor, or how many hoses
 var rise := 0.0
+var rise_v := 0.0
+var water: Slosh
+
+## Heavy things swing past and settle, they do not stop dead.
+func swing(d: float, want: float, pull: float, drag: float) -> void:
+	for k in 2:
+		rise_v += ((want - rise) * pull - rise_v * drag) * minf(d, 0.05) / 2
+		rise += rise_v * minf(d, 0.05) / 2
+
 
 static func days(kind: String) -> Array:
 	if _days.is_empty(): _days = JSON.parse_string(FileAccess.get_file_as_string("res://data/jobs.json"))
@@ -608,7 +617,7 @@ func floor_by(d: int) -> void:
 	Sound.play("tap", 0.9 + n * 0.05)
 	Sound.say(["n_%d" % n])
 
-func move_climb(d: float) -> void: rise = move_toward(rise, n, d * 6)
+func move_climb(d: float) -> void: swing(d, n, 60, 11)
 
 func check_climb() -> void:
 	if not ready_now(): return
@@ -657,7 +666,7 @@ func hose_by(d: int) -> void:
 	if n: Sound.say(["n_%d" % (n * int(q.each))])
 	build()
 
-func move_hose(d: float) -> void: rise = move_toward(rise, n, d * 7)
+func move_hose(d: float) -> void: swing(d, n, 70, 11)
 
 func check_hose() -> void:
 	if not ready_now() or n == 0: return
@@ -888,7 +897,14 @@ func draw_rows() -> void:
 		else: help("go")
 
 # ---------------------------------------------------------------- the summer fair: a pitcher of lemonade
-func start_mix() -> void: start_box()
+func start_mix() -> void:
+	start_box()
+	water = Slosh.new()
+## How full the pitcher is, from the cups and the lemons.
+func full() -> float: return clampf(0.1 + inside.count("cup") * 0.1 + inside.count("lemon") * 0.025, 0.0, 0.92) if inside.size() else 0.0
+func move_mix(d: float) -> void:
+	water.hit = 0.5
+	water.step(d, full(), 0.3)
 func build_mix() -> void: build_box()
 
 func draw_mix() -> void:
@@ -906,14 +922,16 @@ func draw_mix() -> void:
 	draw_arc(p + Vector2(w + 4, -h * 0.55), h * 0.2, -PI / 2, PI / 2, 16, Color("9fc3c6"), 15, true)
 	var glass := PackedVector2Array([p + Vector2(-w * 0.84, 0), p + Vector2(w * 0.84, 0), p + Vector2(w, -h), p + Vector2(-w * 1.18, -h)])
 	draw_colored_polygon(glass, Color("dcebe8", 0.85))
-	var cups := inside.count("cup")
 	var lemons := inside.count("lemon")
-	var up := clampf(0.1 + cups * 0.1 + lemons * 0.025, 0.0, 0.92) if inside.size() else 0.0
+	var up := water.level
 	if up > 0:
 		var side := lerpf(w * 0.84, w, up)
+		var top_line := water.top(p.x - side - 1, p.x + side - 6, p.y - maxf(h * up, 12))
+		for i in top_line.size(): top_line[i].y = minf(top_line[i].y, p.y - 7)
 		var juice := Color("bfe0e6").lerp(Color("f2d35c"), clampf(lemons / 4.0, 0, 1))
-		draw_colored_polygon(PackedVector2Array([p + Vector2(-w * 0.8, -5), p + Vector2(w * 0.8, -5), p + Vector2(side - 6, -h * up), p + Vector2(-side - 1, -h * up)]), juice)
-		for i in mini(5, lemons): Fam.fit(self, Fam.pic("res://art/e_lemon.png"), p + Vector2((i % 3 - 1) * w * 0.5, -h * up + 8 + (i / 3) * 40 + (0.0 if Art.calm() else sin(t * 2 + i) * 4)), Vector2(46, 46))
+		draw_colored_polygon(PackedVector2Array([p + Vector2(w * 0.8, -5), p + Vector2(-w * 0.8, -5)]) + top_line, juice)
+		water.stream(self, p + Vector2(0, -h - 30), p + Vector2(0, -h * up), 9, juice)
+		for i in mini(5, lemons): Fam.fit(self, Fam.pic("res://art/e_lemon.png"), p + Vector2((i % 3 - 1) * w * 0.5, -h * up + 8 + (i / 3) * 40 + water.h[4 + (i % 3) * 3] + (0.0 if Art.calm() else sin(t * 2 + i) * 4)), Vector2(46, 46))
 	draw_polyline(glass + PackedVector2Array([glass[0]]), Color("8fb4b8"), 6, true)
 	# What is in it, in rows that can be counted
 	cells = []
@@ -1017,7 +1035,7 @@ func start_weigh() -> void:
 	rise = -1
 
 func build_weigh() -> void: pay_row(func(on: Btn, c: Vector2, v: int): weight(on, c + Vector2(0, 42), v, 100), "Done", {})
-func move_weigh(d: float) -> void: rise = move_toward(rise, clampf((worth() - int(q.goal)) / maxf(4.0, int(q.goal) * 0.6), -1, 1), d * 2.4)
+func move_weigh(d: float) -> void: swing(d, clampf((worth() - int(q.goal)) / maxf(4.0, int(q.goal) * 0.6), -1, 1), 26, 4.4)
 
 func draw_weigh() -> void:
 	letter(card_at())

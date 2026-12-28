@@ -34,7 +34,8 @@ func drive_to(goal: Vector3) -> void:
 func shop_test() -> void:
 	await to_hub()
 	save.earn(5000)
-	await press(func(q): return "Shop" in q.get_meta("drawn", []), "the shop")
+	app.open("things")
+	await press(func(q): return q.get_meta("read", "") == "Shop", "the shop")
 	await until("shop")
 	var all: Array = app.screen.all_items()
 	check(all.size() >= 90, "%d things in the shop" % all.size())
@@ -63,7 +64,8 @@ func shop_test() -> void:
 
 func book_test() -> void:
 	await to_hub()
-	await press(func(q): return "Stickers" in q.get_meta("drawn", []), "the sticker book")
+	app.open("things")
+	await press(func(q): return q.get_meta("read", "") == "Stickers", "the sticker book")
 	await until("book")
 	for k in ["numbers", "siren", "blocky", "family"]:
 		var i: int = ["numbers", "siren", "blocky", "family"].find(k)

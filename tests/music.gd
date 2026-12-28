@@ -296,6 +296,8 @@ func run() -> void:
 		flat = sizes[i]
 		root.size = flat
 		await frames(4)
+		app.open("make")
+		await frames(4)
 		await press(app.screen, "Music")
 		await until("music")
 		mu = app.screen

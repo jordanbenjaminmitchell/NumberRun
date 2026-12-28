@@ -19,7 +19,7 @@ func build() -> void:
 		["Numbers", "2f5d8a", [["Counting", "2a7f7a", "e_duck", go.call("count", "count")], ["Numbers", "2f5d8a", "sticker_star", go.call("num", "numbers")],
 			 ["To 100", "4e7f4b", "silver", go.call("big", "big")], ["To 1,000", "8a5a3a", "k_ship", go.call("thou", "thou")], ["Partners", "b0476a", "e_mirrorball", go.call("lab", "lab")], ["Stories", "c4472d", "e_book", go.call("story", "stories")], ["Times", "7a3e5d", "basket", go.call("times", "times")], ["Puzzles", "57879a", "pan", go.call("puz", "puzzles")]]],
 		["Shapes and Measure", "d9692a", [["Clocks", "d9692a", "sticker_clock", go.call("clock", "clocks")], ["Fractions", "b0476a", "sticker_pizza", go.call("frac", "shapes")], ["Measure", "8a5a3a", "tool_ruler", go.call("meas", "measure")], ["Shape Lab", "4e7f4b", "buddy_meadow", go.call("spot", "spot")], ["Shapes", "57879a", "sticker_star", func(): main.open("shapes")]]],
-		["Play", "4e7f4b", [["Battle", "c4472d", "monster_space_dizzy", func(): main.open("arena")], ["Big Number", "4a4e8a", "sticker_rocket", func(): main.open("mega")], ["2 Players", "2f5d8a", "sticker_b_meadow", func(): main.open("duo")],
+		["Play", "4e7f4b", [["Today", "e07a2f", "sticker_sun", func(): main.open("daily")], ["Battle", "c4472d", "monster_space_dizzy", func(): main.open("arena")], ["Big Number", "4a4e8a", "sticker_rocket", func(): main.open("mega")], ["2 Players", "2f5d8a", "sticker_b_meadow", func(): main.open("duo")],
 			["Build", "5d6b3a", "box", func(): main.open("make")], ["Books", "2a7f7a", "e_book", func():
 				if main.app: main.app.open("books")
 				else: main.open("menu")], ["Paint", "4e7f4b", "sticker_flower", func():
@@ -42,16 +42,7 @@ func build() -> void:
 		b.picture = list[i][2]
 		b.size_px = 28
 		add_child(b)
-	var d := Save.daily()
-	var day := Btn.make(Rect2(size.x - 48 - 300, 248, 300, 130), "", "", Color("e9b23b"), func(): main.open("daily"))
-	day.draw_more = func(q: Btn, c: Vector2):
-		Art.text(q, "Today's", c - Vector2(0, 38), 32, Art.INK)
-		Art.text(q, "Journey", c - Vector2(0, 5), 36, Art.INK)
-		for i in 5:
-			var p := c + Vector2((i - 2) * 40, 36)
-			q.draw_colored_polygon(Art.snipped(p, 15, 10), Color("4e7f4b") if i < d.done else Color("fbf3e0"))
-	add_child(day)
-	var way := Btn.make(Rect2(size.x - 48 - 300, 128, 300, 110), "", "", Color("c4472d"), func(): main.open("path"))
+	var way := Btn.make(Rect2(size.x - 48 - 300, 140, 300, 130), "", "", Color("c4472d"), func(): main.open("path"))
 	way.draw_more = func(q: Btn, c: Vector2):
 		way_card(q, Vector2(c.x, c.y), q.size.x)
 	add_child(way)
@@ -66,7 +57,7 @@ func build() -> void:
 			Art.text(q, "+1", c + Vector2((i - 1) * 46, 40), 19, Color.WHITE, 5)
 	add_child(up)
 	# Who is playing now. Tap to change.
-	var me := Btn.make(Rect2(size.x - 48 - 300, 386, 300, 84), "", "", Color("2a7f7a"), func(): main.open("players"))
+	var me := Btn.make(Rect2(size.x - 48 - 300, 290, 300, 84), "", "", Color("2a7f7a"), func(): main.open("players"))
 	me.draw_more = func(q: Btn, c: Vector2):
 		Art.number(q, Save.face(), Vector2(46, c.y + 27), 54)
 		var s := Save.name_of()

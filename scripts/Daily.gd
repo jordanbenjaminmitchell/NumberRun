@@ -17,7 +17,9 @@ func build() -> void:
 	for c in get_children(): c.queue_free()
 	spots.clear()
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "home", "", Color("2a7f7a"), func(): main.open("menu")))
-	var book := Btn.make(Rect2(size.x - 48 - 250, 24, 250, 88), "", "Stickers", Color("7a3e5d"), func(): main.open("stickers"))
+	var book := Btn.make(Rect2(size.x - 48 - 250, 24, 250, 88), "", "Stickers", Color("7a3e5d"), func():
+		if main.app: main.app.open("book")
+		else: main.open("stickers"))
 	book.picture = "sticker_star"
 	book.size_px = 32
 	add_child(book)

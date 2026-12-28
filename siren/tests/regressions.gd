@@ -111,6 +111,8 @@ func go():
 		g.start_chosen_mission(int(sc.id))
 		c.position = g.target
 		g._process(0.01)
+		# These have a worksite of their own, with nothing in the way
+		if g.work: continue
 		for spot in [g.target, c.position]:
 			var ray := PhysicsRayQueryParameters3D.create(g.cam.position, Vector3(spot.x, 1.0, spot.z), 1)
 			if not g.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():

@@ -77,15 +77,18 @@ static func balance(ci: CanvasItem, pivot: Vector2, arm: float, tilt: float, gro
 	ci.draw_set_transform(Vector2.ZERO)
 
 ## A clear measuring jug with a line for every cup. v is how many cups are in it.
-static func jug(ci: CanvasItem, r: Rect2, v: float, top: int, half := false, mark := -1.0) -> void:
-	ci.draw_arc(Vector2(r.end.x + r.size.x * 0.06, r.get_center().y), r.size.y * 0.24, -PI * 0.5, PI * 0.5, 20, Color("a9c9cf"), r.size.x * 0.09, true)
+static func jug(ci: CanvasItem, r: Rect2, v: float, top: int, half := false, mark := -1.0, water: Slosh = null) -> void:
+	ci.draw_arc(Vector2(r.end.x - 2, r.get_center().y), r.size.y * 0.24, -PI * 0.5, PI * 0.5, 20, Color("a9c9cf"), r.size.x * 0.09, true)
 	Geo.cut(ci, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), GLASS, 6)
 	var floor_y := r.end.y - 8
 	var step := (r.size.y - 34) / top
 	var y := floor_y - v * step
 	if v > 0.01:
-		Geo.cut(ci, PackedVector2Array([Vector2(r.position.x + 7, y), Vector2(r.end.x - 7, y), Vector2(r.end.x - 7, floor_y), Vector2(r.position.x + 7, floor_y)]), WATER, 0)
-		ci.draw_rect(Rect2(r.position.x + 7, y, r.size.x - 14, 5), Color("a9d3e4"))
+		var top_line := water.top(r.position.x + 7, r.end.x - 7, y) if water else PackedVector2Array([Vector2(r.position.x + 7, y), Vector2(r.end.x - 7, y)])
+		for i in top_line.size(): top_line[i].y = minf(top_line[i].y, floor_y - 1)
+		Geo.cut(ci, top_line + PackedVector2Array([Vector2(r.end.x - 7, floor_y), Vector2(r.position.x + 7, floor_y)]), WATER, 0)
+		for i in top_line.size(): top_line[i].y += 2
+		ci.draw_polyline(top_line, Color("a9d3e4"), 5, true)
 	for i in range(1, top * 2 + 1):
 		var at := floor_y - i * step / 2
 		if i % 2 and not half: continue
@@ -100,8 +103,8 @@ static func jug(ci: CanvasItem, r: Rect2, v: float, top: int, half := false, mar
 const SHAPE := {cup = [0.3, 0.36, 0.4], pint = [0.3, 0.33, 0.4], quart = [0.3, 0.3, 0.3, 0.3, 0.2, 0.2], gallon = [0.34, 0.36, 0.36, 0.36, 0.3, 0.12, 0.12]}
 const TALL := {cup = 0.4, pint = 0.58, quart = 0.78, gallon = 1.0}
 
-## A cup, pint, quart or gallon standing on p. s is the height of a gallon. fill runs from 0 to 1.
-static func vessel(ci: CanvasItem, kind: String, p: Vector2, s: float, fill: float) -> void:
+## A cup, pint, quart or gallon standing on p. s is the height of a gallon. fill runs from 0 to 1. When it is tipped by turn, the water inside stays level.
+static func vessel(ci: CanvasItem, kind: String, p: Vector2, s: float, fill: float, turn := 0.0, water: Slosh = null) -> void:
 	var h: float = s * TALL[kind]
 	var w: float = s * {cup = 0.62, pint = 0.68, quart = 0.95, gallon = 1.0}[kind]
 	var a: Array = SHAPE[kind]
@@ -112,7 +115,13 @@ static func vessel(ci: CanvasItem, kind: String, p: Vector2, s: float, fill: flo
 	Geo.cut(ci, out, GLASS, 5)
 	if fill > 0.01:
 		var top := p.y - h * minf(fill, 1) * 0.94
-		for x in Geometry2D.intersect_polygons(Geometry2D.offset_polygon(out, -4)[0], PackedVector2Array([Vector2(p.x - s, top), Vector2(p.x + s, top), Vector2(p.x + s, p.y + 9), Vector2(p.x - s, p.y + 9)])): Geo.cut(ci, x, WATER, 0)
+		var line := PackedVector2Array([Vector2(p.x - s, top), Vector2(p.x + s, top)])
+		if water: line = water.top(p.x - w * 0.4, p.x + w * 0.4, top)
+		if turn != 0:
+			var e := Vector2.from_angle(-turn) * s * 1.5
+			line = PackedVector2Array([Vector2(p.x, top) - e, Vector2(p.x, top) + e])
+		var under := Vector2(0, s * 1.5).rotated(-turn) if turn != 0 else Vector2(0, h + 40)
+		for x in Geometry2D.intersect_polygons(Geometry2D.offset_polygon(out, -4)[0], line + PackedVector2Array([line[line.size() - 1] + under, line[0] + under])): Geo.cut(ci, x, WATER, 0)
 	Geo.edge(ci, out, Color("7fa9b0"), 3.5)
 
 ## Degrees Fahrenheit, from 0 to 100.

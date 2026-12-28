@@ -21,6 +21,9 @@ func read_all() -> void:
 	var R: GDScript = app.reader.get_script()
 	app.open("menu")
 	await look("hub")
+	for k in ["make", "things"]:
+		app.open(k)
+		await look(k)
 	for tab in 9:
 		app.open("shop")
 		app.screen.tab = app.screen.TABS[tab][0]
@@ -199,7 +202,7 @@ func reader_test() -> void:
 	while R.reading() and Time.get_ticks_msec() < by:
 		if snd.now != "": heard_now[snd.now] = true
 		await process_frame
-	for w in ["ui_abc_123_journey", "ui_blocky_blaster", "ui_siren_city", "ui_big_journey_today", "ui_shop", "ui_stickers", "ui_play"]: check(heard_now.has(w), "the home screen reads %s, heard %s" % [w, heard_now.keys()])
+	for w in ["ui_abc_123_journey", "ui_blocky_blaster", "ui_siren_city", "ui_help", "ui_books", "ui_make", "ui_my_things", "ui_play"]: check(heard_now.has(w), "the home screen reads %s, heard %s" % [w, heard_now.keys()])
 	R.start()
 	await frames(20)
 	check(R.reading(), "reads again")
@@ -208,6 +211,9 @@ func reader_test() -> void:
 	up(Vector2(5, 5))
 	check(not R.reading() and app.where == "hub", "a touch stops the reading")
 	# Holding a finger says the name, sliding off does not press
+	snd.hush()
+	app.open("things")
+	await frames(3)
 	snd.hush()
 	var shop = null
 	for b2 in buttons(app.screen): if R.words_on(b2) == "Shop": shop = b2
@@ -220,7 +226,7 @@ func reader_test() -> void:
 		await process_frame
 		up(p - Vector2(0, 400))
 		await frames(3)
-		check(app.where == "hub", "sliding off does not press")
+		check(app.where == "things", "sliding off does not press")
 		await tap(p)
 		await frames(3)
 		check(app.where == "shop", "a tap still opens it")

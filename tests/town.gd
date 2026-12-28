@@ -98,7 +98,7 @@ func rules() -> void:
 
 func build_test() -> void:
 	await to_hub()
-	check(app.screen.cards.size() == 4, "four windows")
+	check(app.screen.cards.size() == 5, "five windows")
 	await tap(middle(app.screen.cards[3]))
 	await until("town")
 	s = app.screen

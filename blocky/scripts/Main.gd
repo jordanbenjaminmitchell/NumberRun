@@ -249,6 +249,10 @@ func _process(delta: float) -> void:
 				fail_reason = "Time's up!"
 				_check_stage_end()
 
+	if view == "play" and not g.is_empty(): _move_hand(delta)
+	elif not hand.is_empty(): hand = {}
+	if not hand.is_empty() or view == "play" and lively(): needs_redraw = true
+
 	if save_wait > 0.0:
 		save_wait -= delta
 		if save_wait <= 0.0 or snap_anim_timer <= 0.0 and clear_bursts.is_empty() and not block_fx.is_active(): _write_save()
@@ -267,9 +271,101 @@ func _process(delta: float) -> void:
 		if board_overlay != null:
 			board_overlay.queue_redraw()
 
+# ---- the piece in the hand: it grows out of the tray, leans while it moves, clicks into a place that fits, and goes home when it is let go
+var hand := {}                         # {slot, p, at, speed, size, lean, home, t}
+var spin := [0.0, 0.0, 0.0]            # a tapped piece turns a quarter
+var land := [1.0, 1.0, 1.0]            # a new piece drops onto its coaster
+var laid: Array = [null, null, null]
+
+func _fit(font: Font, words: String, room: float, most: int) -> int:
+	while most > 9 and font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, most).x > room: most -= 1
+	return most
+
+func _calm() -> bool: return bool(save_data.get("settings", {}).get("reduced_motion", false))
+
+func tray_size(p: Array, r: Rect2) -> float:
+	return minf(34.0, minf((r.size.x - 22.0) / maxf(1.0, Pieces.piece_width(p)), (r.size.y - 28.0) / maxf(1.0, Pieces.piece_height(p))))
+
+func tray_middle(r: Rect2) -> Vector2: return r.position + Vector2(r.size.x, r.size.y - 12.0) * 0.5
+
+func _move_hand(delta: float) -> void:
+	var d := minf(delta, 0.05)
+	var tray: Array = g.get("tray", [])
+	for k in 3:
+		var p: Variant = tray[k] if k < tray.size() else null
+		if p != null and (laid[k] == null or not is_same(laid[k], p)): land[k] = 1.0 if _calm() else -0.22 * k
+		laid[k] = p
+		land[k] = minf(1.0, land[k] + d * 3.4)
+		spin[k] = 0.0 if _calm() else move_toward(spin[k], 0.0, d * 7.0)
+	if dragging_slot >= 0 and drag_moved and dragging_slot < tray.size() and tray[dragging_slot] != null and dragging_slot < tray_rects.size():
+		var p: Array = tray[dragging_slot]
+		var r: Rect2 = tray_rects[dragging_slot]
+		if hand.is_empty() or hand.home or hand.slot != dragging_slot:
+			hand = {slot = dragging_slot, p = p, at = tray_middle(r), speed = Vector2.ZERO, size = tray_size(p, r), lean = 0.0, home = false, t = 0.0}
+		var want := _drag_center(drag_pos, p)
+		if hover_valid: want = _seat(p)
+		var before: Vector2 = hand.at
+		hand.t += d
+		# Quick enough to stay under the finger, soft enough to glide from one place to the next
+		var k := 1.0 if _calm() else 1.0 - exp(-d * 30.0)
+		hand.at = before.lerp(want, k)
+		hand.size = lerpf(hand.size, board_cell, k)
+		hand.speed = (hand.speed as Vector2).lerp((hand.at - before) / maxf(d, 0.001), 0.35)
+		var tilt := 0.0 if hover_valid or _calm() else clampf(hand.speed.x * 0.0005, -0.2, 0.2)
+		hand.lean = lerpf(hand.lean, tilt, 1.0 - exp(-d * 16.0))
+	elif not hand.is_empty():
+		var k: int = hand.slot
+		if not hand.home or view != "play" or k >= tray.size() or tray[k] == null or k >= tray_rects.size() or _calm():
+			hand = {}
+			return
+		var r: Rect2 = tray_rects[k]
+		var f := 1.0 - exp(-d * 15.0)
+		hand.at = (hand.at as Vector2).lerp(tray_middle(r), f)
+		hand.size = lerpf(hand.size, tray_size(tray[k], r), f)
+		hand.lean = lerpf(hand.lean, 0.0, f)
+		if (hand.at as Vector2).distance_to(tray_middle(r)) < 2.0: hand = {}
+
+## The middle of the piece when it sits in the place under the finger.
+func _seat(p: Array) -> Vector2:
+	var geo := BoardGeo.get_board(int(g["board"]))
+	var last := hover_grid + Vector2i(int(Pieces.piece_width(p)) - 1, int(Pieces.piece_height(p)) - 1)
+	if paper != null and paper.visible: return (paper.project_floor_rect(hover_grid.x, hover_grid.y, geo.size).position + paper.project_floor_rect(last.x, last.y, geo.size).end) * 0.5
+	return board_origin + (Vector2(hover_grid) + Vector2(last) + Vector2.ONE) * 0.5 * board_cell
+
+## A piece out of real blocks, turned and scaled around its middle.
+func _draw_piece(ci: CanvasItem, p: Array, at: Vector2, size_px: float, lean: float, scale_by := 1.0, lift := 0.0) -> void:
+	var half := Vector2(Pieces.piece_width(p), Pieces.piece_height(p)) * size_px * 0.5
+	var list := p.duplicate()
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["y"]) < int(b["y"]) if int(a["y"]) != int(b["y"]) else int(a["x"]) < int(b["x"]))
+	var rects: Array[Rect2] = []
+	for a in list: rects.append(Rect2(Vector2(int(a["x"]), int(a["y"])) * size_px - half, Vector2(size_px, size_px)))
+	if lift > 0.0:
+		ci.draw_set_transform(at + Vector2(lift * 0.5, lift), lean, Vector2.ONE * scale_by)
+		for i in list.size():
+			var h := int(list[i].get("h", 0))
+			if h == 0: ci.draw_rect(rects[i], Color(0.05, 0.04, 0.06, 0.26))
+			else: ci.draw_colored_polygon(CraftDraw._triangle_pts(rects[i], h), Color(0.05, 0.04, 0.06, 0.26))
+	ci.draw_set_transform(at, lean, Vector2.ONE * scale_by)
+	if lift <= 0.0: CraftDraw.draw_polyomino_shadow(ci, rects, 0.0, 1.0)
+	for i in list.size():
+		var a: Dictionary = list[i]
+		CraftDraw.draw_wood_cube(ci, rects[i], int(a["c"]), int(a.get("h", 0)), -1, "none", 0, -1, 1.0, false)
+	ci.draw_set_transform(Vector2.ZERO)
+	# The stickers go on last, because each of them turns by itself
+	for i in list.size():
+		var sp := int(list[i].get("s", -1))
+		if sp < 0 or sp >= CardCatalog.SPECIAL_NAMES.size(): continue
+		var h := int(list[i].get("h", 0))
+		var c := rects[i].position + Vector2(0.5, 0.48) * size_px
+		if h != 0:
+			var pts := CraftDraw._triangle_pts(rects[i], h)
+			c = (pts[0] + pts[1] + pts[2]) / 3.0
+		CraftStickers.draw_special_sticker(ci, at + (c * scale_by).rotated(lean), size_px * scale_by * (0.36 if h == 0 else 0.24), sp, lean, 1.0)
+
 ## Something short is moving on the board.
 func lively() -> bool:
-	return parade_t < 4.0 or snap_anim_timer > 0.0 or popup_timer > 0.0 or not clear_bursts.is_empty() or block_fx != null and block_fx.is_active()
+	return not hand.is_empty() or view == "play" and (land.min() < 1.0 or spin.max() > 0.0) or parade_t < 4.0 or snap_anim_timer > 0.0 or popup_timer > 0.0 or not clear_bursts.is_empty() or block_fx != null and block_fx.is_active()
 
 func _flush_block_fx(geo: BoardGeo) -> void:
 	if block_fx == null or g.is_empty():
@@ -998,6 +1094,8 @@ func _on_pointer_up(pos: Vector2) -> void:
 	if not drag_moved or stayed_in_tray:
 		if k < g["tray"].size() and g["tray"][k] != null:
 			g["tray"][k] = Pieces.rotate_piece(g["tray"][k])
+			laid[k] = g["tray"][k]
+			if not _calm(): spin[k] = 1.0
 			_write_save()
 			if audio != null and bool(save_data.get("settings", {}).get("sfx", true)):
 				audio.play_tap()
@@ -1099,6 +1197,7 @@ func _on_pointer_up(pos: Vector2) -> void:
 				pilot_stage.on_event("invalid_placement")
 			else:
 				pilot_stage.on_event("piece_released")
+		if not hand.is_empty(): hand.home = true
 	hover_valid = false
 	hover_clear_cells.clear()
 	_mark_dirty()
@@ -1117,6 +1216,8 @@ func _draw_landing(ci: Control, geo: BoardGeo, on_paper: bool) -> void:
 	var free_origin := center - span * 0.5
 	var near := board_inner_rect.intersects(Rect2(free_origin, span))
 	var ink := Color("#102236")
+	var outlines: Array = []
+	var crosses: Array = []
 	if near:
 		ci.draw_rect(board_inner_rect, Color(0.03, 0.07, 0.12, 0.17))
 		for index in hover_clear_cells:
@@ -1133,29 +1234,23 @@ func _draw_landing(ci: Control, geo: BoardGeo, on_paper: bool) -> void:
 		var half := int(a.get("h", 0))
 		var blocked := near and not hover_valid and not GameEngine.is_valid(g, [a], hover_grid.x, hover_grid.y)
 		var rim := Color("#88ffda") if hover_valid else Color("#ff7762")
-		if not near:
-			rim = Color.WHITE
+		if not near: continue
 		var box := r.grow(-1.6)
 		var pts := CraftDraw._triangle_pts(box, half) if half != 0 else PackedVector2Array([box.position, Vector2(box.end.x,box.position.y), box.end, Vector2(box.position.x,box.end.y)])
-		var col: Color = CraftTextures.WOOD_BASE[posmod(int(a.c),4)]
-		ci.draw_colored_polygon(pts, Color(col, 0.94 if hover_valid or not near else 0.42))
 		pts.append(pts[0])
-		ci.draw_polyline(pts, ink, 4.5, true)
-		ci.draw_polyline(pts, rim, 2.4, true)
-		var at := r.get_center() if half == 0 else (pts[0]+pts[1]+pts[2])/3.0
-		var sp := int(a.get("s",-1))
-		if blocked:
-			for sign_y in [-1.0,1.0]:
-				var d := Vector2(1,sign_y) * board_cell * (0.20 if half == 0 else 0.11)
-				ci.draw_line(at-d,at+d,ink,5,true)
-				ci.draw_line(at-d,at+d,Color.WHITE,2.6,true)
-		elif sp >= 0:
-			CraftStickers.draw_special_sticker(ci,at,board_cell*(0.32 if half==0 else 0.19),sp,0,1)
-		elif hover_valid:
-			var s := board_cell * (0.17 if half==0 else 0.10)
-			var tick := PackedVector2Array([at+Vector2(-s,0),at+Vector2(-0.25*s,0.68*s),at+Vector2(s,-0.7*s)])
-			ci.draw_polyline(tick,ink,4,true)
-			ci.draw_polyline(tick,Color.WHITE,2,true)
+		outlines.append([pts, rim])
+		if blocked: crosses.append([r.get_center() if half == 0 else (pts[0]+pts[1]+pts[2])/3.0, half])
+	# The place it would go lies on the board, the piece itself hangs just above it
+	for o in outlines:
+		if hover_valid: ci.draw_colored_polygon((o[0] as PackedVector2Array).slice(0, -1), Color(0.05, 0.04, 0.06, 0.28))
+		ci.draw_polyline(o[0], ink, 6.0, true)
+		ci.draw_polyline(o[0], o[1], 3.4, true)
+	if not hand.is_empty(): _draw_piece(ci, p, hand.at - Vector2(0, 5.0 if hover_valid else 9.0), hand.size, hand.lean, 1.04, 7.0 if hover_valid else 14.0)
+	for c in crosses:
+		for sign_y in [-1.0,1.0]:
+			var d := Vector2(1,sign_y) * board_cell * (0.20 if c[1] == 0 else 0.11)
+			ci.draw_line(c[0]-d,c[0]+d,ink,6,true)
+			ci.draw_line(c[0]-d,c[0]+d,Color.WHITE,3.2,true)
 	if near and dragging_slot < tray_rects.size():
 		var tray_center := tray_rects[dragging_slot].get_center()
 		var label := "Release" if hover_valid else "No fit"
@@ -1625,28 +1720,30 @@ func _draw_home(vp: Vector2) -> void:
 		_add_hit(cr, "continue_run")
 		y += 70.0
 
-	var r0 := Rect2(bx, y, bw, 66.0)
+	# A tall phone has room to spare: bigger buttons first, and the crew stands on the rest
+	var u := clampf((vp.y - y - 150.0) / 330.0, 1.0, 1.42)
+	var r0 := Rect2(bx, y, bw, 66.0 * u)
 	CraftDraw.draw_wood_button(self, r0, 2, "Kids Adventure", "Take your time")
 	CraftDraw.draw_thumbtack(self, Vector2(r0.position.x + 20.0, r0.position.y + 16.0), "red", 22.0)
 	_add_hit(r0, "pick_mode", 0)
 
-	var r1 := Rect2(bx, y + 80.0, bw, 66.0)
+	var r1 := Rect2(bx, y + 80.0 * u, bw, 66.0 * u)
 	CraftDraw.draw_wood_button(self, r1, 1, "Score Attack", "Beat 10 boards")
 	CraftDraw.draw_thumbtack(self, Vector2(r1.end.x - 20.0, r1.position.y + 16.0), "blue", 22.0)
 	_add_hit(r1, "pick_mode", 1)
 
 	var half_w := (bw - 14.0) * 0.5
-	var r2 := Rect2(bx, y + 160.0, half_w, 82.0)
+	var r2 := Rect2(bx, y + 160.0 * u, half_w, 82.0 * u)
 	CraftDraw.draw_wood_button(self, r2, 3, "Cosmic Rush", "Race the clock")
 	CraftDraw.draw_masking_tape(self, Vector2(r2.position.x + 22.0, r2.position.y + 6.0), Vector2(40.0, 14.0), -0.42)
 	_add_hit(r2, "pick_mode", 2)
 
-	var r3 := Rect2(bx + half_w + 14.0, y + 160.0, half_w, 82.0)
+	var r3 := Rect2(bx + half_w + 14.0, y + 160.0 * u, half_w, 82.0 * u)
 	CraftDraw.draw_wood_button(self, r3, 0, "Boss Rush", "Beat all 5 bosses")
 	CraftDraw.draw_masking_tape(self, Vector2(r3.end.x - 22.0, r3.position.y + 6.0), Vector2(40.0, 14.0), 0.44)
 	_add_hit(r3, "pick_mode", 3)
 
-	var dock_y := y + 260.0
+	var dock_y := y + 260.0 * u
 	var dw := (bw - 12.0) * 0.5
 	var dv := Rect2(bx, dock_y, dw, 54.0)
 	CraftDraw.draw_cardboard_panel(self, dv, 6.0)
@@ -1674,11 +1771,19 @@ func _draw_home(vp: Vector2) -> void:
 	CraftDraw.draw_marker_ink(self, CraftFonts.craft_brush, Vector2(db.position.x + (dw - bt_w) * 0.5 - 4.0, db.position.y + 33.0), bt_txt, bt_fs, false, 1.0)
 
 	if CraftTextures.art_pilots.size() >= 2:
-		var foot_y := minf(vp.y - 108.0, dock_y + 72.0)
-		if CraftTextures.art_pilots[0] != null:
-			draw_texture_rect(CraftTextures.art_pilots[0], Rect2(bx + 16.0, foot_y, 84.0, 84.0), false)
-		if CraftTextures.art_pilots[1] != null:
-			draw_texture_rect(CraftTextures.art_pilots[1], Rect2(bx + bw - 96.0, foot_y, 78.0, 86.0), false)
+		var from := dock_y + 60.0
+		var tall := clampf(vp.y - from - 34.0, 84.0, 230.0)
+		var names := ["Liam", "Ezra"]
+		for i in 2:
+			var tex: Texture2D = CraftTextures.art_pilots[i]
+			if tex == null: continue
+			var foot := Vector2(bx + bw * (0.26 if i == 0 else 0.74), minf(vp.y - 34.0, from + tall + (vp.y - from - tall) * 0.4))
+			var hop := 0.0 if _calm() or tall < 120.0 else absf(sin(anim_time * 1.7 + i * 1.3)) * 5.0
+			if tall >= 120.0: CraftDraw.draw_cardboard_podium(self, Rect2(foot.x - 74.0, foot.y - 12.0, 148.0, 28.0), names[i], true)
+			# The lion shares his picture with his dog, so it is drawn a little larger
+			var high := tall * (1.2 if i == 0 else 1.0)
+			var w := high * tex.get_width() / tex.get_height()
+			draw_texture_rect(tex, Rect2(foot.x - w * 0.5, foot.y - high - hop + 2.0 + high * 0.02, w, high), false)
 
 func _draw_pilot_select(vp: Vector2) -> void:
 	var hdr := Rect2((vp.x - 320.0) * 0.5, 22.0, 320.0, 62.0)
@@ -1692,9 +1797,10 @@ func _draw_pilot_select(vp: Vector2) -> void:
 	var bw := minf(472.0, vp.x - 34.0)
 	var bx := (vp.x - bw) * 0.5
 	var avail_list_h := vp.y - 196.0
-	var card_step := clampf(avail_list_h / 6.0, 114.0, 142.0)
+	var card_step := clampf(avail_list_h / 6.0, 114.0, 172.0)
 	var card_h := card_step - 12.0
-	var rig_sc := clampf(card_h / 1480.0, 0.072, 0.088)
+	var rig_sc := clampf(card_h / 1480.0, 0.072, 0.1)
+	var u := clampf(card_h / 118.0, 1.0, 1.34)
 	var y := 112.0
 	var pin_styles := ["pushpin_red", "paperclip_silver", "pushpin_yellow", "washi", "paperclip_brass", "pushpin_blue"]
 	var select_anchors := {}
@@ -1735,9 +1841,9 @@ func _draw_pilot_select(vp: Vector2) -> void:
 				draw_texture_rect(ptex, Rect2(r.position.x + 14.0, r.position.y + 12.0, 84.0, card_h - 24.0), false)
 
 		var tx := r.position.x + 112.0
-		draw_string(CraftFonts.heading, Vector2(tx, r.position.y + 30.0), String(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CraftDraw.COL_INK)
-		draw_string(CraftFonts.hand, Vector2(tx, r.position.y + 49.0), "%s • Starts with %s" % [String(p["role"]), String(p["card"])], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#7d6247"))
-		draw_multiline_string(CraftFonts.body, Vector2(tx, r.position.y + 68.0), String(p["perk"]), HORIZONTAL_ALIGNMENT_LEFT, bw - 126.0, 12, 3, Color("#3f2e1f"))
+		draw_string(CraftFonts.heading, Vector2(tx, r.position.y + 30.0 * u), String(p["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, int(21 * u), CraftDraw.COL_INK)
+		draw_string(CraftFonts.hand, Vector2(tx, r.position.y + 51.0 * u), "%s • Starts with %s" % [String(p["role"]), String(p["card"])], HORIZONTAL_ALIGNMENT_LEFT, bw - 122.0, int(13 * minf(u, 1.16)), Color("#7d6247"))
+		draw_multiline_string(CraftFonts.body, Vector2(tx, r.position.y + 72.0 * u), String(p["perk"]), HORIZONTAL_ALIGNMENT_LEFT, bw - 126.0, int(12.6 * u), 3, Color("#3f2e1f"))
 		_add_hit(r, "start_pilot", i)
 
 		# Slot 5 selectable alternate toggle: Lizzy (Manta Ray) <-> Nova (Space Cat)!
@@ -1827,11 +1933,11 @@ func _draw_gameplay(vp: Vector2) -> void:
 		tgt_txt = "Points done! Clear %d more line%s" % [need_lines,"" if need_lines==1 else "s"]
 	elif need_lines == 0:
 		tgt_txt = "Goal %s   •   %s to go" % [_fmt_num(int(g.target)),_fmt_num(maxi(0,int(g.target)-int(g.score)))]
-	var tw_tgt := CraftFonts.hand.get_string_size(tgt_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var tw_tgt := CraftFonts.hand.get_string_size(tgt_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	var tgt_x := score_r.position.x + (hud_w - tw_tgt) * 0.5
 	var tgt_y := score_r.end.y + 14.0
-	draw_rect(Rect2(tgt_x - 7.0, tgt_y - 12.0, tw_tgt + 14.0, 16.0), Color(0.98, 0.96, 0.90, 0.88), true)
-	draw_string(CraftFonts.hand, Vector2(tgt_x, tgt_y), tgt_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, CraftDraw.COL_INK)
+	draw_rect(Rect2(tgt_x - 7.0, tgt_y - 13.5, tw_tgt + 14.0, 18.0), Color(0.98, 0.96, 0.90, 0.88), true)
+	draw_string(CraftFonts.hand, Vector2(tgt_x, tgt_y), tgt_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, CraftDraw.COL_INK)
 
 	var lvl_w := minf(hud_w - 28.0, 224.0)
 	var lvl_r := Rect2(hud_x + (hud_w - lvl_w) * 0.5 + 8.0, podium_y - 42.0, lvl_w, 40.0)
@@ -1843,20 +1949,20 @@ func _draw_gameplay(vp: Vector2) -> void:
 	var moves_lbl := "Free play" if mode == 0 else ("%d moves left" % int(g["left"]))
 	if mode == 2:
 		moves_lbl = "Rush mode"
-	var ml_w := CraftFonts.hand.get_string_size(moves_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	draw_string(CraftFonts.hand, Vector2(hud_x + (hud_w - ml_w) * 0.5, lvl_r.end.y + 15.0), moves_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f2d558", 0.96))
+	var ml_w := CraftFonts.hand.get_string_size(moves_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	draw_string(CraftFonts.hand, Vector2(hud_x + (hud_w - ml_w) * 0.5, lvl_r.end.y + 15.0), moves_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#f2d558", 0.96))
 
 	# Optional compact ribbon ONLY when Boss / 3-Layer Deck / Rotate-Gravity is active
 	var top_board_y := podium_y + 38.0
 	var boss_name := String(g.get("boss", ""))
 	if not boss_name.is_empty():
-		var br := Rect2(34.0, top_board_y - 2.0, vp.x - 68.0, 32.0)
+		var br := Rect2(26.0, top_board_y - 2.0, vp.x - 52.0, 42.0)
 		CraftDraw.draw_torn_note_scrap(self, br, "pushpin_red")
-		CraftStickers.draw_boss_puppet(self, Vector2(br.position.x + 36.0, br.position.y + 16.0), 13.0, boss_name)
-		draw_string(CraftFonts.button, Vector2(br.position.x + 56.0, br.position.y + 14.0), boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a33e39"))
-		draw_string(CraftFonts.body, Vector2(br.position.x + 56.0, br.position.y + 27.0), String(g.get("rule", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, CraftDraw.COL_INK)
+		CraftStickers.draw_boss_puppet(self, Vector2(br.position.x + 36.0, br.position.y + 21.0), 16.0, boss_name)
+		draw_string(CraftFonts.button, Vector2(br.position.x + 62.0, br.position.y + 18.0), boss_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#a33e39"))
+		draw_string(CraftFonts.body, Vector2(br.position.x + 62.0, br.position.y + 35.0), String(g.get("rule", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, _fit(CraftFonts.body, String(g.get("rule", "")), br.size.x - 74.0, 15), CraftDraw.COL_INK)
 		_add_tooltip_zone(br, "Boss: " + boss_name, String(g.get("rule", "")), 16)
-		top_board_y += 35.0
+		top_board_y += 45.0
 
 	if int(g["layers"]) > 1:
 		var l_gap := 8.0
@@ -1925,21 +2031,18 @@ func _draw_gameplay(vp: Vector2) -> void:
 		if hint_slot == k:
 			var pulse := 0.55 + 0.45 * sin(anim_time * 5.5)
 			draw_rect(cr.grow(2.5), Color(0.95, 0.84, 0.34, pulse), false, 3.0)
-		if k < tray.size() and tray[k] != null and (dragging_slot != k or not drag_moved):
+		if k < tray.size() and tray[k] != null and (dragging_slot != k or not drag_moved) and (hand.is_empty() or hand.slot != k):
 			var p: Array = tray[k]
 			var pw := Pieces.piece_width(p)
 			var ph := Pieces.piece_height(p)
-			var ps := minf(34.0, minf((coaster_w - 22.0) / maxf(1.0, float(pw)), (coaster_h - 28.0) / maxf(1.0, float(ph))))
+			var ps := tray_size(p, cr)
 			var px := cr.position.x + (coaster_w - float(pw) * ps) * 0.5
 			var py := cr.position.y + (coaster_h - 12.0 - float(ph) * ps) * 0.5
-			var sorted_cells := p.duplicate()
-			sorted_cells.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-				return int(a["y"]) < int(b["y"]) if int(a["y"]) != int(b["y"]) else int(a["x"]) < int(b["x"])
-			)
-			var sh_rects: Array[Rect2] = []
-			for a in sorted_cells:
-				sh_rects.append(Rect2(Vector2(px + float(int(a["x"])) * ps, py + float(int(a["y"])) * ps), Vector2(ps, ps)))
-			CraftDraw.draw_polyomino_shadow(self, sh_rects, 0.0, 1.0)
+			# Turning swings it around, and a new one drops in with a little bounce
+			var f: float = clampf(land[k], 0.0, 1.0)
+			var grown := 1.0 + 2.7 * pow(f - 1.0, 3.0) + 1.7 * pow(f - 1.0, 2.0)
+			if grown > 0.02: _draw_piece(self, p, tray_middle(cr) - Vector2(0, (1.0 - f) * 26.0), ps, -PI * 0.5 * spin[k] * spin[k], grown)
+			var sorted_cells := p
 			# Fallback tooltip for the whole coaster if piece carries any special block
 			for a in sorted_cells:
 				var fsp := int(a.get("s", -1))
@@ -1950,7 +2053,6 @@ func _draw_gameplay(vp: Vector2) -> void:
 				var pr := Rect2(Vector2(px + float(int(a["x"])) * ps, py + float(int(a["y"])) * ps), Vector2(ps, ps))
 				var sp_id := int(a.get("s", -1))
 				var hm_id := int(a.get("h", 0))
-				CraftDraw.draw_wood_cube(self, pr, int(a["c"]), hm_id, sp_id, "none", k * 19 + int(a["x"]) + int(a["y"]) * 7, -1, 1.0, false)
 				# Specific per-block tooltip overrides whole-coaster fallback when hovering a distinct sticker
 				if sp_id >= 0 and sp_id < CardCatalog.SPECIAL_NAMES.size():
 					_add_tooltip_zone(pr.grow(6.0), String(CardCatalog.SPECIAL_NAMES[sp_id]) + " Block", String(CardCatalog.SPECIAL_EFFECTS[sp_id]) + " (Tap to rotate, drag to place!)", sp_id)
@@ -2183,6 +2285,8 @@ func _draw_board_overlay() -> void:
 
 		if view == "play" and drag_moved and dragging_slot >= 0 and g["tray"][dragging_slot] != null:
 			_draw_landing(ci, geo, on_paper)
+		elif view == "play" and not hand.is_empty() and hand.home and hand.slot < g["tray"].size() and g["tray"][hand.slot] != null:
+			_draw_piece(ci, g["tray"][hand.slot], hand.at, hand.size, hand.lean, 1.0, 10.0)
 
 		# 6. Active Mouse-Hover or Thumb-Tap Craft Tooltip!
 		if view == "play" and not sticker_drawer_open and inspected_card_id < 0 and score_index < 0:

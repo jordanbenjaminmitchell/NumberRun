@@ -72,7 +72,7 @@ func screens() -> void:
 	save.cfg.erase_section("path")
 	await to_hub()
 	clear_of(app.screen, "home")
-	await press("Play")
+	await press("Help")
 	await until("town")
 	s = app.screen
 	s.hour = 12

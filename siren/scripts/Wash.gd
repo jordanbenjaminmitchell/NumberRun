@@ -320,6 +320,8 @@ func add(key:String,r:Rect2,icon:String,words:String,c:Color,act:Callable,pic:="
 	b.picture=pic
 	add_child(b)
 	btns[key]=b
+	# While the screen is being taken down nothing can be added, and then nobody else would clean it up
+	if b.get_parent()==null:b.queue_free()
 	return b
 func place_buttons():
 	for b in btns.values():
