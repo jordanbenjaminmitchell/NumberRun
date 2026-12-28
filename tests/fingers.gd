@@ -118,7 +118,7 @@ func to_hub() -> void:
 
 func enter_town() -> void:
 	await to_hub()
-	await tap(middle(app.screen.cards[2]))
+	await tap(middle(app.screen.cards[4]))
 	await until("siren")
 	g = app.screen
 	await frames(5)

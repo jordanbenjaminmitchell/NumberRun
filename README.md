@@ -77,6 +77,7 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 - **Kids Adventure starts small.** The first boards have fewer and bigger squares, and new rules come a little at a time. Filling the lines wins the board, and the points decide between one, two and three stars.
 - **No dead ends.** When the box is full, or after every three lines, the friend on the podium comes down and makes room. Jack digs, Ezra flies along a row, Mako beams up a column, Omi uses all her arms, Opi slides on his belly, and Lizzy takes one color.
 - **Easier starts** in Score Attack, Cosmic Rush and Boss Rush.
+- **The front screen** has the games in alphabetical order.
 - **Fixed:** some stickers had the wrong picture, and the paint and planet blocks had traded places.
 
 | ![Blocky Blaster](docs/blocky-refresh.png) |

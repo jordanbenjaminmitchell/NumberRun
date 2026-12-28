@@ -1,7 +1,7 @@
 extends Control
 const Fam := preload("res://scripts/Fam.gd")
 ## The home screen: a paper window for each game, and one for the town they build together.
-const GAMES := [["numbers", "ABC 123 Journey", "4e7f4b"], ["blocky", "Blocky Blaster", "2f5d8a"], ["siren", "Siren City", "c4472d"], ["town", "Our Town", "b0476a"], ["bounce", "Moon Bounce", "4a4e8a"]]
+const GAMES := [["numbers", "ABC 123 Journey", "4e7f4b"], ["blocky", "Blocky Blaster", "2f5d8a"], ["bounce", "Moon Bounce", "4a4e8a"], ["town", "Our Town", "b0476a"], ["siren", "Siren City", "c4472d"]]
 const KID_PICS := {liam = "res://blocky/assets/art/pilot_0.png", ezra = "res://blocky/assets/art/pilot_1.png"}
 var main
 var t := 0.0
