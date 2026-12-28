@@ -223,6 +223,7 @@ func _process(delta: float) -> void:
 			var tip := _lookup_tooltip_at(drag_start_pos)
 			if not tip.is_empty():
 				hover_tooltip = tip
+				_say_tip(tip)
 				needs_redraw = true
 
 	if view == "play" and not g.is_empty() and not sticker_drawer_open and inspected_card_id < 0 and score_index < 0:
@@ -676,10 +677,12 @@ func notify(msg: String) -> void:
 	_mark_dirty()
 
 ## Stickers are read by the same voice as everything else. Every sticker has a recording, so the phone's own voice is never used.
-func _speak(text: String, cid: int = -1) -> void:
+func _speak(_text: String, cid: int = -1) -> void: _speak_clip("card_%d" % cid)
+
+func _speak_clip(file: String) -> void:
 	if not bool(save_data.get("settings", {}).get("tts", true)):
 		return
-	var clip := "res://blocky/voice/card_%d.mp3" % cid
+	var clip := "res://blocky/voice/%s.mp3" % file
 	Sound.hush()
 	if ResourceLoader.exists(clip):
 		if card_voice == null:
@@ -1037,28 +1040,28 @@ func _inspect_board_tooltip(pos: Vector2) -> Dictionary:
 				return {
 					"anchor": anchor,
 					"title": "Frozen Block",
-					"desc": "Wrapped in fridge-box ice! Clear a line through it once to crack the ice, and again to clear it.",
+					"desc": "It is frozen. The first line cracks the ice, and the next one clears it.",
 					"sticker_id": 7
 				}
 			if bool(tile.get("burn", false)):
 				return {
 					"anchor": anchor,
 					"title": "Burning Block",
-					"desc": "Caught on fire! Clear this block on this move for +20 bonus points before the flames go out.",
+					"desc": "It is hot! Clear it now for +20 points, before the fire goes out.",
 					"sticker_id": 8
 				}
 			if c2 >= 0 and c2 != int(tile["c"]):
 				return {
 					"anchor": anchor,
-					"title": "Dual-Color Block",
-					"desc": "Fused from two triangles! Counts as both colors for line bonuses and Boost Stickers.",
+					"title": "Two-Color Block",
+					"desc": "Made of two triangles. It counts as both colors.",
 					"sticker_id": 11
 				}
 			if hm != 0:
 				return {
 					"anchor": anchor,
-					"title": "Half-Triangle Block",
-					"desc": "Drop a matching triangle onto this square to fuse them into a Dual-Color block!",
+					"title": "Triangle",
+					"desc": "Put a triangle that fits on this square, and it is whole again.",
 					"sticker_id": 21
 				}
 
@@ -1072,21 +1075,21 @@ func _inspect_board_tooltip(pos: Vector2) -> Dictionary:
 				return {
 					"anchor": f_anchor,
 					"title": "Gold Star Tile",
-					"desc": "Place a block here and clear a line across it for +150 bonus points!",
+					"desc": "Fill a line across this star for extra points: +120, and the move x1.5!",
 					"sticker_id": 33
 				}
 			if g["conduit_tiles"].has(idx2):
 				return {
 					"anchor": f_anchor,
 					"title": "Spark Conduit Tile",
-					"desc": "Clearing a line across this glowing tile boosts your score with extra spark energy!",
+					"desc": "Clear a block on this square, and lightning clears everything above and below it.",
 					"sticker_id": 3
 				}
 			if g["vault_tiles"].has(idx2):
 				return {
 					"anchor": f_anchor,
 					"title": "Bottle-Cap Vault",
-					"desc": "Clear a line through this vault square to earn +1 Bottle Cap for reward rerolls!",
+					"desc": "Fill a line across this square for +200 points and a bottle cap.",
 					"sticker_id": 5
 				}
 	return {}
@@ -1110,6 +1113,11 @@ func _lookup_tooltip_at(pos: Vector2) -> Dictionary:
 				"sticker_id": int(z["sticker_id"])
 			}
 	return {}
+
+## A special block that is touched says what it does.
+func _say_tip(tip: Dictionary) -> void:
+	var sp := CardCatalog.SPECIAL_NAMES.find(String(tip["title"]).trim_suffix(" Block"))
+	if sp >= 0 and String(tip["title"]).ends_with(" Block"): _speak_clip("card_b%d" % sp)
 
 # === INPUT HANDLING ===
 
@@ -1207,7 +1215,8 @@ func _on_pointer_down(pos: Vector2) -> void:
 		var tip := _lookup_tooltip_at(pos)
 		if not tip.is_empty():
 			sticky_tooltip = tip
-			sticky_tooltip_timer = 3.2
+			sticky_tooltip_timer = 4.2
+			_say_tip(tip)
 			thumb_scrubbing_board = true
 			_mark_dirty()
 		elif not sticky_tooltip.is_empty():
@@ -2218,7 +2227,7 @@ func _draw_gameplay(vp: Vector2) -> void:
 				if sp_id >= 0 and sp_id < CardCatalog.SPECIAL_NAMES.size():
 					_add_tooltip_zone(pr.grow(6.0), String(CardCatalog.SPECIAL_NAMES[sp_id]) + " Block", String(CardCatalog.SPECIAL_EFFECTS[sp_id]) + " (Tap to rotate, drag to place!)", sp_id)
 				elif hm_id != 0:
-					_add_tooltip_zone(pr.grow(6.0), "Half-Triangle Piece", "Fits onto a matching triangle on the board to fuse into a Dual-Color block! (Tap to rotate)", 21)
+					_add_tooltip_zone(pr.grow(6.0), "Half-Triangle Piece", "Put it together with a triangle on the board. Tap to turn it.", 21)
 
 	# === 91% - 98%: Bottom Corner Gear & Replay + Compact Corrugated Craft Tokens ===
 	var bot_h := 56.0
@@ -2301,9 +2310,9 @@ func _draw_gameplay(vp: Vector2) -> void:
 
 	if has_spark:
 		var sp_r := Rect2(tx, bot_y, tok_w, bot_h)
-		CraftDraw.draw_cardboard_token(self, sp_r, "Spark", 32, true, -1, 3, true)
+		CraftDraw.draw_cardboard_token(self, sp_r, "Spark", 36, true, -1, 3, true)
 		_add_hit(sp_r, "wild_spark")
-		_add_tooltip_zone(sp_r, "Wild Spark (%d left)" % int(g["wild_sparks"]), "Tap to turn plain blocks on the board into Special Blocks!", 32)
+		_add_tooltip_zone(sp_r, "Wild Spark (%d left)" % int(g["wild_sparks"]), "Tap to turn plain blocks on the board into Special Blocks!", 36)
 		tx += tok_w + tok_gap
 
 	if has_mirror:

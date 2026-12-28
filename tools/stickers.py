@@ -98,12 +98,48 @@ T = """
 165|0|n1|~1 ~5|You always get two triangles that fit together.|Every time you get new pieces, two of them are triangles that fit together.
 190|0|~ww/w.|~ww/.w|A new button turns your piece around, like in a mirror.|The Flip button mirrors one of your pieces, once for every three pieces.
 240|0|=wwwww|#yyy/y.y/yyy|Fill a line, and the edge turns yellow.|After every line, all blocks at the outer edge turn yellow.
-279|0|s32|~(0)(2)(15)|Tap the spark, and blocks on the board turn into surprises.|You get 2 Wild Sparks on every board. Each one turns some plain blocks into special ones.
+279|0|s36|~(0)(2)(15)|Tap the spark, and blocks on the board turn into surprises.|You get 2 Wild Sparks on every board. Each one turns some plain blocks into special ones.
 300|1|=(5)w(5)w(5)|save|Three gold blocks at once save you when the box is full.|3 or more Gold blocks in one move give you 1 rescue: new pieces when nothing fits.
 317|0|n6|s32:35|A spaceship comes and picks up a lot of blocks.|After every 6th piece, a UFO beams up the fullest column.
 318|0|%1 %5|s15|Put two triangles together, and a rocket flies.|Two triangles that fit together fire a Rocket along that row.
 348|1|clock|p2:+5|A little more time when the clock runs out.|When the clock reaches zero, you get 5 more seconds, once on every board.
 """
+# The special blocks: what happens | what the voice reads. In the order of SPECIAL_NAMES in CardCatalog.gd.
+BLOCKS = """
+#***/*(0)*/***|A bomb. It blows up the blocks around it.
+s2 p3|A moon. It makes the next star worth more.
+p2:+150|A star. It gives extra points.
+#.*./.(3)./.*.|Lightning. It zaps everything up and down.
+=rygb p1:+70|A rainbow. It fits every color.
+p2:+125|Gold. It gives extra points.
+p2:x1.5|A diamond. It makes your points grow.
+#.b*/.**/r*.|Ice. It clears blocks of the same color that touch.
+#www/w(8)w/www p1|Fire. Hot blocks give more points.
+#*****/*****/**(9)**/*****/*****|A black hole. That is the biggest boom of all.
+p3:x2|Double points!
+p2|A copy block. It does the last special again.
+#r*./.*b/*.g|A laser. It cuts one block out of every row.
+p1 p3|Jelly! How many points? It is a surprise.
+#(14)../.**/.**|An echo. It goes boom on the other side.
+#.../**(15)/...|A rocket. It clears the whole line.
+#w../.../..w p1:+3|A space rock. Empty places give points.
+#...../.***./.***./.***.|A treasure. It goes boom in a surprise place.
+=rygb p1:+90|A whirl. It fits every color.
+s0 s3 p2:+85|An alien. The more surprises at once, the more points.
+#*.*.*/.***./**(20)**/.***./*.*.*|A magic ring. It goes boom in eight directions.
+#*../.(21)./..*|A crystal. It cuts from corner to corner.
+#..*/.(22)./*..|A magnet. It cuts from corner to corner.
+#(23)../.../..*|A crown. It clears a corner far away.
+=wwwww p2|A big bright star. It pays your last line again.
+p3:+1,500|A lucky clover. Sometimes you win big.
+#(26).*/.*./*..|A clock. All the clocks go away together.
+#rgy/b(27)r/gyb #bbb/b(27)b/bbb|Paint. It paints the blocks around it.
+s0 s3 s15|A planet. It starts all the other surprises.
+#*w*/.*w/w.*|A comet. It clears every block of one color.
+p2:+120|Two arrows. They give extra points.
+p2:+180|A shield. It gives extra points.
+#.*./.*./.*.|A spaceship. It picks up a whole line of blocks.
+""".strip().split("\n")
 root = Path(__file__).resolve().parents[1]
 cards = json.loads((root / "blocky/data/cards.json").read_text()); pics = {}; spoken = {}
 for line in T.strip().split("\n"):
@@ -124,14 +160,17 @@ for line in T.strip().split("\n"):
     if k in ("190",): c["icon"] = 30
     if k == "348": c["icon"] = 26
     if k in ("159",): c["icon"] = 27
-    if k == "279": c["icon"] = 32
+    if k == "279": c["icon"] = 36
     if when[0] == "~" and "(" in when: c["icon"] = int(re.search(r"\((\d+)\)", when)[1])
+for i, line in enumerate(BLOCKS):
+    then, say = line.split("|"); pics["b%d" % i] = {"tier": 0, "when": ["~(%d)" % i], "then": then.split(" "), "say": say}; spoken["b%d" % i] = say
+assert len(BLOCKS) == 33
 (root / "blocky/data/pictures.json").write_text(json.dumps(pics, indent="\t") + "\n")
 (root / "blocky/data/spoken.json").write_text(json.dumps(spoken, indent="\t") + "\n")
 (root / "blocky/data/cards.json").write_text(json.dumps(cards, ensure_ascii=False, indent=2))
 doc = ["# The 96 active stickers\n", "Every sticker shows a picture of when it works and what it brings, and the voice reads one short sentence. This is the exact rule behind each one.\n\nThe full data file retains older entries for save compatibility."]
 for r, n in enumerate(["Common", "Uncommon", "Rare", "Epic", "Legendary"]):
     doc.append("\n## " + n + "\n")
-    doc += ["- **%s** - %s" % (cards[int(k)]["name"], cards[int(k)]["desc"].replace("ACTIVE TOOL: ", "")) for k in pics if cards[int(k)]["rank"] == r]
+    doc += ["- **%s** - %s" % (cards[int(k)]["name"], cards[int(k)]["desc"].replace("ACTIVE TOOL: ", "")) for k in pics if k[0] != "b" and cards[int(k)]["rank"] == r]
 (root / "docs/Catalog.md").write_text("\n".join(doc) + "\n")
-print(len(pics), "stickers")
+print(len(pics) - 33, "stickers")

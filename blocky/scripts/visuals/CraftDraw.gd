@@ -233,7 +233,7 @@ static func draw_cardboard_token(ci: CanvasItem, rect: Rect2, label: String, sti
 
 	if sticker_id >= 0:
 		var ic := Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + rect.size.y * 0.36)
-		if sticker_id >= 33:
+		if sticker_id >= 33 and sticker_id != 36:
 			CraftStickers.draw_bonus_sticker(ci, ic, minf(rect.size.x, rect.size.y) * 0.27, sticker_id, -0.05, icon_alpha)
 		else:
 			CraftStickers.draw_special_sticker(ci, ic, minf(rect.size.x, rect.size.y) * 0.27, sticker_id, -0.05, icon_alpha)
@@ -624,9 +624,33 @@ static func draw_cosmos_backdrop(ci: CanvasItem, vp: Vector2, show_sky_props: bo
 		var sp: Vector2 = star_pts[idx]
 		draw_foil_star(ci, Vector2(sp.x * vp.x, sp.y * vp.y), 5.5 if idx % 2 == 0 else 3.8, float(idx) * 0.45)
 
+## What a special block does, as a picture with one short sentence. The voice reads the same words.
+static func draw_block_tip(ci: CanvasItem, vp: Vector2, anchor: Vector2, title: String, sp: int, lift: float, desc: String) -> void:
+	var w := minf(344.0, vp.x - 28.0)
+	var h := 152.0
+	var above := anchor.y - lift - h >= 14.0
+	var r := Rect2(clampf(anchor.x - w / 2, 14.0, vp.x - w - 14.0), anchor.y - lift - h if above else minf(vp.y - h - 14.0, anchor.y + 34.0), w, h)
+	draw_soft_shadow(ci, r, Vector2(4, 7), 7.0, 0.42)
+	ci.draw_rect(r, COL_PAPER)
+	ci.draw_rect(r, Color("#f2b632"), false, 3.0)
+	var x := clampf(anchor.x, r.position.x + 18.0, r.end.x - 18.0)
+	var y := r.end.y - 1.0 if above else r.position.y + 1.0
+	ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 9, y), Vector2(x + 9, y), Vector2(x, y + (10.0 if above else -10.0))]), Color("#f2b632"))
+	ci.draw_string(CraftFonts.button, r.position + Vector2(14, 24), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, COL_INK)
+	if "Frozen" in desc: CraftStickers.draw_special_sticker(ci, Vector2(r.end.x - 22.0, r.position.y + 20.0), 13.0, 7)
+	StickerPic.draw_key(ci, Rect2(r.position + Vector2(14, 32), Vector2(w - 28, 84)), "b%d" % sp, Time.get_ticks_msec() / 1000.0)
+	var words := StickerPic.block_say(sp)
+	var fs := 15
+	while fs > 11 and CraftFonts.body.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - 20.0: fs -= 1
+	var ww := CraftFonts.body.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	ci.draw_string(CraftFonts.body, Vector2(r.get_center().x - ww / 2, r.end.y - 12.0), words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#4a3828"))
+
 ## Tactile handmade craft tooltip note for mouse hover & thumb press/tap over anything special!
 static func draw_craft_tooltip(ci: CanvasItem, vp: Vector2, anchor: Vector2, title: String, desc: String, sticker_id: int = -1, lift_px: float = 54.0) -> void:
 	CraftFonts.ensure_loaded()
+	if title.ends_with(" Block") and CardCatalog.SPECIAL_NAMES.has(title.trim_suffix(" Block")):
+		draw_block_tip(ci, vp, anchor, title.trim_suffix(" Block"), sticker_id, lift_px, desc)
+		return
 	var has_icon := sticker_id >= 0
 	var pad_l := 58.0 if has_icon else 14.0
 	var pad_r := 14.0
@@ -666,7 +690,7 @@ static func draw_craft_tooltip(ci: CanvasItem, vp: Vector2, anchor: Vector2, tit
 
 	if has_icon:
 		var ic := Vector2(r.position.x + 30.0, r.position.y + box_h * 0.52)
-		if sticker_id >= 33:
+		if sticker_id >= 33 and sticker_id != 36:
 			CraftStickers.draw_bonus_sticker(ci, ic, 19.0, sticker_id, -0.05, 1.0)
 		else:
 			CraftStickers.draw_special_sticker(ci, ic, 19.0, sticker_id, -0.05, 1.0)

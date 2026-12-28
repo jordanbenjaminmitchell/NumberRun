@@ -20,7 +20,7 @@ func run() -> void:
 		check(StickerPic.say(id).length() <= 72 and StickerPic.say(id).ends_with(".") or StickerPic.say(id).ends_with("?") , "%s: short words" % c.name)
 		for w in ["Ruby", "Topaz", "Emerald", "Sapphire", "Monochrome", "queue", "gem"]: check(not w in String(c.desc).replace("gems", "") and not w in StickerPic.say(id), "%s says %s" % [c.name, w])
 		check(ResourceLoader.exists("res://blocky/voice/card_%d.mp3" % id), "%s is read aloud" % c.name)
-		check(int(c.icon) >= 0 and int(c.icon) <= 35, "%s has an icon" % c.name)
+		check(int(c.icon) >= 0 and int(c.icon) <= 36, "%s has an icon" % c.name)
 		for side in ["when", "then"]:
 			for tok in StickerPic.pics()[str(id)][side]: check(String(tok)[0] in "=|#~%spnc", "%s: %s can be drawn" % [c.name, tok])
 	# A sticker that brings a special block shows that very block
@@ -35,6 +35,12 @@ func run() -> void:
 			CardEffects.emit(g, "deal")
 			for a in g.tray[0]: seen[a.s] = true
 		check(seen.has(deal[id]) and int(CardCatalog.get_card(id).icon) == deal[id], "%s puts its own block on the pieces, %s" % [CardCatalog.get_card(id).name, seen.keys()])
+
+	# ---- every special block explains itself too
+	for sp in CardCatalog.SPECIAL_NAMES.size():
+		var p: Dictionary = StickerPic.pics()["b%d" % sp]
+		check(p.when == ["~(%d)" % sp] and p.then.size() > 0 and String(p.say).length() <= 72, "%s has a picture" % CardCatalog.SPECIAL_NAMES[sp])
+		check(ResourceLoader.exists("res://blocky/voice/card_b%d.mp3" % sp), "%s is read aloud" % CardCatalog.SPECIAL_NAMES[sp])
 
 	# ---- the boards of Kids Adventure
 	var last_squares := 0.0
@@ -115,6 +121,12 @@ func run() -> void:
 	for i in BoardGeo.get_board(m.g.board).active: m.g.b[i] = GameEngine.tile_fixed(i % 4, -1)
 	m._check_stage_end()
 	check(m.view == "fail", "a full box still ends Score Attack")
+
+	# ---- touching a bomb tells what it does
+	m.start_run(0, 0)
+	m.sticky_tooltip = {}
+	m._say_tip({title = "Bomb Block"})
+	check(m.card_voice != null and m.card_voice.stream.resource_path.ends_with("card_b0.mp3"), "the bomb speaks")
 
 	# ---- choosing a sticker: the first tap reads, the second one takes
 	m.start_run(0, 0)

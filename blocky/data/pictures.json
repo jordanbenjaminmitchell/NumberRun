@@ -934,7 +934,7 @@
 	"279": {
 		"tier": 0,
 		"when": [
-			"s32"
+			"s36"
 		],
 		"then": [
 			"~(0)(2)(15)"
@@ -981,5 +981,347 @@
 			"p2:+5"
 		],
 		"say": "A little more time when the clock runs out."
+	},
+	"b0": {
+		"tier": 0,
+		"when": [
+			"~(0)"
+		],
+		"then": [
+			"#***/*(0)*/***"
+		],
+		"say": "A bomb. It blows up the blocks around it."
+	},
+	"b1": {
+		"tier": 0,
+		"when": [
+			"~(1)"
+		],
+		"then": [
+			"s2",
+			"p3"
+		],
+		"say": "A moon. It makes the next star worth more."
+	},
+	"b2": {
+		"tier": 0,
+		"when": [
+			"~(2)"
+		],
+		"then": [
+			"p2:+150"
+		],
+		"say": "A star. It gives extra points."
+	},
+	"b3": {
+		"tier": 0,
+		"when": [
+			"~(3)"
+		],
+		"then": [
+			"#.*./.(3)./.*."
+		],
+		"say": "Lightning. It zaps everything up and down."
+	},
+	"b4": {
+		"tier": 0,
+		"when": [
+			"~(4)"
+		],
+		"then": [
+			"=rygb",
+			"p1:+70"
+		],
+		"say": "A rainbow. It fits every color."
+	},
+	"b5": {
+		"tier": 0,
+		"when": [
+			"~(5)"
+		],
+		"then": [
+			"p2:+125"
+		],
+		"say": "Gold. It gives extra points."
+	},
+	"b6": {
+		"tier": 0,
+		"when": [
+			"~(6)"
+		],
+		"then": [
+			"p2:x1.5"
+		],
+		"say": "A diamond. It makes your points grow."
+	},
+	"b7": {
+		"tier": 0,
+		"when": [
+			"~(7)"
+		],
+		"then": [
+			"#.b*/.**/r*."
+		],
+		"say": "Ice. It clears blocks of the same color that touch."
+	},
+	"b8": {
+		"tier": 0,
+		"when": [
+			"~(8)"
+		],
+		"then": [
+			"#www/w(8)w/www",
+			"p1"
+		],
+		"say": "Fire. Hot blocks give more points."
+	},
+	"b9": {
+		"tier": 0,
+		"when": [
+			"~(9)"
+		],
+		"then": [
+			"#*****/*****/**(9)**/*****/*****"
+		],
+		"say": "A black hole. That is the biggest boom of all."
+	},
+	"b10": {
+		"tier": 0,
+		"when": [
+			"~(10)"
+		],
+		"then": [
+			"p3:x2"
+		],
+		"say": "Double points!"
+	},
+	"b11": {
+		"tier": 0,
+		"when": [
+			"~(11)"
+		],
+		"then": [
+			"p2"
+		],
+		"say": "A copy block. It does the last special again."
+	},
+	"b12": {
+		"tier": 0,
+		"when": [
+			"~(12)"
+		],
+		"then": [
+			"#r*./.*b/*.g"
+		],
+		"say": "A laser. It cuts one block out of every row."
+	},
+	"b13": {
+		"tier": 0,
+		"when": [
+			"~(13)"
+		],
+		"then": [
+			"p1",
+			"p3"
+		],
+		"say": "Jelly! How many points? It is a surprise."
+	},
+	"b14": {
+		"tier": 0,
+		"when": [
+			"~(14)"
+		],
+		"then": [
+			"#(14)../.**/.**"
+		],
+		"say": "An echo. It goes boom on the other side."
+	},
+	"b15": {
+		"tier": 0,
+		"when": [
+			"~(15)"
+		],
+		"then": [
+			"#.../**(15)/..."
+		],
+		"say": "A rocket. It clears the whole line."
+	},
+	"b16": {
+		"tier": 0,
+		"when": [
+			"~(16)"
+		],
+		"then": [
+			"#w../.../..w",
+			"p1:+3"
+		],
+		"say": "A space rock. Empty places give points."
+	},
+	"b17": {
+		"tier": 0,
+		"when": [
+			"~(17)"
+		],
+		"then": [
+			"#...../.***./.***./.***."
+		],
+		"say": "A treasure. It goes boom in a surprise place."
+	},
+	"b18": {
+		"tier": 0,
+		"when": [
+			"~(18)"
+		],
+		"then": [
+			"=rygb",
+			"p1:+90"
+		],
+		"say": "A whirl. It fits every color."
+	},
+	"b19": {
+		"tier": 0,
+		"when": [
+			"~(19)"
+		],
+		"then": [
+			"s0",
+			"s3",
+			"p2:+85"
+		],
+		"say": "An alien. The more surprises at once, the more points."
+	},
+	"b20": {
+		"tier": 0,
+		"when": [
+			"~(20)"
+		],
+		"then": [
+			"#*.*.*/.***./**(20)**/.***./*.*.*"
+		],
+		"say": "A magic ring. It goes boom in eight directions."
+	},
+	"b21": {
+		"tier": 0,
+		"when": [
+			"~(21)"
+		],
+		"then": [
+			"#*../.(21)./..*"
+		],
+		"say": "A crystal. It cuts from corner to corner."
+	},
+	"b22": {
+		"tier": 0,
+		"when": [
+			"~(22)"
+		],
+		"then": [
+			"#..*/.(22)./*.."
+		],
+		"say": "A magnet. It cuts from corner to corner."
+	},
+	"b23": {
+		"tier": 0,
+		"when": [
+			"~(23)"
+		],
+		"then": [
+			"#(23)../.../..*"
+		],
+		"say": "A crown. It clears a corner far away."
+	},
+	"b24": {
+		"tier": 0,
+		"when": [
+			"~(24)"
+		],
+		"then": [
+			"=wwwww",
+			"p2"
+		],
+		"say": "A big bright star. It pays your last line again."
+	},
+	"b25": {
+		"tier": 0,
+		"when": [
+			"~(25)"
+		],
+		"then": [
+			"p3:+1,500"
+		],
+		"say": "A lucky clover. Sometimes you win big."
+	},
+	"b26": {
+		"tier": 0,
+		"when": [
+			"~(26)"
+		],
+		"then": [
+			"#(26).*/.*./*.."
+		],
+		"say": "A clock. All the clocks go away together."
+	},
+	"b27": {
+		"tier": 0,
+		"when": [
+			"~(27)"
+		],
+		"then": [
+			"#rgy/b(27)r/gyb",
+			"#bbb/b(27)b/bbb"
+		],
+		"say": "Paint. It paints the blocks around it."
+	},
+	"b28": {
+		"tier": 0,
+		"when": [
+			"~(28)"
+		],
+		"then": [
+			"s0",
+			"s3",
+			"s15"
+		],
+		"say": "A planet. It starts all the other surprises."
+	},
+	"b29": {
+		"tier": 0,
+		"when": [
+			"~(29)"
+		],
+		"then": [
+			"#*w*/.*w/w.*"
+		],
+		"say": "A comet. It clears every block of one color."
+	},
+	"b30": {
+		"tier": 0,
+		"when": [
+			"~(30)"
+		],
+		"then": [
+			"p2:+120"
+		],
+		"say": "Two arrows. They give extra points."
+	},
+	"b31": {
+		"tier": 0,
+		"when": [
+			"~(31)"
+		],
+		"then": [
+			"p2:+180"
+		],
+		"say": "A shield. It gives extra points."
+	},
+	"b32": {
+		"tier": 0,
+		"when": [
+			"~(32)"
+		],
+		"then": [
+			"#.*./.*./.*."
+		],
+		"say": "A spaceship. It picks up a whole line of blocks."
 	}
 }

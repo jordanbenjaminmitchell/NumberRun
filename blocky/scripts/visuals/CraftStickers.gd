@@ -18,7 +18,8 @@ const KRAFT := Color("#c8a67c")
 ## Draws an illustrated die-cut paper sticker with slight organic tilt and soft peel-edge shadow.
 static func draw_special_sticker(ci: CanvasItem, center: Vector2, radius: float, special_id: int, tilt: float = 0.0, alpha: float = 1.0) -> void:
 	CraftTextures.ensure_loaded()
-	var sid := posmod(special_id, 33)
+	# The block that picks up a column is a spaceship. The sparkle that was drawn for it belongs to the Wild Spark, number 36.
+	var sid := 35 if special_id == 32 else 32 if special_id == 36 else special_id if special_id in [33, 34, 35] else posmod(special_id, 33)
 	var tex := CraftTextures.get_sticker(sid)
 	var sz := radius * 2.18
 	if tex != null:

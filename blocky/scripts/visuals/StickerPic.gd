@@ -12,11 +12,16 @@ static func pics() -> Dictionary:
 
 static func has(id: int) -> bool: return pics().has(str(id))
 static func say(id: int) -> String: return String(pics()[str(id)].say) if has(id) else String(CardCatalog.get_card(id).desc)
+## A special block, like a bomb. Its picture and words are kept under "b0" and up.
+static func block_say(sp: int) -> String: return String(pics()["b%d" % sp].say)
+
 static func tier(id: int) -> int: return int(pics()[str(id)].tier) if has(id) else 2
 
-static func draw(ci: CanvasItem, r: Rect2, id: int, t := 0.0) -> void:
-	if not has(id): return
-	var p: Dictionary = pics()[str(id)]
+static func draw(ci: CanvasItem, r: Rect2, id: int, t := 0.0) -> void: draw_key(ci, r, str(id), t)
+
+static func draw_key(ci: CanvasItem, r: Rect2, key: String, t := 0.0) -> void:
+	if not pics().has(key): return
+	var p: Dictionary = pics()[key]
 	var gap := minf(46.0, r.size.x * 0.13)
 	var w := (r.size.x - gap) / 2
 	side(ci, Rect2(r.position, Vector2(w, r.size.y)), p.when, 1.0)
@@ -86,7 +91,7 @@ static func token(ci: CanvasItem, r: Rect2, tok: String, grow: float) -> void:
 				block(ci, q, "w")
 
 static func sticker(ci: CanvasItem, c: Vector2, rad: float, id: int) -> void:
-	if id > 32: CraftStickers.draw_bonus_sticker(ci, c, rad, id)
+	if id > 32 and id != 36: CraftStickers.draw_bonus_sticker(ci, c, rad, id)
 	else: CraftStickers.draw_special_sticker(ci, c, rad, id)
 
 static func board(ci: CanvasItem, r: Rect2, tok: String, grow: float) -> void:

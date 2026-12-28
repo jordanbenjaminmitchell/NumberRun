@@ -72,6 +72,11 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.15.1:** the special blocks in Blocky Blaster explain themselves. Tap one on the board, or hold a piece that has one, and a picture and the voice tell what it does. The block that picks up a column looks like a spaceship now, and the special squares have clearer words.
+
+| ![Special blocks](docs/blocky-blocks.png) |
+|---|
+
 **2.15.0:** Blocky Blaster for small hands. Stickers that explain themselves, boards that grow, and friends who come to help.
 - **All 96 stickers have a picture:** when this happens, you get that. One short sentence goes with it, read out loud. In Kids Adventure the first tap reads a sticker and the second one takes it. A sticker that works is held up over your friend. The [exact rules](docs/Catalog.md) are still there for whoever wants them.
 - **Kids Adventure starts small.** The first boards have fewer and bigger squares, and new rules come a little at a time. Filling the lines wins the board, and the points decide between one, two and three stars.
