@@ -44,12 +44,22 @@ func find_lost() -> void:
 			people.set_value(str(i), "call", c.get_value("me", "call"))
 			keep_list()
 
+## A truck friend who left the shop. Whoever had bought her gets the 35 stars back, once.
+func gone_rider() -> void:
+	var gone := "rider_nova"
+	if cfg.get_value("fam", "friends", []).has("c_nova"): cfg.set_value("fam", "friends", cfg.get_value("fam", "friends").filter(func(f): return f != "c_nova"))
+	if not cfg.has_section_key("shop", "own_" + gone): return
+	cfg.erase_section_key("shop", "own_" + gone)
+	if cfg.get_value("shop", "wear_rider", "") == gone or cfg.get_value("shop", "wear_rider", "") == "nova": cfg.set_value("shop", "wear_rider", "")
+	cfg.set_value("shop", "stars", int(cfg.get_value("shop", "stars", 0)) + 35)
+
 ## The list of players, always written the safe way.
 func keep_list() -> void: write_file(people, LIST)
 
 func open_save() -> void:
 	cfg = ConfigFile.new()
 	read_file(cfg, save_path())
+	gone_rider()
 	if not cfg.has_section_key("shop", "stars"):
 		var n := 0
 		if cfg.has_section("stars"):
@@ -102,7 +112,7 @@ func players() -> Array:
 
 func face(id := who) -> int: return real_face(int(people.get_value(str(id), "face", 1)))
 ## A number from 1 to 9, or somebody from the crew, who have numbers below zero.
-static func real_face(f: int) -> int: return f if f < 0 and f >= -8 else clampi(f, 1, 9)
+static func real_face(f: int) -> int: return -6 if f == -7 else f if f < 0 and f >= -8 else clampi(f, 1, 9)
 
 func name_of(id := who) -> String:
 	var n: String = people.get_value(str(id), "name", "")
@@ -187,6 +197,7 @@ func add_player(face_n: int, name: String) -> int:
 
 ## Player 1 can not be removed, and neither can the last one left.
 func remove_player(id: int) -> void:
+	Help.forget(id)
 	if id == 1 or not people.has_section(str(id)): return
 	if id == who: switch_to(1)
 	Town.bank(Town.earned_by(id))
@@ -320,6 +331,13 @@ func wear(slot: String, item: String) -> void:
 
 func on(key: String, fallback := true) -> bool:
 	return cfg.get_value("settings", key, fallback)
+
+## How often a level was opened before. Asking also counts this time.
+func played(mode: String, level: int) -> int:
+	var k := Levels.star_key(mode, level)
+	var n: int = cfg.get_value("plays", k, 0)
+	cfg.set_value("plays", k, n + 1)
+	return n
 
 func toggle(key: String, fallback := true) -> bool:
 	cfg.set_value("settings", key, not on(key, fallback))

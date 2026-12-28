@@ -171,6 +171,7 @@ func stars(ci: CanvasItem, p: Vector2, near: bool, tall := TALL) -> void:
 		if (o.y > 0) != near: continue
 		var c: Vector2 = q + Vector2(o.x * 82, o.y * 20) * k
 		var r := (17 + o.y * 4) * k * a
+		if r < 0.5: continue
 		if i % 2:
 			ci.draw_colored_polygon(Btn.star(c + Vector2(1, 3), r * 0.8), Color(0.13, 0.09, 0.12, 0.3 * a))
 			ci.draw_colored_polygon(Btn.star(c, r * 0.8), Color(Art.CREAM, a))

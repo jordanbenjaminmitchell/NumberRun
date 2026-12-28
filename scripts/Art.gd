@@ -230,9 +230,13 @@ func signs_width(s: String, h: float) -> float:
 	for ch in s: w += (boxes[ch][2] - boxes[ch][0]) * h / 456.0
 	return w - (s.length() - 1) * h * 0.05
 
-## The crew as avatars. A player with one of these has a face below zero: -1 is the lion with Jack.
+## The crew as avatars. A player with one of these has a face below zero: -1 is the lion with Jack, and the lemur is -8.
 ## name, the middle of the body, the eyes, where a hat sits, and how wide the head is, in the pixels of art/av_N.png.
-const CREW := [["Liam and Jack", 152, 90, 34, 110], ["Ezra", 140, 164, 60, 215], ["Mako", 153, 135, 62, 220], ["Omi", 208, 133, 50, 200], ["Opi", 134, 195, 85, 215], ["Lizzy", 189, 155, 70, 210], ["Nova", 140, 147, 60, 230], ["Lemur", 142, 75, 35, 100]]
+const CREW := [["Liam and Jack", 152, 90, 34, 110], ["Ezra", 140, 164, 60, 215], ["Mako", 153, 135, 62, 220], ["Omi", 208, 133, 50, 200], ["Opi", 134, 195, 85, 215], ["Lizzy", 189, 155, 70, 210], ["Lemur", 142, 75, 35, 100]]
+
+static func crew_of(v: int) -> Array: return CREW[mini(-v, CREW.size()) - 1]
+## Everybody who can be picked as a face.
+const CREW_FACES := [-1, -2, -3, -4, -5, -6, -8]
 
 ## Painted number standing on the point "foot". Below zero it is somebody from the crew.
 func number(ci: CanvasItem, v: int, foot: Vector2, h: float) -> void:
@@ -243,7 +247,7 @@ func number(ci: CanvasItem, v: int, foot: Vector2, h: float) -> void:
 
 ## The same crew on their feet: they bob, hop, and wear what was bought in the shop. Shoes stay their own.
 func critter(ci: CanvasItem, v: int, foot: Vector2, h: float, phase: float, air: bool, happy: bool) -> void:
-	var q: Array = CREW[-v - 1]
+	var q: Array = crew_of(v)
 	var tx := pic("av_%d" % -v)
 	var s := h * 1.32 / tx.get_height()
 	var k := h / 150.0

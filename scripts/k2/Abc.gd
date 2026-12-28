@@ -299,6 +299,10 @@ static func drum(level: int, salt := 0) -> Array:
 			q.lines = ["dr_tap", say(q.word)]
 		elif level <= 5:
 			var w: Dictionary = one(r, all_slide([0, 1, 2] if level == 4 else [3, 5]).filter(func(x): return not "x" in x.word and not x.parts.any(func(p): return p[0] in ["ar", "or"])))
+			if level == 4:
+				# Three sounds and another number take turns, so tapping three is not always right
+				var some: Array = all_slide([0, 1, 2, 3]).filter(func(x): return not "x" in x.word and (x.parts.size() == 3) == ((i + salt) % 2 == 0) and not x.parts.any(func(p): return p[0] in ["ar", "or"]))
+				if some.size(): w = one(r, some)
 			q.word = w.word
 			q.key = w.word
 			q.sounds = w.parts.map(func(p): return "sd_" + p[1])

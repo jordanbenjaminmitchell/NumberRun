@@ -11,7 +11,7 @@ func run() -> void:
 	for l in ["al_hi", "al_more", "al_all", "al_how", "al_idea", "al_next", "al_done"]: check(have(l), l)
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
-	await until("players")
+	await until("welcome")
 	save.enlist(save.who, 1, "Liam")
 	var sizes := [Vector2i(2400, 1080), Vector2i(1280, 720), Vector2i(2048, 1536), Vector2i(1920, 1200)]
 	for turn in 4:

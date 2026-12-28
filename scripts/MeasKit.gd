@@ -12,7 +12,7 @@ const LIST := [
 	[["weigh", {top = 5, sizes = [1]}], ["weigh", {top = 8, sizes = [1, 2]}]],
 	[["dial", {top = 10}], ["dial", {top = 10}], ["dial", {top = 20}]],
 	[["weigh", {top = 12, sizes = [1, 2, 5]}], ["weigh", {top = 20, sizes = [1, 5, 10]}]],
-	[["best", {of = ["berry", "mallow"]}], ["best", {of = ["bread", "cat"]}], ["best", {of = ["elephant", "bowl"]}]],
+	[["best", {of = ["berry", "mallow", "bread"]}], ["best", {of = ["bread", "cat", "berry", "bowl"]}], ["best", {of = ["elephant", "bowl", "cat", "mallow"]}]],
 	[["heavier", {}], ["dial", {oz = true}], ["weigh", {top = 15, sizes = [1, 2, 5]}], ["dial", {top = 20}]],
 	[["more", {}], ["more", {}], ["more", {least = true}]],
 	[["pour", {top = 4}], ["pour", {top = 6}], ["pour", {top = 8}]],
@@ -55,6 +55,8 @@ static func make(level: int, salt := 0) -> Dictionary:
 			made = round_for(q[0], q[1], r)
 			if rounds.all(func(o): return o.key != made.key): break
 		rounds.append(made)
+	# Trading cups has only a few questions, so at least they come in another order
+	if level == 16: rounds = FracKit.mix(r, rounds)
 	return {rounds = rounds}
 
 static func one(r: RandomNumberGenerator, a: Array) -> Variant:

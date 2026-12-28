@@ -140,8 +140,8 @@ func _test_main_progression_currency_and_save() -> void:
 		_check((m.run["build"] as Array).has(expected_card), "Pilot %d starts with %s" % [p_i, String(CardCatalog.PILOTS[p_i]["card"])])
 	m.start_run(1, 2) # Mako
 	_check(int(m.g["charge"]) == 3, "Mako starts with 3/3 Rocket/UFO charge")
-	m.start_run(1, 5) # Nova
-	_check(int(m.run["cash"]) == 3, "Nova starts with 3 Bottle Caps")
+	m.start_run(1, 5) # Lizzy
+	_check(int(m.run["cash"]) == 3, "Lizzy starts with 3 Bottle Caps")
 	# Load from the JSON on disk instead of reusing the in-memory copy.
 	m.start_run(1, 1)
 	m.g["score"] = m.g["target"]

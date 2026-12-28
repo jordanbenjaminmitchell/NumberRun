@@ -14,7 +14,7 @@ const SPECIAL_NAMES := [
 	"Bomb", "Moon", "Star", "Lightning", "Rainbow", "Gold", "Diamond", "Ice", "Fire", "Black Hole",
 	"Multiplier", "Clone", "Laser", "Jelly", "Echo", "Rocket", "Meteor", "Treasure", "Vortex", "UFO",
 	"Portal", "Prism", "Magnet", "Crown", "Supernova", "Lucky", "Time", "Paint", "Galaxy", "Comet",
-	"Swap", "Shield", "Nova"
+	"Swap", "Shield", "Saucer"
 ]
 
 const SPECIAL_EFFECTS := [
@@ -117,18 +117,8 @@ const PILOTS := [
 	}
 ]
 
-const SLOT5_NOVA_ALT := {
-	"name": "Nova",
-	"role": "Mischievous space cat",
-	"card": "Alien Tax",
-	"perk": "Start with +1 extra Bottle Cap & +40% Spotlight color bonus.",
-	"quips": ["Ooh, shiny cap!", "Mine now!", "Adding that to my pack!"]
-}
-
-static func get_pilot_info(idx: int, use_nova_alt: bool = false) -> Dictionary:
+static func get_pilot_info(idx: int) -> Dictionary:
 	var ci := clampi(idx, 0, PILOTS.size() - 1)
-	if ci == 5 and use_nova_alt:
-		return SLOT5_NOVA_ALT
 	return PILOTS[ci]
 
 ## 96 individually implemented and unit-tested Boost Stickers eligible for the active reward pool.

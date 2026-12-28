@@ -4,7 +4,7 @@ const Fam = preload("res://scripts/Fam.gd")
 ## Clear spots beside the road where nothing tall stands between them and the camera
 const WHO := [
 	["m_meadow", 6.0, -5.0], ["c_mako", -8.0, -4.0], ["m_town", 17.0, 4.0], ["c_omi", -8.0, 16.0], ["m_candy", 18.0, 18.0], ["c_opi", 7.0, 26.0],
-	["m_snow", -4.0, -29.0], ["c_lizzy", -15.0, 27.0], ["m_farm", 26.0, -18.0], ["c_nova", -34.0, -5.0], ["m_ocean", -34.0, 17.0], ["m_space", 34.0, 26.0]]
+	["m_snow", -4.0, -29.0], ["c_lizzy", -15.0, 27.0], ["m_farm", 26.0, -18.0], ["m_ocean", -34.0, 17.0], ["m_space", 34.0, 26.0]]
 const NEAR := 5.2
 var list: Array = []      # {id, node, pic, hop, met}
 var quiet := 0.0

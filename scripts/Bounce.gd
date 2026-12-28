@@ -63,6 +63,7 @@ var lean := 0.0
 var home_spot := {}
 var glad := 0.0
 var held := {}
+var steered := false
 var signs: Array = []
 var seen := 0                 # the next thing to fly past
 
@@ -477,7 +478,9 @@ func tidy(d: float) -> void:
 # ---------------------------------------------------------------- fingers
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT: steer = clampf(e.position.x, 0, size.x) if e.pressed else -1.0
-	elif e is InputEventMouseMotion and steer >= 0: steer = clampf(e.position.x, 0, size.x)
+	elif e is InputEventMouseMotion and steer >= 0:
+		steer = clampf(e.position.x, 0, size.x)
+		steered = true
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e.is_echo(): return
@@ -509,6 +512,11 @@ func _draw() -> void:
 	for b in bits: draw_colored_polygon(Art.snipped(at(b.p), b.r * (1.6 - b.t), 7), b.c)
 	for w in words: Art.text(self, w.s, at(w.p) - Vector2(0, w.t * 60), 54, Art.INK, 18)
 	hud()
+	# Nobody has steered yet: a finger shows how
+	if state == "play" and best() < 0.4 and not steered:
+		var p := Vector2(size.x * (0.5 + sin(t * 2) * 0.28), size.y - 190)
+		draw_line(Vector2(size.x * 0.22, p.y - 40), Vector2(size.x * 0.78, p.y - 40), Color(Art.CREAM, 0.8), 8, true)
+		Fam.fit(self, Art.pic("e_hand"), p, Vector2(96, 96))
 	if state == "ready": title()
 	elif state == "over": card("What a trip!")
 	elif state == "moon": card("You are on the Moon!")

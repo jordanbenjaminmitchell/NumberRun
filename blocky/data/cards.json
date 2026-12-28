@@ -751,7 +751,7 @@
   },
   {
     "id": 75,
-    "name": "Nova Bloom",
+    "name": "Star Bloom",
     "desc": "About 1 in 6 plain gems dealt to your tray becomes a Supernova.",
     "event": "deal",
     "icon": 27,
@@ -2281,7 +2281,7 @@
   },
   {
     "id": 228,
-    "name": "Galaxy Nova",
+    "name": "Galaxy Burst",
     "desc": "Galaxy upgrade: Galaxy triggers also queue a Supernova into your next tray.",
     "event": "special",
     "icon": 29,

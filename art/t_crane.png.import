@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/t_crane.png-683d3ca5a729e8554aed582f96d4f9df.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

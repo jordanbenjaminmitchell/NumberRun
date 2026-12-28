@@ -165,14 +165,14 @@ func town_life_test() -> void:
 	await frames(20)
 	check(g.car.model.get_node_or_null("Rider") != null, "the friend from the shop rides along")
 	check(g.car.model.get_node("Driver").texture == root.get_node("Art").tex[str(save.face())], "the player's own number drives")
-	check(g.friends.list.size() == 12, "twelve friends in town")
+	check(g.friends.list.size() == 11, "eleven friends in town")
 	for f in g.friends.list:
 		check(g.district.valid(f.node.position * Vector3(1, 0, 1), 0.8), "%s stands in the clear at %s" % [f.id, f.node.position])
 		check(ResourceLoader.exists("res://voice/fr_%s.mp3" % f.id), "voice for " + f.id)
 		g.car.position = f.node.position + Vector3(3, 0, 0)
 		await frames(4)
 		check(f.hop > 0, f.id + " says hi")
-	check(save.friends().size() == 12 and "fam_crew" in save.stickers(), "meeting friends earns a sticker, %d" % save.friends().size())
+	check(save.friends().size() == 11 and "fam_crew" in save.stickers(), "meeting friends earns a sticker, %d" % save.friends().size())
 	g.car.position = Vector3.ZERO
 	await frames(20)
 	await steer(Vector2.RIGHT, 60)

@@ -65,11 +65,13 @@ func run() -> void:
 
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
+	await until("welcome")
+	app.open("players")
 	await until("players")
 	await frames(3)
 
 	# ---- somebody else types a name first
-	await tap(middle(buttons(app.screen)[3]))
+	await press(app.screen, "Change")
 	await frames(4)
 	check(app.screen.typed != null and app.screen.editing == save.who, "someone else can type a name")
 	app.screen.typed.text = "Maya"
@@ -78,6 +80,7 @@ func run() -> void:
 	await press(app.screen, "Hear it")
 	check(clip() == "names/maya_hi", "the voice says Maya, " + clip())
 	await press(app.screen, "OK")
+	app.open("menu")
 	await until("hub")
 	check(save.name_of() == "Maya" and save.call_of() == "name" and not save.stranger(), "Maya is playing, %s" % save.call_of())
 

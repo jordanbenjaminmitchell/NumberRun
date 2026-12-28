@@ -6,12 +6,12 @@ const QuestKit := preload("res://siren/scripts/QuestKit.gd")
 ## Things for the other two games, in the same shape as the list in Shop.gd: [slot, name, price]
 const ITEMS := [
 	["rider", "meadow", 8], ["rider", "farm", 10], ["rider", "town", 12], ["rider", "snow", 14], ["rider", "ocean", 16], ["rider", "candy", 18], ["rider", "space", 20],
-	["rider", "liam", 15], ["rider", "ezra", 15], ["rider", "mako", 22], ["rider", "omi", 24], ["rider", "opi", 26], ["rider", "lizzy", 28], ["rider", "nova", 35],
+	["rider", "liam", 15], ["rider", "ezra", 15], ["rider", "mako", 22], ["rider", "omi", 24], ["rider", "opi", 26], ["rider", "lizzy", 28],
 	["puff", "stars", 8], ["puff", "hearts", 10], ["puff", "snow", 12], ["puff", "bubbles", 14], ["puff", "notes", 16], ["puff", "balloons", 18], ["puff", "donuts", 22], ["puff", "fire", 26], ["puff", "rainbow", 30],
 	["block", "dots", 8], ["block", "stripes", 10], ["block", "checks", 12], ["block", "stars", 14], ["block", "hearts", 16], ["block", "numbers", 20], ["block", "beasts", 26], ["block", "trucks", 30],
 	["sky", "meadow", 12], ["sky", "farm", 14], ["sky", "town", 16], ["sky", "snow", 18], ["sky", "ocean", 20], ["sky", "candy", 24], ["sky", "space", 28],
 ]
-const PILOTS := {liam = "0", ezra = "1", mako = "2", omi = "3", opi = "4", lizzy = "5", nova = "5_nova"}
+const PILOTS := {liam = "0", ezra = "1", mako = "2", omi = "3", opi = "4", lizzy = "5"}
 const PUFFS := {stars = "11088", hearts = "10084", snow = "10052", bubbles = "128167", notes = "127925", balloons = "127880", donuts = "127849", fire = "128293", rainbow = "127752"}
 const PLAIN := ["dots", "stripes", "checks", "stars", "hearts"]
 

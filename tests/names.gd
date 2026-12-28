@@ -55,13 +55,16 @@ func run() -> void:
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	check(save.stranger(), "nobody has a name yet")
-	await until("players")
+	await until("welcome")
 	await frames(3)
-	check(app.screen.asking and buttons(app.screen).size() == 4, "asks who is playing, once")
-	await tap(middle(buttons(app.screen)[1]))
+	app.screen.kept = "ezra "
+	app.screen.kept = app.screen.kept.strip_edges()
+	app.screen.face = -2
+	app.screen.finish()
 	await until("hub")
-	check(save.name_of() == "Ezra" and save.call_of() == "ezra" and not save.stranger(), "one tap makes Ezra the player")
-	check(said() == "fam_pick_ezra", "home says hi to Ezra, not " + said())
+	save.cfg.set_value("first", "on", false)  # the first-time cards have a test of their own
+	check(save.name_of() == "ezra" and save.call_of() == "ezra" and not save.stranger(), "Ezra is the player")
+	check(said() == "hub_first", "home shows the way, not " + said())
 
 	# ---- typed any way, it is still the same kid
 	for n in ["liam", "LIAM", " Liam ", "Liam"]:

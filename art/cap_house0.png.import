@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/cap_house0.png-b3a4dcff70226b268c9c134cf034e0
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

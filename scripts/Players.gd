@@ -2,7 +2,6 @@ extends Control
 ## Who is playing? Up to four players, each with their own stars, paint, stickers and progress.
 var main
 var making := false
-var first := false        # typing the very first name goes on to the games
 var know: Btn             # hear the name
 var note := ""
 var editing := 0
@@ -10,10 +9,7 @@ var face := 2
 var typed: LineEdit
 var t := 0.0
 
-var asking := false       # the very first question, before anybody has a name
-
 func _ready() -> void:
-	asking = Save.stranger()
 	resized.connect(build)
 	build()
 	Sound.say(["whoplays"])
@@ -22,8 +18,7 @@ func build() -> void:
 	var kept := typed.text if typed and is_instance_valid(typed) else ""
 	for c in get_children(): c.queue_free()
 	typed = null
-	if asking: build_ask()
-	elif making or editing: build_form(kept)
+	if making or editing: build_form(kept)
 	else: build_list()
 	queue_redraw()
 
@@ -38,36 +33,6 @@ func kid_pic(q: CanvasItem, kid: String, at: Vector2, h: float) -> void:
 	var tx: Texture2D = pics[kid]
 	var s := tx.get_size() * (h / tx.get_height())
 	q.draw_texture_rect(tx, Rect2(at - s / 2, s), false)
-
-## Liam, Ezra, both, or somebody else. One tap, no typing.
-func build_ask() -> void:
-	var picks := [["Liam", "liam", "2f5d8a"], ["Ezra", "ezra", "c4472d"], ["Both of us", "both", "4e7f4b"], ["Someone else", "none", "7a3e5d"]]
-	for i in 4:
-		var p: Array = picks[i]
-		var r := spot(i, 4)
-		var b := Btn.make(r, "", "", Color(p[2]), func():
-			if p[1] in ["liam", "ezra"]: Save.enlist(Save.who, -1 if p[1] == "liam" else -2, p[0])
-			Save.set_call(p[1])
-			asking = false
-			if p[1] == "none":
-				# Any other name can be typed
-				editing = Save.who
-				face = Save.face()
-				first = true
-				build.call_deferred()
-			else: main.open("menu"))
-		b.draw_more = func(q: Btn, c: Vector2):
-			var y := c.y - 34
-			match p[1]:
-				"both":
-					kid_pic(q, "liam", Vector2(c.x - r.size.x * 0.21, y), r.size.x * 0.52)
-					kid_pic(q, "ezra", Vector2(c.x + r.size.x * 0.21, y), r.size.x * 0.52)
-				"none": Art.runner(q, "num", 1 + int(t / 1.5) % 9, Vector2(c.x, y + 70), 130, t * 4)
-				_: kid_pic(q, p[1], Vector2(c.x, y), minf(200, r.size.x * 0.85))
-			var sz := 40
-			while sz > 18 and Art.font.get_string_size(p[0], HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > r.size.x - 30: sz -= 1
-			Art.text(q, p[0], Vector2(c.x, r.size.y - 46 + (c.y - (r.size.y - 7) / 2)), sz, Art.CREAM)
-		add_child(b)
 
 func build_list() -> void:
 	var list := Save.players()
@@ -105,15 +70,15 @@ func build_list() -> void:
 func build_form(kept: String) -> void:
 	add_child(Btn.make(Rect2(48, 24, 88, 88), "back", "", Color("7a3e5d"), func(): close()))
 	# The crew on top, and the numbers below
-	for i in 17:
-		var n := -i - 1 if i < 8 else i - 7
-		var r := Rect2(size.x / 2 - 8 * 62 + i * 124 + 4, 18, 116, 138) if i < 8 else Rect2(size.x / 2 - 9 * 55 + (i - 8) * 110 + 4, 166, 102, 112)
+	for i in 16:
+		var n: int = Art.CREW_FACES[i] if i < 7 else i - 6
+		var r := Rect2(size.x / 2 - 7 * 62 + i * 124 + 4, 18, 116, 138) if i < 7 else Rect2(size.x / 2 - 9 * 55 + (i - 7) * 110 + 4, 166, 102, 112)
 		var b := Btn.make(r, "", "", Art.CREAM, func():
 			face = n
 			Sound.say(["av_%d" % -n if n < 0 else "n_%d" % n])
 			build.call_deferred())
 		b.picked = face == n
-		b.set_meta("read", Art.CREW[-n - 1][0] if n < 0 else str(n))
+		b.set_meta("read", Art.crew_of(n)[0] if n < 0 else str(n))
 		b.draw_more = func(q: Btn, c: Vector2): Art.number(q, n, Vector2(c.x, c.y + (47 if n < 0 else 37)), 80 if n < 0 else 74)
 		add_child(b)
 	typed = LineEdit.new()
@@ -200,7 +165,7 @@ func save_it() -> void:
 			keep_tape(id)
 			Save.switch_to(id)
 	Sound.play("plus")
-	var fresh := making or first
+	var fresh := making
 	close()
 	if fresh:
 		Sound.say(["hello"])
@@ -208,7 +173,6 @@ func save_it() -> void:
 
 func close() -> void:
 	drop_tape()
-	first = false
 	making = false
 	editing = 0
 	build.call_deferred()

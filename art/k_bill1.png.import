@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/k_bill1.png-185f7f80d07b81270c9e9b56a9b5b1c1.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

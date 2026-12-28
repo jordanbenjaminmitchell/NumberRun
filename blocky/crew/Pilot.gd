@@ -80,7 +80,6 @@ var _eye_r_base: Vector2 = Vector2.ZERO
 var _is_mako: bool = false
 var _is_opi: bool = false
 var _is_lizzy: bool = false
-var _is_nova: bool = false
 
 func _ready() -> void:
 	# Step AnimationPlayer manually on our 18 FPS stop-motion cadence for authentic cutout snap!
@@ -117,7 +116,6 @@ func _ready() -> void:
 	_is_mako = (name == "Mako")
 	_is_opi = head.has_node("Bill")
 	_is_lizzy = (_specs != null)
-	_is_nova = (name == "Nova")
 
 	var el := head.get_node_or_null("EyeL") as Sprite2D
 	var er := head.get_node_or_null("EyeR") as Sprite2D
@@ -524,14 +522,6 @@ func _apply_secondary_motion() -> void:
 		var wad := sin(_sm_time * (8.5 if is_party else 3.0)) * (0.18 if is_party else 0.06)
 		_arm_l.rotation += wad
 		_arm_r.rotation += wad
-
-	# 9. Nova-specific: Mischievous cat tail flick & playful head tilt!
-	if _is_nova:
-		if _tail != null:
-			_tail.rotation += sin(_sm_time * (10.0 if is_party else 3.6)) * (0.24 if is_party else 0.10)
-		if _idle_quirk_active > 0.0:
-			var nq := sin((_idle_quirk_active / 0.75) * PI)
-			head.rotation += nq * 0.12
 
 func _setup_ezra_beacon_flare() -> void:
 	if _beacon == null or DisplayServer.get_name() == "headless":

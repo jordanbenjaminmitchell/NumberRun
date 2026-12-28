@@ -162,7 +162,8 @@ func finish(stars: int) -> void:
 		return
 	if Battle.follows(self, mode_id(), stars): return
 	Result.open(self, Vector2(size.x / 2 - 350, size.y / 2 - 190), stars, to_map, func(): main.open(Levels.screen(mode_id(), level), {mode = mode_id(), level = level, salt = salt + 1}), func():
-		if level % 6: main.open(Levels.screen(mode_id(), level + 1), {mode = mode_id(), level = level + 1})
+		var then := Way.after(Save.cfg, mode_id(), level)
+		if then.size(): main.open(Levels.screen(then[0], then[1]), {mode = then[0], level = then[1]})
 		else: to_map())
 
 

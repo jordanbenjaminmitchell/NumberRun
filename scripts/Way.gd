@@ -201,6 +201,17 @@ static func pick(c: ConfigFile, s: String, above: float, kind: String, shun := "
 					best = {kind = kind, mode = mode, level = level, why = ""}
 	return best
 
+## What comes after a level on a map. Most of the time that is the next one. Some places reach from kindergarten to grade 2 in six levels,
+## and there a child who is not that far yet gets something in between first, from another place.
+const STEP := 1.3
+static func after(c: ConfigFile, mode: String, level: int) -> Array:
+	if level % 6 == 0: return []
+	var here := hard(mode, level)
+	var there := hard(mode, level + 1)
+	if there - here < STEP or not started(c) or skill(c, strand(mode, level)) > there - 0.7 or stars(c, mode, level + 1) > 0: return [mode, level + 1]
+	var n := pick(c, strand(mode, level), 0.3, "new", key(mode, level))
+	return [n.mode, n.level] if not n.is_empty() and hard(n.mode, n.level) < there - 0.2 else [mode, level + 1]
+
 ## A level for something that was missed: first a standard that is shaky, then a level that went badly.
 static func practice(c: ConfigFile, shun := "") -> Dictionary:
 	var recent: Array = get_(c, "recent", [])

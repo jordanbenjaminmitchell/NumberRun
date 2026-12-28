@@ -7,7 +7,7 @@ func run() -> void:
 	root.size = Vector2i(1080, 2400)
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
-	await until("players")
+	await until("welcome")
 	save.enlist(save.who, 5, "Liam")
 	app.open("menu")
 	await until("hub")

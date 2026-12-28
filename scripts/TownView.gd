@@ -36,6 +36,7 @@ var work := {}
 var deco: Array = []
 var kids: Array = []         # the players
 var pals: Array = []         # friends who came to visit
+var life := preload("res://scripts/Life.gd").new()
 var lead := 0                # which of the kids walks
 var two := false             # two kids, two sets of buttons
 var toys := {}
@@ -72,6 +73,7 @@ func _ready() -> void:
 	var got := Help.back()
 	wishes = Help.waiting()
 	people()
+	life.setup(self)
 	if not got.is_empty(): welcome_back(got)
 	hero = Town.news()
 	if hero.size(): parade()
@@ -120,12 +122,18 @@ func people() -> void:
 	for p in ["3", "2", "4", "5"]: who.append("res://blocky/assets/art/pilot_%s.png" % p)
 	# Whoever is waiting for help is not out for a walk
 	who = who.filter(func(q): return not wishes.any(func(w): return face_of(Help.WISHES[w][0]) == q))
-	for i in mini(who.size(), Town.built().size() / 2 + (1 if Town.built().size() else 0)):
+	# The ones who were helped come out first
+	who.sort_custom(func(a, b): return remembered(a) > remembered(b))
+	for i in mini(who.size(), ceili(Town.built().size() * 0.75) + (1 if Town.built().size() else 0)):
 		pals.append({pic = who[i], x = rng.randf_range(300, maxf(900, land() - 300)), to = 600.0, dir = 1, phase = i * 0.9, hop = 0.0, idle = rng.randf_range(0, 5), y = [-6, 10, 24][i % 3]})
 
 	# Whoever was rescued in Siren City lives here now
 	for i in Town.friends():
 		pals.append({pic = "res://art/e_%s.png" % Town.FRIENDS[i], x = rng.randf_range(300, maxf(900, land() - 300)), to = 600.0, dir = 1, phase = i * 1.3, hop = 0.0, idle = rng.randf_range(0, 5), y = [18, -2, 30][i % 3], small = 74.0})
+
+static func remembered(pic: String) -> int:
+	var all: Dictionary = Town.get_("mem", {}).get(preload("res://scripts/Life.gd").who_of(pic), {})
+	return all.values().reduce(func(n, m): return n + m[0], 0)
 
 ## After rescues in Siren City: the trucks drive by with their lights on, and somebody new comes to say thank you.
 var hero := {}
@@ -663,6 +671,7 @@ func _gui_input(e: InputEvent) -> void:
 func touch(p: Vector2) -> void:
 	for i in wishes.size(): if absf(p.x - wish_x(i)) < 66 and p.y > WALK - 214 and p.y < WALK + 14: return ask(i)
 	for w in kids + pals:
+		if w.get("inside", 0.0) > 0: continue
 		var at: Vector2 = Vector2(w.x, WALK + w.get("y", 0)) if w.get("ride", "") == "" else w.at
 		if absf(p.x - at.x) < 44 and p.y > at.y - 104 and p.y < at.y + 12:
 			w.hop = 1.0
@@ -670,6 +679,7 @@ func touch(p: Vector2) -> void:
 			if w in kids and not two and w.ride == "":
 				lead = kids.find(w)
 				look = false
+			elif w in pals and life.tapped(w): pass
 			elif w.pic.contains("pilot_"):
 				var say: String = {"2": "fr_c_mako", "3": "fr_c_omi", "4": "fr_c_opi", "5": "fr_c_lizzy"}.get(w.pic.get_slice("pilot_", 1).get_slice(".", 0), "")
 				if say != "": Sound.say([say])
@@ -724,6 +734,7 @@ func hammer(i: int, id: String) -> void:
 	toy(id).a = 1.0
 	Act.buzz(14)
 	burst(Vector2(lot_x(i), G - n * 34), 8, 0.6)
+	life.hammered(lot_x(i), last)
 	if not last:
 		Sound.say(["n_%d" % n])
 		return
@@ -1043,7 +1054,7 @@ func _process(d: float) -> void:
 	tick_fest(d)
 	if state in ["walk", "deco"]:
 		move_kids(d)
-		move_pals(d)
+		life.tick(d)
 	drive(d)
 	if thanks.size(): tick_thanks(d)
 	# The picture follows the child, or the middle of two
@@ -1113,18 +1124,6 @@ func move_kids(d: float) -> void:
 		w.air = w.hop > 0
 		w.going = way != 0
 
-func move_pals(d: float) -> void:
-	for w in pals:
-		w.hop = maxf(0, w.hop - d * 2.0)
-		w.idle -= d
-		if w.idle < 0:
-			w.idle = rng.randf_range(4, 11)
-			w.to = clampf(w.x + rng.randf_range(-600, 600), WEST + 120, land() - 120)
-		if absf(w.to - w.x) > 3:
-			w.dir = int(signf(w.to - w.x))
-			w.x = move_toward(w.x, w.to, 90 * d)
-			w.phase += d * 9
-
 ## Trucks from Siren City drive by now and then.
 func drive(d: float) -> void:
 	next_car -= d
@@ -1186,7 +1185,8 @@ func paint() -> void:
 	var all: Array = pals + kids
 	all.sort_custom(func(a, b): return a.get("y", 0) < b.get("y", 0))
 	for i in wishes.size(): paint_wish(i)
-	for q in all: if q.get("ride", "") == "": walker(q)
+	for q in all: if q.get("ride", "") == "" and q.get("inside", 0.0) <= 0: walker(q)
+	for q in pals: if q.inside <= 0: life.paint(q)
 	if thanks.size(): paint_thanks()
 	for c in cars:
 		var tx := Fam.pic("res://siren/art/%s.png" % c.pic)

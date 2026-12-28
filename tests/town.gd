@@ -23,7 +23,7 @@ func go_to(i: int, off := -120.0) -> void:
 	s.kids[s.lead].to = s.kids[s.lead].x
 	s.kids[s.lead].goal = {}
 	s.look = false
-	for w in s.pals: w.x = -9999.0; w.to = -9999.0; w.idle = 9999.0
+	for w in s.pals: w.x = -9999.0; w.to = -9999.0; w.idle = 9999.0; w.plan = {}; w.inside = 0.0
 	for w in s.kids: if w != s.kids[s.lead]:
 		w.x = s.lot_x(i) + 9000.0
 		w.to = w.x

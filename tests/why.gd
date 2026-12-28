@@ -66,7 +66,7 @@ func examples() -> void:
 func app_() -> void:
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
-	await until("players")
+	await until("welcome")
 	save.enlist(save.who, 1, "Liam")
 	app.open("menu")
 	await until("hub")

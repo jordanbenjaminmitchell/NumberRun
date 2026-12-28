@@ -82,7 +82,7 @@ The full data file retains older entries for save compatibility.
 - **Color Crush** - Touch 5+ matching-color neighbors in one drop to queue a Paint gem.
 - **Firestarter** - About 1 in 6 plain gems dealt to your tray becomes a Fire.
 - **Rock Rain** - About 1 in 6 plain gems dealt to your tray becomes a Meteor.
-- **Nova Bloom** - About 1 in 6 plain gems dealt to your tray becomes a Supernova.
+- **Star Bloom** - About 1 in 6 plain gems dealt to your tray becomes a Supernova.
 - **Prism Dock** - Every 3rd tray loads a Rainbow onto the 1st piece.
 - **Mirror Lake** - Every cleared line also blasts its opposite reflection across the board.
 - **Moon Landing** - Lines containing a Moon triple their color bonus (x3).

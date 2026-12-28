@@ -72,6 +72,17 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.14.0:** a town that is alive, an easier start, and better levels.
+- **Our Town is alive.** Neighbors run errands, go inside, carry things home, chat in picture bubbles, and go to bed at night. They stop to watch when something is being built. They remember who helped them, and after three helps a neighbor walks along as a best friend.
+- **An easy start for a new family.** Pick a face, a name and a level, and play. The first time a game opens, one card shows how it works, with a moving finger and the voice. Players from before go right to the home screen.
+- **Better levels in ABC 123 Journey.** All 420 were measured. No level asks the same thing twice, coming back to a level brings other questions, and where the next level is a big step, a child who is not that far yet gets something in between first.
+- **A smaller download:** 181 MB, down from 211 MB.
+- **Nova has left the crew.** Stars spent on her come back.
+
+| ![Our Town by day](docs/town-day.png) | ![Our Town at night](docs/town-night.png) |
+|---|---|
+| ![Pick a face](docs/first-face.png) | ![How it works](docs/first-card.png) |
+
 **2.13.0:** Moon Bounce, rescues where the machines do the work, and a simpler home screen.
 - **Moon Bounce.** The player bounces by itself and a finger steers, from Earth through every layer of the sky to the Moon. The heights are real, a ruler counts feet and then miles, and the voice names what is there. Six helpers: rocket, propeller hat, bubble, Jack, blocks and super shoes. A bubble catches every fall, and seven rest stops are places to start from next time.
 - **Real rescue work.** In 66 Siren City jobs the child now sprays, digs, tows, pours, lifts, leads and heals, with ropes that swing and dirt that slides. One short line says what to do.
@@ -201,7 +212,7 @@ godot --headless --fixed-fps 60 --script tests/test.gd
   ![The Mixed-Up Alphabet](docs/alphabet-book.png)
 - **Help that knows what went wrong:** instead of "Count again", it says "You added 3 and 4. Make 3 groups of 4", with a picture. This works for adding, taking away, times tables, missing numbers, story problems, battles, town jobs and the ride-along rescues. It never tells the answer.
 - **About page:** the grown-ups page has one, with the version. A tip button is ready behind a PIN, and stays off for now.
-- **Pick your face:** any of the crew, Liam with Jack, Ezra, Mako, Omi, Opi, Lizzy, Nova or the old lemur. Tap Change next to a player. Hats and glasses fit them too.
+- **Pick your face:** any of the crew, Liam with Jack, Ezra, Mako, Omi, Opi, Lizzy or the old lemur. Tap Change next to a player. Hats and glasses fit them too.
 
 **2.2.1:** Blocky Blaster could stop by itself after about ten seconds on phones with a PowerVR graphics chip, such as the newest Pixels. The board was a small live 3D scene. Now it is drawn flat, with the same wooden blocks. The problem report says more, in case it ever happens again.
 

@@ -285,7 +285,7 @@ func run() -> void:
 	T = load("res://scripts/Tunes.gd")
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
-	await until("players")
+	await until("welcome")
 	save.enlist(save.who, 5, "Liam")
 	save.set_call("liam")
 	app.open("menu")

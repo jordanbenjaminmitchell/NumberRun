@@ -507,9 +507,8 @@ static func eggs(level: int, salt := 0) -> Array:
 	return rounds("eggs", level, salt, 2 if level < 4 else 5, func(r: RandomNumberGenerator, i: int) -> Dictionary:
 		var q := {kind = "ways" if level < 4 else "hide", std = ["K.OA.3"] if level < 5 else ["K.OA.4"]}
 		if level < 4:
-			q.n = [[4, 5], [6, 7], [8, 9]][level - 1][i]
-			if level == 3: q.n = r.randi_range(8, 10)
-			q.ways = q.n / 2 if level < 3 else 3
+			q.n = [r.randi_range(4, 5), r.randi_range(5, 7), r.randi_range(8, 10)][level - 1]
+			q.ways = mini(3, q.n / 2)
 			q.key = str(q.n)
 			q.lines = ["eg_ways", "n_%d" % q.n]
 			return q
@@ -693,6 +692,13 @@ static func sticks(level: int, salt := 0) -> Array:
 		[four, four.merged({differ = true}), {want = "three", sides = 3}], [],
 		[tri, tri.merged({differ = true}), tri.merged({differ = true, third = true})],
 		[{want = "five", sides = 5}, {want = "same", sides = 4, equal = true}, {want = "six", sides = 6}, {want = "same", sides = 4, equal = true, differ = true}]][level - 1]
+	# Another order every time. A "make a different one" always comes after the first of its kind
+	if salt % 2:
+		match level:
+			1: list = [list[1], list[0], list[3], list[2]]
+			2: list = [list[1], {want = "square", sides = 4, equal = true, square = true}, list[0]]
+			3: list = [list[2], list[0], list[1]]
+			6: list = [list[2], list[1], list[0], list[3]]
 	return range(list.size()).map(func(i):
 		var q: Dictionary = {kind = "draw", equal = false, square = false, differ = false, key = "%d %s" % [i, list[i].want], std = ["K.G.5"] if level < 3 else ["1.G.1"] if level < 5 else ["2.G.1"]}
 		q.merge(list[i], true)
@@ -1066,7 +1072,7 @@ static func day(level: int, salt := 0) -> Array:
 				q.key = str(v)
 			4:
 				q.kind = "noon"
-				var noon: bool = i % 2 == 0
+				var noon: bool = (i + salt) % 2 == 0
 				if i > 1:
 					# The other way round: which time is it at noon?
 					q.answers = mix(r, ["12:00 a.m.", "12:00 p.m."])

@@ -15,7 +15,7 @@ var g: Dictionary = {}
 var save_data: Dictionary = {
 	"best": [0, 0, 0, 0],
 	"found": [],
-	"settings": {"sfx": true, "music": true, "beacon_sfx": true, "tts": true, "reduced_motion": false, "slot5_alt": "lizzy"},
+	"settings": {"sfx": true, "music": true, "beacon_sfx": true, "tts": true, "reduced_motion": false},
 	"active_run": {},
 	"active_g": {}
 }
@@ -113,7 +113,6 @@ func _ready() -> void:
 	pilot_stage = PilotStage.new()
 	pilot_stage.audio_ref = audio
 	pilot_stage.set_reduced_motion(bool(st_init.get("reduced_motion", false)) or Crumbs.simple > 1)
-	pilot_stage.set_slot5_alt(_is_nova_alt())
 	add_child(pilot_stage)
 
 	# Top overlay layer rendering above the board & PilotStage (stickers, tooltips, dragged pieces, modals)
@@ -129,12 +128,7 @@ func _ready() -> void:
 
 	_mark_dirty()
 
-func _is_nova_alt() -> bool:
-	return String(save_data.get("settings", {}).get("slot5_alt", "lizzy")) == "nova"
-
 func _pilot_portrait(idx: int) -> Texture2D:
-	if idx == 5 and _is_nova_alt() and CraftTextures.art_pilot_nova_alt != null:
-		return CraftTextures.art_pilot_nova_alt
 	if idx >= 0 and idx < CraftTextures.art_pilots.size():
 		return CraftTextures.art_pilots[idx]
 	return null
@@ -538,7 +532,7 @@ func _speak(text: String, cid: int = -1) -> void:
 
 func _trigger_pilot_quip(force: bool = false) -> void:
 	var p_idx := clampi(int(run.get("pilot", 0)), 0, CardCatalog.PILOTS.size() - 1)
-	var quips: Array = CardCatalog.get_pilot_info(p_idx, _is_nova_alt()).get("quips", [])
+	var quips: Array = CardCatalog.get_pilot_info(p_idx).get("quips", [])
 	if quips.is_empty():
 		return
 	if not force and (randi() % 3) != 0:
@@ -1474,14 +1468,6 @@ func _run_action(act: String, arg: Variant) -> void:
 		"cycle_buddy":
 			if pilot_stage != null:
 				pilot_stage.cycle_buddy()
-		"toggle_slot5_alt":
-			var st5: Dictionary = save_data.get("settings", {})
-			var next_alt := "lizzy" if String(st5.get("slot5_alt", "lizzy")) == "nova" else "nova"
-			st5["slot5_alt"] = next_alt
-			save_data["settings"] = st5
-			if pilot_stage != null:
-				pilot_stage.set_slot5_alt(next_alt == "nova")
-			_write_save()
 		"toggle_tts":
 			var st: Dictionary = save_data.get("settings", {})
 			st["tts"] = Save.toggle("voice")
@@ -1807,15 +1793,14 @@ func _draw_pilot_select(vp: Vector2) -> void:
 	var order: Array[int] = []
 	for idx in range(CardCatalog.PILOTS.size()):
 		order.append(idx)
-	var use_nova := _is_nova_alt()
 	order.sort_custom(func(a: int, b: int) -> bool:
-		var na := String(CardCatalog.get_pilot_info(a, use_nova)["name"]).to_lower()
-		var nb := String(CardCatalog.get_pilot_info(b, use_nova)["name"]).to_lower()
+		var na := String(CardCatalog.get_pilot_info(a)["name"]).to_lower()
+		var nb := String(CardCatalog.get_pilot_info(b)["name"]).to_lower()
 		return na < nb
 	)
 	for slot_ord in range(order.size()):
 		var i: int = order[slot_ord]
-		var p: Dictionary = CardCatalog.get_pilot_info(i, use_nova)
+		var p: Dictionary = CardCatalog.get_pilot_info(i)
 		var r := Rect2(bx, y, bw, card_h)
 		CraftDraw.draw_soft_shadow(self, r, Vector2(4, 8), 6.0, 0.38)
 		draw_rect(r, CraftDraw.COL_PAPER, true)
@@ -1846,14 +1831,6 @@ func _draw_pilot_select(vp: Vector2) -> void:
 		draw_multiline_string(CraftFonts.body, Vector2(tx, r.position.y + 72.0 * u), String(p["perk"]), HORIZONTAL_ALIGNMENT_LEFT, bw - 126.0, int(12.6 * u), 3, Color("#3f2e1f"))
 		_add_hit(r, "start_pilot", i)
 
-		# Slot 5 selectable alternate toggle: Lizzy (Manta Ray) <-> Nova (Space Cat)!
-		if i == 5:
-			var swap_lbl := "Swap: Lizzy" if _is_nova_alt() else "Swap: Nova"
-			var sw_r := Rect2(r.end.x - 108.0, r.position.y + 8.0, 96.0, 25.0)
-			CraftDraw.draw_cardboard_panel(self, sw_r, 3.0, Color("#f2e4c8"))
-			var sw_w := CraftFonts.button.get_string_size(swap_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			draw_string(CraftFonts.button, Vector2(sw_r.position.x + (sw_r.size.x - sw_w) * 0.5, sw_r.position.y + 16.5), swap_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, CraftDraw.COL_INK)
-			_add_hit(sw_r, "toggle_slot5_alt")
 		y += card_step
 
 	if pilot_stage != null:
@@ -1894,7 +1871,7 @@ func _draw_gameplay(vp: Vector2) -> void:
 	# Single prominent cardboard podium on the left for YOUR selected pilot (no random second pilot!)
 	var podium_y := clampf(safe_top + vp.y * 0.270, logo_r.end.y + 132.0, vp.y * 0.305)
 	var p_idx := clampi(int(g.get("pilot", 0)), 0, CardCatalog.PILOTS.size() - 1)
-	var pilot_d: Dictionary = CardCatalog.get_pilot_info(p_idx, _is_nova_alt())
+	var pilot_d: Dictionary = CardCatalog.get_pilot_info(p_idx)
 	var prim_short := String(pilot_d["name"]).split(" ")[0]
 
 	var pod_l := Rect2(16.0, podium_y, 140.0, 26.0)
@@ -2436,7 +2413,7 @@ func _draw_pilot_pocket_drawer(ci: CanvasItem, vp: Vector2) -> void:
 	CraftDraw.draw_washi_tape(ci, Vector2(dr.end.x - 46.0, dr.position.y + 8.0), 56.0, 0.22)
 
 	var p_idx := clampi(int(g.get("pilot", 0)), 0, CardCatalog.PILOTS.size() - 1)
-	var pilot: Dictionary = CardCatalog.get_pilot_info(p_idx, _is_nova_alt())
+	var pilot: Dictionary = CardCatalog.get_pilot_info(p_idx)
 	var p_dr_tex := _pilot_portrait(p_idx)
 	if p_dr_tex != null:
 		ci.draw_texture_rect(p_dr_tex, Rect2(dr.position + Vector2(16, 22), Vector2(72, 78)), false)
@@ -2606,7 +2583,7 @@ func _draw_victory_certificate(vp: Vector2) -> void:
 	draw_string(CraftFonts.heading, Vector2(cert.position.x + (cert.size.x - tw) * 0.5, cert.position.y + 74.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, CraftDraw.COL_INK)
 
 	var p_idx := clampi(int(run.get("pilot", 0)), 0, CardCatalog.PILOTS.size() - 1)
-	var v_pilot := CardCatalog.get_pilot_info(p_idx, _is_nova_alt())
+	var v_pilot := CardCatalog.get_pilot_info(p_idx)
 	if pilot_stage != null and pilot_stage.has_rig(p_idx) and DisplayServer.get_name() != "headless":
 		var v_pod := Rect2(cert.position.x + 34.0, cert.position.y + 206.0, 140.0, 22.0)
 		CraftDraw.draw_cardboard_podium(self, v_pod, String(v_pilot["name"]).split(" ")[0], true)

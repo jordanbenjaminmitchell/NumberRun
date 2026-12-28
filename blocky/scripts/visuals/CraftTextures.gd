@@ -15,7 +15,6 @@ static var art_logo: Texture2D = null
 static var art_saturn: Texture2D = null
 static var art_rocket: Texture2D = null
 static var art_pilots: Array[Texture2D] = []
-static var art_pilot_nova_alt: Texture2D = null
 static var art_bg_hills: Texture2D = null
 static var art_bg_navy: Texture2D = null
 static var art_board_tray: Texture2D = null
@@ -81,7 +80,6 @@ static func ensure_loaded() -> void:
 	art_pilots.clear()
 	for i in range(6):
 		art_pilots.append(_load_png("res://blocky/assets/art/pilot_%d.png" % i))
-	art_pilot_nova_alt = _load_png("res://blocky/assets/art/pilot_5_nova.png")
 	art_bg_hills = _load_png("res://blocky/assets/art/bg_cosmos_hills.png")
 	art_bg_navy = _load_png("res://blocky/assets/art/bg_navy_paper.png")
 	art_board_tray = _load_png("res://blocky/assets/art/board_box_tray.png")

@@ -8,7 +8,7 @@ extends Node2D
 ##
 ## Slot mapping (preserves 100% existing save & perk indices):
 ##   0 = Liam, 1 = Ezra, 2 = Mako, 3 = Omi, 4 = Opi,
-##   5 = Lizzy (default) or Nova (selectable alternate look!)
+##   5 = Lizzy
 
 const PILOT_SCENES := {
 	0: "res://blocky/crew/Liam/Liam.tscn",
@@ -18,18 +18,13 @@ const PILOT_SCENES := {
 	4: "res://blocky/crew/Opi/Opi.tscn",
 	5: "res://blocky/crew/Lizzy/Lizzy.tscn"
 }
-const SLOT5_NOVA_SCENE := "res://blocky/crew/Nova/Nova.tscn"
 
 const ANIMATED_IDS := [0, 1, 2, 3, 4, 5]
 
 var _loaded_scenes: Dictionary = {}
-var use_nova_alt: bool = false
 var primary_id: int = -1
 var buddy_id: int = -1
 var buddy_cycle_offset: int = 0
-var _primary_alt_state: bool = false
-var _buddy_alt_state: bool = false
-var _select5_alt_state: bool = false
 
 var primary_actor: Node2D = null
 var buddy_actor: Node2D = null
@@ -42,8 +37,6 @@ var paused: bool = false
 var dragging_suspend: bool = false
 
 func _scene_path_for(pilot_id: int) -> String:
-	if pilot_id == 5 and use_nova_alt:
-		return SLOT5_NOVA_SCENE
 	return String(PILOT_SCENES.get(pilot_id, ""))
 
 func _get_scene(pilot_id: int) -> PackedScene:
@@ -59,22 +52,6 @@ func _get_scene(pilot_id: int) -> PackedScene:
 
 func has_rig(pilot_id: int) -> bool:
 	return _get_scene(pilot_id) != null
-
-func set_slot5_alt(nova_alt: bool) -> void:
-	if use_nova_alt == nova_alt:
-		return
-	use_nova_alt = nova_alt
-	# Respawn any currently mounted slot 5 actor so it swaps live between Lizzy & Nova!
-	if primary_id == 5:
-		_spawn_primary(5)
-	if buddy_id == 5:
-		_spawn_buddy(5)
-	if select_actors.has(5) and select_actors[5] != null:
-		select_actors[5].queue_free()
-		select_actors.erase(5)
-	if victory_actor != null and victory_actor.get_meta("pid", -1) == 5:
-		victory_actor.queue_free()
-		victory_actor = null
 
 func _choose_buddy_id(sel_id: int) -> int:
 	var pool: Array[int] = []
@@ -105,7 +82,6 @@ func _spawn_primary(pilot_id: int) -> void:
 		primary_actor.queue_free()
 		primary_actor = null
 	primary_id = pilot_id
-	_primary_alt_state = use_nova_alt
 	var ps := _get_scene(pilot_id)
 	if ps != null:
 		primary_actor = ps.instantiate() as Node2D
@@ -117,7 +93,6 @@ func _spawn_buddy(pilot_id: int) -> void:
 		buddy_actor.queue_free()
 		buddy_actor = null
 	buddy_id = pilot_id
-	_buddy_alt_state = use_nova_alt
 	var ps := _get_scene(pilot_id)
 	if ps != null:
 		buddy_actor = ps.instantiate() as Node2D
@@ -172,7 +147,7 @@ func sync_gameplay_pilot(pilot_id: int, anchor: Vector2, primary_scale: float) -
 		if select_actors[k] != null:
 			select_actors[k].visible = false
 
-	if primary_id != pilot_id or (pilot_id == 5 and _primary_alt_state != use_nova_alt):
+	if primary_id != pilot_id:
 		_spawn_primary(pilot_id)
 
 	if primary_actor != null:
@@ -197,7 +172,7 @@ func sync_pilot_select(card_anchors: Dictionary, rig_scale: float) -> void:
 		victory_actor.visible = false
 
 	for pid in PILOT_SCENES.keys():
-		var need_spawn := (not select_actors.has(pid)) or select_actors[pid] == null or (int(pid) == 5 and _select5_alt_state != use_nova_alt)
+		var need_spawn := (not select_actors.has(pid)) or select_actors[pid] == null
 		if need_spawn:
 			if select_actors.has(pid) and select_actors[pid] != null:
 				select_actors[pid].queue_free()
@@ -209,8 +184,6 @@ func sync_pilot_select(card_anchors: Dictionary, rig_scale: float) -> void:
 				inst.set_expression("happy")
 				inst.play_animation("idle")
 				select_actors[pid] = inst
-				if int(pid) == 5:
-					_select5_alt_state = use_nova_alt
 		var actor: Node2D = select_actors.get(pid, null)
 		if actor != null:
 			if card_anchors.has(pid):
@@ -238,7 +211,7 @@ func sync_victory_pilot(pilot_id: int, anchor: Vector2, rig_scale: float) -> voi
 			victory_actor.visible = false
 		return
 
-	var want_key := "%d_%s" % [pilot_id, str(use_nova_alt)]
+	var want_key := str(pilot_id)
 	if victory_actor == null or String(victory_actor.get_meta("pkey", "")) != want_key:
 		if victory_actor != null:
 			victory_actor.queue_free()

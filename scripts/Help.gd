@@ -131,9 +131,26 @@ static func back() -> Dictionary:
 	Town.set_("helps", helps() + 1)
 	Save.fam_add("helps")
 	n.home = home
+	remember(n.who, Save.who, n.id)
 	n.party = helps() % PARTY == 0
 	if n.party: n.gift = gift()
 	return n
+
+## Every neighbor remembers who helped, how often, and with what the last time: {who: {player: [times, wish]}}
+static func remember(who: String, kid: int, id: String) -> void:
+	var all: Dictionary = Town.get_("mem", {}).duplicate(true)
+	if not all.has(who): all[who] = {}
+	all[who][str(kid)] = [int(all[who].get(str(kid), [0])[0]) + 1, id]
+	Town.set_("mem", all)
+
+static func memory(who: String, kid: int) -> Array:
+	return Town.get_("mem", {}).get(who, {}).get(str(kid), [])
+
+## A player left, and the next one with this number is somebody else.
+static func forget(kid: int) -> void:
+	var all: Dictionary = Town.get_("mem", {}).duplicate(true)
+	for who in all: all[who].erase(str(kid))
+	Town.set_("mem", all)
 
 static func helps() -> int: return Town.get_("helps", 0)
 static func uses(id: String) -> int: return Town.get_("uses", {}).get(id, 0)

@@ -291,7 +291,7 @@ func play_special_magic() -> void:
 func play_special_for_id(sp_id: int) -> void:
 	# Maps all 33 Special Blocks cleanly to boom / zap / multiplier / magic!
 	match sp_id:
-		0, 8, 9, 15, 16, 24, 29, 32: # Bomb, Fire, Black Hole, Rocket, Meteor, Supernova, Comet, Nova
+		0, 8, 9, 15, 16, 24, 29, 32: # Bomb, Fire, Black Hole, Rocket, Meteor, Supernova, Comet, Saucer
 			play_special_boom()
 		3, 12, 18, 19, 20, 22: # Lightning, Laser, Vortex, UFO, Portal, Magnet
 			play_special_zap()

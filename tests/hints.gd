@@ -15,7 +15,7 @@ func run() -> void:
 	for k in H: check(have("ht_" + k) and H[k].length() < 150 and H[k].count(".") + H[k].count("!") <= 2, "%s is short and spoken" % k)
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
-	await until("players")
+	await until("welcome")
 	save.enlist(save.who, 1, "Liam")
 	var used := {}
 	for size_ in [Vector2i(2400, 1080), Vector2i(1280, 720), Vector2i(2048, 1536)]:

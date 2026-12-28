@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/gloss_B.png-7b118a59a14d956ad5c7d28400af5c54.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

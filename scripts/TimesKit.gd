@@ -2,10 +2,10 @@ class_name TimesKit
 ## Times table recipes: egg baskets, carrot rows, frog hops, then the facts themselves.
 ## a is how many groups, rows or hops. b is how many are in each one.
 const LIST := [
-	{kind = "groups", a = [2, 3], b = [2, 3]},
-	{kind = "groups", a = [2, 3], b = [3, 4]},
+	{kind = "groups", a = [2, 3], b = [2, 4]},
+	{kind = "groups", a = [2, 4], b = [3, 4]},
 	{kind = "groups", a = [3, 4], b = [2, 4]},
-	{kind = "groups", a = [2, 5], b = [5]},
+	{kind = "groups", a = [2, 6], b = [5]},
 	{kind = "groups", a = [3, 5], b = [3, 5]},
 	{kind = "groups", a = [4, 6], b = [3, 6]},
 	{kind = "array", a = [2, 3], b = [2, 4], ask = "both"},
@@ -20,7 +20,7 @@ const LIST := [
 	{kind = "hops", a = [3, 6], b = [10], cards = 3},
 	{kind = "hops", a = [3, 6], b = [2, 6], cards = 3},
 	{kind = "hops", a = [4, 6], b = [3, 6], cards = 3},
-	{kind = "facts", a = [2, 3], b = [2, 3], rounds = 3},
+	{kind = "facts", a = [2, 3], b = [2, 4], rounds = 3},
 	{kind = "facts", a = [2, 5], b = [5, 10], rounds = 4},
 	{kind = "facts", a = [2, 4], b = [2, 4], rounds = 4},
 	{kind = "facts", a = [3, 5], b = [3, 5], rounds = 4},
@@ -63,9 +63,12 @@ static func make(level: int, salt := 0, shaky := {}) -> Dictionary:
 	if r.kind == "facts":
 		var last: Array = []
 		for i in int(r.rounds):
-			var pool: Array = weak if not weak.is_empty() and rng.randf() < 0.5 else all
+			# A fact comes once in a level, as long as there are others
+			var left := func(l: Array) -> Array: return l.filter(func(x): return not x in p.rounds)
+			var pool: Array = left.call(weak) if rng.randf() < 0.5 else []
+			if pool.is_empty(): pool = left.call(all)
+			if pool.is_empty(): pool = all.filter(func(x): return x != last)
 			var f: Array = pool[rng.randi() % pool.size()]
-			if f == last: f = all[(all.find(f) + 1) % all.size()]
 			p.rounds.append(f)
 			last = f
 		p.a = p.rounds[0][0]

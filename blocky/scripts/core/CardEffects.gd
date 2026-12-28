@@ -116,8 +116,8 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 			return _deal_1_in_6(g, 8, "+Fire")
 		"Rock Rain":
 			return _deal_1_in_6(g, 16, "+Meteor")
-		"Nova Bloom":
-			return _deal_1_in_6(g, 24, "+Nova")
+		"Star Bloom":
+			return _deal_1_in_6(g, 24, "+Supernova")
 		"Moon Garden":
 			return _deal_1_in_6(g, 1, "+Moon")
 		"Copy Shop":
@@ -598,7 +598,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 				var mid := l_arr.size() / 2
 				if b[l_arr[mid]] != null and b[l_arr[mid - 1]] != null and int(b[l_arr[mid]]["c"]) == 1 and int(b[l_arr[mid - 1]]["c"]) == 1:
 					g["next"].append(24)
-					return "+Nova"
+					return "+Supernova"
 			return ""
 		"Mirror Lake":
 			var l_arr: PackedInt32Array = e.get("l", PackedInt32Array())

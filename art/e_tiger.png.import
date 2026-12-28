@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/e_tiger.png-32039f5a9d34c96c5ac9f0cadaaf4ac5.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

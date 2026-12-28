@@ -18,7 +18,7 @@ This document catalogs **every gameplay state, special block, boss hazard, floor
 | **Lunar Charged (`s == 1`, or `s == 2` when `moon == true`)** | Moon & Moon-charged Star blocks | Soft silver lunar halo on Moon; **pulsing golden starlight aura** on every Star block while lunar charge is active. |
 | **Foil Glint (`s == 5, 6, 10, 25`)** | Gold, Diamond, Multiplier (`×2`), Lucky blocks | Periodic diagonal metallic craft-foil sparkle glints across the block. |
 | **Frost Rime (`s == 7`)** | Ice-chain block | Crisp pale-blue frost border and twinkling micro-snowflakes on the block edges. |
-| **Rocket / UFO Ready (`s == 15, 32`)** | Rocket & Nova/UFO blocks | Subtle launch vibration / cyan saucer hover rim glow on the block. |
+| **Rocket / UFO Ready (`s == 15, 32`)** | Rocket & Saucer/UFO blocks | Subtle launch vibration / cyan saucer hover rim glow on the block. |
 | **Lunar Eclipsed (`boss == "Cardboard Moon"` & `c == dim`)** | Cardboard Moon boss (until lifted) | **Darkened cool-indigo 3D wood material** (`Diorama3D`) + subtle dusky shadow veil across every block of the eclipsed color. |
 | **Spotlight Boosted (`c == spot_gem`)** | Active stage Spotlight color | Subtle warm golden corner shimmer glints on matching blocks. |
 | **Dual-Color Fused (`c2 >= 0`)** | Two fused half-triangles | Split two-color 3D painted wooden cube with crisp diagonal seam highlight. |
@@ -74,7 +74,7 @@ This document catalogs **every gameplay state, special block, boss hazard, floor
 | 29 | **Comet** | Blasts every block of its color | Streaking icy-gold comet tails zip from the block to every matching-color block and shatter them into wood chips! |
 | 30 | **Swap (Time +2s)** | +2s in Rush (+120 pts else) | Cyan clock-sweep ring + crisp `+2s` / `+120` chime burst right on the block. |
 | 31 | **Shield (Time +4s)** | +4s in Rush (+180 pts else) | Bright double cyan clock-shield ring + `+4s` / `+180` burst right on the block. |
-| 32 | **Nova (UFO Beam)** | Beams up fullest column | **UFO tractor beam abduction**: glowing mint-cyan tractor beam drops down the fullest column; every block wobbles, levitates upward, shrinks, and beams away! |
+| 32 | **Saucer (UFO Beam)** | Beams up fullest column | **UFO tractor beam abduction**: glowing mint-cyan tractor beam drops down the fullest column; every block wobbles, levitates upward, shrinks, and beams away! |
 
 ---
 

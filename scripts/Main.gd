@@ -36,8 +36,13 @@ func open(name: String, data := {}) -> void:
 	screen.set("main", self)
 	if name == "act": screen.mode = mode
 	for k in data: if not k in ["tour", "trail", "errand"]: screen.set(k, data[k])
+	# Coming back to a level brings other questions
+	if name in ["run", "puzzle", "times", "frac", "meas", "act"] and data.has("level") and not data.has("custom"):
+		var n := Save.played(mode, data.level)
+		if not data.has("salt"): screen.set("salt", n)
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
+	if name == "run" and app: preload("res://scripts/First.gd").show_over(app, "run", screen)
 
 ## Where a stop goes when it is over.
 func tour_home() -> void:

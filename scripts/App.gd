@@ -65,6 +65,7 @@ func open(name: String, data := {}) -> void:
 			var doors: Node = load("res://scripts/Doors.gd").new()
 			doors.kind = name
 			show_screen(name, doors)
+		"welcome": show_screen("welcome", load("res://scripts/Welcome.gd").new())
 		"bounce":
 			# This one stands upright, like Blocky Blaster
 			leave_game()
@@ -152,6 +153,7 @@ func show_screen(name: String, s: Node) -> void:
 	add_child(s)
 	crumb.call_deferred()
 	fade()
+	if name in ["blocky", "siren", "town"]: preload("res://scripts/First.gd").show_over(self, name, s)
 
 func drop() -> void:
 	if screen:

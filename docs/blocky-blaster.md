@@ -17,4 +17,4 @@ Tap a piece to rotate it, then drag it onto the board. On a touchscreen, the pie
 | Cosmic Rush | Beat the clock across ten stages. |
 | Boss Rush | Clear five boss stages in a row. |
 
-Choose Liam, Ezra, Mako, Omi, Opi or Lizzy. Nova is an alternate appearance for Lizzy. Browse the [96 active stickers](Catalog.md).
+Choose Liam, Ezra, Mako, Omi, Opi or Lizzy. Browse the [96 active stickers](Catalog.md).

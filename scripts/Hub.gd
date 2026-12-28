@@ -11,7 +11,8 @@ var big: Btn
 
 func _ready() -> void:
 	Sound.tune("meadow")
-	Sound.say(["fam_pick"])
+	newbie = preload("res://scripts/First.gd").due("hub")
+	Sound.say(["hub_first" if newbie else "fam_pick"])
 	resized.connect(build)
 	build()
 
@@ -55,7 +56,9 @@ func build() -> void:
 	# One clear way to go: Play is the next stop on their own path
 	var jw := full * 0.36
 	var sw := (full - jw - 64) / 4
-	var go := Btn.make(Rect2(left, mid - 6, jw, 120), "", "", Color("4e7f4b"), func(): main.play("numbers", "path"))
+	var go := Btn.make(Rect2(left, mid - 6, jw, 120), "", "", Color("4e7f4b"), func():
+		if newbie: preload("res://scripts/First.gd").seen("hub")
+		main.play("numbers", "path"))
 	go.set_meta("read", "Play")
 	go.picked = true
 	go.draw_more = func(q: Btn, c: Vector2):
@@ -66,6 +69,7 @@ func build() -> void:
 		road(q, 126 + jw * 0.38, jw - 40, c.y)
 	add_child(go)
 	big = go
+	if newbie: point_at.call_deferred(go)
 	# Somebody in town is waiting for help
 	var wish: Array = Help.WISHES[Help.waiting()[Help.helps() % 3]]
 	var help := Btn.make(Rect2(left + jw + 16, mid, sw, 112), "", "", Color("c4472d"), play_now)
@@ -135,6 +139,20 @@ func road(q: Btn, x0: float, x1: float, y: float) -> void:
 		if i == at: Art.number(q, Save.face(), p + Vector2(0, 14 - (0.0 if Art.calm() else absf(sin(t * 3)) * 6)), 48 * maxf(k, 0.8))
 	preload("res://scripts/Act.gd").pin(q, "e_gift", Vector2(x1, y - 4), 56 * maxf(k, 0.8))
 
+var newbie := false          # nobody has pressed Play yet
+## A finger that taps the Play button, until it was pressed once.
+func point_at(go: Btn) -> void:
+	if not is_instance_valid(go) or not go.is_inside_tree(): return
+	var hand := Control.new()
+	hand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hand.draw.connect(func():
+		var down := fposmod(t * 0.8, 1.0) < 0.35
+		var at := go.position + Vector2(go.size.x * 0.24, go.size.y * 0.62)
+		if down: hand.draw_arc(at, 34 + fposmod(t * 0.8, 1.0) * 60, 0, TAU, 30, Color(Art.CREAM, 0.95), 7, true)
+		Fam.fit(hand, Art.pic("e_hand"), at + Vector2(16, 46 if down else 60), Vector2(92, 92)))
+	add_child(hand)
+	set_meta("hand", hand)
+
 func play_now() -> void:
 	wait_for(["hp_go"], 1.3)
 	await done_waiting
@@ -181,6 +199,7 @@ func fit(s: String, w: float, sz: int) -> int:
 	return sz
 
 func _process(d: float) -> void:
+	if newbie and has_meta("hand") and is_instance_valid(get_meta("hand")): get_meta("hand").queue_redraw()
 	t += d * (0.4 if Art.calm() else 1.0)
 	queue_redraw()
 	for c in cards: c.queue_redraw()

@@ -15,10 +15,10 @@ dest_files=["res://.godot/imported/e_rocket.png-1d51d8928e5c6b981046dbc84cec23b0
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
