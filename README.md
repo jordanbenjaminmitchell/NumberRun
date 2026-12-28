@@ -72,6 +72,16 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.15.0:** Blocky Blaster for small hands. Stickers that explain themselves, boards that grow, and friends who come to help.
+- **All 96 stickers have a picture:** when this happens, you get that. One short sentence goes with it, read out loud. In Kids Adventure the first tap reads a sticker and the second one takes it. A sticker that works is held up over your friend. The [exact rules](docs/Catalog.md) are still there for whoever wants them.
+- **Kids Adventure starts small.** The first boards have fewer and bigger squares, and new rules come a little at a time. Filling the lines wins the board, and the points decide between one, two and three stars.
+- **No dead ends.** When the box is full, or after every three lines, the friend on the podium comes down and makes room. Jack digs, Ezra flies along a row, Mako beams up a column, Omi uses all her arms, Opi slides on his belly, and Lizzy takes one color.
+- **Easier starts** in Score Attack, Cosmic Rush and Boss Rush.
+- **Fixed:** some stickers had the wrong picture, and the paint and planet blocks had traded places.
+
+| ![Blocky Blaster](docs/blocky-refresh.png) |
+|---|
+
 **2.14.0:** a town that is alive, an easier start, and better levels.
 - **Our Town is alive.** Neighbors run errands, go inside, carry things home, chat in picture bubbles, and go to bed at night. They stop to watch when something is being built. They remember who helped them, and after three helps a neighbor walks along as a best friend.
 - **An easy start for a new family.** Pick a face, a name and a level, and play. The first time a game opens, one card shows how it works, with a moving finger and the voice. Players from before go right to the home screen.

@@ -144,7 +144,8 @@ for n in range(1, 11): L[f"mr_ride_{n}"] = f"{num(n)} {'gets a ride' if n == 1 e
 for n in range(2, 31): L[f"mr_step_{n}"] = f"The cat is on step {num(n)}!"
 for n in range(1, 101): L[f"mr_house_{n}"] = f"Drive to house number {num(n)}!"
 # Lines that say who is playing. Each one also has a plain version with no name, above or in BLAST.
-BLAST = dict(bb_go="Ready to blast? Drag a piece onto the board!", bb_two="Two at once! Nice!", bb_three="So many at once! Wow!", bb_combo="What a streak! Keep it going!", bb_clear="You cleared the board! Pick a new sticker.", bb_win="You finished every board! Amazing!", bb_over="Good try! Want to go again?")
+BLAST = dict(bb_go="Ready to blast? Drag a piece onto the board!", bb_two="Two at once! Nice!", bb_three="So many at once! Wow!", bb_combo="What a streak! Keep it going!", bb_clear="You cleared the board! Pick a new sticker.", bb_win="You finished every board! Amazing!", bb_over="Good try! Want to go again?",
+  bb_ready="Your friend can help! Tap your friend.", bb_help_0="Jack loves to dig! Now there is more room.", bb_help_1="Ezra to the rescue! Up it goes.", bb_help_2="Here comes Mako with his spaceship!", bb_help_3="Omi has a lot of arms. Look at them go!", bb_help_4="Whee! Opi slides right through.", bb_help_5="Lizzy picks up all of one color.")
 L |= BLAST
 L |= dict(hey_none="Okay! No names.")
 KIDS = dict(liam="Liam", ezra="Ezra", both="Liam and Ezra")

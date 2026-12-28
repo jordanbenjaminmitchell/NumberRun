@@ -504,22 +504,31 @@ static func draw_rarity_sticker_card(ci: CanvasItem, rect: Rect2, card: Dictiona
 			draw_paperclip(ci, Vector2(rect.position.x + 24.0, rect.position.y - 4.0), true, -0.06, 38.0)
 			draw_thumbtack(ci, Vector2(rect.end.x - 54.0, rect.position.y + 10.0), "yellow", 20.0)
 
-	var icon_c := Vector2(rect.position.x + 44.0, rect.position.y + rect.size.y * 0.54)
-	CraftStickers.draw_special_sticker(ci, icon_c, 26.0, int(card.get("icon", 0)), -0.05)
-
-	var tx := rect.position.x + 82.0
-	var max_tw := rect.size.x - 118.0
-	var rank_str := String(CardCatalog.RANKS[clampi(rank, 0, 4)]).to_upper()
-	ci.draw_string(CraftFonts.body_bold, Vector2(tx, rect.position.y + 24.0), rank_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#7d6247"))
-	ci.draw_string(CraftFonts.button, Vector2(tx, rect.position.y + 46.0), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, COL_INK)
-	ci.draw_multiline_string(CraftFonts.body, Vector2(tx, rect.position.y + 66.0), String(card["desc"]), HORIZONTAL_ALIGNMENT_LEFT, max_tw, 13, 3, Color("#4a3828"))
-
-	var spk_r := Rect2(rect.end.x - 36.0, rect.position.y + 10.0, 26.0, 26.0)
+	var id := int(card.get("id", 0))
+	var tx := rect.position.x + 50.0
+	var spk_r := Rect2(rect.end.x - 50.0, rect.position.y + 6.0, 44.0, 40.0)
+	var known := StickerPic.has(id)
+	# How rare it is, in stars
+	ci.draw_string(CraftFonts.button, Vector2(tx, rect.position.y + 27.0), String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, COL_INK)
+	var nw := CraftFonts.button.get_string_size(String(card["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	for i in rank + 1: draw_foil_star(ci, Vector2(tx + nw + 16.0 + i * 15.0, rect.position.y + 21.0), 7.0)
+	var words := StickerPic.say(id)
+	var lh := 24.0 if known else rect.size.y - 40.0
+	if known: StickerPic.draw(ci, Rect2(rect.position + Vector2(18, 38), Vector2(rect.size.x - 36, rect.size.y - 38 - lh - 8)), id, anim_time)
+	var fs := 16
+	while fs > 12 and CraftFonts.body.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > rect.size.x - 28.0: fs -= 1
+	if known:
+		var ww := minf(rect.size.x - 24.0, CraftFonts.body.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+		ci.draw_string(CraftFonts.body, Vector2(rect.get_center().x - ww / 2, rect.end.y - 11.0), words, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 24.0, fs, Color("#4a3828"))
+	else:
+		ci.draw_multiline_string(CraftFonts.body, Vector2(tx, rect.position.y + 58.0), words, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 80.0, 13, 3, Color("#4a3828"))
 	if show_speaker:
-		ci.draw_circle(spk_r.get_center(), 12.0, Color("#efe5d0"))
 		var sc := spk_r.get_center()
-		ci.draw_colored_polygon(PackedVector2Array([sc + Vector2(-6, -3), sc + Vector2(-2, -3), sc + Vector2(2, -6), sc + Vector2(2, 6), sc + Vector2(-2, 3), sc + Vector2(-6, 3)]), COL_INK)
-		ci.draw_arc(sc + Vector2(2, 0), 5.0, -0.7, 0.7, 8, COL_INK, 1.5)
+		ci.draw_circle(sc, 16.0, Color("#3f7f57"))
+		var p := PackedVector2Array()
+		for v in [Vector2(-6, -3), Vector2(-2, -3), Vector2(2, -6), Vector2(2, 6), Vector2(-2, 3), Vector2(-6, 3)]: p.append(sc + v * 1.3 - Vector2(2, 0))
+		ci.draw_colored_polygon(p, COL_PAPER)
+		ci.draw_arc(sc + Vector2(1, 0), 7.0, -0.8, 0.8, 8, COL_PAPER, 2.0)
 	return spk_r
 
 static func draw_logo_craft(ci: CanvasItem, rect: Rect2) -> void:

@@ -6,7 +6,7 @@ extends RefCounted
 ## 10 homemade cardboard Boss Puppets, and 33 Special Block definitions (zero emojis).
 
 const NUM_GEMS := 4
-const COLORS := ["Ruby", "Topaz", "Emerald", "Sapphire"]
+const COLORS := ["Red", "Yellow", "Green", "Blue"]
 const RANKS := ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
 const MODES := ["Kids Adventure", "Score Attack", "Cosmic Rush", "Boss Rush"]
 
@@ -18,39 +18,39 @@ const SPECIAL_NAMES := [
 ]
 
 const SPECIAL_EFFECTS := [
-	"Blasts all 8 surrounding blocks in a 3x3 ring.",
-	"Charges lunar power so your next Star pays +450 bonus points!",
-	"Adds +150 bonus points (+450 when charged by a Moon!).",
-	"Zaps its entire column straight through the board.",
-	"Wild color helper for line bonuses plus +70 bonus points.",
-	"Adds a +125 bottle-cap bonus to this move.",
-	"Multiplies this move's score by x1.5!",
-	"Clears every connected matching-color block in a chain!",
-	"Ignites all 8 neighboring blocks for extra clear points (+500 vs Freeze-Tag).",
-	"Blasts a huge 5x5 crater around the torn hole!",
-	"Multiplies this move's score by x2!",
-	"Repeats the bonus points of your last special block!",
-	"Fires a horizontal beam hitting the first matching-color block in every row.",
-	"Pays a wobbly mystery bonus between +0 and +500 points!",
-	"Warps a 3x3 echo blast to the mirrored square across the board.",
-	"Launches a cardboard rocket blasting its whole row and adjacent blocks!",
-	"Scores +3 bonus points for every open square on the board.",
-	"Blasts a surprise 3x3 treasure ring on the board!",
-	"Wild majority color helper for pure lines plus +90 bonus points.",
-	"Scores +85 extra points for every special block triggered this move!",
-	"Blasts an 8-way star cross across rows, columns, and diagonals!",
-	"Cuts a diagonal beam from top-left to bottom-right.",
-	"Cuts a diagonal beam from top-right to bottom-left.",
-	"Targets and blasts the farthest occupied corner block!",
-	"Echoes the full point value of your last cleared line!",
-	"Lucky 1-in-5 jackpot paying +1,500 points (+50 otherwise)!",
-	"Chains and clears every matching Time block on the board!",
-	"Triggers every other special block currently on the board!",
-	"Paints all 8 surrounding blocks to match its own color!",
-	"Blasts every block sharing its color across the entire board!",
-	"Adds +2 seconds in Cosmic Rush (+120 bonus points in other modes).",
-	"Adds +4 seconds in Cosmic Rush (+180 bonus points in other modes).",
-	"Beams up the fullest column on the board (+40 pts per block)!"
+	"Blows up the 8 blocks around it.",
+	"The next star gives a lot more: +450 points!",
+	"+150 points. After a moon even +450!",
+	"Zaps all the blocks above and below it.",
+	"Fits every color in a line, and +70 points.",
+	"+125 points.",
+	"The points of this move x1.5!",
+	"Clears all blocks of the same color that touch each other.",
+	"Heats up the blocks around it. Hot blocks give more points.",
+	"The biggest boom: 5 squares wide and 5 squares high!",
+	"The points of this move x2!",
+	"Gives the points of the last special block again.",
+	"Clears the first block of its color in every row.",
+	"A surprise: 0 to 500 points!",
+	"Goes boom on the other side of the board.",
+	"Clears its whole row, and the blocks next to it.",
+	"+3 points for every empty square.",
+	"Goes boom in a surprise place!",
+	"Fits every color in a line, and +90 points.",
+	"+85 points for every special block in this move.",
+	"Goes boom in 8 directions, all the way to the edge!",
+	"Cuts from corner to corner.",
+	"Cuts from corner to corner, the other way.",
+	"Clears a block in a corner far away.",
+	"Gives the points of your last line again.",
+	"Good luck: sometimes +1,500 points, or else +50.",
+	"Clears all the clocks on the board together.",
+	"Paints the 8 blocks around it in its own color.",
+	"Starts all the other special blocks on the board!",
+	"Clears all blocks of its color, everywhere!",
+	"+120 points, or 2 more seconds in Cosmic Rush.",
+	"+180 points, or 4 more seconds in Cosmic Rush.",
+	"Picks up the fullest column, +40 points for every block!"
 ]
 
 const BOSSES := [
@@ -241,6 +241,9 @@ static func generate_offers(run: Dictionary, g: Dictionary) -> Array:
 		if active_capped and is_active_power(c):
 			continue
 		if String(c["event"]) == "clock" and mode != 2:
+			continue
+		# Kids Adventure starts with stickers that a small child sees at once
+		if mode == 0 and StickerPic.tier(cid) > (0 if lvl <= 4 else 1 if lvl <= 8 else 2):
 			continue
 		pool.append(cid)
 

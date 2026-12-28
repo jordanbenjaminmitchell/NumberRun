@@ -1,6 +1,6 @@
 # Blocky Blaster
 
-Fit pieces together to clear rows and columns. Two triangles can share a square, and a well-placed piece can clear several lines at once. Hit both goals for a level and you get to pick a sticker that changes how you play.
+Fit pieces together to clear rows and columns. Two triangles can share a square, and a well-placed piece can clear several lines at once. Finish a board and you get to pick a sticker that changes how you play.
 
 ## How to play
 
@@ -12,7 +12,7 @@ Tap a piece to rotate it, then drag it onto the board. On a touchscreen, the pie
 
 | Mode | Goal |
 | --- | --- |
-| Kids Adventure | Explore ten boards with unlimited retries. |
+| Kids Adventure | Fill the lines on ten boards that slowly grow. A full box is never the end, because a friend comes to help. |
 | Score Attack | Make the target before running out of moves. |
 | Cosmic Rush | Beat the clock across ten stages. |
 | Boss Rush | Clear five boss stages in a row. |

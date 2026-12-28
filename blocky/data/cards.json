@@ -2,7 +2,7 @@
   {
     "id": 0,
     "name": "Sapphire Moon",
-    "desc": "Clear an all-Sapphire line to queue a Moon in your next tray.",
+    "desc": "A line of only blue blocks puts a Moon on your next pieces.",
     "event": "line",
     "icon": 1,
     "group": 0,
@@ -12,9 +12,9 @@
   {
     "id": 1,
     "name": "Quad Factory",
-    "desc": "Clear a Quad Spectrum line (all 4 Gems) to queue a Star and Rainbow.",
+    "desc": "A line with all 4 colors puts a Star and a Rainbow on your next pieces.",
     "event": "line",
-    "icon": 4,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -22,9 +22,9 @@
   {
     "id": 2,
     "name": "Perfect Harmony",
-    "desc": "Clear a single-Gem Monochrome line to triple your move score (x3).",
+    "desc": "A line with just one color: the whole move counts x3.",
     "event": "line",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -32,9 +32,9 @@
   {
     "id": 3,
     "name": "Color Echo",
-    "desc": "Add your previous line's color bonus onto this line.",
+    "desc": "The color bonus of your last line is added to this one.",
     "event": "line",
-    "icon": 24,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 2
@@ -42,9 +42,9 @@
   {
     "id": 4,
     "name": "Almost Pure",
-    "desc": "A line missing just 1 matching Gem still gets the full x10 Monochrome bonus.",
+    "desc": "A line with just 1 wrong color still gets the x10 color bonus.",
     "event": "line",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -52,7 +52,7 @@
   {
     "id": 5,
     "name": "Ruby Burst",
-    "desc": "Clear a line with 5+ Ruby gems to blast a 3x3 ring in the middle.",
+    "desc": "A line with 5 or more red blocks blasts 3 by 3 squares in the middle.",
     "event": "line",
     "icon": 0,
     "group": 0,
@@ -62,9 +62,9 @@
   {
     "id": 6,
     "name": "Sapphire Tide",
-    "desc": "Every Sapphire gem in a cleared line adds +35 bonus points.",
+    "desc": "Every blue block in a full line: +35 points.",
     "event": "line",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -72,9 +72,9 @@
   {
     "id": 7,
     "name": "Topaz Jackpot",
-    "desc": "Clear a line with 4+ Topaz gems for a random +100 to +999 bonus.",
+    "desc": "A line with 4 or more yellow blocks: +100 to +999 points, by luck.",
     "event": "line",
-    "icon": 5,
+    "icon": 17,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 2
@@ -82,9 +82,9 @@
   {
     "id": 8,
     "name": "Emerald Surge",
-    "desc": "Each Emerald gem in a cleared line boosts your score by x1.15.",
+    "desc": "Every green block in a full line: points x1.15.",
     "event": "line",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -92,9 +92,9 @@
   {
     "id": 9,
     "name": "Emerald Mint",
-    "desc": "Clear a line with 5+ Emerald gems to earn +1 Reroll.",
+    "desc": "A line with 5 or more green blocks: 1 bottle cap, for new stickers.",
     "event": "line",
-    "icon": 0,
+    "icon": 5,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 4
@@ -102,9 +102,9 @@
   {
     "id": 10,
     "name": "Ruby Shield",
-    "desc": "Clear a line with 5+ Ruby gems to protect your combo streak on your next miss.",
+    "desc": "A line with 5 or more red blocks keeps your streak through one miss.",
     "event": "line",
-    "icon": 0,
+    "icon": 31,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -112,7 +112,7 @@
   {
     "id": 11,
     "name": "Topaz Rim",
-    "desc": "Clear a line with Topaz at both ends to blast the entire outer rim.",
+    "desc": "A line with yellow at both ends blasts the outer edge of the board.",
     "event": "line",
     "icon": 0,
     "group": 0,
@@ -122,9 +122,9 @@
   {
     "id": 12,
     "name": "Two-Tone",
-    "desc": "Clear a line with exactly 2 Gem colors to double its line score.",
+    "desc": "A line with exactly 2 colors: line points x2.",
     "event": "line",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -132,7 +132,7 @@
   {
     "id": 13,
     "name": "Neon Bridge",
-    "desc": "Clear a line with the same Gem at both ends to queue a Lightning.",
+    "desc": "A line with the same color at both ends puts a Lightning on your next pieces.",
     "event": "line",
     "icon": 3,
     "group": 0,
@@ -142,9 +142,9 @@
   {
     "id": 14,
     "name": "Quad Crown",
-    "desc": "Clear a Quad Spectrum line (all 4 Gems) to multiply your move by x4.",
+    "desc": "A line with all 4 colors: the whole move counts x4.",
     "event": "line",
-    "icon": 4,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -152,9 +152,9 @@
   {
     "id": 15,
     "name": "Twin Topaz",
-    "desc": "Two Topaz gems side by side in the middle of a cleared line queue a Sun.",
+    "desc": "Two yellow blocks side by side in the middle of a line put a Supernova on your next pieces.",
     "event": "line",
-    "icon": 20,
+    "icon": 24,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 3
@@ -162,9 +162,9 @@
   {
     "id": 16,
     "name": "Gem Relay",
-    "desc": "Clear two lines in a row led by the same Gem color for x2 score.",
+    "desc": "Two lines, one after the other, with the same main color: the move counts x2.",
     "event": "line",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -172,7 +172,7 @@
   {
     "id": 17,
     "name": "Sapphire Twins",
-    "desc": "Clear a line with 5+ Sapphire gems to queue two Clones.",
+    "desc": "A line with 5 or more blue blocks puts 2 Clones on your next pieces.",
     "event": "line",
     "icon": 11,
     "group": 0,
@@ -182,7 +182,7 @@
   {
     "id": 18,
     "name": "Emerald Cut",
-    "desc": "Clear a line with exactly 1 Emerald gem to queue a Diamond.",
+    "desc": "A line with exactly 1 green block puts a Diamond on your next pieces.",
     "event": "line",
     "icon": 6,
     "group": 0,
@@ -192,9 +192,9 @@
   {
     "id": 19,
     "name": "Prism Weave",
-    "desc": "Clear a line where no two adjacent gems share a color for x4 score.",
+    "desc": "A line where no 2 neighbors have the same color: the move counts x4.",
     "event": "line",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 4
@@ -202,9 +202,9 @@
   {
     "id": 20,
     "name": "Spotlight Star",
-    "desc": "Clear a line led by the Stage Spotlight Gem to double its line score.",
+    "desc": "A line with mostly the spotlight color of this board: line points x2.",
     "event": "line",
-    "icon": 2,
+    "icon": 33,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -212,9 +212,9 @@
   {
     "id": 21,
     "name": "Ruby Furnace",
-    "desc": "Every Ruby gem in a cleared line adds +35 bonus points.",
+    "desc": "Every red block in a full line: +35 points.",
     "event": "line",
-    "icon": 7,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -222,9 +222,9 @@
   {
     "id": 22,
     "name": "Topaz Shine",
-    "desc": "Every Topaz gem in a cleared line adds +35 bonus points.",
+    "desc": "Every yellow block in a full line: +35 points.",
     "event": "line",
-    "icon": 5,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -232,9 +232,9 @@
   {
     "id": 23,
     "name": "Emerald Gleam",
-    "desc": "Every Emerald gem in a cleared line adds +35 bonus points.",
+    "desc": "Every green block in a full line: +35 points.",
     "event": "line",
-    "icon": 16,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 2
@@ -242,9 +242,9 @@
   {
     "id": 24,
     "name": "Balanced Four",
-    "desc": "Clear a line with at least 2 of every single Gem color for x6 score!",
+    "desc": "A line with at least 2 of every color: the move counts x6.",
     "event": "line",
-    "icon": 4,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -252,9 +252,9 @@
   {
     "id": 25,
     "name": "Chameleon",
-    "desc": "33% chance a placed piece copies its neighbor's Gem color to build Monochrome lines.",
+    "desc": "1 time in 3, a piece takes the color of the block next to it.",
     "event": "before",
-    "icon": 0,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 3
@@ -262,9 +262,9 @@
   {
     "id": 26,
     "name": "Ruby Shift",
-    "desc": "Every 3rd piece you place turns solid Ruby.",
+    "desc": "Every 3rd piece you place turns red.",
     "event": "before",
-    "icon": 0,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -272,9 +272,9 @@
   {
     "id": 27,
     "name": "Sapphire Halves",
-    "desc": "Triangle half pieces automatically turn Sapphire when placed.",
+    "desc": "Triangles turn blue when you place them.",
     "event": "before",
-    "icon": 0,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 2
@@ -282,9 +282,9 @@
   {
     "id": 28,
     "name": "Topaz Rush",
-    "desc": "Big pieces (5+ gems) automatically turn Topaz.",
+    "desc": "Pieces with 5 or more blocks turn yellow.",
     "event": "before",
-    "icon": 0,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -292,9 +292,9 @@
   {
     "id": 29,
     "name": "Emerald Streak",
-    "desc": "While on a combo streak, every piece you place turns Emerald.",
+    "desc": "While you are on a streak, every piece you place turns green.",
     "event": "before",
-    "icon": 0,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 4
@@ -302,9 +302,9 @@
   {
     "id": 30,
     "name": "Quad Brush",
-    "desc": "Every 4th piece is painted in all 4 Gem colors to set up Quad Spectrum lines.",
+    "desc": "Every 4th piece is painted in all 4 colors.",
     "event": "before",
-    "icon": 4,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -312,9 +312,9 @@
   {
     "id": 31,
     "name": "Spotlight Tint",
-    "desc": "Every 3rd piece automatically turns into the Stage Spotlight Gem.",
+    "desc": "Every 3rd piece turns into the spotlight color of this board.",
     "event": "before",
-    "icon": 2,
+    "icon": 33,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -322,9 +322,9 @@
   {
     "id": 32,
     "name": "Sapphire Edge",
-    "desc": "Pieces placed along the left edge turn Sapphire.",
+    "desc": "Pieces at the left edge turn blue.",
     "event": "before",
-    "icon": 0,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -332,9 +332,9 @@
   {
     "id": 33,
     "name": "Ruby Floor",
-    "desc": "Pieces touching the bottom edge turn Ruby.",
+    "desc": "Pieces that touch the bottom edge turn red.",
     "event": "before",
-    "icon": 0,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 2
@@ -342,9 +342,9 @@
   {
     "id": 34,
     "name": "Ruby Rush",
-    "desc": "Earn double placement points for every Ruby gem you drop.",
+    "desc": "Every red block you place: +10 points.",
     "event": "place",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -352,7 +352,7 @@
   {
     "id": 35,
     "name": "Golden Touch",
-    "desc": "Every Topaz gem you place has a 1-in-3 chance to become Gold.",
+    "desc": "1 time in 3, a yellow block you place turns into Gold.",
     "event": "place",
     "icon": 5,
     "group": 0,
@@ -362,9 +362,9 @@
   {
     "id": 36,
     "name": "Contrast Spark",
-    "desc": "Earn +15 bonus points for every different-colored neighbor touching your piece.",
+    "desc": "+15 points for every neighbor in another color.",
     "event": "place",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -372,9 +372,9 @@
   {
     "id": 37,
     "name": "Topaz Splash",
-    "desc": "Topaz gems paint all 4 adjacent neighbors Topaz when placed.",
+    "desc": "Yellow blocks paint the 4 blocks around them yellow.",
     "event": "place",
-    "icon": 28,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 2
@@ -382,9 +382,9 @@
   {
     "id": 38,
     "name": "Gem Choir",
-    "desc": "Earn +25 bonus points for each distinct Gem color currently on the board.",
+    "desc": "+25 points on every move for each color on the board.",
     "event": "place",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -392,7 +392,7 @@
   {
     "id": 39,
     "name": "Ruby Rocket",
-    "desc": "Place a piece with 4+ Ruby gems to queue a Rocket.",
+    "desc": "A piece with 4 or more red blocks puts a Rocket on your next pieces.",
     "event": "place",
     "icon": 15,
     "group": 0,
@@ -402,7 +402,7 @@
   {
     "id": 40,
     "name": "Sapphire Jet",
-    "desc": "Fuse a Sapphire triangle half to blast all 4 adjacent neighbors.",
+    "desc": "Two triangles that fit together, one of them blue, blast the 4 squares around them.",
     "event": "place",
     "icon": 0,
     "group": 0,
@@ -412,9 +412,9 @@
   {
     "id": 41,
     "name": "Mix Tape",
-    "desc": "Multi-colored pieces boost your move score by x1.6.",
+    "desc": "A piece with 2 or more colors: the move counts x1.6.",
     "event": "place",
-    "icon": 0,
+    "icon": 2,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -422,9 +422,9 @@
   {
     "id": 42,
     "name": "Emerald Column",
-    "desc": "Emerald pieces paint their entire column Emerald.",
+    "desc": "Green pieces paint everything above and below them green.",
     "event": "place",
-    "icon": 28,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -432,7 +432,7 @@
   {
     "id": 43,
     "name": "Lucky Emerald",
-    "desc": "Having 8+ Emerald gems on the board queues a Lucky.",
+    "desc": "8 or more green blocks on the board put a Lucky on your next pieces.",
     "event": "place",
     "icon": 25,
     "group": 0,
@@ -442,9 +442,9 @@
   {
     "id": 44,
     "name": "Solar Wind",
-    "desc": "Place Topaz next to Ruby to queue a Comet.",
+    "desc": "A yellow block placed next to a red one puts a Comet on your next pieces.",
     "event": "place",
-    "icon": 21,
+    "icon": 29,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 1
@@ -452,9 +452,9 @@
   {
     "id": 45,
     "name": "Color Crush",
-    "desc": "Touch 5+ matching-color neighbors in one drop to queue a Paint gem.",
+    "desc": "5 or more neighbors of the same color put a Paint on your next pieces.",
     "event": "place",
-    "icon": 28,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 3
@@ -462,9 +462,9 @@
   {
     "id": 46,
     "name": "Sapphire Wave",
-    "desc": "Sapphire pieces paint their entire row Sapphire.",
+    "desc": "Blue pieces paint their whole row blue.",
     "event": "place",
-    "icon": 28,
+    "icon": 27,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 0
@@ -472,9 +472,9 @@
   {
     "id": 47,
     "name": "Ruby Chain",
-    "desc": "Placing a Ruby piece next to 3+ Ruby gems immediately queues a Fire.",
+    "desc": "A red piece next to 3 or more red blocks puts a Fire on your next pieces.",
     "event": "place",
-    "icon": 7,
+    "icon": 8,
     "group": 0,
     "role": "COLOR PAYOFF",
     "rank": 2
@@ -482,7 +482,7 @@
   {
     "id": 48,
     "name": "Boom Buddy",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Bomb.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Bomb.",
     "event": "deal",
     "icon": 0,
     "group": 1,
@@ -492,7 +492,7 @@
   {
     "id": 49,
     "name": "Moon Garden",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Moon.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Moon.",
     "event": "deal",
     "icon": 1,
     "group": 1,
@@ -502,7 +502,7 @@
   {
     "id": 50,
     "name": "Star Nursery",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Star.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Star.",
     "event": "deal",
     "icon": 2,
     "group": 1,
@@ -512,7 +512,7 @@
   {
     "id": 51,
     "name": "Storm Chaser",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Lightning.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Lightning.",
     "event": "deal",
     "icon": 3,
     "group": 1,
@@ -522,7 +522,7 @@
   {
     "id": 52,
     "name": "Rainbow Party",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Rainbow.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Rainbow.",
     "event": "deal",
     "icon": 4,
     "group": 1,
@@ -532,7 +532,7 @@
   {
     "id": 53,
     "name": "Mint Press",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Gold.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes Gold.",
     "event": "deal",
     "icon": 5,
     "group": 1,
@@ -542,7 +542,7 @@
   {
     "id": 54,
     "name": "Diamond Mine",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Diamond.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Diamond.",
     "event": "deal",
     "icon": 6,
     "group": 1,
@@ -552,9 +552,9 @@
   {
     "id": 55,
     "name": "Firestarter",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Fire.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Fire.",
     "event": "deal",
-    "icon": 7,
+    "icon": 8,
     "group": 1,
     "role": "SPECIAL FORGE",
     "rank": 3
@@ -562,9 +562,9 @@
   {
     "id": 56,
     "name": "Frostbite",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Ice.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes an Ice.",
     "event": "deal",
-    "icon": 8,
+    "icon": 7,
     "group": 1,
     "role": "SPECIAL FORGE",
     "rank": 0
@@ -572,7 +572,7 @@
   {
     "id": 57,
     "name": "Dark Matter",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Black Hole.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Black Hole.",
     "event": "deal",
     "icon": 9,
     "group": 1,
@@ -582,7 +582,7 @@
   {
     "id": 58,
     "name": "Big Times",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Multiplier.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Multiplier.",
     "event": "deal",
     "icon": 10,
     "group": 1,
@@ -592,7 +592,7 @@
   {
     "id": 59,
     "name": "Copy Shop",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Clone.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Clone.",
     "event": "deal",
     "icon": 11,
     "group": 1,
@@ -632,7 +632,7 @@
   {
     "id": 63,
     "name": "Rocket Rally",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Rocket.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Rocket.",
     "event": "deal",
     "icon": 15,
     "group": 1,
@@ -652,9 +652,9 @@
   {
     "id": 65,
     "name": "Rock Rain",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Meteor.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Meteor.",
     "event": "deal",
-    "icon": 17,
+    "icon": 16,
     "group": 1,
     "role": "SPECIAL FORGE",
     "rank": 3
@@ -672,9 +672,9 @@
   {
     "id": 67,
     "name": "Treasure Map",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Treasure.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Treasure.",
     "event": "deal",
-    "icon": 19,
+    "icon": 17,
     "group": 1,
     "role": "SPECIAL FORGE",
     "rank": 2
@@ -692,9 +692,9 @@
   {
     "id": 69,
     "name": "Comet Tail",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Comet.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Comet.",
     "event": "deal",
-    "icon": 21,
+    "icon": 29,
     "group": 1,
     "role": "SPECIAL FORGE",
     "rank": 4
@@ -732,7 +732,7 @@
   {
     "id": 73,
     "name": "Lucky Pebble",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Lucky.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Lucky.",
     "event": "deal",
     "icon": 25,
     "group": 1,
@@ -752,9 +752,9 @@
   {
     "id": 75,
     "name": "Star Bloom",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Supernova.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Supernova.",
     "event": "deal",
-    "icon": 27,
+    "icon": 24,
     "group": 1,
     "role": "SPECIAL FORGE",
     "rank": 3
@@ -772,9 +772,9 @@
   {
     "id": 77,
     "name": "Milky Way",
-    "desc": "About 1 in 6 plain gems dealt to your tray becomes a Galaxy.",
+    "desc": "About 1 in 6 plain blocks on your new pieces becomes a Galaxy.",
     "event": "deal",
-    "icon": 29,
+    "icon": 28,
     "group": 1,
     "role": "SPECIAL FORGE",
     "rank": 2
@@ -792,7 +792,7 @@
   {
     "id": 79,
     "name": "Launch Pad",
-    "desc": "Always put a Rocket on the 3rd piece of every tray.",
+    "desc": "The 3rd of your three pieces always carries a Rocket.",
     "event": "deal",
     "icon": 15,
     "group": 1,
@@ -822,7 +822,7 @@
   {
     "id": 82,
     "name": "Star Split",
-    "desc": "When triangle halves appear in your tray, load them with a Moon and Star.",
+    "desc": "Triangles on your new pieces carry a Moon and a Star.",
     "event": "deal",
     "icon": 1,
     "group": 1,
@@ -832,7 +832,7 @@
   {
     "id": 83,
     "name": "Spotlight Forge",
-    "desc": "Every Spotlight Gem piece in your tray gets a Star on its first gem.",
+    "desc": "Every piece in the spotlight color of this board carries a Star.",
     "event": "deal",
     "icon": 2,
     "group": 1,
@@ -852,7 +852,7 @@
   {
     "id": 85,
     "name": "Prism Dock",
-    "desc": "Every 3rd tray loads a Rainbow onto the 1st piece.",
+    "desc": "Every 3rd time you get new pieces, the 1st one carries a Rainbow.",
     "event": "deal",
     "icon": 4,
     "group": 1,
@@ -872,7 +872,7 @@
   {
     "id": 87,
     "name": "Horizon",
-    "desc": "Every cleared row adds +100 bonus points before color bonuses.",
+    "desc": "Every full row: +100 points.",
     "event": "line",
     "icon": 2,
     "group": 2,
@@ -892,9 +892,9 @@
   {
     "id": 89,
     "name": "Top Shelf",
-    "desc": "Clearing the top row queues a Treasure.",
+    "desc": "Filling the top row puts a Treasure on your next pieces.",
     "event": "line",
-    "icon": 19,
+    "icon": 17,
     "group": 2,
     "role": "LINE BONUS",
     "rank": 4
@@ -952,9 +952,9 @@
   {
     "id": 95,
     "name": "Mirror Lake",
-    "desc": "Every cleared line also blasts its opposite reflection across the board.",
+    "desc": "Every full line also blasts the line across the board from it.",
     "event": "line",
-    "icon": 14,
+    "icon": 0,
     "group": 2,
     "role": "LINE BONUS",
     "rank": 3
@@ -992,7 +992,7 @@
   {
     "id": 99,
     "name": "Repeat Lane",
-    "desc": "Clear the exact same row or column twice in a row for x5 score.",
+    "desc": "The same row or column, two times in a row: the move counts x5.",
     "event": "line",
     "icon": 2,
     "group": 2,
@@ -1052,9 +1052,9 @@
   {
     "id": 105,
     "name": "Moon Landing",
-    "desc": "Lines containing a Moon triple their color bonus (x3).",
+    "desc": "A line with a Moon in it: color bonus x3.",
     "event": "line",
-    "icon": 1,
+    "icon": 2,
     "group": 2,
     "role": "LINE BONUS",
     "rank": 3
@@ -1092,7 +1092,7 @@
   {
     "id": 109,
     "name": "Twin Peaks",
-    "desc": "A line tied for most common Gem color gains +2 to its color bonus.",
+    "desc": "A line where 2 colors tie for the most: color bonus +2.",
     "event": "line",
     "icon": 2,
     "group": 2,
@@ -1152,7 +1152,7 @@
   {
     "id": 115,
     "name": "Heavy Traffic",
-    "desc": "Clearing lines while the board is over half full triples your move (x3).",
+    "desc": "A line while the board is more than half full: the move counts x3.",
     "event": "line",
     "icon": 2,
     "group": 2,
@@ -1192,7 +1192,7 @@
   {
     "id": 119,
     "name": "Column King",
-    "desc": "Every cleared column adds +100 bonus points before color bonuses.",
+    "desc": "Every full column: +100 points.",
     "event": "line",
     "icon": 2,
     "group": 2,
@@ -1202,7 +1202,7 @@
   {
     "id": 120,
     "name": "Dual Harmony",
-    "desc": "Clearing a line with a Dual-Color fused triangle adds +300 bonus points.",
+    "desc": "A line with a square made of 2 colors of triangles: +300 points.",
     "event": "line",
     "icon": 2,
     "group": 2,
@@ -1252,9 +1252,9 @@
   {
     "id": 125,
     "name": "Small but Mighty",
-    "desc": "Placing a single 1-gem piece adds +120 bonus points.",
+    "desc": "A piece with just 1 block: +120 points.",
     "event": "end",
-    "icon": 3,
+    "icon": 2,
     "group": 3,
     "role": "SCORE BOOST",
     "rank": 3
@@ -1292,7 +1292,7 @@
   {
     "id": 129,
     "name": "Hat Trick",
-    "desc": "Clear 3+ lines in one move to queue a Multiplier.",
+    "desc": "3 or more lines in one move put a Multiplier on your next pieces.",
     "event": "end",
     "icon": 10,
     "group": 3,
@@ -1352,9 +1352,9 @@
   {
     "id": 135,
     "name": "Square Deal",
-    "desc": "Square-shaped pieces (1x1, 2x2, 3x3) add +90 bonus points per side length.",
+    "desc": "Square pieces: +90 points for every block along one side.",
     "event": "end",
-    "icon": 3,
+    "icon": 2,
     "group": 3,
     "role": "SCORE BOOST",
     "rank": 3
@@ -1392,9 +1392,9 @@
   {
     "id": 139,
     "name": "Solo Flight",
-    "desc": "Clearing exactly 1 line with no special triggers adds +350 bonus points.",
+    "desc": "Exactly 1 line and no special blocks: +350 points.",
     "event": "end",
-    "icon": 3,
+    "icon": 2,
     "group": 3,
     "role": "SCORE BOOST",
     "rank": 4
@@ -1452,9 +1452,9 @@
   {
     "id": 145,
     "name": "Photo Finish",
-    "desc": "Fusing triangles during an active combo adds +4 to your score boost.",
+    "desc": "Two triangles that fit together while you are on a streak: multiplier +4.",
     "event": "end",
-    "icon": 3,
+    "icon": 2,
     "group": 3,
     "role": "SCORE BOOST",
     "rank": 3
@@ -1492,9 +1492,9 @@
   {
     "id": 149,
     "name": "Zero Gravity",
-    "desc": "Placing a piece with zero matching neighbors boosts the move by x1.8.",
+    "desc": "A piece with no neighbor of the same color: the move counts x1.8.",
     "event": "end",
-    "icon": 3,
+    "icon": 2,
     "group": 3,
     "role": "SCORE BOOST",
     "rank": 4
@@ -1552,9 +1552,9 @@
   {
     "id": 155,
     "name": "Spotlight Streak",
-    "desc": "Each Spotlight Gem clear this stage adds +100 bonus points to every clear.",
+    "desc": "+100 points on every line for each spotlight line you made on this board.",
     "event": "end",
-    "icon": 2,
+    "icon": 33,
     "group": 3,
     "role": "SCORE BOOST",
     "rank": 3
@@ -1592,9 +1592,9 @@
   {
     "id": 159,
     "name": "Ruby Deck",
-    "desc": "Strongly bias your dealt trays toward Ruby gems for easy Monochrome lines.",
+    "desc": "Most of your new pieces are red.",
     "event": "start",
-    "icon": 0,
+    "icon": 27,
     "group": 4,
     "role": "TRAY CONTROL",
     "rank": 4
@@ -1652,9 +1652,9 @@
   {
     "id": 165,
     "name": "Triangle Foundry",
-    "desc": "Every single tray guarantees a matching pair of Triangle Halves.",
+    "desc": "Every time you get new pieces, two of them are triangles that fit together.",
     "event": "start",
-    "icon": 6,
+    "icon": 2,
     "group": 4,
     "role": "TRAY CONTROL",
     "rank": 3
@@ -1902,9 +1902,9 @@
   {
     "id": 190,
     "name": "Shape Shifter",
-    "desc": "Unlock the Mirror button (once per tray) to flip any piece horizontally.",
+    "desc": "The Flip button mirrors one of your pieces, once for every three pieces.",
     "event": "deal",
-    "icon": 4,
+    "icon": 30,
     "group": 4,
     "role": "TRAY CONTROL",
     "rank": 0
@@ -2402,9 +2402,9 @@
   {
     "id": 240,
     "name": "City Lights",
-    "desc": "After any line clear, paint all outer-rim gems Topaz to line up Monochrome clears.",
+    "desc": "After every line, all blocks at the outer edge turn yellow.",
     "event": "end",
-    "icon": 6,
+    "icon": 27,
     "group": 6,
     "role": "BOARD BONUS",
     "rank": 0
@@ -2792,9 +2792,9 @@
   {
     "id": 279,
     "name": "Wild Spark",
-    "desc": "ACTIVE TOOL: Start every stage with 2 Wild Sparks (tap Wild Spark to turn 20% of regular board blocks into random Special Blocks).",
+    "desc": "ACTIVE TOOL: You get 2 Wild Sparks on every board. Each one turns some plain blocks into special ones.",
     "event": "start",
-    "icon": 27,
+    "icon": 32,
     "group": 8,
     "role": "ACTIVE TOOL",
     "rank": 3
@@ -3002,9 +3002,9 @@
   {
     "id": 300,
     "name": "Gold Insurance",
-    "desc": "Trigger 3+ Gold gems in one move to earn +1 Rescue.",
+    "desc": "3 or more Gold blocks in one move give you 1 rescue: new pieces when nothing fits.",
     "event": "end",
-    "icon": 5,
+    "icon": 31,
     "group": 8,
     "role": "ACTIVE TOOL",
     "rank": 0
@@ -3172,9 +3172,9 @@
   {
     "id": 317,
     "name": "Alien Tax",
-    "desc": "Every 6th piece immediately calls a UFO to beam up the fullest column.",
+    "desc": "After every 6th piece, a UFO beams up the fullest column.",
     "event": "place",
-    "icon": 32,
+    "icon": 35,
     "group": 9,
     "role": "WILD RULE",
     "rank": 2
@@ -3182,7 +3182,7 @@
   {
     "id": 318,
     "name": "Rocket Fuel",
-    "desc": "Fusing two triangle halves immediately fires a Rocket across that row.",
+    "desc": "Two triangles that fit together fire a Rocket along that row.",
     "event": "place",
     "icon": 15,
     "group": 9,
@@ -3482,9 +3482,9 @@
   {
     "id": 348,
     "name": "Last Second",
-    "desc": "When the clock hits zero, automatically gain +5 seconds (once per stage).",
+    "desc": "When the clock reaches zero, you get 5 more seconds, once on every board.",
     "event": "clock",
-    "icon": 30,
+    "icon": 26,
     "group": 10,
     "role": "CLOCK",
     "rank": 1

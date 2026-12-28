@@ -246,7 +246,7 @@ func _test_individual_card_behaviors() -> void:
 func _test_boards_pieces_and_specials() -> void:
 	print("[4/7] 20 Shaped Boards, Pieces & All 33 Special Blocks Check...")
 	var all := BoardGeo.get_all()
-	_check(all.size() == 20, "20 shaped boards")
+	_check(all.size() == 25, "25 shaped boards")
 	var fx_all := BlockEffects.new()
 	var rect_fn := func(x: int, y: int) -> Rect2:
 		return Rect2(40.0 + float(x) * 48.0, 320.0 + float(y) * 48.0, 48.0, 48.0)

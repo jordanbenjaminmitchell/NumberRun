@@ -130,7 +130,8 @@ static func tile_fixed(c: int, s: int, h: int = 0) -> Dictionary:
 static func deal(g: Dictionary) -> void:
 	var shapes := Pieces.get_shapes()
 	var wedges := Pieces.get_wedges()
-	var pool_limit := mini(shapes.size(), 12 + int(g["level"]) * 6)
+	var kids := int(g["mode"]) == 0
+	var pool_limit := mini(shapes.size(), 12 + int(g["level"]) * 6) if not kids else 6 + int(g["level"]) * 3
 	var pool: Array = shapes.slice(0, pool_limit)
 	if bool(g.get("ban_big", false)):
 		pool = pool.filter(func(p: Array) -> bool: return p.size() <= 4)
@@ -140,7 +141,7 @@ static func deal(g: Dictionary) -> void:
 	var pref_c: Variant = g.get("prefer_color", null)
 	var c := int(pref_c) if (pref_c != null and CardCatalog.rnd(g, 3) != 0) else CardCatalog.rnd(g, CardCatalog.NUM_GEMS)
 	var h := CardCatalog.rnd(g, 4) + 1
-	var split := (int(g["moves"]) == 0 and int(g["level"]) == 1) or bool(g.get("force_tri", false)) or CardCatalog.rnd(g, 5) == 0
+	var split := (int(g["moves"]) == 0 and int(g["level"]) == (2 if kids else 1)) or bool(g.get("force_tri", false)) or (CardCatalog.rnd(g, 5) == 0 and not (kids and int(g["level"]) == 1))
 
 	var tray: Array = []
 	for k in range(3):
@@ -162,6 +163,19 @@ static func deal(g: Dictionary) -> void:
 			t["y"] = int(a["y"])
 			piece_blocks.append(t)
 		tray.append(piece_blocks)
+	# A child always gets a piece that fits somewhere, as long as there is a place for one
+	if kids and int(g.get("layers", 1)) <= 1:
+		g["tray"] = tray
+		if turn_fit(g) == null:
+			for k in [3, 1, 0]:
+				var small: Array = []
+				for a in shapes[k]:
+					var t := make_tile(g, c)
+					t["x"] = int(a["x"])
+					t["y"] = int(a["y"])
+					small.append(t)
+				tray[1] = small
+				if turn_fit(g) != null: break
 	g["tray"] = tray
 	g["rotated"] = false
 	g["mirror_used"] = false
@@ -190,6 +204,73 @@ static func is_valid(g: Dictionary, p: Variant, x: int, y: int) -> bool:
 			if not (bh > 0 and ah > 0 and absi(bh - ah) == 2):
 				return false
 	return true
+
+## Every friend helps in his own way when the box is full, or when the lights of the last lines are on: it takes blocks away.
+const HELP_AT := 3
+static func help_cells(g: Dictionary) -> PackedInt32Array:
+	var geo := BoardGeo.get_board(int(g["board"]))
+	var b: Array = g["b"]
+	var full := func(cells: Variant) -> int:
+		var n := 0
+		for i in cells: n += 1 if b[i] != null else 0
+		return n
+	var best := PackedInt32Array()
+	var top := 0
+	match int(g["pilot"]):
+		0:   # Jack digs a hole where the most blocks are
+			for i in geo.active:
+				var ring := geo.ring(i, 1)
+				var n: int = full.call(ring)
+				if n > top: top = n; best = ring
+		1, 4:   # Ezra flies along a row and lifts it, Opi slides along it on his belly
+			for y in geo.size:
+				var n: int = full.call(geo.lines[y])
+				if n > top: top = n; best = geo.lines[y]
+			if int(g["pilot"]) == 4 and not best.is_empty() and geo.gy(best[0]) + 1 < geo.size:
+				best = best.duplicate()
+				for i in geo.lines[geo.gy(best[0]) + 1]: best.append(i)
+		2:   # Mako beams up a column
+			for x in geo.size:
+				var n: int = full.call(geo.lines[geo.size + x])
+				if n > top: top = n; best = geo.lines[geo.size + x]
+		3:   # Omi has eight arms, so she takes eight blocks that are in the way
+			var list := Array(occupied(g))
+			var alone := {}
+			for i in list: alone[i] = full.call(geo.near[i]) * 100 + i
+			list.sort_custom(func(p, q): return alone[p] < alone[q])
+			best = PackedInt32Array(list.slice(0, 8))
+		_:   # Lizzy takes the color there is the most of
+			var count := [0, 0, 0, 0]
+			for i in occupied(g): count[int(b[i]["c"]) % 4] += 1
+			var c := count.find(count.max())
+			var some: Array[int] = []
+			for i in occupied(g):
+				if int(b[i]["c"]) % 4 == c and some.size() < 12: some.append(i)
+			best = PackedInt32Array(some)
+	var out: Array[int] = []
+	for i in best:
+		if b[i] != null: out.append(i)
+	return PackedInt32Array(out)
+
+## Takes the blocks away. When nothing fits even then, there are three small pieces.
+static func crew_help(g: Dictionary, cells: PackedInt32Array) -> void:
+	g["fx_events"] = []
+	g["fx_claimed"] = {}
+	g["seen"] = {}
+	for i in cells:
+		g["b"][i] = null
+		(g["armor"] as Dictionary).erase(i)
+	g["help"] = 0
+	g["helped"] = int(g.get("helped", 0)) + 1
+	sync_active_layer(g)
+	if has_any_layer_fit(g) == null:
+		var tray: Array = []
+		for k in 3:
+			var t := make_tile(g, k)
+			t["x"] = 0
+			t["y"] = 0
+			tray.append([t])
+		g["tray"] = tray
 
 # 3-Layer 3D Deck (strictly capped at max 3 layers)
 static func sync_active_layer(g: Dictionary) -> void:
@@ -597,6 +678,14 @@ static func trigger_special(g: Dictionary, i: int, a: Dictionary) -> void:
 			record_fx(g, {"kind": "chain_arcs", "origin": i, "cells": j_p, "colors": cl26["colors"], "specials": cl26["specials"], "style": "time", "step": step})
 			hit(g, j_p, step)
 		27:
+			var painted_c: Array[int] = []
+			for j in geo.ring(i, 1):
+				if b[j] != null:
+					b[j]["c"] = int(a["c"])
+					painted_c.append(j)
+			if not painted_c.is_empty():
+				record_fx(g, {"kind": "paint", "origin": i, "cells": PackedInt32Array(painted_c), "color": int(a["c"]), "step": step})
+		28:
 			var specs: Array[int] = []
 			for j in geo.active:
 				if b[j] != null and int(b[j]["s"]) >= 0:
@@ -605,14 +694,6 @@ static func trigger_special(g: Dictionary, i: int, a: Dictionary) -> void:
 			var cl27 := claim_destroy_cells(g, s_p)
 			record_fx(g, {"kind": "chain_arcs", "origin": i, "cells": s_p, "colors": cl27["colors"], "specials": cl27["specials"], "style": "gold", "step": step})
 			hit(g, s_p, step)
-		28:
-			var painted_c: Array[int] = []
-			for j in geo.ring(i, 1):
-				if b[j] != null:
-					b[j]["c"] = int(a["c"])
-					painted_c.append(j)
-			if not painted_c.is_empty():
-				record_fx(g, {"kind": "paint", "origin": i, "cells": PackedInt32Array(painted_c), "color": int(a["c"]), "step": step})
 		29:
 			var matching: Array[int] = []
 			for j in geo.active:
@@ -970,6 +1051,7 @@ static func apply_move(g: Dictionary, k: int, x: int, y: int) -> bool:
 			g["boss_counter"] = "TIME LOOP! +2 MOVES"
 		CardEffects.emit(g, "clear", e)
 		g["charge"] = mini(3, int(g["charge"]) + full.size())
+		if int(g["mode"]) == 0: g["help"] = mini(HELP_AT, int(g.get("help", 0)) + full.size())
 	else:
 		g["dry"] = int(g["dry"]) + 1
 		if not bool(g.get("shield_combo", false)) and not bool(g.get("shield", false)):

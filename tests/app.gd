@@ -98,7 +98,7 @@ func run() -> void:
 	await until(app, "blocky")
 	var b = app.screen
 	b.start_run(0, 0)
-	b.g.target = 0
+	b.g.target = 500
 	b.g.score = 500
 	b.g.lines = 99
 	b._check_stage_end()

@@ -222,7 +222,9 @@ func next_note() -> void:
 	var path: bool = n[0] == "path"
 	var low := not where in GAMES and not path
 	var tall := get_viewport().get_visible_rect().size.y
-	var b := Btn.make(Rect2((wide - w) / 2, tall + 20 if low else -130.0, w, 92), "", "", Color("4e7f4b") if stop else Color("c4472d") if path else Color("7a3e5d"), func():
+	# Over the three stickers of Blocky Blaster it goes to the free place below them
+	var under: bool = low or where == "blocky" and screen.get("view") == "reward"
+	var b := Btn.make(Rect2((wide - w) / 2, tall + 20 if under else -130.0, w, 92), "", "", Color("4e7f4b") if stop else Color("c4472d") if path else Color("7a3e5d"), func():
 		if where == "loading": return
 		news.clear()
 		close_note()
@@ -247,7 +249,7 @@ func next_note() -> void:
 	if (stop or path) and not low: get_tree().create_timer(0.9).timeout.connect(func(): if note and note.get_instance_id() == id: note.mouse_filter = Control.MOUSE_FILTER_STOP)
 	veil.get_parent().add_child(b)
 	var tw := b.create_tween()
-	tw.tween_property(b, "position:y", tall - 100 if low else 8.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(b, "position:y", tall - (100 if low else 150) if under else 8.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(5.5)
 	tw.tween_callback(close_note)
 	# Let the game finish its own cheer first

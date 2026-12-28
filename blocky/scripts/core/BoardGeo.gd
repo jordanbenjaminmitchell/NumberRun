@@ -54,7 +54,13 @@ static func _build_all() -> void:
 		["Rocket Pad", 13, func(x: int, y: int) -> bool: return (x >= 3 and x <= 9 and y >= 2 and y <= 11) or (x >= 4 and x <= 8 and y == 1) or (x >= 5 and x <= 7 and y == 0) or (y >= 9 and y <= 12 and (x <= 2 or x >= 10))],
 		["Clover Cluster", 12, func(x: int, y: int) -> bool: return Vector2(x - 3.5, y - 3.5).length() <= 3.4 or Vector2(x - 7.5, y - 3.5).length() <= 3.4 or Vector2(x - 3.5, y - 7.5).length() <= 3.4 or Vector2(x - 7.5, y - 7.5).length() <= 3.4],
 		["Solar Shield", 12, func(x: int, y: int) -> bool: return y >= 1 and y <= 11 and (y <= 6 or absf(float(x) - 5.5) <= 11.2 - float(y) + 0.8) and not (y == 1 and (x == 0 or x == 11))],
-		["Galaxy Spiral", 12, func(x: int, y: int) -> bool: return (y <= 2 and x <= 8) or (y >= 9 and x >= 3) or (x >= 3 and x <= 8 and y >= 3 and y <= 8) or (x <= 2 and y >= 3 and y <= 7) or (x >= 9 and y >= 4 and y <= 8)]
+		["Galaxy Spiral", 12, func(x: int, y: int) -> bool: return (y <= 2 and x <= 8) or (y >= 9 and x >= 3) or (x >= 3 and x <= 8 and y >= 3 and y <= 8) or (x <= 2 and y >= 3 and y <= 7) or (x >= 9 and y >= 4 and y <= 8)],
+		# Small ones with big squares, for Kids Adventure. Their floors come from tools/floors.py.
+		["Little Box", 8, func(_x: int, _y: int) -> bool: return true],
+		["Little House", 9, func(x: int, y: int) -> bool: return y >= 4 or absi(x - 4) <= y + 1],
+		["Little Heart", 9, func(x: int, y: int) -> bool: return (y > 0 or not x in [0, 4, 8]) and absi(x - 4) <= 9 - y and (y < 8 or absi(x - 4) <= 1)],
+		["Little Cross", 9, func(x: int, y: int) -> bool: return (x >= 2 and x <= 6) or (y >= 2 and y <= 6)],
+		["Middle Box", 9, func(_x: int, _y: int) -> bool: return true]
 	]
 	_cache.clear()
 	for i in range(specs.size()):

@@ -39,7 +39,6 @@ var snap_anim_timer: float = 0.0
 var snap_cells: Array = []
 var score_index := -1
 var score_page := 0
-var popup_timer: float = 0.0
 var active_popups: Array = []
 var clear_bursts: Array = [] # [{pos, vel, col, life, max_life, size}]
 var fail_reason: String = "Out of moves!"
@@ -193,9 +192,6 @@ func _process(delta: float) -> void:
 	if snap_anim_timer > 0.0:
 		snap_anim_timer = maxf(0.0, snap_anim_timer - delta)
 		needs_redraw = true
-	if popup_timer > 0.0:
-		popup_timer = maxf(0.0, popup_timer - delta)
-		needs_redraw = true
 	if sticky_tooltip_timer > 0.0:
 		sticky_tooltip_timer = maxf(0.0, sticky_tooltip_timer - delta)
 		if sticky_tooltip_timer <= 0.0:
@@ -243,6 +239,9 @@ func _process(delta: float) -> void:
 				fail_reason = "Time's up!"
 				_check_stage_end()
 
+	if not act.is_empty() or not shown.is_empty(): needs_redraw = true
+	_move_crew(delta)
+	if view == "play" and int(g.get("mode", 1)) == 0 and idle_time > 14.0 and idle_time - delta <= 14.0 and hint_slot < 0 and act.is_empty(): _nudge()
 	if view == "play" and not g.is_empty(): _move_hand(delta)
 	elif not hand.is_empty(): hand = {}
 	if not hand.is_empty() or view == "play" and lively(): needs_redraw = true
@@ -264,6 +263,166 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		if board_overlay != null:
 			board_overlay.queue_redraw()
+
+# ---- the friend on the podium: shows a sticker that works, points at a good place, and comes down to the board to help
+var act := {}                          # {t, cells, gone, auto}
+var shown: Array = []                  # the stickers that just worked: [{id, label, t}]
+var picked := -1                       # the sticker that was tapped once, on the page with three of them
+
+func help_ready() -> bool: return view == "play" and int(g.get("mode", 1)) == 0 and int(g.get("help", 0)) >= GameEngine.HELP_AT and act.is_empty()
+
+## Nothing was tapped for a while: the friend looks at a place that fits, and it glows.
+func _nudge() -> void:
+	var m: Variant = GameEngine.best_move(g)
+	if m == null: return
+	hint_slot = int(m[0])
+	hint_cells.clear()
+	var geo := BoardGeo.get_board(int(g["board"]))
+	for a in g["tray"][hint_slot]: hint_cells[(int(m[1]) + int(a["x"])) + geo.size * (int(m[2]) + int(a["y"]))] = true
+	if pilot_stage != null and pilot_stage.primary_actor != null and paper != null: pilot_stage.primary_actor.set_look_target(paper.project_cell_top_center(int(m[1]), int(m[2]), geo.size))
+
+func _start_help(auto: bool) -> void:
+	if not act.is_empty(): return
+	var cells := GameEngine.help_cells(g)
+	if cells.is_empty() and not auto: return
+	if block_fx != null: block_fx.finish_before_next_move()
+	dragging_slot = -1
+	hint_slot = -1
+	hint_cells.clear()
+	act = {t = 0.0, cells = cells, gone = 0, auto = auto}
+	_cheer("bb_help_%d" % int(g["pilot"]))
+	if pilot_stage != null:
+		pilot_stage.set_dragging(false)
+		pilot_stage.on_event("special_activated", {"combo": 2})
+	if _calm(): act.t = 9.0
+
+const FLY := 0.7
+const WORK := 1.3
+func _move_crew(delta: float) -> void:
+	if not shown.is_empty():
+		shown[0].t += delta
+		if shown[0].t > (1.5 if shown.size() == 1 else 0.8): shown.pop_front()
+	if act.is_empty(): return
+	if g.is_empty() or not view in ["play", "pause", "settings"]:
+		_help_over()
+		return
+	if view != "play": return
+	act.t += minf(delta, 0.05)
+	var cells: PackedInt32Array = act.cells
+	var geo := BoardGeo.get_board(int(g["board"]))
+	var due := int(clampf((act.t - FLY) / WORK, 0.0, 1.0) * cells.size() + 0.001)
+	while act.gone < due:
+		var i := cells[act.gone]
+		act.gone += 1
+		var tile: Variant = g["b"][i]
+		if tile == null: continue
+		g["b"][i] = null
+		(g["armor"] as Dictionary).erase(i)
+		if block_fx != null and paper != null:
+			var r := paper.project_top_rect(geo.gx(i), geo.gy(i), geo.size)
+			block_fx._spawn_wood_shatter(r, int(tile["c"]), r.get_center() + Vector2(0, r.size.y), 1.0, 0.0, false)
+		if audio != null and act.gone % 2 == 1: audio.play_wood_drop()
+	if pilot_stage != null and paper != null: pilot_stage.away = _help_pose(geo)
+	if act.t >= FLY * 2 + WORK: _help_over()
+	_mark_dirty()
+
+func _help_over() -> void:
+	if act.is_empty(): return
+	var cells: PackedInt32Array = act.cells
+	act = {}
+	if pilot_stage != null: pilot_stage.away = {}
+	if g.is_empty(): return
+	GameEngine.crew_help(g, cells)
+	if pilot_stage != null: pilot_stage.on_event("board_pressure", {"nearly_full": false})
+	idle_time = 0.0
+	_write_save()
+	_mark_dirty()
+
+## Where the friend is, and how he moves while he works.
+func _help_pose(geo: BoardGeo) -> Dictionary:
+	var cells: PackedInt32Array = act.cells
+	if cells.is_empty(): return {}
+	var spot := func(i: int) -> Vector2: return paper.project_cell_top_center(geo.gx(i), geo.gy(i), geo.size)
+	var who := int(g["pilot"])
+	var first: Vector2 = spot.call(cells[0])
+	var last: Vector2 = spot.call(cells[-1])
+	var mid := Vector2.ZERO
+	for i in cells: mid += spot.call(i) as Vector2
+	mid /= cells.size()
+	var w := clampf((act.t - FLY) / WORK, 0.0, 1.0)
+	var at := mid
+	var turn := 0.0
+	var big := 1.3
+	match who:
+		0: at = mid + Vector2(sin(act.t * 20.0) * 5.0, 44.0 - absf(sin(act.t * 13.0)) * 16.0)   # he hops while Jack digs
+		1:   # flies along the row
+			at = first.lerp(last, w) + Vector2(0, 14.0 + sin(act.t * 9.0) * 5.0)
+			turn = 0.22
+		2: at = first.lerp(last, w) + Vector2(sin(act.t * 7.0) * 7.0, 20.0)
+		3: at = (spot.call(cells[mini(cells.size() - 1, int(w * cells.size()))]) as Vector2) + Vector2(0, 34.0)
+		4:   # slides on his belly
+			var left := first
+			var right: Vector2 = spot.call(cells[0])
+			for i in cells: right = right if (spot.call(i) as Vector2).x < right.x else spot.call(i)
+			at = left.lerp(right, w) + Vector2(-46.0, 20.0)
+			turn = 1.35
+		_:   # glides in a big loop
+			at = mid + Vector2.from_angle(w * TAU - PI / 2) * Vector2(110, 80) + Vector2(0, 40)
+			turn = sin(w * TAU) * 0.3
+	var home := _podium_top()
+	if act.t < FLY:
+		var f := smoothstep(0.0, 1.0, act.t / FLY)
+		return {at = home.lerp(at, f) - Vector2(0, sin(f * PI) * 60.0), size = lerpf(1.0, big, f), turn = turn * f}
+	if act.t > FLY + WORK:
+		var f := smoothstep(0.0, 1.0, (act.t - FLY - WORK) / FLY)
+		return {at = at.lerp(home, f) - Vector2(0, sin(f * PI) * 60.0), size = lerpf(big, 1.0, f), turn = turn * (1.0 - f)}
+	return {at = at, size = big, turn = turn}
+
+var podium := Rect2()
+func _podium_top() -> Vector2: return Vector2(podium.get_center().x, podium.position.y + 7.0)
+
+## The goal of a board for a child who can not read yet: a light for every line, and three stars that fill up.
+func _draw_kids_goal(r: Rect2) -> void:
+	CraftDraw.draw_torn_kraft_strip(self, r, true, "", 21, true, true, -1.0)
+	var part := clampf(float(g["score"]) / maxf(1.0, 2.0 * float(g["target"])), 0.0, 1.0)
+	var bar := Rect2(r.position + Vector2(26, r.size.y / 2 - 6), Vector2(r.size.x - 58, 12))
+	draw_rect(bar.grow(2), Color("#7d5a38"))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * part, bar.size.y)), Color("#f2b632"))
+	var have := StageGen.stars(g)
+	for i in 3:
+		var c := Vector2(bar.position.x + bar.size.x * i / 2.0, bar.get_center().y)
+		draw_circle(c, 17.0, Color("#7d5a38") if i >= have else Color("#fff3c4"))
+		if i < have: CraftDraw.draw_foil_star(self, c, 15.0)
+		else: draw_circle(c, 13.0, Color("#a98660"))
+	# The lines
+	var n := int(g.get("line_goal", 0))
+	var w := minf(58.0, (r.size.x - 10.0) / n - 8.0)
+	for i in n:
+		var q := Rect2(r.get_center().x + (i - n / 2.0) * (w + 8.0) + 4.0, r.end.y + 8.0, w, w / 3.0)
+		var lit := i < int(g["lines"])
+		draw_rect(q.grow(3), Color("#f2b632") if lit else Color(0.1, 0.16, 0.24, 0.75))
+		for k in 3:
+			var b := Rect2(q.position + Vector2(k * w / 3.0, 0), Vector2.ONE * w / 3.0).grow(-1)
+			if lit: StickerPic.block(self, b, "rgb"[k])
+			else: draw_rect(b, Color(0.9, 0.86, 0.76, 0.28))
+	_add_hit(Rect2(r.position, Vector2(r.size.x, r.size.y + 34)), "score_history")
+
+## The sticker that just worked is held up over the friend.
+func _draw_shown(ci: CanvasItem) -> void:
+	if shown.is_empty() or podium.size.x < 1: return
+	var s: Dictionary = shown[0]
+	var f := 1.0 if _calm() else minf(1.0, s.t * 5.0)
+	var grow := f + 0.25 * sin(f * PI)
+	var c := podium.position + Vector2(podium.size.x * 0.5, -140.0)
+	ci.draw_circle(c + Vector2(2, 4), 33.0 * grow, Color(0, 0, 0, 0.25))
+	ci.draw_circle(c, 33.0 * grow, Color("#f2b632"))
+	ci.draw_circle(c, 29.0 * grow, CraftDraw.COL_PAPER)
+	StickerPic.sticker(ci, c, 25.0 * grow, int(CardCatalog.get_card(s.id).get("icon", 2)))
+	var w := CraftFonts.button.get_string_size(s.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	if f >= 1.0 and s.label != "Active!":
+		var q := Rect2(c + Vector2(30, -13), Vector2(w + 18, 26))
+		ci.draw_rect(q, CraftDraw.COL_PAPER)
+		ci.draw_string(CraftFonts.button, q.position + Vector2(9, 19), s.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#3f7f57"))
 
 # ---- the piece in the hand: it grows out of the tray, leans while it moves, clicks into a place that fits, and goes home when it is let go
 var hand := {}                         # {slot, p, at, speed, size, lean, home, t}
@@ -359,7 +518,7 @@ func _draw_piece(ci: CanvasItem, p: Array, at: Vector2, size_px: float, lean: fl
 
 ## Something short is moving on the board.
 func lively() -> bool:
-	return not hand.is_empty() or view == "play" and (land.min() < 1.0 or spin.max() > 0.0) or parade_t < 4.0 or snap_anim_timer > 0.0 or popup_timer > 0.0 or not clear_bursts.is_empty() or block_fx != null and block_fx.is_active()
+	return not hand.is_empty() or view == "play" and (land.min() < 1.0 or spin.max() > 0.0) or parade_t < 4.0 or snap_anim_timer > 0.0 or not act.is_empty() or not shown.is_empty() or not clear_bursts.is_empty() or block_fx != null and block_fx.is_active()
 
 func _flush_block_fx(geo: BoardGeo) -> void:
 	if block_fx == null or g.is_empty():
@@ -587,6 +746,10 @@ func _discover_card(cid: int) -> void:
 		save_data["found"] = found
 
 func _start_stage() -> void:
+	if app != null and view == "reward": app.close_note()   # it lies where the pieces will be
+	act = {}
+	shown.clear()
+	if pilot_stage != null: pilot_stage.away = {}
 	score_index = -1
 	var res := StageGen.create_stage(run)
 	g = res["start"]
@@ -646,10 +809,10 @@ func _check_stage_end() -> void:
 
 	if StageGen.won(g):
 		# Stars go into the wallet that every game shares. Bosses and the last board pay more.
-		last_stars = 3 if (mode == 3 or int(run["level"]) >= max_lvl) else 2
+		last_stars = 3 if (mode == 3 or int(run["level"]) >= max_lvl) else StageGen.stars(g) if mode == 0 else 2
+		picked = -1
 		Save.earn(last_stars)
 		Save.log_day("levels")
-		Save.fam_tick("blocky")
 		parade_t = 0.0
 		run["total"] = int(run["total"]) + score
 		run["cash"] = int(g["cash"])
@@ -693,6 +856,7 @@ func _check_stage_end() -> void:
 				else:
 					audio.play_level_complete()
 		_write_save()
+		Save.fam_tick("blocky")   # after the page has changed, so that its note finds a free place
 		if pilot_stage != null:
 			pilot_stage.on_event("stage_clear")
 		_mark_dirty()
@@ -701,6 +865,11 @@ func _check_stage_end() -> void:
 	var out_of_moves := (mode == 1 or mode == 3) and int(g["left"]) <= 0
 	var out_of_time := mode == 2 and float(g["clock"]) <= 0.0
 	var no_fit := GameEngine.has_any_layer_fit(g) == null
+
+	# In Kids Adventure a full box is not the end: the friend comes and makes room
+	if no_fit and mode == 0:
+		_start_help(true)
+		return
 
 	if out_of_moves or out_of_time or no_fit:
 		if out_of_time:
@@ -978,6 +1147,7 @@ func _gui_input(event: InputEvent) -> void:
 				_mark_dirty()
 
 func _on_pointer_down(pos: Vector2) -> void:
+	if not act.is_empty(): return   # somebody is helping
 	idle_time = 0.0
 	thumb_scrubbing_board = false
 
@@ -1135,8 +1305,9 @@ func _on_pointer_up(pos: Vector2) -> void:
 			if multi_n > 0:
 				_spawn_clear_bursts(prev_clear_cells if not prev_clear_cells.is_empty() else snap_cells)
 			active_popups = (g.get("card_popups", []) as Array).duplicate()
-			if not active_popups.is_empty():
-				popup_timer = 1.8
+			shown.clear()
+			for q in active_popups.slice(0, 4): shown.append({id = int(q["id"]), label = String(q["label"]), t = 0.0})
+			if help_ready() and int(g.get("multi", 0)) > 0: _cheer("bb_ready")
 			if audio != null:
 				if multi_n > 0:
 					audio.play_clear(multi_n, combo_n)
@@ -1344,10 +1515,11 @@ func words_on(act: String, arg: Variant) -> String:
 		"fork_safe", "fork_risk":
 			var fk: Variant = run.get("fork", {})
 			return String(fk.get(act.trim_prefix("fork_"), {}).get("title", "")) if fk is Dictionary else ""
+		"look_reward", "pick_reward": return ""
 		"manip": return "Rotate Board" if String(g.get("manip", "")) == "rotate" else "Drop Gravity"
 	return {leave = "All games", settings = "Settings", settings_done = "Done", continue_run = "Continue", vault = "Sticker Book", home = "Home", pause = "Pause", resume = "Resume", vault_prev = "Back", vault_next = "Next",
 		reroll = "Reroll", retry_stage = "Try again", play_again = "Play again", hint = "Hint", arm_rocket = "Rocket", arm_ufo = "U F O", mirror_tray = "Flip", wild_spark = "Spark",
-		score_history = "Score details", score_close = "Close", fresh = "Swap Tray"}.get(act, "")
+		crew_help = "Help me", score_history = "Score details", score_close = "Close", fresh = "Swap Tray"}.get(act, "")
 
 func read_list() -> Array:
 	var out: Array = []
@@ -1389,7 +1561,9 @@ func _run_action(act: String, arg: Variant) -> void:
 		"start_pilot":
 			start_run(chosen_mode, int(arg))
 		"continue_run":
-			if resume_saved_run() and audio != null:
+			var back := resume_saved_run()
+			if back: _check_stage_end()   # it may have stopped while somebody was helping
+			if back and audio != null:
 				audio.set_paused_duck(false)
 				audio.set_music_scene("gameplay")
 				_update_gameplay_music_hype()
@@ -1489,7 +1663,16 @@ func _run_action(act: String, arg: Variant) -> void:
 		"vault_prev":
 			vault_page = maxi(0, vault_page - 1)
 		"vault_next":
-			vault_page = mini(int((_book_ids().size() - 1) / 6), vault_page + 1)
+			vault_page = mini(int((_book_ids().size() - 1) / 5), vault_page + 1)
+		"look_reward":
+			# The first tap reads it out, the second one takes it
+			if picked == int(arg): pick_reward(int(arg))
+			else:
+				picked = int(arg)
+				_speak("", picked)
+		"crew_help":
+			if help_ready(): _start_help(false)
+			else: sticker_drawer_open = true
 		"pick_reward":
 			pick_reward(int(arg))
 		"reroll":
@@ -1857,7 +2040,7 @@ func _draw_gameplay(vp: Vector2) -> void:
 	var logo_w := minf(212.0, vp.x * 0.40)
 	var logo_h := logo_w * 0.458
 	var logo_r := Rect2((vp.x - logo_w) * 0.5, safe_top + 66.0, logo_w, logo_h)
-	if _history().is_empty():
+	if _history().is_empty() or mode == 0:
 		CraftDraw.draw_logo_craft(self, logo_r)
 	else:
 		var move_w := minf(310.0,vp.x-154)
@@ -1875,6 +2058,12 @@ func _draw_gameplay(vp: Vector2) -> void:
 	var prim_short := String(pilot_d["name"]).split(" ")[0]
 
 	var pod_l := Rect2(16.0, podium_y, 140.0, 26.0)
+	podium = pod_l
+	var ready_now := help_ready()
+	if ready_now:   # he can help: his place lights up
+		var beat := 0.5 + 0.5 * sin(anim_time * 5.0)
+		draw_circle(pod_l.position + Vector2(70, -46), 66.0 + 5.0 * beat, Color(0.98, 0.84, 0.32, 0.30 + 0.2 * beat))
+		draw_arc(pod_l.position + Vector2(70, -46), 68.0 + 5.0 * beat, 0, TAU, 40, Color("#f2b632"), 4.0, true)
 	var left_anchor := Vector2(pod_l.get_center().x, pod_l.position.y + 7.0)
 	if pilot_stage != null:
 		pilot_stage.sync_gameplay_pilot(p_idx, left_anchor, 0.118)
@@ -1888,7 +2077,7 @@ func _draw_gameplay(vp: Vector2) -> void:
 		draw_texture_rect(CraftTextures.art_pilots[p_idx], Rect2(left_anchor.x - 42.0, left_anchor.y - 92.0 + bob_u, 84.0, 92.0), false)
 
 	var pod_l_hit := Rect2(pod_l.position.x, pod_l.position.y - 112.0, pod_l.size.x, 138.0)
-	_add_hit(pod_l_hit, "toggle_drawer")
+	_add_hit(pod_l_hit, "crew_help" if ready_now else "toggle_drawer")
 	_add_tooltip_zone(pod_l_hit, String(pilot_d["name"]), "%s (Tap to open Sticker Pocket!)" % String(pilot_d["perk"]), -1)
 
 	# Clean, spacious Torn Kraft Cardboard SCORE & LEVEL Strips cleanly beside your Pilot!
@@ -1898,7 +2087,8 @@ func _draw_gameplay(vp: Vector2) -> void:
 	var need_lines := maxi(0,int(g.get("line_goal",0))-int(g.lines))
 	var score_r := Rect2(hud_x, podium_y - 110.0, hud_w, 42.0)
 	var score_txt := "SCORE: %s" % _fmt_num(int(g["score"]))
-	CraftDraw.draw_torn_kraft_strip(self, score_r, true, score_txt, 21, true, true, prog)
+	if mode == 0: _draw_kids_goal(score_r)
+	else: CraftDraw.draw_torn_kraft_strip(self, score_r, true, score_txt, 21, true, true, prog)
 	_add_tooltip_zone(score_r, "Board Goal: %s" % _fmt_num(int(g["target"])), "Earn %s points and fill the line goal on Level %d. Each row or column counts." % [_fmt_num(int(g["target"])), int(g["level"])], 2)
 
 	if not _history().is_empty():
@@ -1913,17 +2103,17 @@ func _draw_gameplay(vp: Vector2) -> void:
 	var tw_tgt := CraftFonts.hand.get_string_size(tgt_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	var tgt_x := score_r.position.x + (hud_w - tw_tgt) * 0.5
 	var tgt_y := score_r.end.y + 14.0
-	draw_rect(Rect2(tgt_x - 7.0, tgt_y - 13.5, tw_tgt + 14.0, 18.0), Color(0.98, 0.96, 0.90, 0.88), true)
-	draw_string(CraftFonts.hand, Vector2(tgt_x, tgt_y), tgt_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, CraftDraw.COL_INK)
+	if mode != 0: draw_rect(Rect2(tgt_x - 7.0, tgt_y - 13.5, tw_tgt + 14.0, 18.0), Color(0.98, 0.96, 0.90, 0.88), true)
+	if mode != 0: draw_string(CraftFonts.hand, Vector2(tgt_x, tgt_y), tgt_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, CraftDraw.COL_INK)
 
 	var lvl_w := minf(hud_w - 28.0, 224.0)
-	var lvl_r := Rect2(hud_x + (hud_w - lvl_w) * 0.5 + 8.0, podium_y - 42.0, lvl_w, 40.0)
+	var lvl_r := Rect2(hud_x + (hud_w - lvl_w) * 0.5 + 8.0, podium_y - (30.0 if mode == 0 else 42.0), lvl_w, 40.0)
 	var lvl_txt := "LEVEL %d" % int(g["level"])
 	CraftDraw.draw_torn_kraft_strip(self, lvl_r, false, lvl_txt, 20, false, true, -1.0)
 	CraftDraw.draw_foil_star(self, Vector2(lvl_r.position.x - 6.0, lvl_r.position.y + 20.0), 20.0, -0.06)
 	_add_tooltip_zone(lvl_r, "Level %d of %d" % [int(g["level"]), max_stages_for_mode(mode)], "Board shape: %s. Clear lines and chain combos for big points!" % geo.name, 33)
 
-	var moves_lbl := "Free play" if mode == 0 else ("%d moves left" % int(g["left"]))
+	var moves_lbl := "" if mode == 0 else ("%d moves left" % int(g["left"]))
 	if mode == 2:
 		moves_lbl = "Rush mode"
 	var ml_w := CraftFonts.hand.get_string_size(moves_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
@@ -1987,12 +2177,6 @@ func _draw_gameplay(vp: Vector2) -> void:
 	var combo_v := int(g.get("combo", 0))
 	if combo_v >= 1:
 		draw_string(CraftFonts.heading, Vector2(board_rect.position.x + 8.0, fb_y), "Combo %d" % combo_v, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f2d558"))
-	if popup_timer > 0.0 and not active_popups.is_empty():
-		var pop: Dictionary = active_popups[0]
-		var p_txt := "%s %s" % [String(pop["name"]), String(pop["label"])]
-		var pw_t := CraftFonts.button.get_string_size(p_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		draw_string(CraftFonts.button, Vector2(board_rect.end.x - pw_t - 8.0, fb_y), p_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9dd8ab"))
-
 	# === 78% - 90%: Three Rounded Corrugated Cardboard Coasters ===
 	var max_w := minf(478.0, vp.x - 36.0)
 	var left_x := (vp.x - max_w) * 0.5
@@ -2278,6 +2462,8 @@ func _draw_board_overlay() -> void:
 					58.0 if not sticky_tooltip.is_empty() else 36.0
 				)
 
+		if view == "play": _draw_shown(ci)
+
 		# 7. Pilot Quip Speech Note when triggered during gameplay
 		if view == "play" and pilot_quip_timer > 0.0 and not pilot_quip.is_empty():
 			var qw := CraftFonts.hand.get_string_size(pilot_quip, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 28.0
@@ -2473,6 +2659,7 @@ func _draw_reward(vp: Vector2) -> void:
 	var hdr := Rect2((vp.x - 310.0) * 0.5, 22.0, 310.0, 50.0)
 	CraftDraw.draw_torn_kraft_strip(self, hdr, true, "PICK A STICKER!", 24, true, true)
 
+	var kids := int(run.get("mode", 1)) == 0
 	var sub := "Board %d clear  •  +%d stars  •  %s points  •  Details" % [int(run.level), last_stars, _fmt_num(int(g.score))]
 	var sw := CraftFonts.hand.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	var sub_r := Rect2((vp.x - sw - 28.0) * 0.5, 76.0, sw + 28.0, 28.0)
@@ -2480,7 +2667,12 @@ func _draw_reward(vp: Vector2) -> void:
 	CraftDraw.draw_torn_note_scrap(self, sub_r, "tape")
 	draw_string(CraftFonts.hand, Vector2((vp.x - sw) * 0.5, sub_r.position.y + 19.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, CraftDraw.COL_INK)
 
-	CraftStickers.draw_spaceship(self, Vector2(vp.x * 0.5, 148.0), 0.72, int(run.get("level", 1)))
+	CraftStickers.draw_spaceship(self, Vector2(vp.x * (0.5 if not kids else 0.24), 148.0), 0.72, int(run.get("level", 1)))
+	if kids:   # how good it was, without numbers
+		for i in 3:
+			var sc := Vector2(vp.x * 0.44 + i * 62.0, 150.0 - (8.0 if i == 1 else 0.0))
+			draw_circle(sc, 29.0, Color(0.05, 0.1, 0.16, 0.45))
+			if i < last_stars: CraftDraw.draw_foil_star(self, sc, 28.0 + 2.0 * sin(anim_time * 3.0 + i))
 
 	var opts: Array = g.get("options", [])
 	var bw := minf(468.0, vp.x - 36.0)
@@ -2489,11 +2681,15 @@ func _draw_reward(vp: Vector2) -> void:
 	for i in range(opts.size()):
 		var cid := int(opts[i])
 		var c := CardCatalog.get_card(cid)
-		var cr := Rect2(bx, y, bw, 126.0)
+		var cr := Rect2(bx, y, bw, 148.0)
+		if kids and picked == cid: draw_rect(cr.grow(7.0 + 2.0 * sin(anim_time * 5.0)), Color("#f2b632"))
 		var spk_r := CraftDraw.draw_rarity_sticker_card(self, cr, c, anim_time, true)
-		_add_hit(cr, "pick_reward", cid)
+		_add_hit(cr, "look_reward" if kids else "pick_reward", cid)
+		if kids and picked == cid:
+			var take := Rect2(cr.end.x - 134.0, cr.position.y + 4.0, 82.0, 32.0)
+			CraftDraw.draw_wood_button(self, take, 2, "Take", "")
 		_add_hit(spk_r, "speak_card", cid)
-		y += 140.0
+		y += 164.0
 
 	var rr := Rect2(bx, y + 6.0, 206.0, 48.0)
 	CraftDraw.draw_cardboard_panel(self, rr, 5.0)
@@ -2654,7 +2850,7 @@ func _draw_sticker_book(vp: Vector2) -> void:
 
 	var all := _book_ids()
 	var found: Array = save_data.get("found", [])
-	var per_page := 6
+	var per_page := 5
 	var total_pages := maxi(1, int(ceil(float(all.size()) / float(per_page))))
 	vault_page = clampi(vault_page, 0, total_pages - 1)
 	var sub := "Page %d of %d • %d / %d collected" % [vault_page + 1, total_pages, found.size(), all.size()]
@@ -2667,17 +2863,17 @@ func _draw_sticker_book(vp: Vector2) -> void:
 	var start_i := vault_page * per_page
 	for i in range(start_i, mini(all.size(), start_i + per_page)):
 		var c := CardCatalog.get_card(int(all[i]))
-		var cr := Rect2(bx, y, bw, 118.0)
+		var cr := Rect2(bx, y, bw, 140.0)
 		if found.has(int(c["id"])):
 			var spk := CraftDraw.draw_rarity_sticker_card(self, cr, c, anim_time, true)
 			_add_hit(spk, "speak_card", int(c["id"]))
 		else:
 			draw_rect(cr, Color(0.95, 0.91, 0.82, 0.14), true)
 			draw_rect(cr, Color(0.95, 0.91, 0.82, 0.35), false, 1.8)
-			draw_circle(Vector2(cr.position.x + 42.0, cr.position.y + 59.0), 22.0, Color(0.12, 0.18, 0.24, 0.55))
+			draw_circle(Vector2(cr.position.x + 42.0, cr.position.y + 70.0), 22.0, Color(0.12, 0.18, 0.24, 0.55))
 			draw_string(CraftFonts.button, Vector2(cr.position.x + 80.0, cr.position.y + 52.0), "Undiscovered Sticker #%d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#c8d4de"))
 			draw_string(CraftFonts.hand, Vector2(cr.position.x + 80.0, cr.position.y + 76.0), "Find this sticker on a run to add it to your book!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#96a8b8"))
-		y += 130.0
+		y += 152.0
 
 	var nav_y := vp.y - 74.0
 	var b_prev := Rect2(bx, nav_y, 112.0, 48.0)
@@ -2742,6 +2938,12 @@ func _draw_settings(vp: Vector2) -> void:
 func _draw_inspect_modal(ci: CanvasItem, vp: Vector2, cid: int) -> void:
 	ci.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.03, 0.05, 0.09, 0.58), true)
 	var c := CardCatalog.get_card(cid)
-	var r := Rect2((vp.x - 420.0) * 0.5, vp.y * 0.36, 420.0, 148.0)
+	var bw := minf(468.0, vp.x - 36.0)
+	var r := Rect2((vp.x - bw) * 0.5, vp.y * 0.34, bw, 156.0)
+	# The exact rule, for whoever wants to know
+	var rule := Rect2(r.position.x + 12.0, r.end.y - 4.0, bw - 24.0, 62.0)
+	CraftDraw.draw_soft_shadow(ci, rule, Vector2(3, 5), 4.0, 0.3)
+	ci.draw_rect(rule, Color("#e9dcc0"))
+	ci.draw_multiline_string(CraftFonts.body, rule.position + Vector2(16, 24), String(c["desc"]).trim_prefix("ACTIVE TOOL: "), HORIZONTAL_ALIGNMENT_LEFT, rule.size.x - 32.0, 13, 3, Color("#4a3828"))
 	var spk := CraftDraw.draw_rarity_sticker_card(ci, r, c, anim_time, true)
 	_add_overlay_hit(spk, "speak_card", cid)

@@ -1,6 +1,6 @@
 # Blocky Blaster 6.4 • Scoring and balance
 
-Each board has two goals. Meet the score and complete the displayed number of rows or columns. Both lines of a cross count. The full move value goes toward the run total, even when a clear exceeds the board goal. An existing 6.3 checkpoint keeps its old goal through the current board. New boards use the 6.4 rules.
+In Kids Adventure only the lines count, and the points decide how many stars there are. In the other modes each board has two goals. Meet the score and complete the displayed number of rows or columns. Both lines of a cross count. The full move value goes toward the run total, even when a clear exceeds the board goal. An existing 6.3 checkpoint keeps its old goal through the current board. New boards use the 6.4 rules.
 
 ## What earned the points?
 
@@ -8,7 +8,11 @@ Tap the last move or the score to review up to 40 turns from this board. Add the
 
 Two lines at once give ×1.5. Each extra simultaneous line adds 0.5 to that factor. Consecutive scoring clears give ×1, ×1.25, ×1.5 and so on. Ezra adds ×1.2 for a multi-line move. A two-line clear with 600 base points on the second turn of a streak with Ezra earns 600 × 1.5 × 1.25 × 1.2 = 1,350 before the level factor. Ruby Shield now carries a streak through one miss.
 
-## Benchmarks
+## Kids Adventure since 2.15
+
+`godot --headless -s blocky/tests/kid.gd -- 0 40 35` plays like a small child: it takes any piece, sees the best place about a third of the time, and else puts it somewhere snug. It is a computer player, not a real child. Before 2.15 it lost 20 to 22% of the time on boards 7, 8 and 10. Now no board can be lost, and most boards take about 10 to 30 moves. The last one takes about 40.
+
+## Benchmarks before 2.15
 
 Each row shows individual stages. The first two sets use the same 24 seed families and pilot rotation. The generator may select a different board attempt. Later stages are sampled even after losses. Time trials assume three seconds per move. Moves and lines are medians among wins. The last column counts wins with at most one line.
 

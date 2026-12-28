@@ -68,7 +68,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 			return "Tri Pair"
 		"Ruby Deck":
 			g["prefer_color"] = 0
-			return "Ruby Bias"
+			return "Red"
 
 		# === DEAL HOOKS ===
 		"Star Split":
@@ -155,7 +155,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 					a["c"] = 0
 				if e.has("pos"):
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(e["pos"]), "color": 0})
-				return "Ruby!"
+				return "Red!"
 			return ""
 		"Quad Brush":
 			if int(g.get("moves", 0)) % 4 == 0 and e.has("p"):
@@ -173,7 +173,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 					a["c"] = 3
 				if e.has("pos"):
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(e["pos"]), "color": 3})
-				return "Sapphire!"
+				return "Blue!"
 			return ""
 		"Topaz Rush":
 			if int(e.get("n", 0)) >= 5 and e.has("p"):
@@ -181,7 +181,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 					a["c"] = 1
 				if e.has("pos"):
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(e["pos"]), "color": 1})
-				return "Topaz!"
+				return "Yellow!"
 			return ""
 		"Spotlight Tint":
 			if int(g.get("moves", 0)) % 3 == 0 and e.has("p"):
@@ -204,7 +204,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 							painted_h.append(int(pos_arr[i]))
 				if not painted_h.is_empty():
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(painted_h), "color": 3})
-					return "Sapphire!"
+					return "Blue!"
 			return ""
 		"Ruby Floor":
 			if e.has("pos") and e.has("p"):
@@ -217,7 +217,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 					for a in e["p"]:
 						a["c"] = 0
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(e["pos"]), "color": 0})
-					return "Ruby!"
+					return "Red!"
 			return ""
 		"Chameleon":
 			if e.has("pos") and e.has("p") and CardCatalog.rnd(g, 3) == 0:
@@ -236,7 +236,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 					a["c"] = 2
 				if e.has("pos"):
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(e["pos"]), "color": 2})
-				return "Emerald!"
+				return "Green!"
 			return ""
 
 		# === PLACE HOOKS ===
@@ -314,7 +314,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 								painted.append(ci)
 				if not painted.is_empty():
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(painted), "color": 2})
-					return "Emerald Col!"
+					return "Green!"
 			return ""
 		"Sapphire Wave":
 			if e.has("pos"):
@@ -328,7 +328,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 								painted.append(ri)
 				if not painted.is_empty():
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(painted), "color": 3})
-					return "Sapphire Row!"
+					return "Blue!"
 			return ""
 		"Ruby Rush":
 			if e.has("pos"):
@@ -382,7 +382,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 								painted.append(nb)
 				if not painted.is_empty():
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(painted), "color": 1})
-					return "Topaz Splash!"
+					return "Yellow!"
 			return ""
 		"Lucky Emerald":
 			var em := 0
@@ -503,7 +503,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 			if int(e.get("distinct", 0)) >= 4:
 				g["next"].append(2)
 				g["next"].append(4)
-				return "+Star+Rnbw"
+				return "+2 Stickers"
 			return ""
 		"Almost Pure":
 			var total_n := int(e.get("n", 0))
@@ -674,7 +674,7 @@ static func _apply_card(g: Dictionary, c: Dictionary, e: Dictionary) -> String:
 						painted.append(i)
 				if not painted.is_empty():
 					GameEngine.record_fx(g, {"kind": "paint", "cells": PackedInt32Array(painted), "color": 1})
-					return "Rim Topaz!"
+					return "Yellow!"
 			return ""
 		"Gold Insurance":
 			var tally: Dictionary = g.get("tally", {})

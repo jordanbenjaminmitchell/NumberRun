@@ -35,6 +35,7 @@ var audio_ref: CraftAudio = null
 var reduced_motion: bool = false
 var paused: bool = false
 var dragging_suspend: bool = false
+var away := {}   # {at, size, turn} while the friend is not on the podium
 
 func _scene_path_for(pilot_id: int) -> String:
 	return String(PILOT_SCENES.get(pilot_id, ""))
@@ -152,8 +153,10 @@ func sync_gameplay_pilot(pilot_id: int, anchor: Vector2, primary_scale: float) -
 
 	if primary_actor != null:
 		primary_actor.visible = true
-		primary_actor.position = anchor
-		primary_actor.scale = Vector2.ONE * primary_scale
+		# On the way to the board, to help
+		primary_actor.position = anchor if away.is_empty() else away.at
+		primary_actor.scale = Vector2.ONE * primary_scale * float(away.get("size", 1.0))
+		primary_actor.rotation = float(away.get("turn", 0.0))
 
 ## Legacy dual-podium signature preserved for compatibility (hides buddy so only selected pilot shows).
 func sync_gameplay_podiums(pilot_id: int, left_anchor: Vector2, _right_anchor: Vector2, primary_scale: float, _buddy_scale: float) -> void:

@@ -4,10 +4,20 @@ extends RefCounted
 ## Deterministic stage generator with verified openings and decoupled target curves
 ## across Kids Adventure, Score Attack, Cosmic Rush, and Boss Rush.
 
-static func pick_board_id(level: int, seed_str: String) -> int:
+## Kids Adventure goes from small to big, and brings one new thing at a time:
+## 1 lines, 2 triangles, 3 star squares, 4 turning the box, 5 a boss, 6 warp pads and the vault, 7 dropping everything, 8 three boxes on top of each other, 10 a boss
+const KIDS := [[20], [21, 22], [22, 23, 21], [24, 23], [24, 21], [0, 6], [6, 7], [21, 24], [4, 7, 14], [0, 6, 7]]
+const KIDS_LINES := [2, 3, 3, 3, 3, 3, 3, 3, 3, 4]
+## The points for the second star. Twice as many bring the third.
+const KIDS_POINTS := [700, 1500, 1600, 2000, 4500, 5500, 7000, 7500, 8500, 11000]
+
+static func pick_board_id(level: int, seed_str: String, mode := 1) -> int:
+	if mode == 0:
+		var some: Array = KIDS[clampi(level, 1, 10) - 1]
+		return some[CardCatalog.hash_str(seed_str + "|kids") % some.size()]
 	if level <= 1:
 		return 0
-	var n := BoardGeo.count() - 1
+	var n := 19  # the small boards after these are for Kids Adventure
 	var offset := CardCatalog.hash_str(seed_str + "|boardOrder") % n
 	return 1 + ((level - 2 + offset) % n)
 
@@ -20,7 +30,7 @@ static func initial_state(run: Dictionary, attempt: int = 0) -> Dictionary:
 	var cash := int(run.get("cash", 2))
 
 	var r := CardCatalog.hash_str("%s|%d|%d" % [seed_str, level, attempt])
-	var board_id: int = int(run["force_board"]) if run.has("force_board") else pick_board_id(level, seed_str)
+	var board_id: int = int(run["force_board"]) if run.has("force_board") else pick_board_id(level, seed_str, mode)
 	var geo := BoardGeo.get_board(board_id)
 
 	var boss_id := -1
@@ -32,7 +42,7 @@ static func initial_state(run: Dictionary, attempt: int = 0) -> Dictionary:
 
 	var ev_list := ["Solar Wind", "Crystal Bloom", "Gravity Pull"]
 	var stage_ev := ""
-	if level >= 4 or mode == 3:
+	if (level >= 4 and mode != 0) or level >= 9 or mode == 3:
 		stage_ev = ev_list[(CardCatalog.hash_str("%s|ev|%d" % [seed_str, level]) + level) % ev_list.size()]
 
 	var board_arr: Array = []
@@ -52,7 +62,7 @@ static func initial_state(run: Dictionary, attempt: int = 0) -> Dictionary:
 		"boss_counters_hit": 0, "b": board_arr, "armor": {},
 		"moves": 0, "score": 0, "best_move": 0, "points": 0, "lines": 0,
 		"scale": scale_val, "left": (15 if mode == 3 else 14) if boss_id == 6 else ((22 - mini(2, int((level - 1) / 2))) if mode == 3 else (19 + mini(6, int(level / 3) * 2))),
-		"ice": 0.0, "elapsed": 0.0, "clock": 60.0, "freezes": 0,
+		"ice": 0.0, "elapsed": 0.0, "clock": 60.0 + maxf(0.0, 36.0 - 4.0 * level) if mode == 2 else 60.0, "freezes": 0,
 		"combo": 0, "dry": 0, "next": [], "lit": [], "steps": [],
 		"rate": int(run.get("rate", 9)) + (6 if pilot == 0 else 0),
 		"undo": 0, "swap": 0, "sweep": 1, "fresh": 1, "rescue": 0, "merges": 0,
@@ -76,6 +86,8 @@ static func initial_state(run: Dictionary, attempt: int = 0) -> Dictionary:
 	if boss_id == 0:
 		g["rule"] = "%s pays 40%% (clear a pure line to lift +800!)" % CardCatalog.COLORS[int(g["dim"])]
 
+	if mode == 0 and boss_id == 0: g["rule"] = "The moon makes %s blocks dark. Fill a line with one color!" % String(CardCatalog.COLORS[int(g["dim"])]).to_lower()
+	if mode == 0 and boss_id == 1: g["rule"] = "Splash! It paints blocks in another color."
 	# Starter row with a guaranteed special block
 	var c := CardCatalog.rnd(g, CardCatalog.NUM_GEMS)
 	var open_rows: Array = []
@@ -84,14 +96,15 @@ static func initial_state(run: Dictionary, attempt: int = 0) -> Dictionary:
 			open_rows.append(geo.lines[ry])
 	if not open_rows.is_empty():
 		var starter: PackedInt32Array = open_rows[open_rows.size() - 1]
-		var fill_n := maxi(3, starter.size() - 4)
+		# For kids the first three blocks fill the first line
+		var fill_n := maxi(3, starter.size() - (3 if mode == 0 and level <= 2 else 4))
 		for k in range(fill_n):
 			g["b"][starter[k]] = GameEngine.tile_fixed(c, -1)
 		var sp_id := 8 if (mode == 2 and level == 1) else (15 if level == 1 else int(CardCatalog.pick(g, [15, 32, 0, 8, 1])))
 		g["b"][starter[mini(2, fill_n - 1)]] = GameEngine.tile_fixed(c, sp_id)
 
 	# Initial scatter gems
-	var scatter := mini(20, 4 + level)
+	var scatter := mini(20, 4 + level) if mode != 0 else 1 + level / 2
 	for _j in range(scatter):
 		var idx := CardCatalog.pick_int(g, geo.active)
 		if idx >= 0 and g["b"][idx] == null:
@@ -123,13 +136,13 @@ static func initial_state(run: Dictionary, attempt: int = 0) -> Dictionary:
 		var idx: int = CardCatalog.pick(g, floor_pool)
 		arr.append(idx)
 		floor_pool = floor_pool.filter(func(x: int) -> bool: return geo.dist(x, idx) >= 3)
-	for _st in range(2):
+	for _st in range(2 if mode != 0 or level >= 3 else 0):
 		take_tile.call(g["star_tiles"])
-	if level >= 2 or mode == 3:
+	if (level >= 2 and mode != 0) or level >= 9 or mode == 3:
 		take_tile.call(g["conduit_tiles"])
-	if level >= 3 or mode == 3:
+	if (level >= 3 and mode != 0) or level >= 6 or mode == 3:
 		take_tile.call(g["vault_tiles"])
-	if level >= 2 and floor_pool.size() >= 2:
+	if level >= (6 if mode == 0 else 2) and floor_pool.size() >= 2:
 		take_tile.call(g["warp_pads"])
 		take_tile.call(g["warp_pads"])
 
@@ -144,7 +157,7 @@ static func initial_state(run: Dictionary, attempt: int = 0) -> Dictionary:
 
 	# 3-Layer 3D Deck (strictly capped at max 3 layers) on Stages 3, 6, 9 (and Boss Rush S3)
 	# Plus spatial manipulations on Stage 4 (Rotate Board 90°) and Stage 7 (Gravity Shift)
-	if (mode == 3 and level == 3) or (mode != 3 and (level == 3 or level == 6 or level == 9)):
+	if (mode == 3 and level == 3) or (mode in [1, 2] and (level == 3 or level == 6 or level == 9)) or (mode == 0 and level == 8):
 		g["layers"] = 3
 		g["layer"] = 0
 		var b2: Array = []
@@ -174,12 +187,18 @@ static func initial_state(run: Dictionary, attempt: int = 0) -> Dictionary:
 # A single windfall can beat the score goal. Line progress rewards board play.
 static func line_goal(mode: int, level: int) -> int:
 	match mode:
-		0: return 2 if level < 6 else 3
+		0: return KIDS_LINES[clampi(level, 1, 10) - 1]
 		1: return 2 if level == 1 else (3 if level < 6 else 4)
 		2: return 2 if level < 3 else 3
-		_: return 3 if level < 4 else 4
+		_: return 2 if level < 3 else 3 if level < 5 else 4
+
+## In Kids Adventure only the lines count. The points decide how many stars there are.
+static func stars(g: Dictionary) -> int:
+	var part := float(g["score"]) / maxf(1.0, float(g["target"]))
+	return 3 if part >= 2.0 else 2 if part >= 1.0 else 1
 
 static func won(g: Dictionary) -> bool:
+	if int(g.get("mode", 1)) == 0: return int(g["lines"]) >= int(g.get("line_goal", 0))
 	return int(g["score"]) >= int(g["target"]) and int(g["lines"]) >= int(g.get("line_goal", 0))
 
 static func create_stage(run: Dictionary) -> Dictionary:
@@ -191,7 +210,7 @@ static func create_stage(run: Dictionary) -> Dictionary:
 	for attempt in range(8):
 		var start := initial_state(run,attempt)
 		var scale_n := int(start["scale"])
-		var floor_units := [1500+140*level,2400+410*level,1900+290*level,3200+600*level]
+		var floor_units := [600+500*level,1500+500*level,1900+290*level,1900+800*level]
 		var floor_score := int(floor_units[mode])*scale_n
 		var limit := 17 if mode == 2 else (19 if mode == 0 else int(start["left"]))
 		var base_run := run.duplicate(true)
@@ -204,11 +223,12 @@ static func create_stage(run: Dictionary) -> Dictionary:
 				break
 			GameEngine.apply_move(base_sim,bm[0],bm[1],bm[2])
 		# Avoid impossible targets after an unusual jackpot in the reference play.
-		var pct := [53+level*2,70+level*6,62+level*4,72+level*11]
+		var pct := [40+level*6,48+level*8,62+level*4,50+level*14]
 		var target := clampi(int(base_sim.score * pct[mode] / 100.0),floor_score, floor_score*2)
 		start["attempt"] = attempt
 		start["line_goal"] = need
 		start["target"] = roundi(target/(50.0*scale_n))*50*scale_n
+		if mode == 0: start["target"] = KIDS_POINTS[clampi(level, 1, 10) - 1] * scale_n
 		var sim := start.duplicate(true)
 		var path := []
 		for i in range(limit):
@@ -224,6 +244,6 @@ static func create_stage(run: Dictionary) -> Dictionary:
 			quality = fit
 			best = {"start":start,"path":path,"score":sim.score,"lines":sim.lines}
 	# Keep generation bounded on unusually tight boards.
-	best.start.target = maxi(1,mini(best.start.target,best.score))
+	if mode != 0: best.start.target = maxi(1,mini(best.start.target,best.score))
 	best.start.line_goal = maxi(2,mini(need,best.lines))
 	return {"start":best.start,"path":best.path}

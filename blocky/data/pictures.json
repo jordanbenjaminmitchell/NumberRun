@@ -1,0 +1,985 @@
+{
+	"0": {
+		"tier": 0,
+		"when": [
+			"=bbbbb"
+		],
+		"then": [
+			"s1"
+		],
+		"say": "Fill a line with only blue, and you get a moon."
+	},
+	"1": {
+		"tier": 1,
+		"when": [
+			"=rygbr"
+		],
+		"then": [
+			"s2",
+			"s4"
+		],
+		"say": "A line with all four colors brings a star and a rainbow."
+	},
+	"2": {
+		"tier": 0,
+		"when": [
+			"=yyyyy"
+		],
+		"then": [
+			"p3:x3"
+		],
+		"say": "A line with just one color gives lots of extra points."
+	},
+	"3": {
+		"tier": 2,
+		"when": [
+			"=rrrrr",
+			"=ggggg"
+		],
+		"then": [
+			"p2"
+		],
+		"say": "A colorful line makes the next line worth more."
+	},
+	"4": {
+		"tier": 1,
+		"when": [
+			"=gggyg"
+		],
+		"then": [
+			"p3:x10"
+		],
+		"say": "One wrong color in a line? It still counts as all one color."
+	},
+	"5": {
+		"tier": 1,
+		"when": [
+			"=rrrrr"
+		],
+		"then": [
+			"#***/***/***"
+		],
+		"say": "A line with a lot of red goes boom in the middle."
+	},
+	"6": {
+		"tier": 0,
+		"when": [
+			"=wbwbw"
+		],
+		"then": [
+			"p1:+35"
+		],
+		"say": "Every blue block in a line gives extra points."
+	},
+	"7": {
+		"tier": 0,
+		"when": [
+			"=yywyy"
+		],
+		"then": [
+			"s17",
+			"p3"
+		],
+		"say": "Four yellow blocks in a line open a treasure of points."
+	},
+	"8": {
+		"tier": 0,
+		"when": [
+			"=gwggw"
+		],
+		"then": [
+			"p2"
+		],
+		"say": "Every green block in a line makes your points grow."
+	},
+	"9": {
+		"tier": 0,
+		"when": [
+			"=ggggg"
+		],
+		"then": [
+			"cap"
+		],
+		"say": "A line with a lot of green gives you a bottle cap."
+	},
+	"10": {
+		"tier": 1,
+		"when": [
+			"=rrrrr"
+		],
+		"then": [
+			"save"
+		],
+		"say": "A line with a lot of red keeps your streak safe."
+	},
+	"11": {
+		"tier": 2,
+		"when": [
+			"=ywwwy"
+		],
+		"then": [
+			"#***/*.*/***"
+		],
+		"say": "Yellow at both ends of a line? The whole edge goes boom."
+	},
+	"12": {
+		"tier": 0,
+		"when": [
+			"=rrbbr"
+		],
+		"then": [
+			"p2:x2"
+		],
+		"say": "A line with just two colors counts double."
+	},
+	"13": {
+		"tier": 1,
+		"when": [
+			"=bwwwb"
+		],
+		"then": [
+			"s3"
+		],
+		"say": "The same color at both ends of a line? You get a lightning bolt."
+	},
+	"14": {
+		"tier": 1,
+		"when": [
+			"=rygbr"
+		],
+		"then": [
+			"p3:x4"
+		],
+		"say": "A line with all four colors gives lots of extra points."
+	},
+	"15": {
+		"tier": 1,
+		"when": [
+			"=wyyw"
+		],
+		"then": [
+			"s24"
+		],
+		"say": "Two yellow blocks in the middle of a line bring a big bright star."
+	},
+	"16": {
+		"tier": 1,
+		"when": [
+			"=rrrrw",
+			"=rrrwr"
+		],
+		"then": [
+			"p2:x2"
+		],
+		"say": "Two lines in a row with the same main color count double."
+	},
+	"17": {
+		"tier": 1,
+		"when": [
+			"=bbbbb"
+		],
+		"then": [
+			"s11",
+			"s11"
+		],
+		"say": "A line with a lot of blue brings two copy blocks."
+	},
+	"18": {
+		"tier": 1,
+		"when": [
+			"=rrgrr"
+		],
+		"then": [
+			"s6"
+		],
+		"say": "Just one green block in a line? You get a diamond."
+	},
+	"19": {
+		"tier": 2,
+		"when": [
+			"=rbrbr"
+		],
+		"then": [
+			"p3:x4"
+		],
+		"say": "A line where neighbors are never the same color gives lots of points."
+	},
+	"20": {
+		"tier": 1,
+		"when": [
+			"s33",
+			"=wwwww"
+		],
+		"then": [
+			"p2:x2"
+		],
+		"say": "A line full of the spotlight color counts double."
+	},
+	"21": {
+		"tier": 0,
+		"when": [
+			"=wrwrw"
+		],
+		"then": [
+			"p1:+35"
+		],
+		"say": "Every red block in a line gives extra points."
+	},
+	"22": {
+		"tier": 0,
+		"when": [
+			"=wywyw"
+		],
+		"then": [
+			"p1:+35"
+		],
+		"say": "Every yellow block in a line gives extra points."
+	},
+	"23": {
+		"tier": 0,
+		"when": [
+			"=wgwgw"
+		],
+		"then": [
+			"p1:+35"
+		],
+		"say": "Every green block in a line gives extra points."
+	},
+	"24": {
+		"tier": 2,
+		"when": [
+			"=rrygbyggb"
+		],
+		"then": [
+			"p3:x6"
+		],
+		"say": "Two of every color in one line? Wow, that is a lot of points."
+	},
+	"25": {
+		"tier": 1,
+		"when": [
+			"#gR"
+		],
+		"then": [
+			"#gG"
+		],
+		"say": "Sometimes your piece copies the color next to it."
+	},
+	"26": {
+		"tier": 0,
+		"when": [
+			"n3"
+		],
+		"then": [
+			"%rr/r."
+		],
+		"say": "Every third piece turns red."
+	},
+	"27": {
+		"tier": 0,
+		"when": [
+			"%1"
+		],
+		"then": [
+			"%4"
+		],
+		"say": "Your triangles turn blue."
+	},
+	"28": {
+		"tier": 0,
+		"when": [
+			"%www/.ww"
+		],
+		"then": [
+			"%yyy/.yy"
+		],
+		"say": "Big pieces turn yellow."
+	},
+	"29": {
+		"tier": 1,
+		"when": [
+			"=wwwww"
+		],
+		"then": [
+			"%gg/gg"
+		],
+		"say": "After a line, your next piece turns green."
+	},
+	"30": {
+		"tier": 0,
+		"when": [
+			"n4"
+		],
+		"then": [
+			"%ry/gb"
+		],
+		"say": "Every fourth piece gets all the colors."
+	},
+	"31": {
+		"tier": 1,
+		"when": [
+			"n3"
+		],
+		"then": [
+			"s33",
+			"%ww"
+		],
+		"say": "Every third piece gets the spotlight color."
+	},
+	"32": {
+		"tier": 0,
+		"when": [
+			"#W../W../..."
+		],
+		"then": [
+			"#B../B../..."
+		],
+		"say": "Pieces at the left side turn blue."
+	},
+	"33": {
+		"tier": 0,
+		"when": [
+			"#.../.../.WW"
+		],
+		"then": [
+			"#.../.../.RR"
+		],
+		"say": "Pieces at the bottom turn red."
+	},
+	"34": {
+		"tier": 0,
+		"when": [
+			"%rr"
+		],
+		"then": [
+			"p1:+10"
+		],
+		"say": "Red blocks give more points when you put them down."
+	},
+	"35": {
+		"tier": 0,
+		"when": [
+			"%yy"
+		],
+		"then": [
+			"#y(5)"
+		],
+		"say": "Yellow blocks can turn into gold."
+	},
+	"36": {
+		"tier": 0,
+		"when": [
+			"#bRg/.y."
+		],
+		"then": [
+			"p1:+15"
+		],
+		"say": "Different colors next to each other give points."
+	},
+	"37": {
+		"tier": 0,
+		"when": [
+			"#.r./gYb/.r."
+		],
+		"then": [
+			"#.y./yYy/.y."
+		],
+		"say": "Yellow blocks paint their neighbors yellow."
+	},
+	"38": {
+		"tier": 0,
+		"when": [
+			"#r.y/.../g.b"
+		],
+		"then": [
+			"p1:+25"
+		],
+		"say": "The more colors on the board, the more points."
+	},
+	"39": {
+		"tier": 0,
+		"when": [
+			"%rr/rr"
+		],
+		"then": [
+			"s15"
+		],
+		"say": "Place a big red piece, and you get a rocket."
+	},
+	"40": {
+		"tier": 1,
+		"when": [
+			"%4",
+			"%8"
+		],
+		"then": [
+			"#.*./*b*/.*."
+		],
+		"say": "A blue triangle that finds its partner goes boom."
+	},
+	"41": {
+		"tier": 0,
+		"when": [
+			"%rb/y."
+		],
+		"then": [
+			"p2:x1.6"
+		],
+		"say": "Pieces with many colors give more points."
+	},
+	"42": {
+		"tier": 0,
+		"when": [
+			"#.r./.G./.b."
+		],
+		"then": [
+			"#.g./.G./.g."
+		],
+		"say": "Green pieces paint up and down."
+	},
+	"43": {
+		"tier": 1,
+		"when": [
+			"#ggg/g.g/ggg"
+		],
+		"then": [
+			"s25"
+		],
+		"say": "Eight green blocks on the board bring good luck."
+	},
+	"44": {
+		"tier": 1,
+		"when": [
+			"#Yr"
+		],
+		"then": [
+			"s29"
+		],
+		"say": "Put yellow next to red, and a comet comes."
+	},
+	"45": {
+		"tier": 1,
+		"when": [
+			"#bbb/bBb"
+		],
+		"then": [
+			"s27"
+		],
+		"say": "Many neighbors of the same color bring a paint splash."
+	},
+	"46": {
+		"tier": 0,
+		"when": [
+			"#.../rBg/..."
+		],
+		"then": [
+			"#.../bBb/..."
+		],
+		"say": "Blue pieces paint from side to side."
+	},
+	"47": {
+		"tier": 1,
+		"when": [
+			"#rr/Rr"
+		],
+		"then": [
+			"s8"
+		],
+		"say": "Red next to a lot of red brings fire."
+	},
+	"48": {
+		"tier": 0,
+		"when": [
+			"~ww(0)"
+		],
+		"then": [
+			"#***/*(0)*/***"
+		],
+		"say": "More bombs. They blow up the blocks around them."
+	},
+	"49": {
+		"tier": 0,
+		"when": [
+			"~ww(1)"
+		],
+		"then": [
+			"s2",
+			"p3"
+		],
+		"say": "More moons. A moon makes the next star worth more."
+	},
+	"50": {
+		"tier": 0,
+		"when": [
+			"~ww(2)"
+		],
+		"then": [
+			"p2:+150"
+		],
+		"say": "More stars. Every star gives extra points."
+	},
+	"51": {
+		"tier": 0,
+		"when": [
+			"~ww(3)"
+		],
+		"then": [
+			"#.*./.(3)./.*."
+		],
+		"say": "More lightning. It zaps everything up and down."
+	},
+	"52": {
+		"tier": 0,
+		"when": [
+			"~ww(4)"
+		],
+		"then": [
+			"p1:+70"
+		],
+		"say": "More rainbows. They fit every color."
+	},
+	"53": {
+		"tier": 0,
+		"when": [
+			"~ww(5)"
+		],
+		"then": [
+			"p2:+125"
+		],
+		"say": "More gold. Gold gives extra points."
+	},
+	"54": {
+		"tier": 0,
+		"when": [
+			"~ww(6)"
+		],
+		"then": [
+			"p2:x1.5"
+		],
+		"say": "More diamonds. They make your points grow."
+	},
+	"55": {
+		"tier": 0,
+		"when": [
+			"~ww(8)"
+		],
+		"then": [
+			"#www/w(8)w/www",
+			"p1"
+		],
+		"say": "More fire. Hot blocks give more points."
+	},
+	"56": {
+		"tier": 0,
+		"when": [
+			"~ww(7)"
+		],
+		"then": [
+			"#.b*/.**/r*."
+		],
+		"say": "More ice. It clears blocks of the same color that touch."
+	},
+	"57": {
+		"tier": 0,
+		"when": [
+			"~ww(9)"
+		],
+		"then": [
+			"#*****/*****/**(9)**/*****/*****"
+		],
+		"say": "More black holes. That is the biggest boom of all."
+	},
+	"58": {
+		"tier": 0,
+		"when": [
+			"~ww(10)"
+		],
+		"then": [
+			"p3:x2"
+		],
+		"say": "More double points."
+	},
+	"59": {
+		"tier": 0,
+		"when": [
+			"~ww(11)"
+		],
+		"then": [
+			"p2"
+		],
+		"say": "More copy blocks. They do the last special again."
+	},
+	"63": {
+		"tier": 0,
+		"when": [
+			"~ww(15)"
+		],
+		"then": [
+			"#.../**(15)/..."
+		],
+		"say": "More rockets. A rocket clears the whole line."
+	},
+	"65": {
+		"tier": 0,
+		"when": [
+			"~ww(16)"
+		],
+		"then": [
+			"#w../.../..w",
+			"p1:+3"
+		],
+		"say": "More space rocks. Empty places give points."
+	},
+	"67": {
+		"tier": 0,
+		"when": [
+			"~ww(17)"
+		],
+		"then": [
+			"#...../.***./.***./.***."
+		],
+		"say": "More treasure. It goes boom in a surprise place."
+	},
+	"69": {
+		"tier": 0,
+		"when": [
+			"~ww(29)"
+		],
+		"then": [
+			"#*w*/.*w/w.*"
+		],
+		"say": "More comets. They clear every block of one color."
+	},
+	"73": {
+		"tier": 0,
+		"when": [
+			"~ww(25)"
+		],
+		"then": [
+			"p3:+1,500"
+		],
+		"say": "More lucky clovers. Sometimes you win big."
+	},
+	"75": {
+		"tier": 0,
+		"when": [
+			"~ww(24)"
+		],
+		"then": [
+			"p2"
+		],
+		"say": "More big bright stars. They pay your last line again."
+	},
+	"77": {
+		"tier": 0,
+		"when": [
+			"~ww(28)"
+		],
+		"then": [
+			"s0",
+			"s3",
+			"s15"
+		],
+		"say": "More planets. A planet starts all the other stickers."
+	},
+	"79": {
+		"tier": 0,
+		"when": [
+			"n3"
+		],
+		"then": [
+			"~w(15)"
+		],
+		"say": "There is always a rocket on the last piece."
+	},
+	"82": {
+		"tier": 0,
+		"when": [
+			"~1",
+			"~2"
+		],
+		"then": [
+			"s1",
+			"s2"
+		],
+		"say": "Your triangles carry a moon and a star."
+	},
+	"83": {
+		"tier": 1,
+		"when": [
+			"s33",
+			"~ww"
+		],
+		"then": [
+			"~(2)w"
+		],
+		"say": "Pieces in the spotlight color carry a star."
+	},
+	"85": {
+		"tier": 1,
+		"when": [
+			"n3"
+		],
+		"then": [
+			"~(4)ww"
+		],
+		"say": "Again and again, a rainbow comes on your first piece."
+	},
+	"87": {
+		"tier": 0,
+		"when": [
+			"=wwwww"
+		],
+		"then": [
+			"p2:+100"
+		],
+		"say": "Lines from side to side give more points."
+	},
+	"89": {
+		"tier": 0,
+		"when": [
+			"#WWW/.../..."
+		],
+		"then": [
+			"s17"
+		],
+		"say": "Fill the top line, and you get a treasure."
+	},
+	"95": {
+		"tier": 1,
+		"when": [
+			"#WWW/.../..."
+		],
+		"then": [
+			"#.../.../***"
+		],
+		"say": "Fill a line, and the line across from it goes boom too."
+	},
+	"99": {
+		"tier": 2,
+		"when": [
+			"=wwwww",
+			"=wwwww"
+		],
+		"then": [
+			"p3:x5"
+		],
+		"say": "Fill the same line two times for lots of points."
+	},
+	"105": {
+		"tier": 1,
+		"when": [
+			"=ww(1)ww"
+		],
+		"then": [
+			"p3:x3"
+		],
+		"say": "A line with a moon in it gives lots of points."
+	},
+	"109": {
+		"tier": 2,
+		"when": [
+			"=rrbbw"
+		],
+		"then": [
+			"p2"
+		],
+		"say": "As many of one color as of another? More points."
+	},
+	"115": {
+		"tier": 1,
+		"when": [
+			"#www/w.w/www"
+		],
+		"then": [
+			"p3:x3"
+		],
+		"say": "When the box is very full, lines give lots of points."
+	},
+	"119": {
+		"tier": 0,
+		"when": [
+			"|wwww"
+		],
+		"then": [
+			"p2:+100"
+		],
+		"say": "Lines up and down give more points."
+	},
+	"120": {
+		"tier": 0,
+		"when": [
+			"=wwmww"
+		],
+		"then": [
+			"p3:+300"
+		],
+		"say": "Two triangles in one square? That line gives lots of points."
+	},
+	"125": {
+		"tier": 0,
+		"when": [
+			"%w"
+		],
+		"then": [
+			"p2:+120"
+		],
+		"say": "Tiny pieces give big points."
+	},
+	"129": {
+		"tier": 2,
+		"when": [
+			"=wwwww",
+			"=wwwww",
+			"=wwwww"
+		],
+		"then": [
+			"s10"
+		],
+		"say": "Three lines at once bring double points."
+	},
+	"135": {
+		"tier": 0,
+		"when": [
+			"%ww/ww"
+		],
+		"then": [
+			"p2:+90"
+		],
+		"say": "Square pieces give more points."
+	},
+	"139": {
+		"tier": 1,
+		"when": [
+			"=wwwww"
+		],
+		"then": [
+			"p3:+350"
+		],
+		"say": "One line, with no stickers in it, gives lots of points."
+	},
+	"145": {
+		"tier": 1,
+		"when": [
+			"=wwwww",
+			"%m"
+		],
+		"then": [
+			"p3:+4"
+		],
+		"say": "After a line, put two triangles together for lots of points."
+	},
+	"149": {
+		"tier": 1,
+		"when": [
+			"#rrr/.../.Y."
+		],
+		"then": [
+			"p2:x1.8"
+		],
+		"say": "No neighbor of the same color? More points."
+	},
+	"155": {
+		"tier": 2,
+		"when": [
+			"s33",
+			"=wwwww"
+		],
+		"then": [
+			"p2:+100"
+		],
+		"say": "Lines in the spotlight color make all your lines worth more."
+	},
+	"159": {
+		"tier": 0,
+		"when": [
+			"n1"
+		],
+		"then": [
+			"~rr/rr"
+		],
+		"say": "You get a lot more red pieces."
+	},
+	"165": {
+		"tier": 0,
+		"when": [
+			"n1"
+		],
+		"then": [
+			"~1",
+			"~5"
+		],
+		"say": "You always get two triangles that fit together."
+	},
+	"190": {
+		"tier": 0,
+		"when": [
+			"~ww/w."
+		],
+		"then": [
+			"~ww/.w"
+		],
+		"say": "A new button turns your piece around, like in a mirror."
+	},
+	"240": {
+		"tier": 0,
+		"when": [
+			"=wwwww"
+		],
+		"then": [
+			"#yyy/y.y/yyy"
+		],
+		"say": "Fill a line, and the edge turns yellow."
+	},
+	"279": {
+		"tier": 0,
+		"when": [
+			"s32"
+		],
+		"then": [
+			"~(0)(2)(15)"
+		],
+		"say": "Tap the spark, and blocks on the board turn into surprises."
+	},
+	"300": {
+		"tier": 1,
+		"when": [
+			"=(5)w(5)w(5)"
+		],
+		"then": [
+			"save"
+		],
+		"say": "Three gold blocks at once save you when the box is full."
+	},
+	"317": {
+		"tier": 0,
+		"when": [
+			"n6"
+		],
+		"then": [
+			"s35"
+		],
+		"say": "A spaceship comes and picks up a lot of blocks."
+	},
+	"318": {
+		"tier": 0,
+		"when": [
+			"%1",
+			"%5"
+		],
+		"then": [
+			"s15"
+		],
+		"say": "Put two triangles together, and a rocket flies."
+	},
+	"348": {
+		"tier": 1,
+		"when": [
+			"clock"
+		],
+		"then": [
+			"p2:+5"
+		],
+		"say": "A little more time when the clock runs out."
+	}
+}
