@@ -5,6 +5,8 @@ const GAMES := {numbers = "res://scenes/Main.tscn", blocky = "res://blocky/scene
 const Fam := preload("res://scripts/Fam.gd")
 const WIDE := Vector2i(1280, 720)
 const TALL := Vector2i(540, 1170)
+const PAGE := Vector2i(780, 1170)   # the same on a computer, where there is more room at the sides
+static var PC := OS.has_feature("windows") or OS.has_environment("FAM_PC")
 var screen: Node          # what is showing now
 var where := ""
 var after := ""           # where to go once a player is picked
@@ -36,7 +38,7 @@ func _ready() -> void:
 	top.add_child(veil)
 	reader.app = self
 	top.add_child(reader)
-	get_window().size_changed.connect(fit_town)
+	get_window().size_changed.connect(fit_window)
 	Save.stop_done.connect(func(n: int): tell("stop", str(n)))
 	Save.path_break_done.connect(func(): tell("path", ""))
 	Save.fam_sticker.connect(func(id: String): tell("sticker", id))
@@ -273,13 +275,35 @@ func set_up(game: String) -> void:
 	shape = game
 	win.content_scale_size = TALL if tall else WIDE
 	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	fit_town()
+	fit_window()
 	win.msaa_2d = Viewport.MSAA_DISABLED if game == "siren" or tall and Crumbs.simple else Viewport.MSAA_2X
 	win.msaa_3d = Viewport.MSAA_DISABLED
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_PORTRAIT if tall else DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	get_tree().physics_interpolation = game == "siren"
 	Engine.max_fps = 60 if tall else 0      # a board game does not need more, and the phone stays cool
 	RenderingServer.set_default_clear_color(Color("2b4154") if tall else Color("fbf3e0"))
+
+func fit_window() -> void:
+	fit_town()
+	# On a computer the screen lies flat, so the two upright games are a tall page in the middle of it
+	if not PC or not shape in ["blocky", "bounce"]: return
+	var win := get_window()
+	var flat := win.size.x * 4 > win.size.y * 3
+	var page := PAGE if flat else TALL
+	var how := Window.CONTENT_SCALE_ASPECT_KEEP if flat else Window.CONTENT_SCALE_ASPECT_EXPAND
+	if win.content_scale_size != page: win.content_scale_size = page
+	if win.content_scale_aspect != how: win.content_scale_aspect = how
+
+## Windows: Esc goes back like the swipe on a phone, F11 or Alt and Enter change between full screen and a window.
+func _unhandled_key_input(e: InputEvent) -> void:
+	if not PC or not e.pressed or e.echo: return
+	if e.keycode == KEY_F11 or e.keycode == KEY_ENTER and e.alt_pressed:
+		get_viewport().set_input_as_handled()
+		var win := get_window()
+		win.mode = Window.MODE_MAXIMIZED if win.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+	elif e.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 
 ## Siren City fills a wide phone. On a squarer tablet the whole 1280 by 720 picture has to fit instead, or the side buttons are cut off.
 func fit_town() -> void:

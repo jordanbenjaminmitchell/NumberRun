@@ -6,6 +6,8 @@ Four games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren Cit
 
 **[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
+**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.exe)** (new, 263 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. In Siren City the arrow keys or WASD drive, Space is the siren and H is the horn. Stars are kept on each device separately.
+
 ![Home screen](docs/fam-home.png)
 
 | | |
@@ -68,7 +70,7 @@ godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
 
-`siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. Keep signing files outside the repository. See [credits](CREDITS.md).
+`siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. The Windows preset works the same way, and `FAM_PC=1 godot --headless -s tests/pc.gd` checks its keys and layout on any computer. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
 
