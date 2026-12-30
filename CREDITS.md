@@ -16,7 +16,7 @@ A Mitchell Fam Game. Made by Jordan Mitchell, with Liam and Ezra.
 
 - Voice: the same Kokoro voice as ABC 123 Journey, made by `siren/tools/voices.py`.
 - Icons and faces: the same hand-cut pictures as ABC 123 Journey, made by `tools/pictures.py`.
-- Town models: Kenney, CC0. See `siren/models/Kenney-CC0-LICENSE.txt`.
+- Town cars, people and trees: Kenney, CC0. See `siren/models/Kenney-CC0-LICENSE.txt`. The buildings are our own, cut out by `siren/tools/buildings.py`.
 
 ## Blocky Blaster
 

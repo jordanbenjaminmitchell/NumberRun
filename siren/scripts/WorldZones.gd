@@ -13,7 +13,6 @@ const PaperMat = preload("res://siren/scripts/PaperMat.gd")
 
 const ModelKit = preload("res://siren/scripts/ModelKit.gd")
 var toys = preload("res://siren/scripts/Toys.gd").new()
-const SUB_MODELS: Array = ["sub_a.glb", "sub_b.glb", "sub_c.glb", "sub_d.glb", "sub_e.glb", "sub_f.glb"]
 var game = null
 var car = null
 var _batches: Dictionary = {}
@@ -481,16 +480,7 @@ func _build_harbor_funfair(c: Vector3) -> void:
 	var lh := c + Vector3(28, 0, -26)
 	game.district.solid_cyl(lh + Vector3.UP * 3, 2.2, 6.0)
 	_wz_part(lh + Vector3(0, 0.55, 0), Vector3(5.6, 1.1, 5.6), "7c8a99", 2) # Stone coastal plinth
-	for i in 5:
-		_wz_part(lh + Vector3(0, 1.5 + i * 2.1, 0), Vector3(4.3 - i * 0.36, 2.1, 4.3 - i * 0.36), "ff424b" if i % 2 == 0 else "ffffff", 2)
-	# Observation gallery deck with perimeter railing posts!
-	_wz_part(lh + Vector3(0, 11.4, 0), Vector3(3.9, 0.28, 3.9), "1e293b", 2)
-	for ri in 8:
-		var ra: float = float(ri) * TAU / 8.0
-		_wz_part(lh + Vector3(cos(ra) * 1.75, 11.95, sin(ra) * 1.75), Vector3(0.14, 0.9, 0.14), "fff7db", 2)
-	_wz_part(lh + Vector3(0, 12.2, 0), Vector3(2.8, 1.45, 2.8), "72e1ff", 2)
-	_wz_part(lh + Vector3(0, 13.45, 0), Vector3(3.1, 1.35, 3.1), "e63946", 4)
-	_wz_part(lh + Vector3(0, 14.3, 0), Vector3(0.28, 0.65, 0.28), "ffd440", 1)
+	ModelKit.building(self, "lighthouse", lh + Vector3(0, 0.45, 0))
 	lighthouse_beam = Node3D.new()
 	lighthouse_beam.position = lh + Vector3(0, 12.3, 0)
 	add_child(lighthouse_beam)
@@ -598,9 +588,7 @@ func _build_harbor_funfair(c: Vector3) -> void:
 	carousel.position = cp_c
 	add_child(carousel)
 	toys.part(carousel, Vector3(0, 2.9, 0), Vector3(1.25, 5.0, 1.25), "ffcf44", 2)
-	toys.part(carousel, Vector3(0, 5.4, 0), Vector3(11.2, 0.9, 11.2), "ff424b", 2)
-	toys.part(carousel, Vector3(0, 6.8, 0), Vector3(11.0, 2.2, 11.0), "fff7db", 4) # Conical pavilion roof!
-	toys.part(carousel, Vector3(0, 8.2, 0), Vector3(0.42, 0.95, 0.42), "ffd440", 1) # Golden finial
+	ModelKit.building(carousel, "canopy", Vector3.ZERO)
 	for i in 6:
 		var ang: float = float(i) * TAU / 6.0
 		var hx: float = cos(ang) * 3.7
@@ -617,15 +605,12 @@ func _build_harbor_funfair(c: Vector3) -> void:
 	# Striped Circus Big-Top Tent at (58, -24)
 	var tent := c + Vector3(-32, 0, -24)
 	game.district.solid_cyl(tent + Vector3(0, 2.6, 0), 6.2, 5.2)
-	_wz_part(tent + Vector3(0, 2.5, 0), Vector3(12.2, 5.0, 12.2), "ff424b", 2)
-	_wz_part(tent + Vector3(0, 5.1, 0), Vector3(12.8, 0.45, 12.8), "ffcf44", 2)
-	_wz_part(tent + Vector3(0, 7.2, 0), Vector3(12.6, 4.4, 12.6), "fff7db", 4)
+	ModelKit.building(self, "bigtop", tent)
 	# Beach Umbrellas along sandy shoreline
 	for i in 4:
 		var up := c + Vector3(-4, 0, -28 + i * 18)
 		if absf(up.z) < 7.0: continue
-		_wz_part(up + Vector3(0, 1.6, 0), Vector3(0.22, 3.2, 0.22), "fff7db", 2)
-		_wz_part(up + Vector3(0, 3.1, 0), Vector3(4.2, 0.7, 4.2), gcols[i], 4)
+		ModelKit.building(self, "umbrella%d" % (i + 1), up)
 	_zone_sign(c + Vector3(0, 15.0, -26), "HARBOR & FUNFAIR", "72e1ff")
 
 
@@ -683,22 +668,17 @@ func _build_pinewood_valley(c: Vector3) -> void:
 	# Forest Cabin + Cozy Timber Porch & Chimney Dressing!
 	var cab := c + Vector3(-30, 0, -12)
 	game.district.solid_building(cab + Vector3(0, 2.2, 0), Vector3(8.5, 4.4, 7.0), 0.85)
-	ModelKit.place(self, "sub_d.glb", cab, Vector3(8.4, 7.2, 6.8), PI, true)
-	_dress_suburban_home(cab, -1.0, 0)
+	_home("cabin", cab)
 
 	# Alpine Snow Peaks, Drive-Through Mountain Tunnel & Moving Ski-Lift Cable Car (SW of Valley)
 	for pk in [Vector3(-34, 0, 32), Vector3(-14, 0, 34)]:
 		var mp: Vector3 = c + pk
-		_wz_part(mp + Vector3(0, 4.8, 0), Vector3(14.5, 9.6, 14.5), "6b7c93", 4)
+		ModelKit.building(self, "peak", mp)
 		game.district.solid_building(mp + Vector3(0, 4.0, 0), Vector3(14, 8, 14), 2.0)
-		_wz_part(mp + Vector3(0, 7.6, 0), Vector3(9.2, 5.6, 9.2), "ffffff", 4)
 	var tun := c + Vector3(-20, 0, 14)
-	_wz_part(tun + Vector3(-5.8, 3.2, 0), Vector3(3.0, 6.4, 14), "5c6d82")
+	ModelKit.building(self, "tunnel", tun)
 	game.district.solid(tun + Vector3(-5.8, 3.2, 0), Vector3(3.0, 6.4, 14))
-	_wz_part(tun + Vector3(5.8, 3.2, 0), Vector3(3.0, 6.4, 14), "5c6d82")
 	game.district.solid(tun + Vector3(5.8, 3.2, 0), Vector3(3.0, 6.4, 14))
-	_wz_part(tun + Vector3(0, 6.6, 0), Vector3(14.8, 3.2, 14), "7a8ca3")
-	_wz_part(tun + Vector3(0, 8.8, 0), Vector3(12.2, 2.4, 12.6), "ffffff", 3)
 	toys.rod(self, c + Vector3(-34, 9.0, 32), c + Vector3(-14, 9.0, 34), 0.16, "203354")
 	cable_car = Node3D.new()
 	cable_car.position = c + Vector3(-24, 7.6, 33)
@@ -709,10 +689,10 @@ func _build_pinewood_valley(c: Vector3) -> void:
 	# Sunny Meadow Farm: Red Barn, Grain Silo & Spinning Windmill (East half of Valley)
 	var bp := c + Vector3(24, 0, 22)
 	game.district.solid_building(bp + Vector3(0, 3.0, 0), Vector3(12, 6.0, 10), 1.0)
-	ModelKit.place(self, "ind_barn.glb", bp, Vector3(11.8, 8.8, 9.8), 0.0, true)
+	ModelKit.building(self, "barn", bp)
 	var silo := bp + Vector3(8.5, 0, -1)
 	game.district.solid_cyl(silo + Vector3(0, 5.0, 0), 2.1, 10.0)
-	ModelKit.place(self, "ind_silo.glb", silo, Vector3(4.4, 9.6, 4.4), 0.0, false)
+	ModelKit.building(self, "silo", silo)
 	# Detailed Tapered Timber Lattice Farm Windmill!
 	for wx in [-0.75, 0.75]:
 		for wz in [-0.75, 0.75]:
@@ -760,17 +740,11 @@ func _build_skyport_suburbs(c: Vector3) -> void:
 		_wz_part(c + Vector3(i, 0.3, -17.5), Vector3(0.4, 0.5, 0.4), "ffcf44", 1)
 	var term := c + Vector3(-18, 0, -10)
 	game.district.solid_building(term + Vector3(0, 2.5, 0), Vector3(20, 5.0, 9.5), 1.0)
-	ModelKit.place(self, "ind_terminal.glb", term, Vector3(19.6, 8.8, 9.2), PI, true)
+	ModelKit.building(self, "airport", term)
 	# Detailed Panoramic Control Tower & Sleek Twin-Engine Commercial Jetliner!
 	var tw := c + Vector3(18, 0, -10)
 	game.district.solid_building(tw + Vector3(0, 5.5, 0), Vector3(4.5, 11, 4.5), 0.75)
-	_wz_part(tw + Vector3(0, 0.55, 0), Vector3(5.6, 1.1, 5.6), "64748b")
-	_wz_part(tw + Vector3(0, 5.4, 0), Vector3(3.8, 8.8, 3.8), "f8fafc")
-	_wz_part(tw + Vector3(0, 5.4, 1.95), Vector3(1.2, 8.2, 0.14), "72e1ff") # Glass elevator shaft!
-	_wz_part(tw + Vector3(0, 10.0, 0), Vector3(6.2, 0.65, 6.2), "cbd5e1", 2)
-	_wz_part(tw + Vector3(0, 11.4, 0), Vector3(7.0, 2.2, 7.0), "38bbec", 2)
-	_wz_part(tw + Vector3(0, 12.7, 0), Vector3(8.2, 0.55, 8.2), "e2e8f0", 2) # Overhanging sun-shade roof
-	_wz_part(tw + Vector3(1.8, 14.0, 0), Vector3(0.18, 2.4, 0.18), "ff424b", 2) # Radio antenna spire
+	ModelKit.building(self, "tower", tw)
 	radar_dish = Node3D.new()
 	radar_dish.position = tw + Vector3(0, 13.4, 0)
 	add_child(radar_dish)
@@ -797,8 +771,7 @@ func _build_skyport_suburbs(c: Vector3) -> void:
 	for i in sub_spots.size():
 		var hp: Vector3 = c + sub_spots[i]
 		game.district.solid_building(hp + Vector3(0, 2.0, 0), Vector3(8.0, 4.0, 6.8), 0.85)
-		ModelKit.place(self, SUB_MODELS[i % SUB_MODELS.size()], hp, Vector3(7.9, 7.2, 6.7), PI, true)
-		_dress_suburban_home(hp, -1.0, i)
+		_home("home%d" % (i + 1), hp)
 		if i % 2 == 0:
 			_wz_part(hp + Vector3(0, 0.08, 6.2), Vector3(5.5, 0.12, 3.4), "38bbec")
 			_wz_part(hp + Vector3(0, 0.06, 6.2), Vector3(6.2, 0.08, 4.0), "fff7db")
@@ -815,7 +788,7 @@ func _build_skyport_suburbs(c: Vector3) -> void:
 		_wz_part(c + Vector3(30, 1.5 + i * 2.4, 28 + i * 1.6), Vector3(14 - i * 2.8, 2.5, 18 - i * 2.8), ["b8733f", "c98a55", "d9a16c"][i])
 	var cr := c + Vector3(14, 0, 26)
 	game.district.solid_building(cr + Vector3(0, 3.0, 0), Vector3(9, 6, 8), 0.85)
-	ModelKit.place(self, "ind_crusher.glb", cr, Vector3(9.0, 8.2, 8.0), 0.0, true)
+	ModelKit.building(self, "quarry", cr)
 	for i in 4:
 		var mp: Vector3 = c + Vector3(10 + i * 7.5, 0, 12 + (i % 2) * 4)
 		game.district.solid_cyl(mp + Vector3(0, 1.1, 0), 2.0, 2.2)
@@ -823,26 +796,11 @@ func _build_skyport_suburbs(c: Vector3) -> void:
 	_zone_sign(c + Vector3(0, 11.5, -10), "SKYPORT & SUBURBS", "ffcf44")
 
 
-func _dress_suburban_home(p: Vector3, front_sgn: float, idx: int) -> void:
-	# Storybook front yard dressing: stepping stones, striped porch awning, window flower boxes,
-	# white picket front fence flanking the gate & cozy brick chimney!
-	var fz: float = front_sgn * 3.45
-	var ac: String = ["ff595e", "27b3ff", "ffcf44", "9b5de5"][idx % 4]
-	_wz_part(p + Vector3(0, 0.10, fz + front_sgn * 0.35), Vector3(3.0, 0.20, 1.05), "e2d9c8")
-	_wz_part(p + Vector3(0, 0.05, fz + front_sgn * 1.15), Vector3(1.5, 0.08, 0.55), "d6cfc2")
-	for ai in 5:
-		_wz_part(p + Vector3(-1.2 + float(ai) * 0.6, 2.35, fz + front_sgn * 0.40), Vector3(0.58, 0.14, 0.85), ac if ai % 2 == 0 else "fff8e7")
-	for dx in [-2.25, 2.25]:
-		_wz_part(p + Vector3(dx, 1.05, fz + front_sgn * 0.22), Vector3(1.3, 0.32, 0.42), "b86b43")
-		_wz_part(p + Vector3(dx, 1.28, fz + front_sgn * 0.22), Vector3(1.18, 0.24, 0.34), "3ca363", 1)
-		_wz_part(p + Vector3(dx, 1.42, fz + front_sgn * 0.24), Vector3(0.32, 0.22, 0.22), "ff5978" if idx % 2 == 0 else "ffd440", 1)
-		# Decorative low white picket fence wings along the front edge
-		for pk in 3:
-			_wz_part(p + Vector3(dx + (float(pk) - 1.0) * 0.55, 0.45, fz + front_sgn * 1.45), Vector3(0.14, 0.90, 0.10), "fff7db")
-		_wz_part(p + Vector3(dx, 0.62, fz + front_sgn * 1.45), Vector3(1.55, 0.12, 0.08), "fff7db")
-	# Brick chimney rising from cottage roofline
-	_wz_part(p + Vector3(2.15, 5.4, -front_sgn * 1.35), Vector3(0.88, 1.45, 0.88), "a64b3a")
-	_wz_part(p + Vector3(2.15, 6.18, -front_sgn * 1.35), Vector3(1.06, 0.16, 1.06), "e2d9c8")
+func _home(what: String, p: Vector3) -> void:
+	ModelKit.building(self, what, p)
+	# The porch light, on whichever side the porch is
+	game.district.porches.append(p + Vector3(-1.95 if what in ["home2", "home4"] else 1.95, 2.0, 3.4))
+	_wz_part(p + Vector3(0, 0.03, 0.3), Vector3(8.6, 0.05, 7.6), "3a5244")
 
 
 func _spawn_rigged_animal(home: Vector3, glb_file: String, target_h: float, sh_x: float, sh_z: float, ang: float, spd: float, rad: float, kind: String, sfx: String) -> void:
@@ -1163,7 +1121,8 @@ func tick(dt: float, clock: float) -> void:
 	for sc in sky_clouds:
 		var cl: Node3D = sc["cloud"]
 		var sh: MeshInstance3D = sc["shadow"]
-		cl.visible = show_clouds
+		# From above they would hang between the camera and the roofs. There only their shadows go by.
+		cl.visible = show_clouds and game != null and game.in_cab()
 		sh.visible = show_clouds and (game == null or game.weather == 0 or game.weather == 4)
 		if show_clouds:
 			cl.position.x += dt * float(sc["speed"])

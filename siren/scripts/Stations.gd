@@ -37,11 +37,8 @@ func _build_stations() -> void:
 
 		# Snag-free rounded cylindrical bay pillars (wide 5.6m clearance!) + sculpted bay arch header
 		for ps in [-1, 1]:
-			toys.part(root, Vector3(ps * 3.15, 1.85, 0), Vector3(0.68, 3.7, 2.75), d.color)
-			toys.part(root, Vector3(ps * 3.15, 0.36, 0), Vector3(0.80, 0.72, 2.90), "94a3b8")
 			game.district.solid_cyl(d.pos + Vector3(ps * 3.15, 1.8, 0), 0.36, 3.6, game.district, 1, false)
-		toys.part(root, Vector3(0, 3.80, 0), Vector3(7.1, 0.78, 3.15), d.color)
-		toys.part(root, Vector3(0, 4.26, 0), Vector3(7.35, 0.26, 3.35), d.trim)
+		ModelKit.building(root, "hq_" + str(d.name).get_slice(" ", 0).to_lower(), Vector3.ZERO)
 		# Recessed overhead roll-up door housing box
 		toys.part(root, Vector3(0, 3.45, 0.12), Vector3(5.6, 0.42, 0.55), "334155")
 
@@ -73,7 +70,7 @@ func _build_stations() -> void:
 		lamp.visible = false
 		root.add_child(lamp)
 		for bs in [-1, 1]:
-			toys.part(root, Vector3(bs * 1.9, 4.55, 0), Vector3(0.56, 0.44, 0.56), beacon_col, 2)
+			toys.part(root, Vector3(bs * 2.5, 5.68, 0), Vector3(0.56, 0.44, 0.56), beacon_col, 2)
 
 		# Cheering Station Crew Character standing safely beside the bay pillar!
 		var crew_pos := Vector3(3.85, 0.0, float(d.exit_dir) * 1.15)
@@ -88,16 +85,6 @@ func _build_stations() -> void:
 			crew_cheer = ModelKit.pick_anim(crew_ap, ["emote-yes", "jump", "idle"])
 			if crew_idle != "":
 				crew_ap.play(crew_idle)
-
-		var lbl := Label3D.new()
-		lbl.text = d.name.to_upper()
-		lbl.font_size = 52
-		lbl.outline_size = 14
-		lbl.outline_modulate = Color("123557")
-		lbl.pixel_size = 0.02
-		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		lbl.position = Vector3(0, 5.4, 0)
-		root.add_child(lbl)
 
 		stations.append({
 			"name": d.name,

@@ -12,7 +12,7 @@ uniform float calm = 1.0;       // how much of the color is kept
 uniform float glow = 0.0;
 uniform float wet = 0.0;
 uniform float soap = 0.0;       // foam and water: no grain, a bright rim and a wet shine
-uniform bool panes = false;      // a building whose windows light up after dark
+uniform bool built = false;      // one of our own buildings: the alpha of the color says what is window glass and what shines at night
 #include "night.gdshaderinc"
 varying vec3 at;
 varying vec3 way;
@@ -74,11 +74,11 @@ void fragment() {
 		float near_me = (1.0 - smoothstep(2.4, 3.0, distance(spot.xz, fam_head.xz))) * smoothstep(0.35, 0.8, spot.y) * fam_head.w;
 		vec3 bounce = reflect(-(INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, side);
 		shine_on += vec3(0.55, 0.62, 0.85) * pow(max(dot(bounce, normalize(vec3(0.25, 0.85, 0.46))), 0.0), 14.0) * 0.16 * near_me * fam_night;
-		if (panes && use_picture == 1 && UV.x > 0.69 && UV.x < 0.75 && UV.y > 0.31 && UV.y < 0.5 && abs(side.y) < 0.4) {
-			vec3 room = floor(vec3(spot.x + spot.z, spot.y, spot.z - spot.x) / vec3(1.7, 1.5, 1.7));
-			float who = fract(sin(dot(room, vec3(12.98, 78.23, 37.7))) * 43758.5);
-			vec3 home = mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.82, 0.48), fract(who * 7.0));
-			shine_on += home * (who > 0.36 ? 0.95 : 0.05) * fam_night;
+		if (built && COLOR.a < 0.42) {
+			float who = COLOR.a / 0.36;
+			shine_on += mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.82, 0.48), fract(who * 7.0)) * (who < 0.66 ? 0.95 : 0.04) * fam_night;
+		} else if (built && COLOR.a < 0.6) {
+			shine_on += c * 0.85 * fam_night;
 		}
 	}
 	EMISSION = shine_on;

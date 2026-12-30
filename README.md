@@ -74,6 +74,14 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.17.0:** new buildings all over Siren City, cut out of paper like the ones in Our Town.
+- **Every place looks like what it is.** The café has a cup of cocoa on its roof, the bakery a big loaf, the garage a wheel, and the jail is a little castle with a ball court on top. The School, the Garage and City Hall are new in town.
+- **Signs are part of the buildings** and lean back, so they can be read from above and from the street.
+- **Row houses, cottages, a cabin, a barn, the airport, the circus, the lighthouse, the mountain tunnel** and the stations are new too. Their windows light up at night.
+- **From above, the clouds only show their shadows,** so they no longer hide the roofs.
+
+![New buildings](docs/siren-buildings.png)
+
 **2.16.0:** Siren City after dark, and the Windows version. Tap the weather button in Siren City until the moon shows.
 - **Real lamp light.** Street lamps light the sidewalk, the trees and whoever walks under them. Thirty new lamps stand along the highways. Windows glow, and every house has its own lights on.
 - **Headlights and sirens** light up what they reach: the road, the walls and the water in the bay. The siren beams go round slowly, so nothing flickers fast.

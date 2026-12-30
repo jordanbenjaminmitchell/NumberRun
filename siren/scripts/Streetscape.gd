@@ -200,7 +200,7 @@ func _build_neighborhood_props() -> void:
 	# 14. Pinewood Forest Trailhead Map Kiosk & Chopped Firewood Log Stacks (SW Valley NW)
 	_add_trailhead_kiosk(Vector3(-8.5, 0, 78.0))
 	_add_log_stack(Vector3(-18.0, 0, 64.0))
-	_add_log_stack(Vector3(-28.0, 0, 82.0))
+	_add_log_stack(Vector3(-24.0, 0, 79.5))
 
 	# 15. Sunstone Quarry Hazard Saw-Horses, Orange Traffic Drums & Steel Crates (SE Skyport Quarry)
 	for i in 4:

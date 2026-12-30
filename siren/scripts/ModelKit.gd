@@ -17,7 +17,7 @@ static func _get_scene(file_name: String) -> PackedScene:
 			_cache[path] = null
 	return _cache[path]
 
-static func _apply_toon_style(root: Node, leafy := false, panes := false) -> void:
+static func _apply_toon_style(root: Node, leafy := false) -> void:
 	var stack: Array = [root]
 	while not stack.is_empty():
 		var cur: Node = stack.pop_back()
@@ -34,12 +34,11 @@ static func _apply_toon_style(root: Node, leafy := false, panes := false) -> voi
 						if not _toon_mat_cache.has(key):
 							var col: Color = base_mat.albedo_color
 							# The tree models come in mint. Ours are green, like the ones in ABC 123 Journey.
-							if leafy and col.g > col.r and col.g >= col.b: col = Color("4e7f4b") if col.v < 0.8 else Color("5d8a50")
+							if leafy and col.g > col.r and col.g >= col.b * 0.85: col = Color("4e7f4b") if col.v < 0.8 else Color("5d8a50")
 							var dup := PaperMat.new(col)
 							if base_mat.albedo_texture != null:
 								dup.skin(base_mat.albedo_texture)
 								dup.set_shader_parameter("calm", 0.62)
-								dup.set_shader_parameter("panes", panes)
 							elif base_mat.vertex_color_use_as_albedo:
 								dup.set_shader_parameter("tinted", true)
 							_toon_mat_cache[key] = dup
@@ -106,6 +105,21 @@ static func _measure_aabb(root: Node) -> AABB:
 			stack.append([ch, xf])
 	return out
 
+static var _card: PaperMat = null
+## One of our own buildings (siren/tools/buildings.py). It is drawn at its real size, with its front toward z.
+static func building(parent: Node3D, what: String, pos: Vector3, rot_y: float = 0.0) -> Node3D:
+	if _card == null:
+		_card = PaperMat.new(Color.WHITE, 0)
+		_card.set_shader_parameter("tinted", true)
+		_card.set_shader_parameter("built", true)
+	var holder: Node3D = _get_scene("b_%s.glb" % what).instantiate()
+	for m in holder.find_children("*", "MeshInstance3D", true, false): m.set_surface_override_material(0, _card)
+	holder.set_meta("glb_model", true)
+	holder.position = pos
+	holder.rotation.y = rot_y
+	parent.add_child(holder)
+	return holder
+
 static func place(parent: Node3D, file_name: String, pos: Vector3, target_size: Vector3, rot_y: float = 0.0, uniform_y: bool = true) -> Node3D:
 	var packed: PackedScene = _get_scene(file_name)
 	if packed == null:
@@ -116,7 +130,7 @@ static func place(parent: Node3D, file_name: String, pos: Vector3, target_size: 
 			inst_raw.free()
 		return null
 	var inst: Node3D = inst_raw
-	_apply_toon_style(inst, file_name.begins_with("tree"), file_name.begins_with("comm") or file_name.begins_with("sub"))
+	_apply_toon_style(inst, file_name.begins_with("tree"))
 	var box: AABB = _measure_aabb(inst)
 	var holder := Node3D.new()
 	holder.set_meta("glb_model", true)
@@ -146,7 +160,7 @@ static func place_animated(parent: Node3D, file_name: String, pos: Vector3, targ
 			inst_raw.free()
 		return {}
 	var inst: Node3D = inst_raw
-	_apply_toon_style(inst, file_name.begins_with("tree"), file_name.begins_with("comm") or file_name.begins_with("sub"))
+	_apply_toon_style(inst, file_name.begins_with("tree"))
 	var box: AABB = _measure_aabb(inst)
 	var holder := Node3D.new()
 	holder.set_meta("glb_model", true)

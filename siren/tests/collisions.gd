@@ -333,7 +333,7 @@ func go():
 	assert(g.zones.ferris_gondolas.size() == 8, "Expected 8 self-leveling Ferris Wheel gondolas")
 	assert(g.zones.carousel_horses.size() == 6, "Expected 6 bobbing Carousel horses")
 	assert(g.train.get_child_count() >= 30, "Express Steam Train should have detailed sculpted geometry: %d" % [g.train.get_child_count()])
-	assert(g.district.has_node("NightWindows"), "Storybook house porch lanterns & night windows missing")
+	assert(g.district.porches.size() == 25 and preload("res://siren/scripts/ModelKit.gd")._card.get_shader_parameter("built"), "Porch lamps and lit windows missing")
 
 	# 31. Verify Ferris Wheel Proximity Carnival Calliope Music & Floating Notes
 	assert(ResourceLoader.exists("res://siren/audio/music/carnival_ferris.wav"), "Missing carnival_ferris.wav track")

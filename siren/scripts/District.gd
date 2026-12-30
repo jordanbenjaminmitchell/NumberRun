@@ -2,16 +2,14 @@ extends Node3D
 const PaperMat=preload("res://siren/scripts/PaperMat.gd")
 const ModelKit = preload("res://siren/scripts/ModelKit.gd")
 var toys=preload("res://siren/scripts/Toys.gd").new()
-const COMM_MODELS:Array=["comm_a.glb","comm_b.glb","comm_c.glb","comm_d.glb","comm_e.glb","comm_f.glb","comm_g.glb","comm_h.glb","comm_i.glb","comm_l.glb"]
+const PLACES:Array=["fire","cafe","clinic","bank","shop","bakery","school","garage","city","jail"]
 const CAR_MODELS:Array=["car_sedan.glb","car_suv.glb","car_taxi.glb","car_hatch.glb"]
 var blocks=[]
 var batches={}
 var geometry={}
-var window_batches=[]
 var porches:Array=[]     # where the porch lamps are, for the light they give
 var dark:=false
 var road_mat
-var night_window_mat:StandardMaterial3D
 var traffic=[]
 var citizens=[]
 var train_body
@@ -166,58 +164,15 @@ func tree(x,z,h):
 		piece(base+Vector3(-.17,h+.18,0),Vector3(2.3,2.42,2.3),"46b965",1)
 		piece(base+Vector3(.22,h+.92,0),Vector3(1.5,1.23,1.55),"97d555",1)
 
+## The buildings are cut out of paper by siren/tools/buildings.py. All of them look toward the camera.
 func house(x,z,i):
 	var p=Vector3(x,0,z)
-	var style:int=i%10
-	var h:float=6.2 if style in [0,2,3,6,8] else 5.4
-
-	# Chamfered 8-sided building collider matching the sculpted GLB footprint
+	# Chamfered 8-sided building collider
 	solid_building(p+Vector3.UP*2.5,Vector3(7.5,5.0,6.6),0.85)
-
-	# Soft ground shadow skirt & stone sidewalk curb pad
 	piece(p+Vector3.UP*0.04,Vector3(8.1,0.05,7.2),shadow_skirt)
-	var glb_name:String=COMM_MODELS[style]
-	var yaw:float=0.0 if z>=0 else PI
-	var placed:Node3D=ModelKit.place(self,glb_name,p,Vector3(7.35,8.2,6.45),yaw,true)
-	if placed==null:
-		piece(p+Vector3.UP*2.2,Vector3(7.2,4.4,6.2),"e65c4f")
-	else:
-		# Storybook architectural dressing: stone plinth, striped porch awning, flower boxes,
-		# stepping stones, brick chimney & warm glowing porch lanterns!
-		var fz:float=3.35 if z>=0 else -3.35
-		var sgn:float=1.0 if z>=0 else -1.0
-		var awning_cols:Array=["ef4444","0ea5e9","f59e0b","10b981","ec4899"]
-		var acol:String=awning_cols[style%awning_cols.size()]
-		# Stone porch plinth + 2 entry steps + stepping stone path
-		piece(p+Vector3(0,0.12,fz+sgn*0.35),Vector3(3.2,0.24,1.15),"d6cfc2")
-		piece(p+Vector3(0,0.06,fz+sgn*1.12),Vector3(1.8,0.10,0.62),"e7e1d5")
-		# Striped canopy awning projecting cleanly above front door
-		for ai in 5:
-			piece(p+Vector3(-1.32+float(ai)*0.66,2.45,fz+sgn*0.42),Vector3(0.64,0.16,0.92),acol if ai%2==0 else "fff8e7")
-		# Blooming terracotta window flower boxes on both sides of door
-		for dx in [-2.15,2.15]:
-			piece(p+Vector3(dx,1.12,fz+sgn*0.24),Vector3(1.38,0.34,0.44),"b86b43")
-			piece(p+Vector3(dx,1.34,fz+sgn*0.24),Vector3(1.24,0.26,0.36),"3ca363",1)
-			piece(p+Vector3(dx-0.32,1.46,fz+sgn*0.28),Vector3(0.22,0.22,0.22),"ffd440",1)
-			piece(p+Vector3(dx+0.32,1.46,fz+sgn*0.28),Vector3(0.22,0.22,0.22),"ff5978",1)
-			# Warm glowing night porch lanterns + illuminated upper windows
-			window_batches.append(Transform3D(Basis.from_scale(Vector3(0.32,0.38,0.32)),p+Vector3(dx*0.62,2.1,fz+sgn*0.22)))
-			porches.append(p+Vector3(dx*0.62,2.1,fz+sgn*0.9))
-			window_batches.append(Transform3D(Basis.from_scale(Vector3(0.95,0.82,0.14)),p+Vector3(dx,3.25,fz)))
-		# Cozy brick chimney + cap on roof flank
-		piece(p+Vector3(2.35,h+0.45,-1.55*sgn),Vector3(0.95,1.55,0.95),"a64b3a")
-		piece(p+Vector3(2.35,h+1.26,-1.55*sgn),Vector3(1.15,0.16,1.15),"d6cfc2")
-		_build_specialty_trim(p,h,style)
-
-	var sign=Label3D.new()
-	add_child(sign)
-	sign.text=["FIRE","CAFÉ","CLINIC","BANK","SHOP","BAKERY","SCHOOL","GARAGE","CITY","JAIL"][style]
-	sign.font_size=60
-	sign.outline_size=18
-	sign.outline_modulate=Color(navy)
-	sign.pixel_size=.022
-	sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	sign.position=p+Vector3(0,h+(3.6 if style==1 else 2.35),0.8)
+	ModelKit.building(self,PLACES[i%10],p)
+	porches.append(p+Vector3(-1.6,2.0,3.9))
+	porches.append(p+Vector3(1.6,2.0,3.9))
 
 func parked(x,z,i):
 	var p=Vector3(x,0,z)
@@ -253,7 +208,7 @@ func build(g):
 	solid(Vector3(45,2,134),Vector3(180,10,2),self,16,false)
 	for k in [-1,1]:
 		for z in ([-30,-11,11] if k==-1 else [-30,-11]):
-			house(k*33,z,4+int(abs(z))%5)
+			house(k*33,z,{-30:4,-11:5,11:6}[z] if k==-1 else {-30:7,-11:8}[z])
 		for x in [-28,-11,11,28]:
 			tree(x,k*27,3)
 		for x in [-22,0,22]:
@@ -290,26 +245,6 @@ func build(g):
 		node.multimesh=mm
 		add_child(node)
 	batches.clear()
-	if not window_batches.is_empty():
-		var w_node=MultiMeshInstance3D.new()
-		var w_mm=MultiMesh.new()
-		w_mm.transform_format=MultiMesh.TRANSFORM_3D
-		var w_mesh=BoxMesh.new()
-		night_window_mat=StandardMaterial3D.new()
-		night_window_mat.albedo_color=Color("ffe894")
-		night_window_mat.emission_enabled=true
-		night_window_mat.emission=Color("ffd866")
-		night_window_mat.emission_energy_multiplier=1.6
-		w_mesh.material=night_window_mat
-		w_mm.mesh=w_mesh
-		w_mm.instance_count=window_batches.size()
-		for j in w_mm.instance_count:
-			w_mm.set_instance_transform(j,window_batches[j])
-		w_node.multimesh=w_mm
-		w_node.name="NightWindows"
-		w_node.visible=false
-		add_child(w_node)
-		window_batches.clear()
 
 func make_batch_mesh(kind:int)->Mesh:
 	if kind==0:
@@ -347,8 +282,6 @@ func make_batch_mesh(kind:int)->Mesh:
 
 func set_night(on:bool):
 	dark=on
-	if has_node("NightWindows"):
-		get_node("NightWindows").visible=on
 	if game!=null and game.get("streetscape")!=null:
 		game.streetscape.set_night(on)
 
@@ -452,41 +385,3 @@ func traffic_tick(dt,player):
 			car.position.x=-dir*39
 			car.reset_physics_interpolation()
 		car.move_and_collide(Vector3(dir*dt*a[2],0,0))
-
-func _build_specialty_trim(p:Vector3, h:float, style:int)->void:
-	match style:
-		0: # Firehouse: classic red-brick hose & bell tower + rooftop cornice
-			piece(p+Vector3(2.1,h+1.55,-1.1),Vector3(1.8,2.6,1.8),"c83227")
-			piece(p+Vector3(2.1,h+2.95,-1.1),Vector3(2.1,0.7,2.1),"8f2018",4)
-			piece(p+Vector3(2.1,h+2.25,-1.1),Vector3(0.75,0.65,0.75),"ffd440",2)
-			piece(p+Vector3(-1.4,h+0.68,0),Vector3(3.2,0.55,2.6),"fff7db")
-		1: # Café: sunny bistro terrace awning + hanging lamp sign
-			piece(p+Vector3(0,2.7,3.42),Vector3(4.8,0.25,0.75),"f59e0b")
-			piece(p+Vector3(-2.6,0.55,3.45),Vector3(0.6,0.7,0.6),"389462",1)
-			piece(p+Vector3(2.6,0.55,3.45),Vector3(0.6,0.7,0.6),"389462",1)
-		2: # Clinic: rooftop helipad + glowing red cross emblem
-			piece(p+Vector3(0,h+0.62,0),Vector3(4.8,0.16,4.8),"ffffff",2)
-			piece(p+Vector3(0,h+0.72,0),Vector3(4.0,0.12,4.0),"3b5377",2)
-			piece(p+Vector3(0,h+0.82,0),Vector3(2.2,0.14,0.68),"ef4444")
-			piece(p+Vector3(0,h+0.82,0),Vector3(0.68,0.14,2.2),"ef4444")
-		3: # Bank: grand marble portico columns + golden crest
-			for k in [-2.2,-0.75,0.75,2.2]:
-				piece(p+Vector3(k,2.0,3.26),Vector3(0.46,3.6,0.46),"f8fafc",2)
-			piece(p+Vector3(0,h+1.65,0),Vector3(1.1,0.5,1.1),"ffd440",1)
-		5: # Bakery: warm brick oven chimney + cupcake topper sign
-			piece(p+Vector3(2.2,h+1.55,1.1),Vector3(1.05,2.0,1.05),"d97706")
-			piece(p+Vector3(2.2,h+2.62,1.1),Vector3(1.22,0.18,1.22),cream)
-		6: # School: classic clock & bell cupola tower
-			piece(p+Vector3(0,h+2.25,0),Vector3(2.1,1.65,2.1),cream)
-			piece(p+Vector3(0,h+3.45,0),Vector3(2.35,0.95,2.35),"c84b31",4)
-			piece(p+Vector3(0,h+2.35,1.08),Vector3(0.95,0.95,0.1),"fff7db",2)
-		7: # Garage: checkered stripe & twin bay accents
-			for k in 7:
-				piece(p+Vector3((k-3)*0.92,h-0.38,3.16),Vector3(0.46,0.34,0.12),"1c2536" if k%2==0 else "ffffff")
-		8: # City Hall: grand white rotunda & sky-blue civic dome + gold finial
-			piece(p+Vector3(0,h+0.95,0),Vector3(3.4,1.2,3.4),cream,2)
-			piece(p+Vector3(0,h+1.95,0),Vector3(3.2,2.0,3.2),"38bdf8",1)
-			piece(p+Vector3(0,h+3.15,0),Vector3(0.35,0.85,0.35),"ffd440",2)
-		9: # Jail: sturdy precinct beacon tower + siren dome
-			piece(p+Vector3(2.2,h+1.35,-1.6),Vector3(1.6,2.2,1.6),"334155")
-			piece(p+Vector3(2.2,h+2.65,-1.6),Vector3(0.85,0.65,0.85),"2375ee",1)

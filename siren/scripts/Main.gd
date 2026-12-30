@@ -186,16 +186,13 @@ func world():
 			for z in [-5,5]:
 				for x in 7:
 					toys.part(root,Vector3(i-2.7+0.9*x,0.06,z),Vector3(0.49,0.02,1.36),cream)
-	var ring_models:Array=["sub_a.glb","comm_a.glb","sub_b.glb","comm_c.glb","sub_c.glb","comm_e.glb","sub_e.glb","comm_h.glb"]
 	for j in 4:
 		var row=Node3D.new()
 		add_child(row)
 		row.rotation.y=j*PI/2
 		for i in range(-30,31,10):
 			if i==0:continue
-			var ci:int=posmod(int(i/10)+j+6,ring_models.size())
-			if ModelKit.place(row,ring_models[ci],Vector3(i,0.0,46),Vector3(7.9,7.0,4.9),PI,true)==null:
-				toys.part(row,Vector3(i,2.0,46),Vector3(7.9,4.0,4.9),"e76f51")
+			ModelKit.building(row,"row%d"%(1+posmod(int(i/10)+j*2,6)),Vector3(i,0.0,46),PI)
 		for x in [-27,-16,-7,7,16,27]:
 			var tf:String="tree_oak.glb" if (abs(x)%2==0) else "tree_detailed.glb"
 			if ModelKit.place(row,tf,Vector3(x,0.0,42.9),Vector3(3.4,4.8,3.4),float(x)*0.4,true)==null:
@@ -2333,15 +2330,14 @@ func setup_town():
 		var root=Node3D.new()
 		town.add_child(root)
 		root.position=Vector3(-35+(i%4)*22,0,38 if i<4 else -38)
-		toys.part(root,Vector3(0,1.42,0),Vector3(7,2.85,4),["ef624f","478bdf","fbfded","f9cb46"][i%4])
-		toys.part(root,Vector3(0,3.05,0),Vector3(7.4,0.44,4.35),cream)
-		toys.part(root,Vector3(0,1.08,0),Vector3(3.4,2.25,4.05),ink)
+		ModelKit.building(root,"pic%d"%(1+i%4),Vector3.ZERO)
 		var sign=Sprite3D.new()
 		root.add_child(sign)
 		sign.texture=art("🚒🚓🏥✈🏗🏡🛝🏫"[i])
-		sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-		sign.position.y=4.2
-		sign.pixel_size=0.018
+		# Flat on the round board that leans back on the roof
+		sign.rotation_degrees.x=-38
+		sign.position=Vector3(0,4.67,0.59)
+		sign.pixel_size=1.75/maxf(sign.texture.get_width(),sign.texture.get_height())
 	toys.part(town,Vector3(32,0.1,10),Vector3(12,0.1,14),"38bbec",2)
 	ball_node=toys.part(town,ball_pos,Vector3(2.2,2.2,2.2),"ff5983",1)
 	toys.part(ball_node,Vector3(0,0,0),Vector3(1.04,0.35,1.04),yellow,1)
