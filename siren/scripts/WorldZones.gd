@@ -87,6 +87,7 @@ var stunt_ramps: Array = []
 var ramp_launch_cd: float = 0.0
 var ocean_mesh_node: MeshInstance3D = null
 var sky_clouds: Array = []
+var road_mat
 
 
 func _wz_part(pos: Vector3, size: Vector3, c: String, kind: int = 0) -> void:
@@ -105,6 +106,7 @@ func _wz_flush_batches() -> void:
 		var mesh: Mesh = game.district.make_batch_mesh(int(kind))
 		var mat := PaperMat.new(Color.WHITE, PaperMat.cut_for(mesh))
 		mat.set_shader_parameter("tinted", true)
+		if int(kind) == 0: road_mat = mat
 		if mesh is PrimitiveMesh:
 			mesh.material = mat
 		elif mesh is ArrayMesh and mesh.get_surface_count() > 0:

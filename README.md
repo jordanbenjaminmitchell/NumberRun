@@ -74,6 +74,15 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.16.0:** Siren City after dark, and the Windows version. Tap the weather button in Siren City until the moon shows.
+- **Real lamp light.** Street lamps light the sidewalk, the trees and whoever walks under them. Thirty new lamps stand along the highways. Windows glow, and every house has its own lights on.
+- **Headlights and sirens** light up what they reach: the road, the walls and the water in the bay. The siren beams go round slowly, so nothing flickers fast.
+- **Wet streets** mirror the city at night and in the rain. If a phone can not keep up, the mirror turns itself off and the rest stays.
+- **Fixed:** a box on the roof covered part of the café sign.
+
+| ![Siren City at night](docs/siren-night.png) | ![Street lamps](docs/siren-night-lamps.png) |
+|---|---|
+
 **2.15.1:** the special blocks in Blocky Blaster explain themselves. Tap one on the board, or hold a piece that has one, and a picture and the voice tell what it does. The block that picks up a column looks like a spaceship now, and the special squares have clearer words.
 
 | ![Special blocks](docs/blocky-blocks.png) |

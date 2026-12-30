@@ -12,14 +12,20 @@ uniform float calm = 1.0;       // how much of the color is kept
 uniform float glow = 0.0;
 uniform float wet = 0.0;
 uniform float soap = 0.0;       // foam and water: no grain, a bright rim and a wet shine
+uniform bool panes = false;      // a building whose windows light up after dark
+#include "night.gdshaderinc"
 varying vec3 at;
 varying vec3 way;
 varying vec3 big;
+varying vec3 spot;
+varying vec3 side;
 
 void vertex() {
 	if (!OUTPUT_IS_SRGB) { COLOR.rgb = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb)); }
 	at = VERTEX;
 	way = NORMAL;
+	spot = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	side = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	big = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 }
 
@@ -58,5 +64,22 @@ void fragment() {
 	}
 	ALBEDO = c * (1.0 - wet * 0.22);
 	ROUGHNESS = 1.0;
-	EMISSION = c * glow;
+	vec3 shine_on = c * glow;
+	if (fam_night > 0.0) {
+		// Warm light on green paper turns lime, so the grass takes the warmth and not the yellow
+		vec3 lit = lamplight(spot, side);
+		float green = clamp((c.g - max(c.r, c.b)) * 6.0, 0.0, 1.0);
+		shine_on += mix(c, vec3(c.g * 0.86, c.g * 0.92, c.b * 1.2), green * 0.7) * lit * mix(1.0, 0.72, green) * fam_night;
+		// Fresh paint shines a little under the lamps
+		float near_me = (1.0 - smoothstep(2.4, 3.0, distance(spot.xz, fam_head.xz))) * smoothstep(0.35, 0.8, spot.y) * fam_head.w;
+		vec3 bounce = reflect(-(INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, side);
+		shine_on += vec3(0.55, 0.62, 0.85) * pow(max(dot(bounce, normalize(vec3(0.25, 0.85, 0.46))), 0.0), 14.0) * 0.16 * near_me * fam_night;
+		if (panes && use_picture == 1 && UV.x > 0.69 && UV.x < 0.75 && UV.y > 0.31 && UV.y < 0.5 && abs(side.y) < 0.4) {
+			vec3 room = floor(vec3(spot.x + spot.z, spot.y, spot.z - spot.x) / vec3(1.7, 1.5, 1.7));
+			float who = fract(sin(dot(room, vec3(12.98, 78.23, 37.7))) * 43758.5);
+			vec3 home = mix(vec3(1.0, 0.62, 0.24), vec3(1.0, 0.82, 0.48), fract(who * 7.0));
+			shine_on += home * (who > 0.36 ? 0.95 : 0.05) * fam_night;
+		}
+	}
+	EMISSION = shine_on;
 }

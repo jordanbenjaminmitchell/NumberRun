@@ -120,6 +120,9 @@ func _ready():
 	town_anims=town.find_children("*","AnimationPlayer",true,false)
 	town.visibility_changed.connect(_rest_town_anims)
 	combine_static()
+	night.roads=static_road_mats+[district.road_mat,zones.road_mat]
+	add_child(night)
+	night.setup(self)
 	add_child(burst)
 	burst.volume_db=-11
 	for kind in ["pop","splash","clank"]:
@@ -249,6 +252,7 @@ func arrow(d:Vector2,far:float):
 		ui.draw_colored_polygon(points,Color(cream if size==50 else "c4472d"))
 var burst_cache:Dictionary={}
 var static_road_mats:Array=[]
+var night=preload("res://siren/scripts/Night.gd").new()
 func box(x,y,w,h,c,r=24):
 	var col:=paper(str(c))
 	if r==0:

@@ -105,6 +105,14 @@ func _build_downtown_streetscape() -> void:
 	for lp in lamp_spots:
 		var yaw: float = 0.0 if absf(lp.z) < 6.0 or absf(lp.z) > 24.0 else PI * 0.5
 		_add_streetlamp(lp, yaw)
+	# And along the highways, so the other three districts are not left in the dark
+	for lp in [
+		[5.1, 50, PI], [-5.1, 64, 0], [5.1, 78, PI], [5.1, 106, PI], [-5.1, 120, 0], [84.9, -40, 0],
+		[84.9, -26, 0], [84.9, -12, 0], [84.9, 16, 0], [84.9, 30, 0], [84.9, 44, 0], [84.9, 58, 0],
+		[95.1, 72, PI], [95.1, 100, PI], [84.9, 114, 0], [95.1, 128, PI], [50, 5.1, -PI * 0.5], [64, -5.1, PI * 0.5],
+		[78, 5.1, -PI * 0.5], [-40, 95.1, -PI * 0.5], [-26, 84.9, PI * 0.5], [-12, 95.1, -PI * 0.5], [16, 95.1, -PI * 0.5], [30, 84.9, PI * 0.5],
+		[44, 95.1, -PI * 0.5], [58, 84.9, PI * 0.5], [72, 95.1, -PI * 0.5], [100, 95.1, -PI * 0.5], [114, 84.9, PI * 0.5], [128, 95.1, -PI * 0.5]]:
+		_add_streetlamp(Vector3(lp[0], 0, lp[1]), lp[2])
 
 	# 3. Covered Glass Bus Stop Shelters (4 Downtown transit stops)
 	_add_bus_shelter(Vector3(-4.8, 0, -15.5), PI * 0.5)

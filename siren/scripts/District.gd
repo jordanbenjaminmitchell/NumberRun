@@ -8,6 +8,9 @@ var blocks=[]
 var batches={}
 var geometry={}
 var window_batches=[]
+var porches:Array=[]     # where the porch lamps are, for the light they give
+var dark:=false
+var road_mat
 var night_window_mat:StandardMaterial3D
 var traffic=[]
 var citizens=[]
@@ -199,6 +202,7 @@ func house(x,z,i):
 			piece(p+Vector3(dx+0.32,1.46,fz+sgn*0.28),Vector3(0.22,0.22,0.22),"ff5978",1)
 			# Warm glowing night porch lanterns + illuminated upper windows
 			window_batches.append(Transform3D(Basis.from_scale(Vector3(0.32,0.38,0.32)),p+Vector3(dx*0.62,2.1,fz+sgn*0.22)))
+			porches.append(p+Vector3(dx*0.62,2.1,fz+sgn*0.9))
 			window_batches.append(Transform3D(Basis.from_scale(Vector3(0.95,0.82,0.14)),p+Vector3(dx,3.25,fz)))
 		# Cozy brick chimney + cap on roof flank
 		piece(p+Vector3(2.35,h+0.45,-1.55*sgn),Vector3(0.95,1.55,0.95),"a64b3a")
@@ -213,7 +217,7 @@ func house(x,z,i):
 	sign.outline_modulate=Color(navy)
 	sign.pixel_size=.022
 	sign.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	sign.position=p+Vector3(0,h+2.35,0.8)
+	sign.position=p+Vector3(0,h+(3.6 if style==1 else 2.35),0.8)
 
 func parked(x,z,i):
 	var p=Vector3(x,0,z)
@@ -273,6 +277,7 @@ func build(g):
 		var mesh=make_batch_mesh(kind)
 		var mat:=PaperMat.new(Color.WHITE,PaperMat.cut_for(mesh))
 		mat.set_shader_parameter("tinted",true)
+		if kind==0:road_mat=mat
 		if mesh is PrimitiveMesh:
 			mesh.material=mat
 		elif mesh is ArrayMesh and mesh.get_surface_count()>0:
@@ -341,6 +346,7 @@ func make_batch_mesh(kind:int)->Mesh:
 	return st.commit()
 
 func set_night(on:bool):
+	dark=on
 	if has_node("NightWindows"):
 		get_node("NightWindows").visible=on
 	if game!=null and game.get("streetscape")!=null:

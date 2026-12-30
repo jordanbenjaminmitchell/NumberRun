@@ -3,7 +3,7 @@ config_version=5
 [application]
 config/name="Mitchell Fam Games"
 config/description="ABC 123 Journey, Blocky Blaster and Siren City in one app. A Mitchell Fam Game."
-config/version="2.15.1"
+config/version="2.16.0"
 run/main_scene="res://scenes/App.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://art/icon.png"
@@ -71,3 +71,34 @@ common/physics_ticks_per_second=60
 3d_physics/layer_3="TrafficAndTrain"
 3d_physics/layer_4="WaterBarrier"
 3d_physics/layer_5="WorldBounds"
+
+[shader_globals]
+
+fam_night={
+"type": "float",
+"value": 0.0
+}
+fam_lamps={
+"type": "sampler2D",
+"value": ""
+}
+fam_head={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+fam_dir={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+fam_siren={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+fam_beam_a={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+fam_beam_b={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

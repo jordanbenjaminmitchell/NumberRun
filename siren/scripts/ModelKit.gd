@@ -17,7 +17,7 @@ static func _get_scene(file_name: String) -> PackedScene:
 			_cache[path] = null
 	return _cache[path]
 
-static func _apply_toon_style(root: Node, leafy := false) -> void:
+static func _apply_toon_style(root: Node, leafy := false, panes := false) -> void:
 	var stack: Array = [root]
 	while not stack.is_empty():
 		var cur: Node = stack.pop_back()
@@ -39,6 +39,7 @@ static func _apply_toon_style(root: Node, leafy := false) -> void:
 							if base_mat.albedo_texture != null:
 								dup.skin(base_mat.albedo_texture)
 								dup.set_shader_parameter("calm", 0.62)
+								dup.set_shader_parameter("panes", panes)
 							elif base_mat.vertex_color_use_as_albedo:
 								dup.set_shader_parameter("tinted", true)
 							_toon_mat_cache[key] = dup
@@ -115,7 +116,7 @@ static func place(parent: Node3D, file_name: String, pos: Vector3, target_size: 
 			inst_raw.free()
 		return null
 	var inst: Node3D = inst_raw
-	_apply_toon_style(inst, file_name.begins_with("tree"))
+	_apply_toon_style(inst, file_name.begins_with("tree"), file_name.begins_with("comm") or file_name.begins_with("sub"))
 	var box: AABB = _measure_aabb(inst)
 	var holder := Node3D.new()
 	holder.set_meta("glb_model", true)
@@ -145,7 +146,7 @@ static func place_animated(parent: Node3D, file_name: String, pos: Vector3, targ
 			inst_raw.free()
 		return {}
 	var inst: Node3D = inst_raw
-	_apply_toon_style(inst, file_name.begins_with("tree"))
+	_apply_toon_style(inst, file_name.begins_with("tree"), file_name.begins_with("comm") or file_name.begins_with("sub"))
 	var box: AABB = _measure_aabb(inst)
 	var holder := Node3D.new()
 	holder.set_meta("glb_model", true)

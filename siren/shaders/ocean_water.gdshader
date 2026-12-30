@@ -7,6 +7,7 @@ uniform vec4 foam_color : source_color = vec4(0.96, 0.93, 0.84, 1.0);
 uniform float wave_speed : hint_range(0.1, 4.0) = 1.4;
 uniform float wave_height : hint_range(0.0, 0.5) = 0.14;
 uniform sampler2D grain : hint_default_white, repeat_enable, filter_linear_mipmap;
+#include "night.gdshaderinc"
 varying vec3 at;
 varying vec2 v_uv;
 
@@ -35,4 +36,10 @@ void fragment() {
 	c *= mix(0.84, 1.1, texture(grain, at.xz * 0.21).r);
 	ALBEDO = c;
 	ROUGHNESS = 1.0;
+	if (fam_night > 0.0) {
+		// Light on water breaks into little pieces
+		vec3 lit = lamplight(at, vec3(0.0, 1.0, 0.0));
+		float bits = 0.55 + 0.9 * smoothstep(0.35, 0.95, sin(at.x * 5.0 + sin(at.z * 3.1 + t)) * sin(at.z * 7.0 - t * 1.6 + at.x));
+		EMISSION = (c * 1.1 + 0.10) * lit * bits * fam_night;
+	}
 }
