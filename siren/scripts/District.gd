@@ -210,7 +210,7 @@ func build(g):
 		for z in ([-30,-11,11] if k==-1 else [-30,-11]):
 			house(k*33,z,{-30:4,-11:5,11:6}[z] if k==-1 else {-30:7,-11:8}[z])
 		for x in [-28,-11,11,28]:
-			tree(x,k*27,3)
+			tree(-15.6 if x==-11 and k==-1 else x,k*27,3)      # the snowball fight is behind that one
 		for x in [-22,0,22]:
 			for j in [-1,1]:
 				piece(Vector3(x+3.32*j,.074,k*20),Vector3(.1,.02,40),"eaf3ed")

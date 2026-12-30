@@ -6,7 +6,7 @@ const Fam := preload("res://scripts/Fam.gd")
 const WIDE := Vector2i(1280, 720)
 const TALL := Vector2i(540, 1170)
 const PAGE := Vector2i(780, 1170)   # the same on a computer, where there is more room at the sides
-static var PC := OS.has_feature("windows") or OS.has_environment("FAM_PC")
+static var PC: bool = Fam.PC
 var screen: Node          # what is showing now
 var where := ""
 var after := ""           # where to go once a player is picked
@@ -38,7 +38,15 @@ func _ready() -> void:
 	top.add_child(veil)
 	reader.app = self
 	top.add_child(reader)
-	get_window().size_changed.connect(fit_window)
+	# On a computer the window is still busy changing when it says so. A new layout in the middle of that was drawn over the full width
+	get_window().size_changed.connect(fit_window, CONNECT_DEFERRED if PC else 0)
+	if PC:
+		# The space bar is the big button, and the siren gets a key of its own
+		InputMap.action_erase_events("toggle_siren")
+		for q in [["toggle_siren", KEY_Q], ["action_trigger", KEY_SPACE], ["action_trigger", KEY_ENTER]]:
+			var k := InputEventKey.new()
+			k.physical_keycode = q[1]
+			InputMap.action_add_event(q[0], k)
 	Save.stop_done.connect(func(n: int): tell("stop", str(n)))
 	Save.path_break_done.connect(func(): tell("path", ""))
 	Save.fam_sticker.connect(func(id: String): tell("sticker", id))
@@ -68,6 +76,9 @@ func open(name: String, data := {}) -> void:
 			doors.kind = name
 			show_screen(name, doors)
 		"welcome": show_screen("welcome", load("res://scripts/Welcome.gd").new())
+		"tour":
+			leave_game()
+			show_screen("tour", load("res://scripts/Tour.gd").new())
 		"bounce":
 			# This one stands upright, like Blocky Blaster
 			leave_game()
@@ -123,6 +134,8 @@ func let_go() -> void:
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): stale = true
 
 func _input(e: InputEvent) -> void:
+	# A new press means that the old finger is gone, whatever was heard about it
+	if stale and (e is InputEventMouseButton and e.pressed or e is InputEventScreenTouch and e.pressed and e.index == 0): stale = false
 	if not stale:
 		reader.touch(e)
 		return
@@ -332,4 +345,9 @@ func _notification(what: int) -> void:
 		"work": open.call_deferred("fair" if screen.kind in Season.ALL else "town")
 		"room", "fair": open.call_deferred("town")
 		"music", "color": if not screen.step_back(): open.call_deferred("menu")
-		"shop", "book", "books", "prize", "players", "town", "make", "things", "bounce": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe
+		"welcome": if PC: screen.back.call_deferred()
+		"town" when PC and screen.state != "walk" and screen.state != "gift":
+			# Esc closes what is open in town first
+			screen.state = "walk"
+			screen.build.call_deferred()
+		"shop", "book", "books", "prize", "players", "town", "make", "things", "bounce", "tour": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

@@ -1,6 +1,8 @@
 extends Node3D
 const ModelKit = preload("res://siren/scripts/ModelKit.gd")
 const PaperMat = preload("res://siren/scripts/PaperMat.gd")
+const Fam = preload("res://scripts/Fam.gd")
+const Keys = preload("res://scripts/Keys.gd")
 var toys=preload("res://siren/scripts/Toys.gd").new()
 var car=preload("res://siren/scripts/VehicleController.gd").new()
 var cam=Camera3D.new()
@@ -690,13 +692,30 @@ func swipe_back():
 	match stage:
 		"title":
 			go_home()
-		"drive","swap","action","train","handoff","math":pass
+		"drive","swap","action","train","handoff","math":
+			# A phone can be swiped by accident. Esc is meant, so it does what the house or the X on the screen does
+			if Fam.PC:press_way_out()
 		"wash":wash_job.back()
+		"snow":snow_job.back()
 		"garage","stickers","builder","mathpick":open_title()
 		"words","mathlevels":open_jobs()
 		"shop":leave_shop()
 		"album":garage(3)
 		_:garage(mode)
+## On a computer nobody touches the road, so the voice talks about the keys.
+func start_words(line:String):
+	if Fam.PC:
+		VoiceManager.stop()
+		Sound.say(["sc_sail_pc" if line.begins_with("Set sail") else "sc_go_pc"])
+	else:VoiceManager.named(line)
+func press_way_out():
+	if stage=="swap" and not swaps.is_empty():
+		swaps.back().pressed.emit()
+		return
+	for b in ui.get_children():
+		if b is Button and b.visible and not b.is_queued_for_deletion() and b.get_meta("read","")=="Home":
+			b.pressed.emit()
+			return
 # Back to the Mitchell Fam Games home screen
 func go_home():
 	gm.save_profile()
@@ -939,10 +958,13 @@ func start_train_mode():
 		btn(910,20,122,82,"🔁",gm.next_turn_name(),open_turn_handoff.bind(true),yellow)
 	weather_button()
 	set_weather(weather)
-	train_btns=[btn(568,582,178,104,"⚡","Fast!",func():train_throttle=1.8;gm.haptic(18),yellow),btn(382,582,172,104,"➡","Chug!",func():train_throttle=1.0;gm.haptic(16),mint),btn(210,582,158,104,"🛑","Stop",func():train_throttle=0.0;gm.haptic(16),cream),btn(28,582,168,104,"⬅","Back",func():train_throttle=-1.0;gm.haptic(16),"ffbd9a")]
+	train_btns=[btn(568,582,178,104,"⚡","Fast!",func():train_throttle=1.8;gm.haptic(18),yellow),btn(382,582,172,104,"⬅" if Fam.PC else "➡","Chug!",func():train_throttle=1.0;gm.haptic(16),mint),btn(210,582,158,104,"🛑","Stop",func():train_throttle=0.0;gm.haptic(16),cream),btn(28,582,168,104,"➡" if Fam.PC else "⬅","Back",func():train_throttle=-1.0;gm.haptic(16),"ffbd9a")]
 	train_btn_key=""
 	_update_train_button()
 	train_btns.append(btn(1036,582,216,104,"🔔","Whistle!",train_blast_whistle,"ffcf44"))
+	for b in train_btns:
+		var say:String=b.get_meta("read","")
+		if say in ["Chug!","Back","Whistle!"]:Keys.label(b,{"Chug!":"left","Back":"right","Whistle!":"H"}[say])
 	for b in train_btns:b.set_meta("home",b.position)
 	if seats_on():make_view_button(swap_train_seat)
 	if want_seat and seats_on():
@@ -973,6 +995,9 @@ func _update_train_button():
 			train_action_btn.hide()
 			train_action_btn.queue_free()
 		train_action_btn=btn(1006+off.x,326,254,92,face[0],face[1],train_pickup_station,mint) if inside else btn(766,582,254,104,face[0],face[1],train_pickup_station,mint)
+	if not train_action_btn.has_meta("key"):
+		train_action_btn.set_meta("key",true)
+		Keys.label(train_action_btn,"Space")
 	train_action_btn.modulate=Color("fff2a1") if face[2] else Color("cfe3f8")
 
 func garage(m):
@@ -1066,7 +1091,8 @@ func grid(fleet,callback,y,h):
 		cards[t]=b
 		if stage=="swap":swaps.append(b)
 func repeat_call():
-	VoiceManager.named(message)
+	if Fam.PC and message.contains("Touch the"):start_words(message)
+	else:VoiceManager.named(message)
 var handoff_from_free:bool=false
 var handoff_prev_kid:String=""
 var handoff_timer:float=0.0
@@ -1129,7 +1155,10 @@ func settings():
 	btn(120,336,244,82,"⚡","Buzz: "+("ON" if gm.profile.get("haptics",true) else "OFF"),toggle_setting.bind("haptics"),mint if gm.profile.get("haptics",true) else cream).set_meta("tip","s_buzz")
 	btn(378,336,244,82,"🔍","Map: "+("ON" if gm.profile.get("minimap",true) else "OFF"),toggle_setting.bind("minimap"),mint if gm.profile.get("minimap",true) else cream).set_meta("tip","s_map")
 	btn(636,336,244,82,"🔁","Turns: "+("ON" if gm.turn_taking else "OFF"),toggle_turns,mint if gm.turn_taking else cream).set_meta("tip","s_turns")
-	btn(894,336,266,82,"🛞" if gm.is_twin_stick() else "👆","Twin-Stick" if gm.is_twin_stick() else "1-Finger",func():gm.toggle_twin_stick();car.twin_stick=gm.is_twin_stick();gm.haptic(18);settings(),"72e1ff" if gm.is_twin_stick() else mint).set_meta("tip","s_sticks")
+	if Fam.PC:
+		var also:bool=gm.mouse_drives()
+		btn(894,336,266,82,"👆" if also else "➡","Keys + mouse" if also else "Keys",func():toggle_setting("mouse");car.mouse_drive=gm.mouse_drives(),"72e1ff" if also else mint).set_meta("tip","s_mouse")
+	else:btn(894,336,266,82,"🛞" if gm.is_twin_stick() else "👆","Twin-Stick" if gm.is_twin_stick() else "1-Finger",func():gm.toggle_twin_stick();car.twin_stick=gm.is_twin_stick();gm.haptic(18);settings(),"72e1ff" if gm.is_twin_stick() else mint).set_meta("tip","s_sticks")
 	btn(117,600,252,85,"🔊",preload("res://scripts/Settings.gd").talk_words(),func():Save.next_call();gm.read_name();settings();VoiceManager.named("Welcome, {kid}!"),mint if Save.call_of()!="none" else cream).set_meta("tip","talk")
 	btn(382,600,252,85,"⚡","Saver: "+("ON" if gm.profile.get("eco",false) else "OFF"),toggle_setting.bind("eco"),mint if gm.profile.get("eco",false) else cream).set_meta("tip","s_eco")
 	btn(647,600,252,85,"🛞","Driver: "+("ON" if seats_on() else "OFF"),toggle_setting.bind("seat"),mint if seats_on() else cream).set_meta("tip","s_seat")
@@ -1172,7 +1201,7 @@ func pick(t):
 		car.rotation.y=0.0
 		harbor_world.activate(t)
 		start_drive(t)
-		VoiceManager.named("Set sail, {kid}! Touch the water to steer your boat!")
+		start_words("Set sail, {kid}! Touch the water to steer your boat!")
 		return
 	if mode==7:
 		town.hide()
@@ -1183,7 +1212,7 @@ func pick(t):
 		moon_world.activate(t)
 		start_drive(t)
 		_apply_moon_lighting()
-		VoiceManager.named("Have fun, {kid}! Touch the grass or road to drive.")
+		start_words("Have fun, {kid}! Touch the grass or road to drive.")
 		return
 	if mode==8:
 		town.hide()
@@ -1193,7 +1222,7 @@ func pick(t):
 		car.rotation.y=PI
 		dino_world.activate(t)
 		start_drive(t)
-		VoiceManager.named("Have fun, {kid}! Touch the grass or road to drive.")
+		start_words("Have fun, {kid}! Touch the grass or road to drive.")
 		return
 	harbor_world.deactivate()
 	moon_world.deactivate()
@@ -1210,7 +1239,7 @@ func pick(t):
 		beacon.position=Vector3(target.x,target.y+zones.get_ground_height(target.x,target.z),target.z)
 		beacon.show()
 		VoiceManager.named("Roll out, {kid}! Follow the arrow to the yellow circle!")
-	else:VoiceManager.named("Have fun, {kid}! Touch the grass or road to drive.")
+	else:start_words("Have fun, {kid}! Touch the grass or road to drive.")
 # ---- The car wash
 func wash_near()->bool:
 	return mode==2 and stage=="drive" and jail_time<=0 and hospital_time<=0 and Vector2(car.position.x-wash.x,car.position.z-wash.z).length()<5.2
@@ -1287,6 +1316,7 @@ func start_drive(t):
 	coat=null
 	dirty=false
 	car.twin_stick=gm.is_twin_stick()
+	car.mouse_drive=gm.mouse_drives()
 	car.reset_sticks()
 	if car.siren_active:car.toggle_siren()
 	car.show()
@@ -1313,6 +1343,8 @@ func start_drive(t):
 	if math.has("word"):btn(806,24,76,70,"🔊","",func():Sound.say(Kit.call_out(math)),mint)
 	_register_retract(btn(22,20,88,82,"🏡","",garage.bind(mode) if math.is_empty() else open_jobs),Vector2(-150,-110))
 	seat_btns=[btn(28,580,136,106,"🚨","",car.toggle_siren,"ffccbf"),btn(1116,580,136,106,"📣","",car.play_horn,yellow)]
+	Keys.label(seat_btns[0],"Q")
+	Keys.label(seat_btns[1],"H")
 	for b in seat_btns:b.set_meta("home",b.position)
 	weather_button()
 	set_weather(weather)
@@ -1336,6 +1368,7 @@ func start_drive(t):
 		_register_retract(btn(230,20,90,82,"✨","",toybox.reset_all_toys,cream),Vector2(-150,-110))
 		var go_wash:Button=btn(22,112,192,82,"🚿","Car Wash",go_to_wash,yellow)
 		_register_retract(go_wash,Vector2(-240,0))
+		_register_retract(btn(22,296 if can_sit() else 202,192,82,char(10052),"Snowballs",go_to_snow,"bfe0f2"),Vector2(-240,0))
 		if gm.turn_taking:
 			_register_retract(btn(910,20,122,82,"🔁",gm.next_turn_name(),open_turn_handoff.bind(true),yellow),Vector2(240,-60))
 		_register_retract(btn(1150,20,104,82,"🚓","",convoy,mint),Vector2(240,-60))
@@ -1387,7 +1420,9 @@ func is_job_ready()->bool:
 func action_box()->Rect2:return Rect2(1030+off.x,330,230,86) if inside else Rect2(411,573,458,110)
 func big_btn(icon,title,fn,color)->Button:
 	var r:=action_box()
-	return btn(r.position.x,r.position.y,r.size.x,r.size.y,icon,title,fn,color)
+	var b:Button=btn(r.position.x,r.position.y,r.size.x,r.size.y,icon,title,fn,color)
+	Keys.label(b,"Space")
+	return b
 func update_unified_action_button(force:bool=false):
 	if stage!="drive" or (mode!=2 and mode!=4 and mode!=7 and mode!=8):return
 	if mode==8:
@@ -1425,7 +1460,8 @@ func update_unified_action_button(force:bool=false):
 	var job=is_job_ready()
 	var in_hq=stations.is_in_station()
 	var at_wash:bool=wash_near()
-	var key=("job:" if job else ("wash:" if at_wash else ("hq:"+str(stations.active_station_idx) if in_hq else "toy:")))+car.vehicle_type+":"+str(toybox.equip_active)+":"+str(not toybox.attached_prop.is_empty())+":"+str(toybox.stretcher_out)+":"+str(toybox.dump_loaded)+":"+str(toybox.heli_landed)
+	var at_snow:bool=not at_wash and snow_near()
+	var key=("job:" if job else ("wash:" if at_wash else "snow:" if at_snow else ("hq:"+str(stations.active_station_idx) if in_hq else "toy:")))+car.vehicle_type+":"+str(toybox.equip_active)+":"+str(not toybox.attached_prop.is_empty())+":"+str(toybox.stretcher_out)+":"+str(toybox.dump_loaded)+":"+str(toybox.heli_landed)
 	if not force and key==action_btn_mode and is_instance_valid(event_button):
 		event_button.visible=(jail_time<=0 and hospital_time<=0)
 		return
@@ -1444,6 +1480,10 @@ func update_unified_action_button(force:bool=false):
 		icon="🚿"
 		title="Car Wash"
 		col=yellow
+	elif at_snow:
+		icon=char(10052)
+		title="Snowball fight!"
+		col="bfe0f2"
 	elif in_hq:
 		var hq_lbl=stations.current_station_label()
 		icon=hq_lbl[0]
@@ -1472,6 +1512,9 @@ func on_unified_action():
 		do_event()
 	elif wash_near():
 		open_wash()
+		return
+	elif snow_near():
+		open_snow()
 		return
 	elif stations.is_in_station():
 		stations.trigger_station_alarm()
@@ -1576,6 +1619,7 @@ func step_out():
 	car.driver=false
 	car.back_t=0.0
 	car.twin_stick=gm.is_twin_stick()
+	car.mouse_drive=gm.mouse_drives()
 	car.reset_sticks()
 	if is_instance_valid(car.model):car.model.show()
 	if car.flight:car.hover_alt=5.8
@@ -2509,10 +2553,58 @@ func reward(line="Great work, {kid}!"):
 	VoiceManager.named(line)
 var friends=preload("res://siren/scripts/Friends.gd").new()
 var puffs=preload("res://siren/scripts/Puffs.gd").new()
+# ---- The snowball fight
+const Snowball=preload("res://scripts/Snowball.gd")
+const SNOW_AT:=Vector3(-8.4,0,-29.3)
+var snow_kids=preload("res://siren/scripts/SnowKids.gd").new()
+var snow_job
+func snow_near()->bool:
+	return mode==2 and stage=="drive" and jail_time<=0 and hospital_time<=0 and snow_kids.away(car)<snow_kids.NEAR
+func go_to_snow():
+	if stage!="drive" or mode!=2 or jail_time>0 or hospital_time>0:return
+	open_snow()
+func open_snow():
+	if stage!="drive" or is_instance_valid(snow_job):return
+	hud_retract=0.0
+	steer_hold_t=0.0
+	_update_hud_retract(1.0)
+	stage="snow"
+	car.enabled=false
+	car.steering=false
+	car.reset_sticks()
+	car.velocity=Vector3.ZERO
+	if car.siren_active:car.toggle_siren()
+	car.audio_player.volume_db=-80
+	VoiceManager.stop()
+	for b in ui.get_children():b.hide()
+	town.hide()
+	car.hide()
+	snow_job=Snowball.new()
+	snow_job.position=-off
+	snow_job.size=Vector2(1280+off.x*2,get_viewport().get_visible_rect().size.y)
+	ui.add_child(snow_job)
+	snow_job.open(self)
+	ui.queue_redraw()
+## Back in town, next to the hill of snow.
+func snow_over():
+	if stage!="snow":return
+	snow_job.queue_free()
+	snow_job=null
+	Sound.hush()
+	town.show()
+	car.show()
+	car.audio_player.volume_db=-14
+	for b in ui.get_children():
+		if not b.is_queued_for_deletion():b.show()
+	stage="drive"
+	car.enabled=true
+	update_unified_action_button(true)
 func build_walkers():
 	town.add_child(walker_root)
 	town.add_child(friends)
 	friends.setup(self)
+	town.add_child(snow_kids)
+	snow_kids.setup(self,SNOW_AT)
 	add_child(puffs)
 	puffs.setup(car)
 	for i in 30:
@@ -2649,6 +2741,7 @@ func drive_tick(dt):
 	toybox.tick_fx(dt)
 	walk_tick(dt)
 	friends.tick(dt,car)
+	snow_kids.tick(dt,car)
 	for roll in rollers:roll.rotation.y+=dt*5
 	if is_instance_valid(ball_node):
 		if ball_delay<=0 and not car.flight and car.position.distance_to(ball_pos)<2.8:
@@ -2825,6 +2918,10 @@ func paint_drive_hint():
 		if to_goal.length()<60:return
 		d=to_goal.normalized()
 	var u:=fposmod(idle_t,2.2)/2.2
+	if not car.mouse_drive:
+		# The keys that go there, pressed on and off
+		Keys.arrows(ui,Vector2(640,500),52,d if u<0.7 else Vector2.ZERO)
+		return
 	if seated():
 		# Hold here, a little to the side that has to be taken
 		paint_hand(Vector2(640+(0.0 if goal_pos==null else clampf(d.x,-1,1)*260.0),330),u<0.8)
@@ -3653,7 +3750,7 @@ func task_draw():
 			ui.draw_circle(sp,30,paper("8d5b34cc"))
 		if grabbed:
 			disc(cursor,42,"✨",mint)
-		label("Rub back and forth with your finger!",0,607,1280,31)
+		label("Rub back and forth with the mouse!" if Fam.PC else "Rub back and forth with your finger!",0,607,1280,31)
 	elif task=="pump":
 		var r=92.0+step*7.0+pulse
 		ui.draw_circle(Vector2(640,350),r+18,paper("ffcf4466"))
@@ -3726,7 +3823,7 @@ func task_draw():
 		for i in total:
 			if i in hits:pic("⭐",path_points[i].x,path_points[i].y,51)
 			else:disc(path_points[i],48+pulse,"💧" if task=="hose" else "⭐","d2efff" if task=="hose" else "97abbf")
-		label("Slide your finger across the picture",0,607,1280,31)
+		label("Slide the mouse across the picture" if Fam.PC else "Slide your finger across the picture",0,607,1280,31)
 	elif task=="ladder":paint_ladder(pulse)
 	else:
 		var line=PackedVector2Array(path_points)
@@ -3778,6 +3875,15 @@ func _unhandled_input(e):
 	if stage=="drive" and mode in [2,4,7,8] and e.is_action_pressed("action_trigger"):
 		on_unified_action()
 		return
+	if Fam.PC:
+		if stage=="train" and e.is_action_pressed("action_trigger"):
+			train_pickup_station()
+			return
+		if stage=="train" and e.is_action_pressed("honk_horn"):
+			train_blast_whistle()
+			return
+		# Somebody clicks on the street, but the keys drive: show them right away
+		if stage=="drive" and not car.mouse_drive and e is InputEventMouseButton and e.pressed:idle_t=maxf(idle_t,DRIVE_HINT_WAIT)
 	if stage=="shop" and tab==0:
 		paint_input(e)
 	elif stage=="action" and not gm.profile.hold:task_input(e)

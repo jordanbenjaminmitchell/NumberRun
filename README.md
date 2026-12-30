@@ -6,7 +6,7 @@ Four games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren Cit
 
 **[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
-**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.exe)** (new, 263 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. In Siren City the arrow keys or WASD drive, Space is the siren and H is the horn. Stars are kept on each device separately.
+**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.exe)** (269 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. The arrow keys or WASD drive in Siren City, steer in Moon Bounce and walk in Our Town, and the space bar is the big button. In the settings of Siren City the mouse can drive too. Stars are kept on each device separately.
 
 ![Home screen](docs/fam-home.png)
 
@@ -15,7 +15,7 @@ Four games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren Cit
 | **[ABC 123 Journey](docs/abc-123-journey.md):** you are the number. Add, take away, tell time, multiply, trade blocks, act out stories, sound out words and read books, with 420 levels on sixteen maps. | ![ABC 123 Journey](docs/menu.png) |
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
-| **Moon Bounce:** bounce from the ground to the Moon, past real things at their real heights: a skyscraper, clouds, airplanes, a weather balloon, the northern lights and the space station. Six helpers float by, and a fall never ends the trip for good. | ![Moon Bounce](docs/moon-bounce.png) |
+| **Moon Bounce:** bounce from the ground to the Moon, past real things at their real heights: a skyscraper, clouds, airplanes, a weather balloon, the northern lights and the space station. Eight helpers float by, a fall never ends the trip for good, and the record is the fewest jumps. Hard mode has three hearts. | ![Moon Bounce](docs/moon-bounce.png) |
 | **Our Town:** the Help button leads here. Three neighbors always need a hand, and every one of them asks for something in a game that fits the child. Stars put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
 
 ## What they share
@@ -60,6 +60,7 @@ godot --headless --fixed-fps 60 --script tests/soap.gd
 godot --headless --fixed-fps 60 --script tests/help.gd
 godot --headless --fixed-fps 60 --script tests/home.gd
 godot --headless --fixed-fps 60 --script tests/bounce.gd
+godot --headless --fixed-fps 60 --script tests/snow.gd
 godot --headless --fixed-fps 60 --script tests/about.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
@@ -73,6 +74,18 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. The Windows preset works the same way, and `FAM_PC=1 godot --headless -s tests/pc.gd` checks its keys and layout on any computer. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.18.0:** a snowball fight, hard mode for Moon Bounce, and everything works with the keyboard on a computer.
+- **Snowball fight.** The crew is playing in a snowy park in Siren City. Drive up and join in: tap somebody to throw, tap the snow to run out of the way. Whoever is hit is a snowman for a moment, and at the end there is hot cocoa for everybody.
+- **Moon Bounce keeps a record:** the fewest jumps from the Earth to the Moon. Everything gets a little faster on the way up.
+- **Hard mode:** three hearts. A fall or a monster from below takes one, and landing on top still bounces.
+- **Two new powers.** A snowball freezes a monster, and the ice bounces extra high. Monster poison makes it go poof.
+- **A shorter welcome.** Pick a face, type a name, and see real pictures of all five games. Then pick a favorite. The star in the settings shows it again.
+- **On a computer:** the upright games are no longer stretched, keys are shown on the buttons, Esc always goes back, and nobody has to drive with the mouse.
+
+| ![Snowball fight](docs/snowball-fight.png) | ![Moon Bounce powers](docs/moon-bounce-powers.png) |
+|---|---|
+| ![A look at every game](docs/tour.png) | |
 
 **2.17.0:** new buildings all over Siren City, cut out of paper like the ones in Our Town.
 - **Every place looks like what it is.** The café has a cup of cocoa on its roof, the bakery a big loaf, the garage a wheel, and the jail is a little castle with a ball court on top. The School, the Garage and City Hall are new in town.

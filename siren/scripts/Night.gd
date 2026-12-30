@@ -99,7 +99,7 @@ func dark() -> bool:
 	return game.district.dark and town_time()
 ## Not on the Moon, which has its own sky, and not in the bright car wash.
 func town_time() -> bool:
-	return not game.moon_world.visible and game.stage != "wash"
+	return not game.moon_world.visible and not game.stage in ["wash", "snow"]
 func raining() -> bool:
 	return game.weather == 1 and not game.zones.auto_cycle and town_time()
 

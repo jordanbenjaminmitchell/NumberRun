@@ -137,6 +137,7 @@ var anim_state:Dictionary={}
 var headlights=SpotLight3D.new()
 # Optional Twin-Stick Controls (Toddler 1-Finger Assist remains default!)
 var twin_stick:bool=false
+var mouse_drive:bool=true      # off on a computer, where the keys drive
 # Driving from the seat: the wheel (-1 left to 1 right), how hard the pedal is down, and backing up by itself
 var driver:bool=false
 var wheel:float=0.0
@@ -447,7 +448,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				right_stick=(dv.normalized()*(mag/STICK_RADIUS)) if dv.length()>2.0 else Vector2.ZERO
 				right_drift_active=true
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not driver:
-		steering=event.pressed
+		steering=event.pressed and mouse_drive
 	if event.is_action_pressed("toggle_siren"):
 		toggle_siren()
 	elif event.is_action_pressed("honk_horn"):

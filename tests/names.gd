@@ -61,7 +61,9 @@ func run() -> void:
 	app.screen.kept = app.screen.kept.strip_edges()
 	app.screen.face = -2
 	app.screen.finish()
-	await until("hub")
+	await until("tour")
+	check(said() == "to_numbers", "the games are shown first, not " + said())
+	await to_hub()
 	save.cfg.set_value("first", "on", false)  # the first-time cards have a test of their own
 	check(save.name_of() == "ezra" and save.call_of() == "ezra" and not save.stranger(), "Ezra is the player")
 	check(said() == "hub_first", "home shows the way, not " + said())

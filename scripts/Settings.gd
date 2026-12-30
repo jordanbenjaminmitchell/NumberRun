@@ -21,7 +21,12 @@ func build() -> void:
 		build.call_deferred())
 	talk.set_meta("tip", "talk")
 	add_child(talk)
-	if main.app: add_child(Reader.button(Rect2(156, 24, 88, 88)))
+	if main.app:
+		add_child(Reader.button(Rect2(156, 24, 88, 88)))
+		# The first look at every game can be seen again
+		var see := Btn.make(Rect2(264, 24, 88, 88), "star", "", Color("d9692a"), func(): main.app.open("tour"))
+		see.set_meta("read", "See the games")
+		add_child(see)
 	var w := 520.0
 	var x0 := size.x / 2 - w - 14
 	var y0 := size.y / 2 - 226

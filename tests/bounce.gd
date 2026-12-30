@@ -14,6 +14,8 @@ func run() -> void:
 		root.size = z
 		for skill in [1.0, 0.45]: await trip(skill)
 	heights()
+	await records()
+	await hard_mode()
 	await no_more_bubbles()
 	await helpers()
 	print("%d checks, %d wrong" % [done, bad])
@@ -83,6 +85,10 @@ func trip(skill: float) -> void:
 	check(b.state == "moon", "skill %.2f gets to the moon, now %s at %.1f" % [skill, b.state, b.high / b.LEG])
 	print("skill %.2f: moon after %d seconds, %d falls, %d stars" % [skill, tick / 60, b.falls, b.got])
 	check(save.wallet() > stars and b.farthest() >= b.MOON and b.best() >= b.MOON, "stars, the stop and the best are kept")
+	# The record is the fewest jumps from the Earth, and it only ever gets better
+	var had: int = b.fewest()
+	check(b.jumps > 40 and had > 0 and had <= b.jumps, "%d jumps, and the record is %d" % [b.jumps, had])
+	check(b.record == (had == b.jumps), "a new record is said to be one")
 	# And past the Moon
 	b.go_on()
 	for i in 1500:
@@ -92,6 +98,40 @@ func trip(skill: float) -> void:
 	app.open("menu")
 	await frames(4)
 	check(app.where == "hub" and app.screen.size.x > app.screen.size.y or root.size.x < root.size.y, "home again")
+
+## Arrives at the Moon without the long way up, after so many jumps.
+func land_there(at: int, n: int) -> Node:
+	app.open("bounce")
+	await frames(5)
+	var b = app.screen
+	b.start(at)
+	b.jumps = n
+	b.stop = b.MOON - 1
+	b.arrive(b.MOON)
+	await frames(6)
+	return b
+func records() -> void:
+	save.cfg.set_value("bounce", "jumps", 0)
+	var b = await land_there(0, 150)
+	check(b.fewest() == 150 and b.record, "the first trip is a record")
+	b = await land_there(0, 180)
+	check(b.fewest() == 150 and not b.record, "more jumps do not count")
+	b = await land_there(0, 150)
+	check(b.fewest() == 150 and not b.record, "the same is not better")
+	b = await land_there(5, 20)
+	check(b.fewest() == 150 and not b.record, "only from the Earth")
+	b = await land_there(0, 120)
+	check(b.fewest() == 120 and b.record, "fewer jumps win")
+	for q in ["mb_took", "mb_jumps", "mb_record", "mb_hi_pc"]: check(ResourceLoader.exists("res://voice/%s.mp3" % q), "words: " + q)
+	await tap(middle(buttons(b).filter(func(q): return q.label == "Beat my record!")[0]))
+	await frames(4)
+	check(b.state == "play" and b.jumps <= 1 and b.from_stop == 0, "again from the Earth, and counting from zero")
+	# Out of bubbles on the way: it goes on from the rest stop with the same count
+	b.jumps = 70
+	b.stop = 3
+	b.state = "over"
+	b.again()
+	check(b.jumps == 70 and b.from_stop == 0 and b.stop == 3, "the counting goes on after the last bubble")
 
 func no_more_bubbles() -> void:
 	# With a clock there are three bubbles, and then the trip is over, but nothing is lost
@@ -164,3 +204,85 @@ func helpers() -> void:
 				check(b.got > had, "Jack brings the star")
 	app.open("menu")
 	await until("hub")
+
+## Hard mode: three hearts, a monster from below takes one, on top it still bounces. Snowballs knock monsters off.
+func hard_mode() -> void:
+	app.open("bounce")
+	await frames(5)
+	var b = app.screen
+	await tap(middle(buttons(b).filter(func(q): return q.get_meta("read", "") == "Hard mode")[0]))
+	await frames(3)
+	check(b.hard and b.state == "play" and b.bubbles == 3, "hard mode has three hearts")
+	check(not b.endless(), "also when the clock is off")
+	var q0: float = b.quick()
+	b.high = 6 * b.LEG
+	check(b.quick() > q0 + 0.2, "it gets faster, %.2f to %.2f" % [q0, b.quick()])
+	b.hard = false
+	check(b.quick() > 1.15 and b.quick() < 1.4, "the easy one too, a little less: %.2f" % b.quick())
+	for from_top in [false, true]:
+		b.start(2, true)
+		await frames(3)
+		b.foes.clear()
+		b.foes.append({p = Vector2(b.size.x / 2, b.pos.y + 400), b = load("res://scripts/Beast.gd").make("town"), ph = 0.0, hit = 0.0})
+		var f: Dictionary = b.foes[0]
+		var at: Vector2 = b.foe_at(f)
+		b.pos = at + Vector2(0, 90 if from_top else -20)
+		b.vel = Vector2(0, -300 if from_top else 300)
+		b.touch_things(0.01)
+		check(b.bubbles == (3 if from_top else 2), "from the %s: %d hearts" % ["top" if from_top else "bottom", b.bubbles])
+		if from_top: check(b.vel.y > 800, "and up it goes")
+		else:
+			f.hit = 0.0
+			b.touch_things(0.01)
+			check(b.bubbles == 2, "not twice in a row")
+	b.start(2, true)
+	for i in 3:
+		b.state = "play"
+		b.on.clear()
+		b.safe = 0
+		b.fall()
+	check(b.state == "over" and b.falls == 3, "three falls and it is over, " + b.state)
+	await frames(4)
+	await tap(middle(buttons(b).filter(func(q): return q.label == "Try again!")[0]))
+	await frames(3)
+	check(b.hard and b.stop == 0 and b.bubbles == 3, "again from the Earth")
+	var easy_one: int = b.fewest(false)
+	b.jumps = 99
+	b.stop = b.MOON - 1
+	b.arrive(b.MOON)
+	check(b.fewest(true) == 99 and b.fewest(false) == easy_one, "hard mode has its own record")
+	# Snowballs
+	b.start(3, false)
+	await frames(3)
+	check(not b.throw_at(b.middle(), 2000), "no snowballs yet")
+	for kind in ["snow", "poison"]:
+		b.start(3, true)
+		await frames(3)
+		b.take(kind)
+		b.foes.clear()
+		b.foes.append({p = Vector2(b.size.x / 2, b.pos.y + 300), b = load("res://scripts/Beast.gd").make("snow"), ph = 0.0, hit = 0.0})
+		var f: Dictionary = b.foes[0]
+		var n: float = b.on[kind]
+		var stars: int = b.got
+		check(b.armed() == kind and not b.throw_at(b.foe_mid(f) + Vector2(300, 0)), "a tap next to it does not throw")
+		await tap(b.get_global_transform_with_canvas() * b.at(b.foe_mid(f)))
+		check(b.on[kind] == n - 1, "a tap on a monster throws " + kind)
+		b.pos.x = 60
+		await frames(40)
+		check(b.got > stars, kind + " hits")
+		if kind == "poison": check(not b.foes.any(func(q): return is_same(q, f)) or f.down > 0, "the monster is gone")
+		else:
+			check(f.has("ice"), "the monster is frozen")
+			var where: Vector2 = b.foe_at(f)
+			await frames(20)
+			check(b.foe_at(f) == where, "and stays where it is")
+			var hearts: int = b.bubbles
+			b.pos = where - Vector2(0, 20)
+			b.vel = Vector2(0, 300)
+			b.touch_things(0.01)
+			check(b.bubbles == hearts and b.vel.y == 300, "from below it does nothing")
+			b.pos = where + Vector2(0, 100)
+			b.vel = Vector2(0, -300)
+			b.touch_things(0.01)
+			check(b.vel.y > b.JUMP * 1.4, "and on top the ice throws higher than ever")
+	for q in ["mb_hard", "mb_snow_pc", "mb_poison", "mb_poison_pc"]: check(ResourceLoader.exists("res://voice/%s.mp3" % q), "words: " + q)

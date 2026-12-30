@@ -644,6 +644,27 @@ func near_play(w: int) -> void:
 	kids[w].hop = 1.0
 	use(lot_at(kids[w].x), w, Vector2(kids[w].x, G - 40))
 
+## The keyboard on a computer. With two walkers, A and D are one child and the arrows are the other.
+func key_way(i: int) -> float:
+	if not Fam.PC or app != null and app.where != "town": return 0.0
+	var mine := walkers()
+	if not i in mine: return 0.0
+	var way := 0.0
+	if not two or i == mine[0]: way += float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A))
+	if not two or i == mine[1]: way += float(Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_LEFT))
+	return clampf(way, -1, 1)
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if not Fam.PC or not e.pressed or e.is_echo() or state != "walk" or thanks.size() or e.alt_pressed: return
+	var one: int = walkers()[0]
+	var other: int = walkers()[-1]
+	match e.physical_keycode if e.physical_keycode != 0 else e.keycode:
+		KEY_SPACE, KEY_W: near_play(one)
+		KEY_UP: near_play(other)
+		KEY_ENTER, KEY_KP_ENTER: if door and door.visible: go_in()
+		_: return
+	get_viewport().set_input_as_handled()
+
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and pressed:
 		if state == "deco" and not carry.is_empty():
@@ -1097,7 +1118,15 @@ func move_kids(d: float) -> void:
 				w.hop = 1.0
 		if w.ride != "": continue
 		var way := 0.0
-		if two and i in mine:
+		var by_key := key_way(i)
+		if by_key != 0 and not two:
+			w.x = clampf(w.x + by_key * 380 * d, WEST + 90, land() - 90)
+			w.to = w.x
+			w.goal = {}
+			way = by_key
+			look = false
+		elif two and i in mine:
+			way += by_key
 			for h in held.values(): if h.size() and mine[h[0]] == i and h[1] < 2: way += -1.0 if h[1] == 0 else 1.0
 			if way != 0:
 				var x := clampf(w.x + way * 330 * d, WEST + 90, land() - 90)

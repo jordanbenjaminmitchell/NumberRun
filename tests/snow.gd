@@ -1,0 +1,78 @@
+extends "res://tests/fingers.gd"
+## The snowball fight in Siren City, by finger: drive up, join in, throw, get hit, win, go again and go back.
+func run() -> void:
+	save = root.get_node("Save")
+	save.enlist(1, -1, "Liam")
+	save.cfg.set_value("first", "on", false)
+	for z in [Vector2i(2400, 1080), Vector2i(1280, 720), Vector2i(2048, 1536)]:
+		root.size = z
+		if app: app.queue_free()
+		await process_frame
+		app = load("res://scenes/App.tscn").instantiate()
+		root.add_child(app)
+		await frames(10)
+		app.play("siren")
+		await until("siren")
+		var g = app.screen
+		await frames(20)
+		g.garage(2)
+		await frames(6)
+		g.pick("fire_truck")
+		await frames(10)
+		check(not g.snow_near(), "far away")
+		g.car.position = g.snow_kids.position + Vector3(0, 0, 7)
+		await frames(20)
+		check(g.snow_near() and g.action_btn_mode.begins_with("snow:"), "next to the snow the big button is the snowball fight, " + g.action_btn_mode)
+		g.on_unified_action()
+		await frames(8)
+		var j = g.snow_job
+		check(g.stage == "snow" and j != null and not g.town.visible, "it opens")
+		check(absf(j.get_global_rect().size.x - root.get_visible_rect().size.x) < 3, "over the whole screen")
+		check(j.kids.size() == 3 and j.kids.all(func(k): return k.face != j.me.face and k.face != j.pal.face), "three others")
+		var stars: int = save.wallet()
+		var o: Vector2 = j.get_global_transform_with_canvas().origin
+		# Tap the kids until it is won
+		var tries := 0
+		while j.state == "play" and tries < 60:
+			tries += 1
+			var k = j.kids.filter(func(q): return q.snow <= 0)
+			if k.size() and j.me.snow <= 0: await tap(o + j.mid(k[0]))
+			await frames(24)
+		check(j.state == "win" and j.hits == j.goal, "won after %d taps" % tries)
+		check(save.wallet() == stars + 3, "three stars")
+		await frames(5)
+		var l := buttons(j)
+		check(l.size() == 4 and l.all(func(b): return Rect2(Vector2.ZERO, root.get_visible_rect().size).grow(2).encloses(b.get_global_rect())), "all the buttons fit, %d" % l.size())
+		await tap(middle(l.filter(func(b): return b.label == "Again!")[0]))
+		await frames(5)
+		check(j.state == "play" and j.level == 2 and j.kids.size() == 4 and j.hits == 0, "again, with one more")
+		# A tap in the snow runs there
+		var x: float = 200.0 if j.me.x > j.size.x / 2 else j.size.x - 200
+		await tap(o + Vector2(x, j.size.y - 60))
+		await frames(100)
+		check(absf(j.me.x - x) < 80 or j.me.snow > 0, "a tap in front runs there")
+		# Hit by a snowball: a snowman for a moment, and nothing is lost
+		j.me.snow = 0.0
+		var h: int = j.hits
+		j.splat({to = j.mid(j.me), who = "them", aim = -1, t = 1.0})
+		check(j.me.snow > 0 and j.hits == h, "a snowman, and nothing is lost")
+		j.throw(j.mid(j.kids[0]))
+		check(j.balls.all(func(b): return b.who != "me"), "a snowman can not throw")
+		await frames(120)
+		check(j.me.snow == 0, "and free again")
+		# A long time without anybody doing anything
+		for i in 1800:
+			await process_frame
+		check(j.balls.size() < 12 and j.bits.size() < 200 and j.kids.all(func(k): return k.x > 0 and k.x < j.size.x), "it stays tidy")
+		await tap(middle(buttons(j).filter(func(b): return b.icon_name == "home")[0]))
+		await frames(8)
+		check(g.stage == "drive" and g.car.enabled and g.town.visible and g.snow_job == null, "back in town")
+		g.go_to_snow()
+		await frames(5)
+		check(g.stage == "snow", "the button on the side goes there too")
+		app.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		await frames(6)
+		check(g.stage == "drive", "the swipe goes back")
+	for q in ["sb_hi", "sb_hi_pc", "sb_join", "sb_win"]: check(ResourceLoader.exists("res://voice/%s.mp3" % q), "words: " + q)
+	print("%d checks, %d wrong" % [done, bad])
+	quit(mini(bad, 100))

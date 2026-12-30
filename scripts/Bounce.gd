@@ -3,6 +3,7 @@ extends Control
 ## The heights are real. Every rest stop is a real place in the sky, and between two stops the ruler counts evenly.
 ## A fall is never the end of the fun: a soap bubble brings the player back up, and there are rest stops to start from next time.
 const Fam := preload("res://scripts/Fam.gd")
+const Keys := preload("res://scripts/Keys.gd")
 const LEG := 3600.0           # pixels from one rest stop to the next
 const MOON := 7               # the rest stop that is the Moon
 const MILE := 5280.0
@@ -24,8 +25,10 @@ const ZONES := [["meadow", "ffffff", "meadow", "town"], ["meadow", "cfe6ff", "to
 ## What moves from side to side there, with a board on top.
 const FLIERS := [[], ["police_helicopter", "medevac_helicopter", "sar_helicopter", "fire_helicopter"], ["e_jet"], ["e_balloon"], ["k_stone"], ["space_shuttle", "128760"], ["128760", "space_shuttle"], ["128760"]]
 ## What floats by to help: how long it lasts, and its color.
-const HELP := {rocket = [2.3, "c4472d"], hat = [9.0, "e9b23b"], bubble = [0.0, "6aa5c9"], jack = [15.0, "e07a2f"], blocks = [13.0, "5f8f4f"], shoes = [9.0, "7a3e5d"]}
-const PICS := {rocket = "res://blocky/assets/art/prop_rocket.png", hat = "res://art/hat_propeller.png", bubble = "", jack = "res://art/e_jack.png", blocks = "res://blocky/assets/art/block_2.png", shoes = "res://art/e_shoe.png"}
+const HELP := {rocket = [2.3, "c4472d"], hat = [9.0, "e9b23b"], bubble = [0.0, "6aa5c9"], jack = [15.0, "e07a2f"], blocks = [13.0, "5f8f4f"], shoes = [9.0, "7a3e5d"], snow = [6.0, "8fbfe0"], poison = [6.0, "5f9f3f"]}
+## These two are thrown at monsters, so they are counted and do not run out by themselves.
+const AMMO := ["snow", "poison"]
+const PICS := {rocket = "res://blocky/assets/art/prop_rocket.png", hat = "res://art/hat_propeller.png", bubble = "", jack = "res://art/e_jack.png", blocks = "res://blocky/assets/art/block_2.png", shoes = "res://art/e_shoe.png", snow = "res://art/k_snowball.png", poison = ""}
 var main
 var app
 var rng := RandomNumberGenerator.new()
@@ -53,6 +56,12 @@ var from_stop := 0
 var high := 0.0               # the highest point of this trip, in pixels
 var got := 0
 var falls := 0
+var jumps := 0                # every landing. The record is the fewest from the Earth to the Moon
+var hard := false            # three hearts: a fall or a monster from below takes one, and then the trip is over
+var safe := 0.0              # after losing a heart nothing can take the next one for a moment
+var balls: Array = []         # on their way to a monster: {p, from, foe, kind, t}
+var ammo := "snow"           # what is thrown when there is some of both: the one that was found last
+var record := false           # this trip was the best one
 var bubbles := 3
 var easy := 0.0               # grows after a fall and shrinks at a rest stop: everything to land on gets wider
 var wide := 1.0
@@ -68,9 +77,15 @@ var signs: Array = []
 var seen := 0                 # the next thing to fly past
 
 func best() -> float: return Save.cfg.get_value("bounce", "best", 0.0)
+## The fewest jumps from the Earth to the Moon, or 0 when nobody got there yet.
+func fewest(h := hard) -> int: return Save.cfg.get_value("bounce", "jumps_hard" if h else "jumps", 0)
 func farthest() -> int: return Save.cfg.get_value("bounce", "stop", 0)
 ## Nobody is counting when the clock is off: then there is always another bubble.
-func endless() -> bool: return Save.pace() == "wait"
+func endless() -> bool: return Save.pace() == "wait" and not hard
+## Everything gets a little faster on the way up, and more so in hard mode.
+func quick() -> float:
+	if Art.calm(): return 1.0
+	return 1.0 + clampf(high / LEG / MOON, 0, 1.3) * (0.45 if hard else 0.28) + (0.06 if hard else 0.0)
 ## How high that is for real, in feet.
 func real(y: float) -> float:
 	var f := maxf(y, 0) / LEG
@@ -101,7 +116,7 @@ func _ready() -> void:
 	begin(0, false)
 	seen = SIGHTS.size()
 	_size()
-	Sound.say(["mb_hi"])
+	Sound.say(["mb_hi_pc" if Fam.PC else "mb_hi"])
 
 func _size() -> void:
 	if state == "ready":
@@ -116,46 +131,70 @@ func build() -> void:
 	var c := size / 2
 	match state:
 		"ready":
-			var y := size.y - 290
+			var y := size.y - 416
 			var far := mini(farthest(), MOON)
 			var go := Btn.make(Rect2(c.x - 210, y, 420, 116), "", "Bounce!", Color("4e7f4b"), func(): start(0))
 			go.size_px = 54
 			go.picked = true
 			add_child(go)
+			var h := Btn.make(Rect2(c.x - 210, y + 132, 420, 96), "", "", Color("7a3e5d"), func(): start(0, true))
+			h.set_meta("read", "Hard mode")
+			h.draw_more = func(q: Btn, m: Vector2):
+				Art.text(q, "Hard mode", Vector2(150, m.y), 40, Art.CREAM)
+				Art.panel(q, Rect2(268, m.y - 27, 134, 54), Art.CREAM, 0, 0, false)
+				for i in 3: Fam.fit(q, Art.pic("e_heart"), Vector2(296 + i * 39, m.y), Vector2(36, 36))
+			add_child(h)
 			if far > 0:
-				var b := Btn.make(Rect2(c.x - 210, y + 134, 420, 96), "", STARTS[far], Color("2f5d8a"), func(): start(far))
+				var b := Btn.make(Rect2(c.x - 210, y + 244, 420, 96), "", STARTS[far], Color("2f5d8a"), func(): start(far))
 				b.size_px = 32
 				add_child(b)
 		"over":
-			var b := Btn.make(Rect2(c.x - 210, c.y + 110, 420, 110), "", "Bounce again!", Color("4e7f4b"), func(): start(stop))
+			var b := Btn.make(Rect2(c.x - 210, c.y + 110, 420, 110), "", "Try again!" if hard else "Bounce again!", Color("4e7f4b"), again)
 			b.size_px = 44
 			b.picked = true
 			add_child(b)
-			if stop > 0:
-				var a := Btn.make(Rect2(c.x - 210, c.y + 236, 420, 90), "", "Start on Earth", Color("2f5d8a"), func(): start(0))
+			if stop > 0 or hard:
+				var a := Btn.make(Rect2(c.x - 210, c.y + 236, 420, 90), "", "Easy mode" if hard else "Start on Earth", Color("2f5d8a"), func(): start(0))
 				a.size_px = 34
 				add_child(a)
 		"moon":
-			var b := Btn.make(Rect2(c.x - 210, size.y - 260, 420, 110), "", "Keep going!", Color("4e7f4b"), go_on)
-			b.size_px = 44
-			b.picked = true
+			var r := Btn.make(Rect2(c.x - 210, size.y - 374, 420, 110), "", "Beat my record!", Color("4e7f4b"), func(): start(0, hard))
+			r.size_px = 44
+			r.picked = true
+			add_child(r)
+			var b := Btn.make(Rect2(c.x - 210, size.y - 250, 420, 90), "", "Keep going!", Color("2f5d8a"), go_on)
+			b.size_px = 34
 			add_child(b)
 			var a := Btn.make(Rect2(c.x - 210, size.y - 136, 420, 90), "", "Back home", Color("c4472d"), func(): main.open("menu"))
 			a.size_px = 34
 			add_child(a)
 
-func start(at: int) -> void:
+func start(at: int, h := false) -> void:
+	hard = h
 	begin(at, true)
+	if hard: Sound.say(["mb_hard"])
 	Sound.play("whoosh")
+
+## After the last bubble the trip goes on from the rest stop, and so does the counting.
+func again() -> void:
+	if hard: return start(0, true)
+	var n := jumps
+	var f := from_stop
+	start(stop)
+	jumps = n
+	from_stop = f
 
 func begin(at: int, play: bool) -> void:
 	state = "play" if play else "ready"
-	for a in [spots, stars, gifts, foes, bits, words, bag]: a.clear()
+	for a in [spots, stars, gifts, foes, bits, words, bag, balls]: a.clear()
+	safe = 0
 	on.clear()
 	stop = at
 	from_stop = at
 	got = 0
 	falls = 0
+	jumps = 0
+	record = false
 	bubbles = 3
 	easy = 0
 	wide = 1
@@ -225,14 +264,14 @@ func grow() -> void:
 					bag[k] = q
 			gifts.append({p = Vector2(clampf(w - x, 60, w - 60), y + 70), kind = bag.pop_back(), t = 0.0})
 		elif y > next_foe and z > 0:
-			next_foe = y + rng.randf_range(1300, 2100)
+			next_foe = y + rng.randf_range(1300, 2100) * (0.7 if hard else 1.0) * (0.6 if armed() != "" else 1.0)
 			foes.append({p = Vector2(70.0 if x > w / 2 else w - 70, y + gap * 0.3), b = Beast.make(ZONES[z][3]), ph = rng.randf() * TAU, hit = 0.0})
 		last_x = x
 		top_y = y
 	spots = spots.filter(func(s): return s.gone < 1 and s.y > cam - 260)
 	stars = stars.filter(func(s): return s.p.y > cam - 80)
 	gifts = gifts.filter(func(s): return s.p.y > cam - 80)
-	foes = foes.filter(func(s): return s.p.y > cam - 200)
+	foes = foes.filter(func(s): return s.p.y > cam - 200 and s.get("down", 0.0) < 0.4)
 
 func spot_x(s: Dictionary) -> float:
 	return s.from + sin(s.ph + t * 1.1) * s.wide if s.kind == "fly" else s.x
@@ -243,7 +282,7 @@ func broad(s: Dictionary) -> float: return s.w * wide if s.kind != "soap" else s
 func _process(d: float) -> void:
 	d = minf(d, 0.05)
 	t += d
-	if state in ["play", "save"]: for i in 2: step(d / 2)
+	if state in ["play", "save"]: for i in 3: step(d * quick() / 3)
 	elif state in ["ready", "moon"] and not Art.calm():
 		# A little hop on the spot
 		pos.y = stop * LEG + absf(sin(t * 3.2)) * 26
@@ -255,7 +294,7 @@ func step(d: float) -> void:
 	var want := 1.0 + easy * 0.13 + (0.75 if on.has("blocks") else 0.0)
 	wide = move_toward(wide, want, d * 2)
 	for k in on.keys():
-		if k == "bubble": continue
+		if k == "bubble" or k in AMMO: continue
 		on[k] -= d
 		if on[k] <= 0:
 			on.erase(k)
@@ -280,6 +319,8 @@ func step(d: float) -> void:
 		vel.y = maxf(vel.y, -250 if on.has("hat") else -1150)
 	pos.y += vel.y * d
 	spin = maxf(0, spin - d)
+	safe = maxf(0, safe - d)
+	fly(d)
 	glad = maxf(0, glad - d)
 	if vel.y <= 0: for s in spots:
 		if s.gone == 0 and was >= s.y and pos.y <= s.y and absf(pos.x - spot_x(s)) < broad(s) / 2 + 20:
@@ -300,6 +341,7 @@ func step(d: float) -> void:
 			seen += 1
 			Sound.say([q[5]])
 	touch_things(d)
+	if state != "play": return
 	high = maxf(high, pos.y)
 	cam = maxf(cam, lerpf(cam, pos.y - size.y * 0.46, 1 - exp(-d * 7)))
 	grow()
@@ -309,6 +351,7 @@ func land(s: Dictionary) -> void:
 	pos.y = s.y
 	sqv -= 7
 	s.sq = 1
+	if stop < MOON: jumps += 1
 	var big: bool = s.drum
 	vel.y = JUMP * (1.55 if big else 1.0) * (1.32 if on.has("shoes") else 1.0)
 	if big:
@@ -342,7 +385,12 @@ func arrive(k: int) -> void:
 		on.clear()
 		Save.earn(5)
 		got += 5
-		Sound.say(["mb_moon"])
+		# Getting there in fewer jumps than ever before
+		record = from_stop == 0 and (fewest() == 0 or jumps < fewest())
+		if record:
+			Save.cfg.set_value("bounce", "jumps_hard" if hard else "jumps", jumps)
+			Save.write()
+		Sound.say(["mb_moon", "mb_took"] + preload("res://scripts/Act.gd").say_num(jumps) + ["mb_jumps"] + (["mb_record"] if record else []))
 		build.call_deferred()
 	else: Sound.say(["mb_stop%d" % k] if k < MOON else ["mb_wow"])
 
@@ -381,10 +429,26 @@ func touch_things(d: float) -> void:
 			take(q.kind)
 	gifts = gifts.filter(func(q): return q.t >= 0)
 	for f in foes:
-		f.b.tick(d)
-		f.ph += d
+		if f.has("ice"): continue_ice(f, d)
+		else:
+			f.b.tick(d)
+			f.ph += d
 		f.hit = maxf(0, f.hit - d)
 		var at := foe_at(f)
+		if f.get("down", 0.0) > 0:
+			# Poof: it gets small and green, and is gone
+			f.down += d
+			continue
+		if f.has("ice"):
+			# Frozen: it can not hurt anybody, and the ice throws everybody up extra high
+			if vel.y < 0 and absf(pos.x - f.ice.x) < 74 and pos.y < f.ice.y + 124 and pos.y > f.ice.y + 60:
+				pos.y = f.ice.y + 124
+				vel.y = JUMP * 1.55
+				sqv -= 7
+				glad = 0.8
+				Sound.play("ding", 1.3)
+				puff(f.ice + Vector2(0, 110), 9, Color("cfeaf7"))
+			continue
 		if f.hit > 0 or on.has("rocket"): continue
 		if absf(pos.x - at.x) < 74 and pos.y < at.y + 104 and pos.y + HERO > at.y + 10:
 			f.hit = 0.9
@@ -404,14 +468,89 @@ func touch_things(d: float) -> void:
 				vel.x = 420 * (1 if pos.x > at.x else -1)
 				spin = 0.7
 				Sound.play("bump")
+				if hard and safe <= 0 and lose_heart(): return
 
-func foe_at(f: Dictionary) -> Vector2: return Vector2(clampf(f.p.x + sin(f.ph * 0.9) * 46, 60, size.x - 60), f.p.y + sin(f.ph * 1.7) * 10)
+## Hard mode: one heart less. True when that was the last one.
+func lose_heart() -> bool:
+	bubbles -= 1
+	safe = 1.8
+	if bubbles > 0:
+		words.append({p = pos + Vector2(0, 150), s = "Ouch!", t = 0.0})
+		return false
+	bubbles = 0
+	over()
+	return true
+
+func over() -> void:
+	state = "over"
+	vel = Vector2.ZERO
+	on.clear()
+	balls.clear()
+	keep_best()
+	Sound.play("whoosh", 0.7)
+	Sound.say(["mb_over"])
+	build.call_deferred()
+
+# ---------------------------------------------------------------- snowballs and poison
+func armed() -> String:
+	if on.has(ammo): return ammo
+	for k in AMMO: if on.has(k): return k
+	return ""
+func continue_ice(f: Dictionary, d: float) -> void: f.cold = minf(1, f.cold + d * 5)
+func foe_mid(f: Dictionary) -> Vector2: return foe_at(f) + Vector2(0, 62)
+func can_hit(f: Dictionary) -> bool:
+	if f.get("down", 0.0) > 0 or f.has("ice") or balls.any(func(b): return is_same(b.foe, f)): return false
+	var y: float = f.p.y - cam
+	return y > -90 and y < size.y - 60
+
+## Throws at whoever is there, and says if there was somebody.
+func throw_at(p: Vector2, reach := 120.0) -> bool:
+	var kind := armed()
+	if state != "play" or kind == "": return false
+	var best_foe := {}
+	for f in foes: if can_hit(f) and foe_mid(f).distance_to(p) < reach:
+		if best_foe.is_empty() or foe_mid(f).distance_to(p) < foe_mid(best_foe).distance_to(p): best_foe = f
+	if best_foe.is_empty(): return false
+	balls.append({p = middle(), from = middle(), foe = best_foe, kind = kind, t = 0.0})
+	on[kind] -= 1
+	if on[kind] <= 0: on.erase(kind)
+	Sound.play("whoosh", 1.4 if kind == "snow" else 1.8)
+	return true
+
+func fly(d: float) -> void:
+	for b in balls:
+		var to := foe_mid(b.foe)
+		if b.kind == "poison":
+			# Straight at it
+			b.p = b.p.move_toward(to, 1900 * d)
+			if b.p.distance_to(to) > 26: continue
+			b.foe.down = 0.01
+			Sound.play("pop", 0.8)
+			puff(to, 22, Color("7fc24f"))
+			words.append({p = to + Vector2(0, 90), s = "Poof!", t = 0.0})
+		else:
+			# A snowball goes up and over
+			b.t += d / 0.45
+			b.p = b.from.lerp(to, minf(1, b.t)) + Vector2(0, 460 * b.t * (1 - b.t))
+			if b.t < 1: continue
+			b.foe.ice = foe_at(b.foe)
+			b.foe.cold = 0.0
+			Sound.play("splash", 1.2)
+			puff(to, 16, Color("e8f3fa"))
+			words.append({p = to + Vector2(0, 90), s = "Frozen!", t = 0.0})
+		b.foe = {}
+		got += 1
+		Save.earn(1)
+	balls = balls.filter(func(b): return not b.foe.is_empty())
+
+func foe_at(f: Dictionary) -> Vector2: return f.ice if f.has("ice") else Vector2(clampf(f.p.x + sin(f.ph * 0.9) * 46, 60, size.x - 60), f.p.y + sin(f.ph * 1.7) * 10)
 
 func take(kind: String) -> void:
 	on[kind] = HELP[kind][0]
+	if kind in AMMO: ammo = kind
 	glad = 0.8
 	Sound.play("sparkle")
-	Sound.say(["mb_" + kind])
+	Sound.say(["mb_%s_pc" % kind if kind in AMMO and Fam.PC else "mb_" + kind])
 	puff(middle(), 14, Color(HELP[kind][1]))
 	if kind == "rocket":
 		spin = 0
@@ -424,14 +563,11 @@ func fall() -> void:
 	keep_best()
 	var free := on.has("bubble")
 	if free: on.erase("bubble")
+	elif hard:
+		if lose_heart(): return
+		words.clear()
 	elif not endless():
-		if bubbles == 0:
-			state = "over"
-			vel = Vector2.ZERO
-			Sound.play("whoosh", 0.7)
-			Sound.say(["mb_over"])
-			build.call_deferred()
-			return
+		if bubbles == 0: return over()
 		bubbles -= 1
 	state = "save"
 	on.clear()
@@ -477,6 +613,9 @@ func tidy(d: float) -> void:
 
 # ---------------------------------------------------------------- fingers
 func _gui_input(e: InputEvent) -> void:
+	# A tap on a monster throws a snowball. The other hand can do that while the first one steers
+	if e is InputEventScreenTouch and e.index > 0 and e.pressed: throw_at(Vector2(e.position.x, size.y - e.position.y + cam))
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and steer < 0 and throw_at(Vector2(e.position.x, size.y - e.position.y + cam)): return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT: steer = clampf(e.position.x, 0, size.x) if e.pressed else -1.0
 	elif e is InputEventMouseMotion and steer >= 0:
 		steer = clampf(e.position.x, 0, size.x)
@@ -484,8 +623,16 @@ func _gui_input(e: InputEvent) -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e.is_echo(): return
-	if e.keycode in [KEY_LEFT, KEY_RIGHT]: keys = (-1.0 if e.keycode == KEY_LEFT else 1.0) if e.pressed else 0.0
-	elif e.pressed and e.keycode in [KEY_SPACE, KEY_ENTER] and state in ["ready", "over"]: start(stop if state == "over" else 0)
+	if e.keycode in [KEY_LEFT, KEY_RIGHT, KEY_A, KEY_D]:
+		# Whichever is still held counts, so quick changes from one to the other never stop
+		keys = float(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A))
+		if e.pressed:
+			keys = -1.0 if e.keycode in [KEY_LEFT, KEY_A] else 1.0
+			steered = true
+	elif e.pressed and e.keycode in [KEY_SPACE, KEY_UP, KEY_W] and state == "play": throw_at(middle(), 2000)
+	elif e.pressed and e.keycode in [KEY_SPACE, KEY_ENTER] and state in ["ready", "over", "moon"]:
+		if state == "over": again()
+		else: start(0, hard)
 
 func _exit_tree() -> void: keep_best()
 
@@ -507,16 +654,29 @@ func _draw() -> void:
 	for s in spots: if s.kind == "rest" and s.stop > 0: rest_sign(s, at(Vector2(0, s.y)))
 	if state != "ready": for s in stars: Art.star(self, at(s.p) + Vector2(0, 0.0 if Art.calm() else sin(s.t * 3) * 5), 23)
 	if state != "ready": for q in gifts: draw_gift(q.kind, at(q.p) + Vector2(0, 0.0 if Art.calm() else sin(q.t * 2.4) * 8), 40)
-	for f in foes: f.b.paint(self, at(foe_at(f)), 0.0, 124)
-	if state != "over": hero()
+	for f in foes:
+		var foot := at(foe_at(f))
+		if f.get("down", 0.0) > 0:
+			var left := clampf(1 - f.down / 0.35, 0.01, 1)
+			f.b.paint(self, foot - Vector2(0, 62 * (1 - left)), 0.0, 124 * left)
+			for i in 5: draw_colored_polygon(Art.snipped(foot + Vector2((i - 2) * 26, -62 - (i % 2) * 30 - f.down * 90), 24 * left, 9), Color("7fc24f", 0.8))
+			continue
+		f.b.paint(self, foot, 0.0, 124)
+		if f.has("ice"): ice_block(foot, f.cold)
+		elif armed() != "" and state == "play" and can_hit(f): draw_arc(foot - Vector2(0, 62), 74 + (0.0 if Art.calm() else sin(t * 6) * 4), 0, TAU, 40, Color(Art.CREAM, 0.9), 6, true)
+	for b in balls:
+		if b.kind == "poison": gift_pic("poison", at(b.p), 26)
+		else: Fam.fit(self, keep(PICS.snow), at(b.p), Vector2(40, 40))
+	if state != "over" and (safe <= 0 or Art.calm() or fmod(t, 0.24) < 0.15): hero()
 	for b in bits: draw_colored_polygon(Art.snipped(at(b.p), b.r * (1.6 - b.t), 7), b.c)
 	for w in words: Art.text(self, w.s, at(w.p) - Vector2(0, w.t * 60), 54, Art.INK, 18)
 	hud()
 	# Nobody has steered yet: a finger shows how
 	if state == "play" and best() < 0.4 and not steered:
 		var p := Vector2(size.x * (0.5 + sin(t * 2) * 0.28), size.y - 190)
-		draw_line(Vector2(size.x * 0.22, p.y - 40), Vector2(size.x * 0.78, p.y - 40), Color(Art.CREAM, 0.8), 8, true)
-		Fam.fit(self, Art.pic("e_hand"), p, Vector2(96, 96))
+		if Fam.PC: Keys.arrows(self, Vector2(size.x / 2, size.y - 190), 62, Vector2(signf(sin(t * 2)), 0))
+		else: draw_line(Vector2(size.x * 0.22, p.y - 40), Vector2(size.x * 0.78, p.y - 40), Color(Art.CREAM, 0.8), 8, true)
+		if not Fam.PC: Fam.fit(self, Art.pic("e_hand"), p, Vector2(96, 96))
 	if state == "ready": title()
 	elif state == "over": card("What a trip!")
 	elif state == "moon": card("You are on the Moon!")
@@ -759,9 +919,22 @@ func gift_pic(kind: String, c: Vector2, r: float) -> void:
 	if kind == "bubble":
 		draw_arc(c, r * 0.52, 0, TAU, 24, Color.WHITE, r * 0.1, true)
 		draw_arc(c, r * 0.32, 3.5, 4.5, 8, Color.WHITE, r * 0.12, true)
+	elif kind == "poison":
+		# A round paper bottle with something green in it
+		draw_rect(Rect2(c + Vector2(-0.18, -0.72) * r, Vector2(0.36, 0.5) * r), Color("e3eef0"))
+		draw_rect(Rect2(c + Vector2(-0.24, -0.86) * r, Vector2(0.48, 0.2) * r), Color("8a5a3a"))
+		draw_colored_polygon(Art.snipped(c + Vector2(0, 0.16) * r, r * 0.56, 18), Color("e3eef0"))
+		draw_colored_polygon(Art.snipped(c + Vector2(0, 0.2) * r, r * 0.46, 18), Color("5fb52f"))
+		for q in [[-0.16, 0.1, 0.1], [0.14, 0.26, 0.13], [0.05, -0.05, 0.07]]: draw_circle(c + Vector2(q[0], q[1]) * r, q[2] * r, Color("b9ea7c"), true, -1, true)
 	elif kind == "blocks":
 		for i in 3: Fam.cube(self, "", i, Rect2(c + Vector2((i - 1.5) * r * 0.44, -r * 0.26), Vector2(r * 0.44, r * 0.44)))
 	else: Fam.fit(self, keep(PICS[kind]), c, Vector2(r, r) * 1.36)
+
+func ice_block(foot: Vector2, cold: float) -> void:
+	var r := Rect2(foot - Vector2(66, 128), Vector2(132, 134))
+	Art.panel(self, r.grow(8 * (1 - cold)), Color(0.72, 0.9, 1.0, 0.62 * cold), 0, 0, false)
+	for q in [[18, 20, 18, 62], [32, 18, 32, 42], [104, 78, 104, 112]]: draw_line(r.position + Vector2(q[0], q[1]), r.position + Vector2(q[2], q[3]), Color(1, 1, 1, 0.85 * cold), 6, true)
+	for i in 5: draw_colored_polygon(Art.snipped(r.position + Vector2(14 + i * 26, 2 + (i % 2) * 4), 15, 9), Color(0.98, 1, 1, cold))
 
 func hero() -> void:
 	var foot := at(pos)
@@ -798,11 +971,19 @@ func hud() -> void:
 	var px := 40
 	while Art.font.get_string_size(tall, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 240: px -= 1
 	Art.text(self, tall, Vector2(c - 8, 66), px, Art.INK)
+	# How many jumps so far, and the number to beat
+	var beat := fewest() if from_stop == 0 else 0
+	var said := "%d jump%s" % [jumps, "" if jumps == 1 else "s"]
+	if state != "moon":
+		Art.panel(self, Rect2(c - 142, 112, 268, 74 if beat > 0 else 48), Art.CREAM)
+		Art.text(self, said, Vector2(c - 8, 137), 28, Art.INK)
+	if beat > 0 and state != "moon": Art.text(self, "Record: %d" % beat, Vector2(c - 8, 166), 23, Color("c4472d"))
 	journey()
 	Art.panel(self, Rect2(size.x - 120, 28, 106, 76), Art.CREAM)
 	Art.star(self, Vector2(size.x - 98, 66), 21)
 	Art.text(self, str(got), Vector2(size.x - 54, 66), 36, Art.INK)
-	if not endless(): for i in 3:
+	if hard: for i in 3: Fam.fit(self, Art.pic("e_heart"), Vector2(size.x - 104 + i * 34, 128), Vector2(36, 36), Color.WHITE if i < bubbles else Color(0.1, 0.1, 0.2, 0.35))
+	elif not endless(): for i in 3:
 		var p := Vector2(size.x - 104 + i * 30, 124)
 		draw_colored_polygon(Art.snipped(p, 12, 16), Color(0.75, 0.9, 0.95, 0.8 if i < bubbles else 0.15))
 		draw_arc(p, 12, 0, TAU, 18, Color(1, 1, 1, 0.95 if i < bubbles else 0.35), 3, true)
@@ -811,7 +992,10 @@ func hud() -> void:
 	for k in on:
 		var p := Vector2(52, y)
 		draw_gift(k, p, 27)
-		if k != "bubble": draw_arc(p, 33, -PI / 2, -PI / 2 + TAU * clampf(on[k] / HELP[k][0], 0, 1), 30, Art.CREAM, 7, true)
+		if k in AMMO:
+			Art.text(self, str(int(on[k])), p + Vector2(26, 22), 28, Art.INK, 8)
+			if Fam.PC and k == armed(): Keys.cap(self, Rect2(p + Vector2(-34, 34), Vector2(68, 26)), "Space")
+		elif k != "bubble": draw_arc(p, 33, -PI / 2, -PI / 2 + TAU * clampf(on[k] / HELP[k][0], 0, 1), 30, Art.CREAM, 7, true)
 		y += 78
 
 ## The whole way at a glance, from the Earth at the bottom to the Moon at the top.
@@ -829,6 +1013,10 @@ func title() -> void:
 	Art.text(self, "Moon Bounce", Vector2(size.x / 2, size.y * 0.15), 66, Art.INK, 18)
 	Fam.fit(self, Art.pic("e_moon"), Vector2(size.x * 0.74, size.y * 0.3), Vector2(140, 140))
 	if best() > 0: Art.text(self, "Best: " + say_height(real(best() * LEG), true), Vector2(size.x * 0.33, size.y * 0.25), 28, Art.INK, 18)
+	var y := size.y * 0.25 + 40
+	for h in [false, true]: if fewest(h) > 0:
+		Art.text(self, ("Hard record: %d jumps" if h else "Moon record: %d jumps") % fewest(h), Vector2(size.x * 0.33, y), 28, Color("c4472d"), 18)
+		y += 40
 
 func card(s: String) -> void:
 	var c := Vector2(size.x / 2, size.y / 2 - 60 if state == "over" else size.y * 0.25)
@@ -836,6 +1024,12 @@ func card(s: String) -> void:
 	var px := 48
 	while Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > 410: px -= 1
 	Art.text(self, s, c - Vector2(0, 78), px, Art.INK)
-	Art.text(self, say_height(real(high), true), c, 50, Color("c4472d"))
+	if state == "moon":
+		Art.text(self, "%d jumps" % jumps, c - Vector2(0, 14), 56, Color("c4472d"))
+		var under := "New record!" if record else "Record: %d jumps" % fewest() if fewest() > 0 else ""
+		if from_stop > 0: under = "Start on Earth for a record"
+		Art.text(self, under, c + Vector2(0, 36), 30, Art.INK)
+		if record and not Art.calm(): for i in 2: Art.star(self, c + Vector2(-150 + i * 300, 36 + sin(t * 5 + i) * 5), 22)
+	else: Art.text(self, say_height(real(high), true), c, 50, Color("c4472d"))
 	Art.star(self, c + Vector2(-40, 82), 24)
 	Art.text(self, str(got), c + Vector2(22, 82), 44, Art.INK)

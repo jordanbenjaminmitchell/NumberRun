@@ -190,6 +190,7 @@ var slot="Ezra"
 var custom_name=""
 var turn_taking:bool=false
 var team_rescues:int=0
+const Fam = preload("res://scripts/Fam.gd")
 var profile={}
 var horns=[]
 var toppers=[]
@@ -204,7 +205,7 @@ func read_save():
 	read_name()
 	turn_taking=bool(Save.people.get_value("siren","turns",false)) and get_turn_roster().size()>1
 	var path=save_file()
-	profile={"hold":false,"stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"seat":false,"coop":false,"secret_zones":[],"stickers":[],"twin_stick":false,"custom_slot":0,"custom_trucks":[]}
+	profile={"hold":false,"stars":0,"items":{},"all":false,"done":[],"jail":0,"haptics":true,"minimap":true,"seat":false,"coop":false,"secret_zones":[],"stickers":[],"twin_stick":false,"mouse":false,"custom_slot":0,"custom_trucks":[]}
 	var data=_parse_save(path)
 	if not (data is Dictionary):data=_parse_save(path+".bak")
 	if data is Dictionary:
@@ -291,7 +292,11 @@ func randomize_custom_truck()->Dictionary:
 	return rec
 
 func is_twin_stick()->bool:
-	return bool(profile.get("twin_stick",false))
+	return bool(profile.get("twin_stick",false)) and not Fam.PC
+
+## On a computer the keys drive. The mouse can too, for whoever turns it on.
+func mouse_drives()->bool:
+	return not Fam.PC or bool(profile.get("mouse",false))
 
 func toggle_twin_stick()->bool:
 	profile["twin_stick"]=not bool(profile.get("twin_stick",false))

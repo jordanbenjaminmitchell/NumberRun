@@ -168,8 +168,10 @@ func save_it() -> void:
 	var fresh := making
 	close()
 	if fresh:
-		Sound.say(["hello"])
-		main.open("menu")
+		# Somebody new sees all the games first
+		var host = main if main.is_in_group("app") else main.app
+		if host: host.open("tour")
+		else: main.open("menu")
 
 func close() -> void:
 	drop_tape()

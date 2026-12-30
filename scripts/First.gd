@@ -2,10 +2,14 @@ extends Control
 ## How a game is played, on one card, the first time somebody new opens it. A finger shows it, the voice says it, and a tap starts the game.
 ## Only players who came in through the welcome see these, each card once.
 const Fam := preload("res://scripts/Fam.gd")
+const Keys := preload("res://scripts/Keys.gd")
 const SAY := {run = "You are the number! Take the blocks you need, jump over the rest, and match the number on the gate.",
 	blocky = "Drag a shape onto the board. When a row is full, it pops!",
 	siren = "Put your finger down, and the truck drives there. The arrow shows who needs help!",
 	town = "Tap to walk around. Your stars build houses, and neighbors with a picture need your help!"}
+const SAY_PC := {run = "You are the number! Take the blocks you need, press the space bar to jump over the rest, and match the number on the gate.",
+	siren = "Drive with the arrow keys. The space bar is the big button. The arrow shows who needs help!",
+	town = "Walk with the arrow keys, and press the space bar to play. Neighbors with a picture need your help!"}
 const COLOR := {run = "4e7f4b", blocky = "2f5d8a", siren = "c4472d", town = "b0476a"}
 var kind := "run"
 var target: Node             # the screen that waits underneath
@@ -39,7 +43,7 @@ func _ready() -> void:
 	target.tree_exiting.connect(func(): if is_instance_valid(self) and is_inside_tree(): get_parent().queue_free())
 	resized.connect(build)
 	build()
-	Sound.say(["fl_" + kind])
+	Sound.say(["fl_" + kind + ("_pc" if Fam.PC and SAY_PC.has(kind) else "")])
 
 func box() -> Rect2:
 	var w := minf(860, size.x - 40)
@@ -70,7 +74,7 @@ func _draw() -> void:
 	# The words, on as many lines as they need
 	var px := 34 if r.size.x > 600 else 30
 	var lines: Array = [""]
-	for w in SAY[kind].split(" "):
+	for w in (SAY_PC.get(kind, SAY[kind]) if Fam.PC else SAY[kind]).split(" "):
 		var longer: String = (lines[-1] + " " + w).strip_edges()
 		if Art.font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > r.size.x - 70: lines.append(w)
 		else: lines[-1] = longer
@@ -132,7 +136,9 @@ func show_siren(s: Rect2, f: float) -> void:
 	draw_colored_polygon(PackedVector2Array([goal + Vector2(-24, -118 + bob), goal + Vector2(24, -118 + bob), goal + Vector2(0, -80 + bob)]), Color("e9b23b"))
 	var go := smoothstep(0.16, 0.72, f)
 	Fam.fit(self, Fam.pic("res://siren/art/fire_truck.png"), Vector2(lerpf(s.position.x + 100, goal.x - 120, go), y - 6), Vector2(130, 120))
-	if f < 0.8: finger(Vector2(goal.x - 40, y + 20), f > 0.12)
+	if Fam.PC: Keys.arrows(self, Vector2(s.get_center().x - 60, s.position.y + 64), 40, Vector2.RIGHT if go > 0 and go < 1 else Vector2.ZERO)
+	if f < 0.8:
+		if not Fam.PC: finger(Vector2(goal.x - 40, y + 20), f > 0.12)
 	else: Fam.fit(self, Art.pic("e_heart"), goal - Vector2(0, 90), Vector2(50, 50))
 
 func show_town(s: Rect2, f: float) -> void:
@@ -145,4 +151,5 @@ func show_town(s: Rect2, f: float) -> void:
 	Fam.fit(self, Art.pic("e_carrot"), him + Vector2(0, -150), Vector2(56, 56))
 	var go := smoothstep(0.2, 0.7, f)
 	Art.runner(self, "num", Save.face(), Vector2(lerpf(s.position.x + s.size.x * 0.4, him.x - 100, go), y + 10), 92, t * 9 if go > 0 and go < 1 else 0.0, false)
-	if f < 0.35: finger(him - Vector2(0, 30), f > 0.12)
+	if Fam.PC: Keys.arrows(self, Vector2(s.get_center().x + 30, s.position.y + 64), 40, Vector2.RIGHT if go > 0 and go < 1 else Vector2.ZERO)
+	elif f < 0.35: finger(him - Vector2(0, 30), f > 0.12)

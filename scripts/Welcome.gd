@@ -1,8 +1,7 @@
 extends Control
-## The very first minutes of a new family: who are you, what is your name, where do we start. Four taps, and then the games.
+## The very first minutes of a new family: who are you, what is your name. Three taps, and then a look at all the games.
 ## A grown-up can read on one page what is in here.
-const Path := preload("res://scripts/Path.gd")
-const STEPS := ["hello", "face", "name", "level"]
+const STEPS := ["hello", "face", "name"]
 const FACTS := [["e_school", "Math and reading for kindergarten to grade 2, hidden inside games."], ["e_star", "Play is one path that adjusts itself to your child."], ["e_book", "Everything is read out loud. No reading needed."],
 	["e_lock", "No ads, no accounts, no internet, and nothing to buy."], ["e_clock", "No clock is running, unless you pick a race."], ["e_eye", "In the settings, hold Grown-ups to see every skill and what was missed."]]
 var main
@@ -23,7 +22,7 @@ func _ready() -> void:
 func go(to: String) -> void:
 	if typed and is_instance_valid(typed): kept = typed.text.strip_edges()
 	step = to
-	Sound.say({hello = ["we_hello"], face = ["we_face"], name = ["we_name"], level = ["path_start"], grown = []}[to])
+	Sound.say({hello = ["we_hello"], face = ["we_face"], name = ["we_name"], grown = []}[to])
 	build.call_deferred()
 
 func fit(s: String, w: float, sz: int) -> int:
@@ -41,7 +40,7 @@ func build() -> void:
 	var c := size / 2
 	if step != "hello":
 		add_child(Btn.make(Rect2(40, 24, 88, 88), "back", "", Color("7a3e5d"), back))
-		if step != "grown": add_child(Btn.make(Rect2(144, 24, 88, 88), "voice", "", Color("2f5d8a"), func(): Sound.say({face = ["we_face"], name = ["we_name"], level = ["path_start"]}[step])))
+		if step != "grown": add_child(Btn.make(Rect2(144, 24, 88, 88), "voice", "", Color("2f5d8a"), func(): Sound.say({face = ["we_face"], name = ["we_name"]}[step])))
 	match step:
 		"hello":
 			big_one("Let's go!", func(): go("face"), size.y - 280)
@@ -50,7 +49,6 @@ func build() -> void:
 			add_child(g)
 		"face": build_faces()
 		"name": build_name()
-		"level": Path.start_cards(self, finish)
 		"grown": big_one("OK", back, size.y - 128)
 	queue_redraw()
 
@@ -105,6 +103,7 @@ func build_name() -> void:
 	add_child(typed)
 	big_one("OK", named, size.y / 2 + 100)
 	known()
+	if preload("res://scripts/Fam.gd").PC: typed.grab_focus()
 
 ## Can the voice say it?
 func known() -> void:
@@ -123,14 +122,14 @@ func known() -> void:
 func named() -> void:
 	if step != "name": return
 	Sound.play("plus")
-	go("level")
+	finish()
 
 func finish() -> void:
+	if typed and is_instance_valid(typed): kept = typed.text.strip_edges()
 	Save.enlist(Save.who, face if face != 0 else 1, kept)
 	if kept == "": Save.set_call("none")
 	preload("res://scripts/First.gd").begin()
-	Sound.say(["hello"])
-	if main: main.open("menu")
+	if main: main.open("tour")
 
 func _process(d: float) -> void:
 	t += d
@@ -155,7 +154,6 @@ func _draw() -> void:
 			Art.text(self, "What is your name?", Vector2(c.x + 60, 74), fit("What is your name?", size.x - 420, 56), Art.INK, 20)
 			Art.runner(self, "num", face if face != 0 else 1, Vector2(maxf(120, c.x - 400), c.y + 90), 170, t * 4, false, note != "")
 			if note != "": Art.text(self, note, Vector2(c.x, c.y + 50), 32, Art.INK, 14)
-		"level": Art.text(self, "Where should we start?", Vector2(c.x + 60, 74), fit("Where should we start?", size.x - 420, 56), Art.INK, 20)
 		"grown":
 			var r := Rect2(c.x - minf(560, size.x / 2 - 40), 130, minf(1120, size.x - 80), size.y - 274)
 			Art.panel(self, r, Art.CREAM)

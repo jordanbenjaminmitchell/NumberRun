@@ -1,6 +1,8 @@
 extends RefCounted
 ## What the three games share: things for the shop, one sticker book, and friends who visit each other.
 const QuestKit := preload("res://siren/scripts/QuestKit.gd")
+## The Windows version. FAM_PC=1 shows it on any computer.
+static var PC := OS.has_feature("windows") or OS.has_environment("FAM_PC")
 
 # ---------------------------------------------------------------- the shop
 ## Things for the other two games, in the same shape as the list in Shop.gd: [slot, name, price]

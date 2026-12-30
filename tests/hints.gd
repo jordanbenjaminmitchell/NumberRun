@@ -65,7 +65,7 @@ func run() -> void:
 			await tap(Vector2(6, 6))
 			await frames(2)
 	used.grown = true
-	for k in H: check(used.has(k), k + " is used")
+	for k in H: check(used.has(k) or k == "s_mouse", k + " is used")      # that one is only on a computer
 	check(snd.missing.is_empty(), "silent lines %s" % [snd.missing])
 	print("ALL PASSED, %d checks" % done if bad == 0 else "%d FAILED of %d" % [bad, done])
 	quit(mini(bad, 100))
