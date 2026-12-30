@@ -3,12 +3,13 @@ extends Control
 const Fam := preload("res://scripts/Fam.gd")
 const GAMES := {
 	numbers = ["ABC 123 Journey", "4e7f4b", "Run, jump, and learn numbers, letters and reading."],
+	arcade = ["Arcade", "6a4a8c", "Five quick games. Try to beat the best score of the family!"],
 	blocky = ["Blocky Blaster", "2f5d8a", "Fill a row with blocks, and it pops!"],
 	bounce = ["Moon Bounce", "4a4e8a", "Bounce from the Earth all the way to the Moon."],
 	town = ["Our Town", "b0476a", "Build houses with your stars, and help your neighbors."],
 	siren = ["Siren City", "c4472d", "Drive fire trucks, boats and a moon rover to the rescue!"]}
-const ORDER := ["numbers", "blocky", "bounce", "town", "siren"]
-const EACH := 6.6             # seconds for one game, when nobody touches anything
+const ORDER := ["numbers", "arcade", "blocky", "bounce", "town", "siren"]
+const EACH := 6.2             # seconds for one game, when nobody touches anything
 var main
 var app
 var t := 0.0
@@ -34,7 +35,7 @@ func show_game(i: int) -> void:
 
 func go(g: String) -> void:
 	Sound.hush()
-	if g in ["town", "bounce"]: main.open(g)
+	if g in ["town", "bounce", "arcade"]: main.open(g)
 	else: main.play(g)
 
 func fit(s: String, w: float, sz: int) -> int:
@@ -67,7 +68,7 @@ func build() -> void:
 	b.picked = true
 	add_child(b)
 	var gap := 16.0
-	var each := (full - gap * 4) / 5
+	var each := (full - gap * (ORDER.size() - 1)) / ORDER.size()
 	for i in ORDER.size():
 		var q: Array = GAMES[ORDER[i]]
 		var c := Btn.make(Rect2(left + i * (each + gap), size.y - row - 22, each, row), "", "", Color(q[1]), func():

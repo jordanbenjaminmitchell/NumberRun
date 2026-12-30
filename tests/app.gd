@@ -28,7 +28,7 @@ func run() -> void:
 	root.add_child(app)
 	check(app.where == "intro", "starts with the family name")
 	await until(app, "hub")
-	check(app.screen.cards.size() == 5, "four games and the town on the home screen")
+	check(app.screen.cards.size() == 6, "four games, the arcade and the town on the home screen")
 
 	# In and out of every game, twice, in the right shape each time
 	var nodes := 0

@@ -15,6 +15,7 @@ var veil := ColorRect.new()
 var reader := Reader.new()
 var stale := false        # the finger on the glass belongs to a screen that is gone
 var flow := false         # the Play button started this, so one neighbor follows the other
+var in_arcade := false    # the same for the arcade
 var in_town := false      # whatever is open was opened from town, so going home goes back there
 var shape := "numbers"    # the game the window is set up for
 
@@ -60,11 +61,14 @@ func open(name: String, data := {}) -> void:
 				var to := after
 				after = ""
 				play(to)
+			elif in_arcade and where != "arcade":
+				open("arcade")
 			elif in_town and not where in ["town", "room", "work", "fair"]:
 				in_town = false
 				open("town")
 			else:
 				in_town = false
+				in_arcade = false
 				leave_game()
 				show_screen("hub", preload("res://scripts/Hub.gd").new())
 		"shop", "book", "prize", "books":
@@ -84,6 +88,14 @@ func open(name: String, data := {}) -> void:
 			leave_game()
 			set_up("bounce")
 			show_screen("bounce", load("res://scripts/Bounce.gd").new())
+		"arcade", "maze":
+			leave_game()
+			show_screen(name, load("res://scripts/%s.gd" % {arcade = "Arcade", maze = "Maze"}[name]).new())
+		"snow":
+			leave_game()
+			var fight: Node = load("res://scripts/Snowball.gd").new()
+			show_screen("snow", fight)
+			fight.open(self)
 		"town":
 			leave_game()
 			var town: Node = load("res://scripts/TownView.gd").new()
@@ -113,6 +125,15 @@ func from_town(to: String, first := "", data := {}) -> void:
 	if to in GAMES: play(to, first, data)
 	else:
 		open(to)
+
+## A cabinet in the arcade. Going home from there leads back to the arcade.
+func arcade_game(what: String) -> void:
+	in_arcade = true
+	match what:
+		"blocky": play("blocky", "score")
+		"add": play("numbers", "collect")
+		_: open(what)
+func snow_over() -> void: open.call_deferred("menu")
 
 ## Inside somebody's house.
 func visit(id: int) -> void:
@@ -350,4 +371,4 @@ func _notification(what: int) -> void:
 			# Esc closes what is open in town first
 			screen.state = "walk"
 			screen.build.call_deferred()
-		"shop", "book", "books", "prize", "players", "town", "make", "things", "bounce", "tour": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe
+		"shop", "book", "books", "prize", "players", "town", "make", "things", "bounce", "tour", "arcade", "maze", "snow": open.call_deferred("menu")    # screens can not change while the phone is still sending the swipe

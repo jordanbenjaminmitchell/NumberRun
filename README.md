@@ -2,11 +2,11 @@
 
 # Mitchell Fam Games
 
-Four games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren City and Moon Bounce. One home screen, one set of players, one star wallet, and one town that the whole family builds and helps.
+Games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren City, Moon Bounce and an arcade. One home screen, one set of players, one star wallet, and one town that the whole family builds and helps.
 
 **[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
-**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.exe)** (269 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. The arrow keys or WASD drive in Siren City, steer in Moon Bounce and walk in Our Town, and the space bar is the big button. In the settings of Siren City the mouse can drive too. Stars are kept on each device separately.
+**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.exe)** (271 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. The arrow keys or WASD drive in Siren City, steer in Moon Bounce and walk in Our Town, and the space bar is the big button. In the settings of Siren City the mouse can drive too. Stars are kept on each device separately.
 
 ![Home screen](docs/fam-home.png)
 
@@ -16,6 +16,7 @@ Four games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren Cit
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
 | **Moon Bounce:** bounce from the ground to the Moon, past real things at their real heights: a skyscraper, clouds, airplanes, a weather balloon, the northern lights and the space station. Eight helpers float by, a fall never ends the trip for good, and the record is the fewest jumps. Hard mode has three hearts. | ![Moon Bounce](docs/moon-bounce.png) |
+| **Arcade:** five cabinets, each with the best score of the family and whose it is. Munch Maze, Blocky Blaster for points, Moon Bounce, the snowball fight and Add It Up. | ![Arcade](docs/arcade.png) |
 | **Our Town:** the Help button leads here. Three neighbors always need a hand, and every one of them asks for something in a game that fits the child. Stars put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
 
 ## What they share
@@ -61,6 +62,7 @@ godot --headless --fixed-fps 60 --script tests/help.gd
 godot --headless --fixed-fps 60 --script tests/home.gd
 godot --headless --fixed-fps 60 --script tests/bounce.gd
 godot --headless --fixed-fps 60 --script tests/snow.gd
+godot --headless --fixed-fps 60 --script tests/maze.gd
 godot --headless --fixed-fps 60 --script tests/about.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
@@ -74,6 +76,14 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. The Windows preset works the same way, and `FAM_PC=1 godot --headless -s tests/pc.gd` checks its keys and layout on any computer. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.19.0:** the arcade, and a new game in it.
+- **Munch Maze.** Run through a maze, eat every cookie, and stay away from the monsters. Every maze is new, there are six lands, and no dead ends. The easy way can not be lost, and hard mode has three hearts.
+- **Six powers:** a star to bonk monsters, a snowball that freezes all of them, super shoes, Jack who fetches cookies, a bubble that keeps you safe one time, and monster poison.
+- **Arcade.** Munch Maze, Blocky Blaster, Moon Bounce, the snowball fight and Add It Up stand next to each other, and each one shows who in the family has the best score.
+
+| ![Arcade](docs/arcade.png) | ![Munch Maze](docs/munch-maze.png) |
+|---|---|
 
 **2.18.0:** a snowball fight, hard mode for Moon Bounce, and everything works with the keyboard on a computer.
 - **Snowball fight.** The crew is playing in a snowy park in Siren City. Drive up and join in: tap somebody to throw, tap the snow to run out of the way. Whoever is hit is a snowman for a moment, and at the end there is hot cocoa for everybody.

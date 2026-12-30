@@ -118,7 +118,7 @@ func to_hub() -> void:
 
 func enter_town() -> void:
 	await to_hub()
-	await tap(middle(app.screen.cards[4]))
+	await tap(middle(app.screen.cards[5]))
 	await until("siren")
 	g = app.screen
 	await frames(5)
@@ -496,7 +496,7 @@ func solve(o: Vector2) -> void:
 var b
 func enter_blocky() -> void:
 	await to_hub()
-	await tap(middle(app.screen.cards[1]))
+	await tap(middle(app.screen.cards[2]))
 	await until("blocky")
 	# The phone turns upright, a moment late
 	root.size = Vector2i(mini(flat.x, flat.y), maxi(flat.x, flat.y))

@@ -39,7 +39,7 @@ func screen_test() -> void:
 	await frames(5)
 	await to_hub()
 	await frames(5)
-	check(buttons(app.screen).size() <= 14, "the home screen stays calm, %d buttons" % buttons(app.screen).size())
+	check(buttons(app.screen).size() <= 15, "the home screen stays calm, %d buttons" % buttons(app.screen).size())
 	clear_of_each_other("home")
 	await hit("Play", "numbers")
 	check(app.screen.where == "path", "Play is the path, not " + app.screen.where)

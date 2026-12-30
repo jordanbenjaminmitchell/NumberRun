@@ -17,6 +17,8 @@ func _ready() -> void:
 	open("players" if Save.players().size() > 1 and app == null else "menu")
 
 func open(name: String, data := {}) -> void:
+	# Add It Up can be a cabinet in the arcade
+	if name == "menu" and where == "collect" and app and app.in_arcade: return app.open("menu")
 	if app: app.let_go()
 	if screen:
 		screen.queue_free()

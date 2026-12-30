@@ -63,17 +63,17 @@ func run() -> void:
 		await frames(6)
 		inside("tour")
 		var tour = app.screen
-		for i in 5:
+		for i in 6:
 			check(ResourceLoader.exists("res://voice/to_%s.mp3" % tour.ORDER[i]), "words for " + tour.ORDER[i])
 			for q in tour.pics[tour.ORDER[i]]: check(q != null, "pictures of " + tour.ORDER[i])
 			check(tour.now == i, "it shows game %d by itself, now %d" % [i, tour.now])
 			inside("tour %d" % i)
 			tour.since = 99
 			await frames(4)
-		check(tour.done and tour.now == 4, "then it is time to pick")
+		check(tour.done and tour.now == 5, "then it is time to pick")
 		await tap(middle(buttons(tour).filter(func(b): return b.get_meta("read", "") == "Moon Bounce")[0]))
 		await frames(4)
-		check(tour.now == 2, "a tap on a game shows it")
+		check(tour.now == 3, "a tap on a game shows it")
 		await press("Play this one!")
 		await until("bounce")
 		await to_hub()

@@ -710,8 +710,10 @@ func _draw_parade(ci: CanvasItem) -> void:
 	preload("res://scripts/Fam.gd").parade(ci, parade_t, vp.y - 10, vp.x, 118)
 
 ## Straight onto a board from the home screen. A board already under way goes on where it stopped.
-func begin(_how: String) -> void:
-	if has_saved_run(): _run_action("continue_run", null)
+func begin(how: String) -> void:
+	# From the arcade it is always for points
+	if how == "score": start_run(1, preload("res://scripts/Fam.gd").kid_pilot())
+	elif has_saved_run(): _run_action("continue_run", null)
 	else: start_run(0, preload("res://scripts/Fam.gd").kid_pilot())
 
 func start_run(mode: int, pilot_idx: int) -> void:

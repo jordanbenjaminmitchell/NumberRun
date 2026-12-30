@@ -95,6 +95,18 @@ func by_keys(app, save) -> void:
 	town.kids[town.lead].x = town.lot_x(0); town.kids[town.lead].to = town.lot_x(0)
 	await hold(KEY_SPACE, 2)
 	check(town.state == "pick" or town.kids[town.lead].hop > 0, "Our Town: the space bar plays, " + town.state)
+	# Munch Maze by keys
+	app.open("maze"); await frames(6)
+	var mz = app.screen
+	await key(KEY_SPACE)
+	check(mz.state == "play", "the space bar starts the maze")
+	for q in [[KEY_LEFT, Vector2i.LEFT], [KEY_D, Vector2i.RIGHT], [KEY_UP, Vector2i.UP], [KEY_S, Vector2i.DOWN]]:
+		mz.put_all(); mz.foes.clear(); mz.state = "play"
+		mz.me.at = Vector2i(9, 5) if q[1].y == 0 else Vector2i(1, 5) if mz.can_go(Vector2i(1, 4)) and mz.can_go(Vector2i(1, 6)) else Vector2i(9, 5)
+		await hold(q[0], 3)
+		check(mz.want == q[1], "Munch Maze: %s, %s" % [OS.get_keycode_string(q[0]), mz.want])
+	await key(KEY_ESCAPE); await frames(6)
+	check(app.where == "hub", "Esc leaves the maze")
 	# The first click after a new screen always counts, also when the last release was never heard
 	app.open("menu"); await frames(20)
 	app.stale = true

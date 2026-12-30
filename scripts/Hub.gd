@@ -1,7 +1,7 @@
 extends Control
 const Fam := preload("res://scripts/Fam.gd")
 ## The home screen: a paper window for each game, and one for the town they build together.
-const GAMES := [["numbers", "ABC 123 Journey", "4e7f4b"], ["blocky", "Blocky Blaster", "2f5d8a"], ["bounce", "Moon Bounce", "4a4e8a"], ["town", "Our Town", "b0476a"], ["siren", "Siren City", "c4472d"]]
+const GAMES := [["numbers", "ABC 123 Journey", "4e7f4b"], ["arcade", "Arcade", "6a4a8c"], ["blocky", "Blocky Blaster", "2f5d8a"], ["bounce", "Moon Bounce", "4a4e8a"], ["town", "Our Town", "b0476a"], ["siren", "Siren City", "c4472d"]]
 const KID_PICS := {liam = "res://blocky/assets/art/pilot_0.png", ezra = "res://blocky/assets/art/pilot_1.png"}
 var main
 var t := 0.0
@@ -20,11 +20,12 @@ func build() -> void:
 	for c in get_children(): c.queue_free()
 	cards.clear()
 	var gap := 20.0
-	var w := minf(300, (size.x - 80 - gap * 4) / 5)
+	var many := GAMES.size()
+	var w := minf(300, (size.x - 80 - gap * (many - 1)) / many)
 	var low := size.y - 116      # the bottom row
 	var mid := low - 128         # the big journey, the shop and the stickers
 	var h := mid - 16 - 136
-	var left := size.x / 2 - (w * 5 + gap * 4) / 2
+	var left := size.x / 2 - (w * many + gap * (many - 1)) / 2
 	# All the names in one size, on two lines
 	var sz := 38
 	for g in GAMES: for part in two(g[1]): sz = mini(sz, fit(part, w - 30, 38))
@@ -38,10 +39,11 @@ func build() -> void:
 				q.draw_colored_polygon(Art.snipped(p, 30, 14), Art.CREAM)
 				q.draw_colored_polygon(Art.snipped(p, 25, 14), Color("4e7f4b"))
 				q.draw_polyline(PackedVector2Array([p + Vector2(-11, 0), p + Vector2(-3, 10), p + Vector2(13, -11)]), Art.CREAM, 6, true)
-			for n in 2:
-				var part: String = two(g[1])[n]
+			var parts := two(g[1])
+			for n in parts.size():
+				var part: String = parts[n]
 				var wd := Art.font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-				q.draw_string(Art.font, Vector2(c.x - wd / 2, q.size.y - 74 + n * sz * 1.02 + (c.y - (q.size.y - 7) / 2) + sz * 0.33), part, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Art.CREAM)
+				q.draw_string(Art.font, Vector2(c.x - wd / 2, q.size.y - 74 + (n + (2 - parts.size()) * 0.5) * sz * 1.02 + (c.y - (q.size.y - 7) / 2) + sz * 0.33), part, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Art.CREAM)
 		add_child(b)
 		# The picture sits in a cut-out window, so nothing spills over the frame
 		var win := Control.new()
@@ -52,7 +54,7 @@ func build() -> void:
 		win.draw.connect(scene.bind(g[0], win))
 		b.add_child(win)
 		cards.append(win)
-	var full := w * 5 + gap * 4
+	var full := w * many + gap * (many - 1)
 	# One clear way to go: Play is the next stop on their own path
 	var jw := full * 0.36
 	var sw := (full - jw - 64) / 4
@@ -191,7 +193,7 @@ func choose(game: String) -> void:
 	for b in get_children(): if b is Btn: b.disabled = true
 	await get_tree().create_timer(1.0 if Save.on("voice") else 0.1).timeout
 	if not is_inside_tree() or main == null: return
-	if game in ["town", "bounce"]: main.open(game)
+	if game in ["town", "bounce", "arcade"]: main.open(game)
 	else: main.play(game)
 
 func fit(s: String, w: float, sz: int) -> int:
@@ -274,6 +276,21 @@ func scene(game: String, win: Control) -> void:
 			var from := s.x * (0.68 if side == 0 else 0.3)
 			var to := s.x * (0.3 if side == 0 else 0.68)
 			Art.runner(win, "num", Save.face(), Vector2(lerpf(from, to, smoothstep(0, 1, up)), s.y - 40 - step + up * step + lerpf(step, 0, up) - sin(up * PI) * step * 0.75 - up * step * 0.0), s.y * 0.26, t * 5, true)
+		"arcade":
+			# Two cabinets that blink, and somebody at one of them
+			win.draw_rect(Rect2(Vector2.ZERO, s), Color("463a66"))
+			for x in 8: for y in 2: if (x + y) % 2: win.draw_rect(Rect2(x * s.x / 7 - 8, s.y - 50 + y * 25, s.x / 7, 25), Color("5a4a80"))
+			for i in 2:
+				var x := s.x * (0.27 + i * 0.46)
+				var bw := s.x * 0.4
+				var r := Rect2(x - bw / 2, s.y * 0.16, bw, s.y * 0.72)
+				Art.panel(win, r, Color(["4e7f4b", "c4472d"][i]))
+				win.draw_rect(Rect2(r.position + Vector2(bw * 0.12, r.size.y * 0.2), Vector2(bw * 0.76, r.size.y * 0.36)), Color("1f2333"))
+				for k in 3: Art.star(win, r.position + Vector2(bw * (0.26 + k * 0.24), r.size.y * (0.38 + sin(t * 3 + k + i * 2) * 0.09)), bw * 0.075)
+				for k in 4: win.draw_circle(r.position + Vector2(bw * (0.18 + k * 0.21), r.size.y * 0.1), 5, Color("fff3c4") if (int(t * 3) + k) % 2 else Color("e9b23b"))
+				win.draw_line(Vector2(x, r.position.y + r.size.y * 0.74), Vector2(x + sin(t * 3 + i) * 7, r.position.y + r.size.y * 0.63), Color("d8cfbd"), 6, true)
+				win.draw_circle(Vector2(x + sin(t * 3 + i) * 7, r.position.y + r.size.y * 0.62), 9, Color("e9b23b"))
+			Art.runner(win, "num", Save.face(), Vector2(s.x * 0.5, s.y - 8), s.y * 0.3, t * 6)
 		"town":
 			var g := s.y - 50
 			Art.scenery(win, s, 300, "meadow", g)

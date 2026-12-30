@@ -214,6 +214,9 @@ func splat(b: Dictionary) -> void:
 func win() -> void:
 	state = "win"
 	Save.earn(3)
+	if level > Save.cfg.get_value("snow", "round", 0):
+		Save.cfg.set_value("snow", "round", level)
+		Save.write()
 	Sound.play("win")
 	Sound.say(["sb_win"])
 	for k in kids + [me, pal]:
