@@ -1,9 +1,11 @@
 extends Control
-## A snowball fight in Siren City, with the crew. Tap somebody to throw, tap the snow to run out of the way.
+## A snowball fight with the crew: a game in the arcade, and one of the rescues in Siren City. Tap somebody to throw, tap the snow to run out of the way.
 ## Nobody loses: whoever is hit is a snowman for a moment, and at the end there is hot cocoa for everybody.
 const Fam := preload("res://scripts/Fam.gd")
 const Keys := preload("res://scripts/Keys.gd")
-var game                     # Siren City
+var game                     # the app, or Siren City
+var rescue := false          # a call in Siren City: won once, and the rescue is done
+var won := 0.0
 var rng := RandomNumberGenerator.new()
 var state := "play"          # play, win
 var level := 1
@@ -82,7 +84,7 @@ func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(24, 22, 88, 88), "home", "", Color("c4472d"), leave))
 	add_child(Btn.make(Rect2(128, 22, 88, 88), "voice", "", Color("2f5d8a"), func(): Sound.say(["sb_hi_pc" if Fam.PC else "sb_hi"])))
-	if state == "win":
+	if state == "win" and not rescue:
 		var a := Btn.make(Rect2(size.x / 2 - 400, size.y - 130, 390, 104), "", "Again!", Color("4e7f4b"), func(): begin(level + 1))
 		a.size_px = 46
 		a.picked = true
@@ -197,6 +199,11 @@ func _process(d: float) -> void:
 		k.lucky = maxf(0, k.lucky - d)
 		k.ph += d * (11 if k.go else 3)
 	if state == "play": play(d)
+	elif rescue:
+		won += d
+		if won > 3.0:
+			won = -99.0
+			game.snow_won.call_deferred()
 	fly(d)
 	for b in bits:
 		b.t += d
@@ -257,6 +264,7 @@ func play(d: float) -> void:
 		toss(mid(me) + Vector2(rng.randf_range(-60, 60), -50), mid(kids[i]) if i >= 0 else Vector2(rng.randf_range(120, size.x - 240), far_y() - 50), 0.5, rng.randf_range(90, 190), "me", i)
 	presents(d)
 	var way := keys()
+	if rescue and game.gm.profile.hold and rest <= 0 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): throw_near()
 	if way != 0: me.to = clampf(me.x + way * 60, 80, size.x - 80)
 	walk(me, 560, d)
 	# The friend runs about and helps a little
@@ -351,7 +359,7 @@ func win() -> void:
 	storm.clear()
 	rolling = 0
 	gift = {}
-	Save.earn(3)
+	if not rescue: Save.earn(3)
 	if level > Save.cfg.get_value("snow", "round", 0):
 		Save.cfg.set_value("snow", "round", level)
 		Save.write()

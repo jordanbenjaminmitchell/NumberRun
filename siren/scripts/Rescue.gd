@@ -10,9 +10,22 @@ const SNOW := ["fbf3e0", "e9f0f2", "dfe9ee"]
 const LOGS := ["8a5a3a", "a8703f", "6b4430"]
 ## Every job that is done here: kind, and what is special about it.
 const JOBS := {
+	# The ones in Works.gd
+	126: ["gear", {}], 127: ["net", {}], 128: ["boats", {}], 129: ["bath", {}], 130: ["brigade", {}],
+	131: ["chase", {}], 132: ["lost", {}], 133: ["jam", {}], 134: ["keys", {}], 135: ["rope", {}],
+	136: ["teeth", {}], 137: ["thorn", {}], 138: ["wrap", {}], 139: ["soup", {}], 140: ["beat", {}],
+	1: ["climb", {}], 106: ["hydrant", {}], 5: ["smoke", {}], 107: ["bells", {}],
+	108: ["cones", {}], 12: ["crossing", {}], 14: ["peek", {}], 109: ["tracks", {}],
+	110: ["weave", {}], 29: ["xray", {}], 30: ["cups", {}], 111: ["roll", {}],
+	40: ["tire", {}], 32: ["jump", {}], 39: ["hubs", {}],
+	112: ["sort", {}], 113: ["paper", {}], 114: ["stamp", {}],
+	115: ["flat", {}], 116: ["plow", {}], 117: ["snowman", {}],
+	118: ["catch", {}], 119: ["holes", {}], 120: ["haul", {}],
+	42: ["bones", {}], 121: ["pipes", {}],
+	122: ["wreck", {}], 123: ["magnet", {}], 124: ["stack", {}],
 	4: ["hose", {pic = "🔥", n = 4}], 51: ["hose", {pic = "🔥", n = 4}], 71: ["hose", {pic = "🔥", n = 3}], 79: ["hose", {pic = "🔥", n = 5}],
 	76: ["hose", {foam = true, pic = "✈", n = 5}], 85: ["hose", {pool = true, pic = "🦆"}],
-	31: ["tow", {pic = "🚐"}], 33: ["tow", {pic = "🚚"}], 34: ["tow", {pic = "🚗"}], 36: ["tow", {pic = "🏎"}], 38: ["tow", {pic = "🚌"}], 39: ["tow", {pic = "🚗"}],
+	31: ["tow", {pic = "🚐"}], 33: ["tow", {pic = "🚚"}], 34: ["tow", {pic = "🚗"}], 36: ["tow", {pic = "🏎"}], 38: ["tow", {pic = "🚌"}],
 	77: ["tow", {pic = "🚛"}], 89: ["tow", {pic = "🚙", mud = "e9c98a"}], 95: ["tow", {pic = "🚜"}],
 	41: ["dig", {pic = "🦆", pond = true}], 43: ["dig", {pic = "🌳"}], 82: ["dig", {pic = "💎", dirt = "857a69"}],
 	46: ["pour", {pic = "🌱", dirt = "8a5a3a"}], 47: ["pour", {pic = "🏖", dirt = "e9c98a"}], 83: ["pour", {pic = "🚧", dirt = "9a8f7d"}], 96: ["pour", {pic = "🐮", dirt = "e3bd4f"}],
@@ -25,7 +38,19 @@ const JOBS := {
 	22: ["heal", {pic = "👧", same = true}], 28: ["heal", {pic = "🐱", same = true, shirt = "e9b23b"}], 80: ["heal", {pic = "🧒", same = true, shirt = "8a5a3a"}], 90: ["heal", {pic = "👴", same = true, shirt = "2f5d8a"}],
 	61: ["fetch", {pic = "🧸", perch = "tower"}], 62: ["fetch", {pic = "🐱", perch = "tower"}], 66: ["fetch", {pic = "🧒", perch = "hill"}], 67: ["fetch", {pic = "🐶", perch = "island"}],
 	68: ["fetch", {pic = "🧸", perch = "tower"}], 69: ["fetch", {pic = "🐑", perch = "roof"}], 74: ["fetch", {pic = "🐱", perch = "roof"}], 88: ["fetch", {pic = "⛵", perch = "island"}], 92: ["hoist", {build = ["🧺"], perch = "hill", small = true}]}
-const WORDS := {hose = "Hold your finger on the fire to spray!", foam = "Spray foam on every spot!", pool = "Fill the pool with water!", tow = "Pull the hook to the car, then pull it out!", dig = "Move the digger. Scoop up the dirt, and drop it over there!",
+const WORDS := {gear = "Help the firefighter get dressed!", net = "Move the bouncy net under them, and catch them!", boats = "Spray the water behind the boats, and push them home!", bath = "Scrub all the mud off the fire truck!", brigade = "Tap whoever has the bucket, and pass it on!",
+	chase = "Drive after the fox, and get the donuts back!", lost = "Give everybody what they lost!", jam = "Move the cars aside, so the school bus can go!", keys = "Find the right key for every lock!", rope = "Pull the rope down, again and again!",
+	teeth = "Brush every tooth until it shines!", thorn = "Hold a prickle, and pull it out!", wrap = "Go around and around with the bandage!", soup = "Get some soup with the spoon, and give it to the bear!", beat = "Tap along with the heart!",
+	climb = "Lift the ladder up to each friend, and bring them down!", hydrant = "Bring the hose to the hydrant, then turn the wheel around!", smoke = "Swipe the clouds of smoke away!", bells = "Tap the bell that glows, and play the song!",
+	cones = "Put a cone on every circle!", crossing = "Tap the sign to stop the cars, so everybody can cross!", peek = "Tap to look who is hiding there!", tracks = "Move the magnifying glass, and follow the paw prints!",
+	weave = "Hold and drive to every heart. The cars make room for you!", xray = "Move the magic window, and find what is inside!", cups = "Pour water into every cup!", roll = "Roll the bed up the ramp!",
+	tire = "Pump the handle up and down. Then change the wheel!", jump = "Red goes to red, and black goes to black. Then hold the key!", hubs = "Tap the rolling hubcaps to catch them!",
+	sort = "Put each package in the bin with its color!", paper = "Tap a house to throw it a newspaper!", stamp = "Pull the stamp down on every letter!",
+	flat = "Drive over the bumps and press them flat!", plow = "Push all the snow away!", snowman = "Push the snowball. It gets bigger, and then it makes a snowman!",
+	catch = "Drive under the rocks and catch them!", holes = "Back up to each hole, and fill it!", haul = "Drive the pumpkins over the hills!",
+	bones = "Brush the sand away!", pipes = "Tap the pipes to turn them, so the water can run!",
+	wreck = "Swing the big ball into the old wall!", magnet = "Pick up the metal things, and drop them in the box!", stack = "Tap to let the block go!",
+	hose = "Hold your finger on the fire to spray!", foam = "Spray foam on every spot!", pool = "Fill the pool with water!", tow = "Pull the hook to the car, then pull it out!", dig = "Move the digger. Scoop up the dirt, and drop it over there!",
 	pour = "Slide up to tip the load!", push = "Drive the bulldozer, and push it all into the yellow yard!", lead = "Drive to your friends, and they will follow you!", flock = "Tap each one to help it across!", sweep = "Tap each branch to clear the road!", heal = "Bring each thing to the place that hurts!",
 	mail = "Bring each package to the house with its number!", hoist = "Move the hook. Pick it up, and set it in its place!", fetch = "Bring the basket up there, and carry your friend down!"}
 var g                        # the game
@@ -62,7 +87,8 @@ const TILT := -25.0
 const WIDE := 9.2
 const LAND := {snow = ["eef2f2", "dfe9ee", ["🌲", "🏡", "🌲", "🌲"]], beach = ["e9d3a0", "e3bd4f", ["🏖", "⛵", "🌳", "🏖"]], rock = ["c9b48c", "b89f74", ["🏗", "🌲", "🚧", "🌲"]], air = ["9dbf86", "8d867b", ["✈", "🏢", "✈", "🌳"]],
 	wood = ["7fb070", "6a9b5f", ["🌲", "⛺", "🌲", "🌲"]], farm = ["a9c069", "8fae55", ["🏡", "🌳", "🚜", "🌳"]], fair = ["9ac47e", "7fb070", ["🎢", "🏰", "🎈", "🌳"]], town = ["9ac47e", "7fb070", ["🏠", "🌳", "🏡", "🏠"]]}
-const WHERE := {45: "snow", 91: "snow", 92: "snow", 93: "snow", 47: "beach", 88: "beach", 89: "beach", 103: "beach", 67: "beach", 82: "rock", 83: "rock", 84: "rock", 76: "air", 77: "air", 101: "air",
+const OLD := ["hose", "tow", "dig", "pour", "push", "lead", "flock", "mail", "hoist", "heal", "fetch"]
+const WHERE := {116: "snow", 117: "snow", 118: "rock", 121: "rock", 122: "rock", 123: "rock", 120: "farm", 42: "beach", 115: "rock", 45: "snow", 91: "snow", 92: "snow", 93: "snow", 47: "beach", 88: "beach", 89: "beach", 103: "beach", 67: "beach", 82: "rock", 83: "rock", 84: "rock", 76: "air", 77: "air", 101: "air",
 	4: "wood", 51: "wood", 71: "wood", 79: "wood", 81: "wood", 102: "wood", 66: "wood", 43: "wood", 63: "wood", 48: "wood", 94: "farm", 96: "farm", 104: "farm", 69: "farm", 95: "farm", 13: "farm", 56: "farm", 98: "fair", 105: "fair"}
 func setup(game, id: int) -> void:
 	g = game
@@ -70,7 +96,7 @@ func setup(game, id: int) -> void:
 	kind = JOBS[id][0]
 	how = JOBS[id][1]
 	flying = car.flight
-	back = kind in ["tow", "pour"] or car.vehicle_type == "crane"
+	back = kind in ["tow", "pour", "roll", "holes"] or car.vehicle_type == "crane"
 	position = PLACE
 	ground(LAND[WHERE.get(id, "town")])
 	call("make_" + kind)
@@ -114,7 +140,7 @@ func stand(pic: String, p: Vector3, size: float, faint := false) -> Node3D:
 	n.position = p
 	var q := Sprite3D.new()
 	q.name = "Pic"
-	q.texture = g.art(pic)
+	q.texture = g.art(pic) if pic.unicode_at(0) > 255 else Art.pic(pic)
 	q.pixel_size = size / maxf(q.texture.get_width(), q.texture.get_height())
 	q.position.y = size * 0.47
 	q.rotation.x = -deg_to_rad(-TILT) * 0.55
@@ -267,7 +293,7 @@ func heap(from: float, to: float, n: int, z: float, c: String) -> Heap:
 
 # ---------------------------------------------------------------- the finger
 ## upright: on the wall the machine works along. Otherwise on the ground.
-func flat() -> bool: return kind in ["push", "lead", "flock"]
+func flat() -> bool: return kind in ["push", "lead", "flock", "cones", "tracks", "weave", "flat", "plow", "snowman", "bones", "peek", "hubs", "boats", "chase", "jam"]
 func under(ui: Vector2) -> Vector3:
 	var cam: Camera3D = g.cam
 	var from := cam.project_ray_origin(ui + g.off)
@@ -317,7 +343,8 @@ func tick(dt: float) -> void:
 		return
 	if g.gm.profile.hold:
 		# One big button: the machine works by itself for as long as it is held
-		if g.holding:
+		if g.holding and by_itself(dt): pass
+		elif g.holding:
 			if not pressed:
 				at = at_work()
 				pressed = true
@@ -340,6 +367,9 @@ func tick(dt: float) -> void:
 	was = at
 	place_car()
 	g.progress = maxf(g.progress, clampf(share, 0, 0.99))
+## Newer jobs have their own way of doing it all with one button.
+func by_itself(_dt: float) -> bool: return false
+func mode() -> String: return "tap" if kind == "flock" else "drag"
 func finish() -> void:
 	if over > 0: return
 	over = 0.01

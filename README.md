@@ -81,7 +81,8 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 ## What's new
 
 **Next:**
-- **Snowball fight:** build ten snowballs at once and watch the pyramid grow, up to three of them. Giant, Triple, Bouncy, Frosty and Golden snowballs come out of presents and out of every full pyramid, and a full pyramid can be thrown all at once.
+- **45 new things to do at a rescue in Siren City, 66 in all.** There were 21. 35 of them are brand new calls, and 10 old calls got a better job. The ambulance weaves through traffic, brushes a hippo's teeth and pulls prickles out of a lion's paw. The police car chases a fox with a box of donuts, clears a traffic jam and pulls down a runaway balloon. The fire truck catches jumping animals in a bouncy net, plays the firehouse bells and gets a bath. The bulldozer rolls a snowman, the crane swings a wrecking ball, the excavator digs up a dinosaur, the mail truck sorts, stamps and throws newspapers, the dump truck hauls pumpkins, and the tow truck changes a tire. None of them has a clock, and none can be lost.
+- **Snowball fight:** build ten snowballs at once and watch the pyramid grow, up to three of them. Giant, Triple, Bouncy, Frosty and Golden snowballs come out of presents and out of every full pyramid, and a full pyramid can be thrown all at once. It lives in the arcade now, and one of the calls in Siren City is a snowball fight too.
 - **Alchemist Apprentice is a full roguelite.** There is no tutorial, every door in the workshop is open from night 1, and full nights are the ones it starts with. A lost tower ends a full run, and the book keeps every recipe. Easy and No rush are still on the title page, and there a lost night starts again.
 
 **2.20.1:** Alchemist Apprentice takes its time.

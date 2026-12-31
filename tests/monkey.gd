@@ -91,7 +91,11 @@ func run() -> void:
 	app.after = ""
 	app.open("menu")
 	await frames(30)
-	check(app.where == "hub", "can always get home")
+	if app.where == "arcade":
+		# Out of a cabinet the way home goes past the other cabinets
+		app.open("menu")
+		await frames(30)
+	check(app.where == "hub", "can always get home, now " + app.where)
 	check(root.get_node("Sound").missing.is_empty(), "silent lines: %s" % [root.get_node("Sound").missing])
 	check(save.wallet() >= 0, "stars never go below zero")
 	var places := been.keys()

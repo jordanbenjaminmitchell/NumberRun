@@ -263,7 +263,7 @@ func go():
 
 	# 24. Verify Milestone 3 Live 3D Rescue Showcase & Upgraded JobProps on Mission Arrival
 	g.garage(0)
-	g.start_chosen_mission(5) # A rescue that is played in the live town
+	g.start_chosen_mission(6) # A rescue that is played in the live town
 	g.car.position = g.target
 	g._process(0.02)
 	assert(g.stage == "action" and g.town.visible and g.car.visible and g.props.visible, "Live 3D Rescue Stage did not stay visible on arrival")

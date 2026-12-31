@@ -32,6 +32,12 @@ func go():
 			assert(g.district.road(g.target).distance_to(Vector2i(g.target.x,g.target.z))<4)
 			g.car.position=g.target
 			g._process(.01)
+			if int(s.id)==g.SNOW_DAY:
+				# Played for real in tests/snow.gd
+				assert(g.stage=="snow")
+				g.snow_won()
+				assert(g.stage=="win")
+				continue
 			assert(g.stage=="action")
 			names[g.task]=1
 			if g.task=="work":
@@ -85,7 +91,7 @@ func go():
 			if g.stage!="win":print("FAIL ",s.id,g.task,g.progress)
 			assert(g.stage=="win")
 			await process_frame
-		print("105 missions complete, hold=",hold)
+		print(gm.all_scenarios.size()," missions complete, hold=",hold)
 	print(names.size()," mechanics ",names.keys())
 	g.patrol()
 	g.drive_tick(.1)

@@ -149,18 +149,6 @@ func by_keys(app, save) -> void:
 	await click(Vector2(1500, 540)); 
 	check(g.car.position.distance_to(at) > 0.5, "now a click drives, %s" % g.car.position.distance_to(at))
 	g.gm.profile.mouse = false
-	# The snowball fight with the keys
-	g.go_to_snow(); await frames(8)
-	check(g.stage == "snow", "the snowball fight opens")
-	for q in [[KEY_LEFT, -1], [KEY_D, 1]]:
-		var mx: float = g.snow_job.me.x
-		g.snow_job.me.lucky = 9.0
-		await hold(q[0], 25)
-		check(signf(g.snow_job.me.x - mx) == q[1], "%s runs" % OS.get_keycode_string(q[0]))
-	await hold(KEY_SPACE, 2); await frames(40)
-	check(g.snow_job.hits > 0, "the space bar throws, and hits")
-	await key(KEY_ESCAPE); await frames(6)
-	check(g.stage == "drive", "Esc goes back to town")
 	g.open_swap(); await frames(5); await key(KEY_ESCAPE); await frames(5)
 	check(g.stage == "drive" and g.car.enabled, "Esc closes the swap list")
 	g.garage(5); await frames(10)

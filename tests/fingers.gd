@@ -309,7 +309,7 @@ func town_test(full: bool) -> void:
 	await press_town("go_home") if g.stage == "title" else g.go_home()
 	await until("hub")
 
-## All 105 rescues, each job done with a finger.
+## All the rescues, each job done with a finger.
 func rescue_test() -> void:
 	await enter_town()
 	var gm = g.gm
@@ -339,6 +339,7 @@ func rescue_test() -> void:
 	gm.profile.hold = false
 	var kinds := {}
 	for s in gm.all_scenarios:
+		if int(s.id) == g.SNOW_DAY: continue      # tests/snow.gd
 		g.garage(int(s.mode == "construction"))
 		g.start_chosen_mission(int(s.id))
 		g.car.position = g.target
@@ -406,13 +407,25 @@ func solve(o: Vector2) -> void:
 			# With a finger on the glass, along the way that the helping hand shows
 			var w = g.work
 			var p: Vector2 = w.seen(w.at_work())
-			if w.kind != "flock": down(p + o)
+			if w.mode() == "drag": down(p + o)
 			for i in 3600:
 				if g.stage != "action": break
 				if w.over > 0: await process_frame; continue
 				var to: Vector2 = w.seen(w.guide())
-				if w.kind == "flock":
+				if w.mode() == "tap":
+					if w.pressed: up(p + o)
 					if i % 30 == 0: await tap(to + o)
+				elif w.mode() == "carry":
+					if not w.pressed or w.hold_i < 0:
+						if w.pressed: up(p + o)
+						p = to
+						if i % 20 == 0:
+							await process_frame
+							down(p + o)
+					else:
+						p = p.move_toward(to, 9)
+						move(p + o)
+						if p.distance_to(to) < 12: up(p + o)
 				elif not w.pressed:
 					if i % 20 == 0:
 						up(p + o)

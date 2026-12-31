@@ -187,6 +187,9 @@ func run() -> void:
 		if not g.inside: g.swap_seat(); await frames(2)
 		check(g.seated() and g.want_seat, "%s from the seat" % q.vehicle_type)
 		g.car.position = Vector3(g.target.x, g.car.position.y, g.target.z); await frames(3)
+		if int(q.id) == g.SNOW_DAY:
+			check(g.stage == "snow" and not g.inside and not g.cabin.visible, "the snowball fight is not in the seat")
+			continue
 		check(g.stage == "action" and not g.inside and g.car.model.visible and g.cam.projection == Camera3D.PROJECTION_ORTHOGONAL and not g.cabin.visible, "%s: the rescue is seen from outside, %s" % [q.vehicle_type, g.stage])
 	for k in ["house", "tank", "clock"]:
 		g.start_math(k); await frames(5)

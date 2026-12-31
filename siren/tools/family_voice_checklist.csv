@@ -438,6 +438,144 @@ f6e397b3e8ecf60d299d8900dce066af.mp3,wrong_vehicle,Send the Mail Truck to Meadow
 723c835a474b0725fab3ca03c09e8f78.mp3,wrong_vehicle,Send the Mail Truck to Funfair Park! Try the Mail Truck!
 b551b3a750f21c5d2a53729f1abe0ce7.mp3,celebration,"You did it, Ezra! Hooray! Everyone got their party invite!"
 910130914cba4c4ad09e41efdcf4b6a3.mp3,action_prompt,hold to drop invites!
+cb90e38248d96fd4a099a125eee70a2e.mp3,dispatch,"Calling Ezra! The zoo elephant wants a cool bath, but his pool is empty! Bring a hose to the fire hydrant!"
+a0cffa22db582680f520a7ab24f587cb.mp3,wrong_vehicle,Good try! We need a big hose to fill that pool! Try the Fire Truck!
+698b19c0bacef824d225b54d6bd15384.mp3,celebration,"You did it, Ezra! Splash! That is one happy elephant!"
+15bf6279ddb494a920834fe4e7fd7692.mp3,action_prompt,hold to fill the pool!
+24b4c7dace678c05c195c0d8aa1f6e6f.mp3,dispatch,Calling Ezra! It is concert day at the firehouse! Come and play a song on the big bells!
+3b48a5a0c090bff8381dbbaa82ea27b7.mp3,wrong_vehicle,Good try! The bells belong to the Fire Truck! Try the Fire Truck!
+1e068e2cde57b7894fa93c6fc84e56ea.mp3,celebration,"You did it, Ezra! Ding dong! What a beautiful song!"
+d4e9ddb075d551ce07cbe99227d836c1.mp3,action_prompt,hold to ring the bells!
+301762570555a6be93fedc4074417de3.mp3,dispatch,"Calling Ezra! Watch out! There is a big hole in the road! Put orange cones all around it, so nobody falls in!"
+7b889bb457a4ab80c8114746ee136fb2.mp3,wrong_vehicle,Good try! The Police Car brings the orange cones! Try the Police Car!
+1fb1e26f7b6b661db66c32b9c9a0a4d9.mp3,celebration,"You did it, Ezra! Great job! Now everybody can see the hole!"
+21c88e341a550de3f0e3dbfcfa34d874.mp3,action_prompt,hold to set the cones!
+2dbfe26998f8344f10676315165c5f22.mp3,dispatch,Calling Ezra! Somebody left muddy paw prints all over the garden! Who was it? Follow the clues!
+0d92668b82afb8def47bca9e3f887b8d.mp3,wrong_vehicle,Good try! This mystery needs a Police Car! Try the Police Car!
+14551b8be1fbd2f27d1eb322aacae324.mp3,celebration,"You did it, Ezra! You solved it! It was a sleepy fox!"
+fa13433f4154ba3e55803764be33cb34.mp3,action_prompt,hold to follow the prints!
+e2acbe4e326e99c354a5c9930a31807e.mp3,dispatch,"Calling Ezra! The road is full of cars, and the hospital needs you! Turn on the siren, and drive on through!"
+9988a4aca64f626b28c41744672fb00e.mp3,wrong_vehicle,Good try! Cars make room for the Ambulance! Try the Ambulance!
+379c448ac3bfbed0d9f716459b388ed3.mp3,celebration,"You did it, Ezra! Wee woo! You made it to the hospital!"
+6e2c08ded833f6fe35a22aad8f8dcc16.mp3,action_prompt,hold to drive!
+bc068542903ddb30c561c230ed63b239.mp3,dispatch,"Calling Ezra! Somebody twisted an ankle at the playground! Roll the bed up the ramp, nice and easy!"
+55e64926457f8c47d4b865ac2bd11b6f.mp3,wrong_vehicle,Good try! The Ambulance has a bed on wheels! Try the Ambulance!
+be8618c41da1ce10bcd619cbe00ce4ce.mp3,celebration,"You did it, Ezra! All aboard! That was a smooth ride!"
+ff857c0a8ffeac79bb34c8aacce102df.mp3,action_prompt,hold to roll the bed!
+266abbd3257cffb27b902a7923a9b0db.mp3,dispatch,Calling Ezra! Oh no! All the packages got mixed up at the post office! Can you sort them by color?
+180e5cdf64e1824cea39f2001e1797cc.mp3,wrong_vehicle,Send the Mail Truck to sort the packages! Try the Mail Truck!
+c401810e78674ac07bd6c8fdc7c5f8d5.mp3,celebration,"You did it, Ezra! Perfect! Every package is in the right place!"
+9b53955a70cb11297bc1bf14fb6d9c64.mp3,action_prompt,hold to sort the mail!
+64844743e23cd6d264b24d611dc7406b.mp3,dispatch,Calling Ezra! Good morning! Everybody is waiting for the newspaper! Throw one onto every porch!
+3a8a5be6789d6f3e542b8abb37e3a334.mp3,wrong_vehicle,Send the Mail Truck with the newspapers! Try the Mail Truck!
+a5fd3e98e94ca419968ec2fdd47d78fd.mp3,celebration,"You did it, Ezra! Extra, extra! Everybody got the news!"
+253b1e71d9f7f8c1be148fc9a7168ade.mp3,action_prompt,hold to throw papers!
+8f0110e59211cbbdeb88294eef0de8a0.mp3,dispatch,"Calling Ezra! The stamp machine is broken, and the letters can not go out! Can you stamp them all?"
+2c24dda84a690655f4a127abab5db6d9.mp3,wrong_vehicle,Send the Mail Truck to stamp the letters! Try the Mail Truck!
+a59f6997cf7d47cf317c2286d37b1daa.mp3,celebration,"You did it, Ezra! Stamp, stamp, hooray! The letters are on their way!"
+25d0f67e989e75cead7dda5e9d083030.mp3,action_prompt,hold to stamp!
+d074e15a03b08ef981fd05f2342e2baa.mp3,dispatch,"Calling Ezra! Bump, bump, bump! The new road is full of lumps! Can you press them flat?"
+61aa36668fc4c8acf46110be1e550faf.mp3,wrong_vehicle,Send the heavy Bulldozer to press the road flat! Try the Bulldozer!
+8669134408762669dcf3458134eb97af.mp3,celebration,"You did it, Ezra! So smooth! Now everybody can ride on it!"
+af9f409a0aea91030ed1fe3413d2baee.mp3,action_prompt,hold to flatten!
+84dfa8bb2dced72d4d542e0a16204d33.mp3,dispatch,Calling Ezra! So much snow! Somebody can't get out of the front door! Push all the snow away!
+11e57ee29f86c1d0c44e70967ef4d4b8.mp3,wrong_vehicle,Send the Bulldozer to push the snow! Try the Bulldozer!
+c76a4875ffe9c29cbe3d5870bc3c9e7e.mp3,celebration,"You did it, Ezra! You did it! Time to go sledding!"
+bfef55038596ae21dedd5690bb556756.mp3,action_prompt,hold to plow!
+ef5eae29e55047ab9a2beb4cf2c5979c.mp3,dispatch,"Calling Ezra! The kids want to build the biggest snowman ever, but the snowballs are too heavy! Can you push them?"
+591439e95a349992c265999e951c87f4.mp3,wrong_vehicle,Send the strong Bulldozer to roll the snowballs! Try the Bulldozer!
+3ca853e1d990c4be5b2bcf97506c0eca.mp3,celebration,"You did it, Ezra! Wow! That is the biggest snowman in town!"
+b8f67c229f1b56472bf0d98601e6d45a.mp3,action_prompt,hold to roll!
+aaa0b80c329b1520d24eece7a251762a.mp3,dispatch,"Calling Ezra! The rock machine at the quarry is on, and nobody can stop it! Drive under the rocks and catch them!"
+b83db711ee9663b914d02f01b5d0d434.mp3,wrong_vehicle,Send the Dump Truck to catch the rocks! Try the Dump Truck!
+806e33d539bec2ca27cdb50c09199c8a.mp3,celebration,"You did it, Ezra! Great catch! The truck is full!"
+7c2fadaf9caa076fc67f880d68c1fb54.mp3,action_prompt,hold to catch rocks!
+1578098c1ca302f2876c9255438ec557.mp3,dispatch,Calling Ezra! Ouch! There are four deep holes in the street! Bring some gravel and fill them up!
+64afc2db8f85be7dd6b34fb7ba6c5c66.mp3,wrong_vehicle,Send the Dump Truck with the gravel! Try the Dump Truck!
+67bcd7ada195d0031129e494d937c622.mp3,celebration,"You did it, Ezra! All smooth! No more bumpy rides!"
+87478ccff821e0fd56d67a278cfdaddd.mp3,action_prompt,hold to fill holes!
+4e0ddd78824b4ca5f6929a53a56538f1.mp3,dispatch,Calling Ezra! The farm needs its pumpkins for the big fair! Drive them over the bumpy hills!
+b1de64058461b0face83203251ff5910.mp3,wrong_vehicle,Send the Dump Truck for the pumpkins! Try the Dump Truck!
+044d59abae9375caf0bd409090f7e2e0.mp3,celebration,"You did it, Ezra! Yippee! Every pumpkin made it to the farm!"
+a86d79a5b25feca96fe6a434138c6252.mp3,dispatch,"Calling Ezra! The duck pond has no water! We dug up the pipes, and they are all turned the wrong way!"
+164b4c06df184e52e23b1a615f198aee.mp3,wrong_vehicle,Send the Excavator to fix the pipes! Try the Excavator!
+6924242cd3f340bc76f492649efe79db.mp3,celebration,"You did it, Ezra! Quack, quack! The water is running again!"
+806d42392037e2389cfec78df13be47a.mp3,action_prompt,hold to turn the pipes!
+5d315ac0043ca1896ccbdd41140ef051.mp3,dispatch,"Calling Ezra! The old wall has to go, so we can build a new playground! Bring the big round ball!"
+5bcac8c1b04ff1ee1cac8a83de21ff9a.mp3,wrong_vehicle,Send the Crane with the big ball! Try the Crane!
+13b83548fb3b500064d477f442472976.mp3,celebration,"You did it, Ezra! Crash, boom! Hello, new playground!"
+6fffc863b0e4b4fca7272e0a075cd69f.mp3,action_prompt,hold to swing!
+db1c5039b67e438d04ddf5f66d686935.mp3,dispatch,"Calling Ezra! Gears, bells and tools are all over the ground! Pick them up with the giant magnet!"
+dac35f439f000ad3fe5146a94a951f0b.mp3,wrong_vehicle,Send the Crane with the magnet! Try the Crane!
+6e40d548e9e6e0945a323fb7b8c6dc02.mp3,celebration,"You did it, Ezra! Click, clack! Everything is cleaned up!"
+e62872fd3e1a6cd9e0de970de482f078.mp3,action_prompt,hold to lift!
+2df18ff8f96deb9c8f07d1a28365c35e.mp3,dispatch,Calling Ezra! The toy store wants the tallest block tower in town! Can you stack five giant blocks?
+b147cfb032a64140624e34dc1a50ca48.mp3,wrong_vehicle,Send the Crane to stack the blocks! Try the Crane!
+423a98920c6a70c702d0fba2f823678b.mp3,celebration,"You did it, Ezra! One, two, three, four, five! What a tower!"
+0f444e61296f8e90d02c10df3d1d3d72.mp3,action_prompt,hold to stack!
+634c354a25fdcd61fb77a502d8ebed1a.mp3,dispatch,"Calling Ezra! It is snowing in the park, and the crew wants a snowball fight with the police! Are you ready?"
+7046ca5c099cdc0f9b86f1b47cf05ff5.mp3,wrong_vehicle,Good try! They want to play with the Police Car! Try the Police Car!
+5e8d7c90cd31ebef62b59b106a649ff6.mp3,celebration,"You did it, Ezra! What a snow day! Hot cocoa for everybody!"
+5cfb130fe739dbae8b8c68ce7361423a.mp3,action_prompt,hold to throw!
+14468a6efc51680e1d26979204e4dcd4.mp3,dispatch,"Calling Ezra! A brand new firefighter starts today, but all the gear is mixed up! Can you help with the helmet, the coat, the gloves and the boots?"
+c8680441cfd8784e97b0a7fd3507bb67.mp3,wrong_vehicle,Good try! The gear is on the Fire Truck! Try the Fire Truck!
+8bc2ce6d7e2782285e28c2922df9107a.mp3,celebration,"You did it, Ezra! Looking good! Welcome to the team!"
+6c5f6d35948b125417f402dc7ae5ee1a.mp3,action_prompt,hold to get dressed!
+bdcbe7adf3a97f5f4fa1396f78494575.mp3,dispatch,"Calling Ezra! Some silly animals are up in a tall building, and they want to jump! Bring the big bouncy net!"
+270bda9ab0ad440d4d7257e4607d27ef.mp3,wrong_vehicle,Good try! The Fire Truck has the bouncy net! Try the Fire Truck!
+db4cec09763ec40f437d279c6fbb6a2b.mp3,celebration,"You did it, Ezra! Boing, boing! Everybody landed safely!"
+75a4dee27ba9c5eaccca0240172fa3c9.mp3,action_prompt,hold to catch them!
+2b4ced8a99ebd7fee6c73b27107fe0ff.mp3,dispatch,"Calling Ezra! There is no wind on the pond, and the little boats are stuck! Push them home with water!"
+7687fdad51da4a4483d59eed29ccab2a.mp3,wrong_vehicle,Good try! We need the water from the Fire Truck! Try the Fire Truck!
+6bf32bdfeb2cf641964f96b5aa25262d.mp3,celebration,"You did it, Ezra! Ship ahoy! All the boats are home!"
+d4d64708384152109f5dc8501d798767.mp3,action_prompt,hold to spray!
+e0b847a5ba57ba3cfd30a5a01e8a96df.mp3,dispatch,"Calling Ezra! Oh no, look at your fire truck! It is covered in mud from the last rescue! Time for a bath!"
+cc222517efe58ebf863576ba1819fc17.mp3,wrong_vehicle,Good try! It is the Fire Truck that needs a bath! Try the Fire Truck!
+b9112d8d19a46a35fe9844663908c544.mp3,celebration,"You did it, Ezra! Sparkling clean! Ready for the next call!"
+25347dbb38a05b976446cc2d13bc62ee.mp3,action_prompt,hold to scrub!
+e6f63e5c681cbff9a364666d20ee9a94.mp3,dispatch,"Calling Ezra! The campers want to put out their campfire, but the hose does not reach! Everybody make a line, and pass the bucket!"
+29043393dc0ce45416c481d841bfde12.mp3,wrong_vehicle,Good try! The Fire Truck brings the water! Try the Fire Truck!
+1267e31f87482dea4ab8a1be1aa3a4ab.mp3,celebration,"You did it, Ezra! Great teamwork! The campfire is out!"
+f2e42b4f652c64face31b508b4a77719.mp3,action_prompt,hold to pass the bucket!
+894865e149364d871f81d6a9182f7b82.mp3,dispatch,Calling Ezra! Stop that fox! It ran off with all the donuts from the bakery! Go get them back!
+f7ac91523ef111a900006c4c840dc629.mp3,wrong_vehicle,Good try! This chase needs the Police Car! Try the Police Car!
+43bb5a3f9ed3e345883606a97197d640.mp3,celebration,"You did it, Ezra! Gotcha! The fox says sorry, and shares the donuts!"
+5bdbef20b3f9568a311d7aaf93d07532.mp3,action_prompt,hold to chase!
+d0209ef23cb441ea20cbd2bbbc22937c.mp3,dispatch,Calling Ezra! The lost and found is full! Everybody is looking for something! Who lost what?
+dac559ac354b87e89491b0bed3257d11.mp3,wrong_vehicle,Good try! The Police Car has the lost and found! Try the Police Car!
+0f358f8c01f76ce8dd450460e27606fc.mp3,celebration,"You did it, Ezra! How kind! Everybody has their things back!"
+f756d85371a039162e55f691bd56fff0.mp3,action_prompt,hold to give things back!
+dcdb8bef77fc175d9160907813ac9411.mp3,dispatch,"Calling Ezra! Honk, honk! Nobody can move, and the school bus is stuck! Can you clear the road?"
+73808274383f6716465f3dc45cc27caf.mp3,wrong_vehicle,Good try! The Police Car can clear the road! Try the Police Car!
+a9d37f81226ba25df0c25aa0408acf7a.mp3,celebration,"You did it, Ezra! Beep, beep! The school bus is on its way!"
+66629d336b328be451f446d9e1f1a7e8.mp3,action_prompt,hold to move cars!
+3b57c03cc4e515b063ca3f63be811901.mp3,dispatch,"Calling Ezra! The petting zoo is locked, and the sheep want to come out and play! Which key goes where?"
+60123c1d284edb694785e278c54a5a27.mp3,wrong_vehicle,Good try! The Police Car has all the keys! Try the Police Car!
+4acbf861a6c9410431ac2617a88fdb0a.mp3,celebration,"You did it, Ezra! Click, click, click! Come on out, sheep!"
+9741e7c30d1ea4d54a9ccf72e17f44eb.mp3,action_prompt,hold to open the locks!
+e6466c73d0060ab36d17df5e78fec30b.mp3,dispatch,"Calling Ezra! The giant elephant balloon is floating away from the parade! Grab the rope, and pull it down!"
+11f56128eb6848f92d88fbcdf2324e5a.mp3,wrong_vehicle,Good try! The Police Car is at the parade! Try the Police Car!
+7c07c6fca0a2e982ace0d1491918f3d2.mp3,celebration,"You did it, Ezra! Phew! The parade can go on!"
+133b2b287819909e8a10c3b0496feca5.mp3,action_prompt,hold to pull!
+198d5333535d581d481c6557ea40bf23.mp3,dispatch,"Calling Ezra! The hippo ate a whole wagon of watermelons, and now his teeth are all yellow! Bring a giant toothbrush!"
+1bc015945bf6d0fa4acfb717322e76cc.mp3,wrong_vehicle,Good try! The Ambulance has the giant toothbrush! Try the Ambulance!
+0872e885dde016aa8809c59102600a95.mp3,celebration,"You did it, Ezra! So shiny! What a beautiful smile!"
+b7638355c8673ae32c984a498d4ca22a.mp3,action_prompt,hold to brush!
+bfe99335ff3a4901f90355501d8d847c.mp3,dispatch,Calling Ezra! Ouch! The lion stepped on a cactus! There are prickles in his paw! Can you pull them out?
+886f07a50ef7590137656a7a5a81584e.mp3,wrong_vehicle,Good try! The lion needs the Ambulance! Try the Ambulance!
+3a51dbec3ab35a8023aaa40da17e436b.mp3,celebration,"You did it, Ezra! All better! The lion gives you a big hug!"
+389b30ae8a0f404e15eea6ee4072796b.mp3,dispatch,Calling Ezra! A girl twisted her ankle on the soccer field! Wrap a soft bandage around and around!
+ed869c335a5c2eedc2fab572257d16aa.mp3,wrong_vehicle,Good try! The Ambulance has the bandages! Try the Ambulance!
+2a1689c54834576255d6d9f88f16346a.mp3,celebration,"You did it, Ezra! All wrapped up! Soon she can play again!"
+d36c6eebe12611a5dc68bcf90bb1d66a.mp3,action_prompt,hold to wrap!
+d09ed266de822e0bc9a6fcba5674ea86.mp3,dispatch,"Calling Ezra! Achoo! The bear has a runny nose, and he needs some warm soup! Bring a big spoon!"
+178186a71e7ba147e0b19551f76f6f3c.mp3,wrong_vehicle,Good try! The Ambulance has the soup! Try the Ambulance!
+575c41d782541428574830f02b951590.mp3,celebration,"You did it, Ezra! Yum, yum! The bear feels so much better!"
+bb785dbe3c7f7a27b6b6e6952ac79709.mp3,action_prompt,hold to feed the bear!
+973ad1817da4e81be72b4e0368d6693e.mp3,dispatch,"Calling Ezra! Lub dub, lub dub! It is time for a checkup! Can you tap along with the heartbeat?"
+b75d34b691f82e3d4d0c3e885d9a0dcd.mp3,wrong_vehicle,Good try! The Ambulance has the stethoscope! Try the Ambulance!
+1b7ae17e71cee89123dd27dd745e2ca7.mp3,celebration,"You did it, Ezra! Lub dub! That is one strong heart!"
+8cdc3b419d0e96d4b90dcc3a3abae623.mp3,action_prompt,hold to listen!
 f225bc96f3a759a6b26c1324da6c1855.mp3,system,"Roll out, Liam! Your rescue team is right behind you!"
 b41792ed647a6a03b161cded680999ae.mp3,system,"Patient on board, Liam! Follow the cross to the hospital."
 6be882d559e63bd1226a56a52aa456f8.mp3,system,"You made it, Liam! The doctors will take care of them."
@@ -662,6 +800,76 @@ f48c824d8c209d864f1c149faaeecf73.mp3,celebration,"You did it, Liam! Woohoo! Spec
 dc248e128e4621a7dbd0b935c0610498.mp3,celebration,"You did it, Liam! Ding-ding! Thank you, Mail Truck!"
 e6ff1f236c67edb92ea03c71c1ab9501.mp3,dispatch,Calling Liam! The Funfair Park parade starts soon! Drop off the golden invitations by the Ferris wheel!
 4699e21071828c054aa8f2250e46a177.mp3,celebration,"You did it, Liam! Hooray! Everyone got their party invite!"
+ad654840cac3df3947e40096006d8306.mp3,dispatch,"Calling Liam! The zoo elephant wants a cool bath, but his pool is empty! Bring a hose to the fire hydrant!"
+8c3273c3b9df5543643bc68654607e5c.mp3,celebration,"You did it, Liam! Splash! That is one happy elephant!"
+314b36abb95d9661d5ab72110ecf39f8.mp3,dispatch,Calling Liam! It is concert day at the firehouse! Come and play a song on the big bells!
+4133d21fdb5c6f93bbd9261d1894536f.mp3,celebration,"You did it, Liam! Ding dong! What a beautiful song!"
+962086dc938108a03932fa8c821d7250.mp3,dispatch,"Calling Liam! Watch out! There is a big hole in the road! Put orange cones all around it, so nobody falls in!"
+eb720522597d2090e0fdd0cce5750729.mp3,celebration,"You did it, Liam! Great job! Now everybody can see the hole!"
+b39b2e770f828dc4508796ee9f09c2e8.mp3,dispatch,Calling Liam! Somebody left muddy paw prints all over the garden! Who was it? Follow the clues!
+61c26f64968a7b46bb07d5d611a96693.mp3,celebration,"You did it, Liam! You solved it! It was a sleepy fox!"
+6fecb2541b981603c2be4ae2061eb012.mp3,dispatch,"Calling Liam! The road is full of cars, and the hospital needs you! Turn on the siren, and drive on through!"
+59fa67ff8e9a9752028e7cfbca8c749a.mp3,celebration,"You did it, Liam! Wee woo! You made it to the hospital!"
+9f1e42e1a8b4a6095d31b7aa68ec5847.mp3,dispatch,"Calling Liam! Somebody twisted an ankle at the playground! Roll the bed up the ramp, nice and easy!"
+1ff6679d3ef66b37364442810f0d3c02.mp3,celebration,"You did it, Liam! All aboard! That was a smooth ride!"
+1ec1bcfdfde7bbc8154f48b883ec838b.mp3,dispatch,Calling Liam! Oh no! All the packages got mixed up at the post office! Can you sort them by color?
+50c3f765207f66977994e058412a5973.mp3,celebration,"You did it, Liam! Perfect! Every package is in the right place!"
+2fb6b011158d5728afc3d60c472409fb.mp3,dispatch,Calling Liam! Good morning! Everybody is waiting for the newspaper! Throw one onto every porch!
+38c817506ba6b405ffa02e115ad29b4f.mp3,celebration,"You did it, Liam! Extra, extra! Everybody got the news!"
+58278fed0063c4db853466c6f0be799f.mp3,dispatch,"Calling Liam! The stamp machine is broken, and the letters can not go out! Can you stamp them all?"
+a171f0bdd95a42aa8613f5ce1c4d6541.mp3,celebration,"You did it, Liam! Stamp, stamp, hooray! The letters are on their way!"
+da34b8e756be55dc83f26c7a0c38a07c.mp3,dispatch,"Calling Liam! Bump, bump, bump! The new road is full of lumps! Can you press them flat?"
+7eeca383536adb24ede806bc02e276c7.mp3,celebration,"You did it, Liam! So smooth! Now everybody can ride on it!"
+27c047face2e705acd8f4e8bca323373.mp3,dispatch,Calling Liam! So much snow! Somebody can't get out of the front door! Push all the snow away!
+c6c061db08b0c2e6b2f5ada1e4df907c.mp3,celebration,"You did it, Liam! You did it! Time to go sledding!"
+1e6e20fb59036422ea13bae6ea7128d3.mp3,dispatch,"Calling Liam! The kids want to build the biggest snowman ever, but the snowballs are too heavy! Can you push them?"
+ef0417de381a453dd1996c8d2f843f5d.mp3,celebration,"You did it, Liam! Wow! That is the biggest snowman in town!"
+bb93784fd97c441113b6db3b260bfa32.mp3,dispatch,"Calling Liam! The rock machine at the quarry is on, and nobody can stop it! Drive under the rocks and catch them!"
+fa0c80db411690d8a3f37bb669f90c21.mp3,celebration,"You did it, Liam! Great catch! The truck is full!"
+d39e0dbf780a5c7a454ddc94f887641e.mp3,dispatch,Calling Liam! Ouch! There are four deep holes in the street! Bring some gravel and fill them up!
+68161e21b23830f9e71fc3d5ac9a3dfd.mp3,celebration,"You did it, Liam! All smooth! No more bumpy rides!"
+d009c3847ade64252349a6a9da28efe0.mp3,dispatch,Calling Liam! The farm needs its pumpkins for the big fair! Drive them over the bumpy hills!
+6b1afb1735e1344b88bd9303e4b9f626.mp3,celebration,"You did it, Liam! Yippee! Every pumpkin made it to the farm!"
+4c7183c3d8c1ab6e5279db2d09021d6e.mp3,dispatch,"Calling Liam! The duck pond has no water! We dug up the pipes, and they are all turned the wrong way!"
+4d9e7f45110acd2d360163dc854e7b4d.mp3,celebration,"You did it, Liam! Quack, quack! The water is running again!"
+0b717e9564638b52e598b25b409c47b8.mp3,dispatch,"Calling Liam! The old wall has to go, so we can build a new playground! Bring the big round ball!"
+eb430df464fffdcfa9a8d3cb4e500fae.mp3,celebration,"You did it, Liam! Crash, boom! Hello, new playground!"
+70e3f07436291c2bbbee2a4eb75c406c.mp3,dispatch,"Calling Liam! Gears, bells and tools are all over the ground! Pick them up with the giant magnet!"
+245bee47714475201ee1343ae9c5a461.mp3,celebration,"You did it, Liam! Click, clack! Everything is cleaned up!"
+a8b574d68a2350c42b1482411721674b.mp3,dispatch,Calling Liam! The toy store wants the tallest block tower in town! Can you stack five giant blocks?
+04753331a265d53199470aaa6f0cf4a2.mp3,celebration,"You did it, Liam! One, two, three, four, five! What a tower!"
+79e4f6a0e2d9ee8e8ffceaa9fb4ac505.mp3,dispatch,"Calling Liam! It is snowing in the park, and the crew wants a snowball fight with the police! Are you ready?"
+be557f814eabad04c83483d1a00358cf.mp3,celebration,"You did it, Liam! What a snow day! Hot cocoa for everybody!"
+8d4979fd42876d63e58f05b3a4d4c457.mp3,dispatch,"Calling Liam! A brand new firefighter starts today, but all the gear is mixed up! Can you help with the helmet, the coat, the gloves and the boots?"
+4cdfc8e380def5d6efcbfef50d9f636b.mp3,celebration,"You did it, Liam! Looking good! Welcome to the team!"
+ed792af08a13b9589f45afad830f47c2.mp3,dispatch,"Calling Liam! Some silly animals are up in a tall building, and they want to jump! Bring the big bouncy net!"
+a45d4c33b8dec29ae65337de98f69bea.mp3,celebration,"You did it, Liam! Boing, boing! Everybody landed safely!"
+4b17889622a146c7c972fcd0629263b7.mp3,dispatch,"Calling Liam! There is no wind on the pond, and the little boats are stuck! Push them home with water!"
+dd9ba722531186af626ad17a98d155a5.mp3,celebration,"You did it, Liam! Ship ahoy! All the boats are home!"
+02cfa55d7c53e606a0e9e06e4e2f9505.mp3,dispatch,"Calling Liam! Oh no, look at your fire truck! It is covered in mud from the last rescue! Time for a bath!"
+bb8320db0f792ddff0708bcc459bb568.mp3,celebration,"You did it, Liam! Sparkling clean! Ready for the next call!"
+d5d11cb11af97a0b319a4bac523009dd.mp3,dispatch,"Calling Liam! The campers want to put out their campfire, but the hose does not reach! Everybody make a line, and pass the bucket!"
+562b4b869706f4aa77576e97cbecb2c7.mp3,celebration,"You did it, Liam! Great teamwork! The campfire is out!"
+b2a4ff7e071896ff932b783a9aca28ef.mp3,dispatch,Calling Liam! Stop that fox! It ran off with all the donuts from the bakery! Go get them back!
+b77d97e7c5c8ab9adf7b80ec20d80ba7.mp3,celebration,"You did it, Liam! Gotcha! The fox says sorry, and shares the donuts!"
+993a232c4efdc3418d9bb0fab1791efc.mp3,dispatch,Calling Liam! The lost and found is full! Everybody is looking for something! Who lost what?
+c251a901b98e4a80770b9e325abafea5.mp3,celebration,"You did it, Liam! How kind! Everybody has their things back!"
+1dc7bcf42d7d5ab26722bf30963f5b13.mp3,dispatch,"Calling Liam! Honk, honk! Nobody can move, and the school bus is stuck! Can you clear the road?"
+fc804f0fc9098020fd14d2814d9cc1f2.mp3,celebration,"You did it, Liam! Beep, beep! The school bus is on its way!"
+07351964992c7a503b98b190ac24a035.mp3,dispatch,"Calling Liam! The petting zoo is locked, and the sheep want to come out and play! Which key goes where?"
+e5732fd64c6f57cfd367a421f71b5574.mp3,celebration,"You did it, Liam! Click, click, click! Come on out, sheep!"
+d394877654e92de07f7eb29e8ccd2a89.mp3,dispatch,"Calling Liam! The giant elephant balloon is floating away from the parade! Grab the rope, and pull it down!"
+a2bda66268fc1102449173afb0d833fe.mp3,celebration,"You did it, Liam! Phew! The parade can go on!"
+c987a8fad3be3160dc5c4e4ccf11ad23.mp3,dispatch,"Calling Liam! The hippo ate a whole wagon of watermelons, and now his teeth are all yellow! Bring a giant toothbrush!"
+0ca90cc9445500ea843009aecb3dbcb3.mp3,celebration,"You did it, Liam! So shiny! What a beautiful smile!"
+2858089144a8580a0f263094c96d2e28.mp3,dispatch,Calling Liam! Ouch! The lion stepped on a cactus! There are prickles in his paw! Can you pull them out?
+b6a5a28f5566e334cffe77f33ae83613.mp3,celebration,"You did it, Liam! All better! The lion gives you a big hug!"
+fe0ac513f99f3811f55617d5c0bc73a8.mp3,dispatch,Calling Liam! A girl twisted her ankle on the soccer field! Wrap a soft bandage around and around!
+e62d3e11257e7487ccd612a42fe7f4c7.mp3,celebration,"You did it, Liam! All wrapped up! Soon she can play again!"
+4ecd477a91719a6dbc9abecc2c5c9122.mp3,dispatch,"Calling Liam! Achoo! The bear has a runny nose, and he needs some warm soup! Bring a big spoon!"
+5f66a929417da89b7f5e20fda612edd2.mp3,celebration,"You did it, Liam! Yum, yum! The bear feels so much better!"
+786e0c765f33aaca536d938e16a8e228.mp3,dispatch,"Calling Liam! Lub dub, lub dub! It is time for a checkup! Can you tap along with the heartbeat?"
+e1069a927519816e2b83a8f359af869e.mp3,celebration,"You did it, Liam! Lub dub! That is one strong heart!"
 587cc3d95090474aa8ce548bc81ae964.mp3,system,"Roll out, Captain! Your rescue team is right behind you!"
 6698fe5cd927d6d4c7d3663c00113da3.mp3,system,"Patient on board, Captain! Follow the cross to the hospital."
 b26b911e3a708482fb2cafaf8e287a74.mp3,system,"You made it, Captain! The doctors will take care of them."
@@ -886,6 +1094,76 @@ dffd9fbf9844c0a6978895d16b244c12.mp3,celebration,"You did it, Captain! Woohoo! S
 7939b8d899346189363069091a2dadbe.mp3,celebration,"You did it, Captain! Ding-ding! Thank you, Mail Truck!"
 45515c8a85576509c953e3a656aff582.mp3,dispatch,Calling Captain! The Funfair Park parade starts soon! Drop off the golden invitations by the Ferris wheel!
 7483e1d14c95a2dceb87bc5ff3513df5.mp3,celebration,"You did it, Captain! Hooray! Everyone got their party invite!"
+4091cdfb346202f74318d316f6a0cf72.mp3,dispatch,"Calling Captain! The zoo elephant wants a cool bath, but his pool is empty! Bring a hose to the fire hydrant!"
+c81b40c1e664cc4e7bdac9daea319330.mp3,celebration,"You did it, Captain! Splash! That is one happy elephant!"
+33be411a545909fd716a75a6fd7cf0b5.mp3,dispatch,Calling Captain! It is concert day at the firehouse! Come and play a song on the big bells!
+70e3b4069b439659a1360764c858cae0.mp3,celebration,"You did it, Captain! Ding dong! What a beautiful song!"
+e0acf9879e2890343ada229b0c534749.mp3,dispatch,"Calling Captain! Watch out! There is a big hole in the road! Put orange cones all around it, so nobody falls in!"
+7411acbe11be32db3d9ba7c668744019.mp3,celebration,"You did it, Captain! Great job! Now everybody can see the hole!"
+1e921a1a946bd583bfe8c7e6a14631d8.mp3,dispatch,Calling Captain! Somebody left muddy paw prints all over the garden! Who was it? Follow the clues!
+5f2730536a1c3e0998181d2f518804ba.mp3,celebration,"You did it, Captain! You solved it! It was a sleepy fox!"
+1a585821bc851c8cd3d1df06488b6396.mp3,dispatch,"Calling Captain! The road is full of cars, and the hospital needs you! Turn on the siren, and drive on through!"
+2ab6826497b002218eb10708b85ab785.mp3,celebration,"You did it, Captain! Wee woo! You made it to the hospital!"
+46250c8c8aea60d9f6d939e65318a609.mp3,dispatch,"Calling Captain! Somebody twisted an ankle at the playground! Roll the bed up the ramp, nice and easy!"
+697df726da445a282bd69979b30ad9f7.mp3,celebration,"You did it, Captain! All aboard! That was a smooth ride!"
+090b5dd4ccf6424bd27e936f69cbaee6.mp3,dispatch,Calling Captain! Oh no! All the packages got mixed up at the post office! Can you sort them by color?
+06f3869841c03ac888e00b3bbb8ed3fa.mp3,celebration,"You did it, Captain! Perfect! Every package is in the right place!"
+f016f063c621b85510c4d19fb5643dc7.mp3,dispatch,Calling Captain! Good morning! Everybody is waiting for the newspaper! Throw one onto every porch!
+998898d5808fb5e0a73b6cb8d6a0a686.mp3,celebration,"You did it, Captain! Extra, extra! Everybody got the news!"
+93d3d77881fd0ba61844150a09f73977.mp3,dispatch,"Calling Captain! The stamp machine is broken, and the letters can not go out! Can you stamp them all?"
+e4ee2a1a9c8688591fb55f38ef51fdde.mp3,celebration,"You did it, Captain! Stamp, stamp, hooray! The letters are on their way!"
+ed9c85936d190db8a051e5a9dc022b22.mp3,dispatch,"Calling Captain! Bump, bump, bump! The new road is full of lumps! Can you press them flat?"
+a9e2415cac660c2a91b4152346036374.mp3,celebration,"You did it, Captain! So smooth! Now everybody can ride on it!"
+631a8cfc1bb085ed79af70706c3346b4.mp3,dispatch,Calling Captain! So much snow! Somebody can't get out of the front door! Push all the snow away!
+a6efc4b3ff1c41f3d5c6954a425098d5.mp3,celebration,"You did it, Captain! You did it! Time to go sledding!"
+2912b3aad79b6174c55566fa4c668e03.mp3,dispatch,"Calling Captain! The kids want to build the biggest snowman ever, but the snowballs are too heavy! Can you push them?"
+888ce9a7174d9750a93095d065166772.mp3,celebration,"You did it, Captain! Wow! That is the biggest snowman in town!"
+0101d7a6ffb669d287aebc7ed861c79a.mp3,dispatch,"Calling Captain! The rock machine at the quarry is on, and nobody can stop it! Drive under the rocks and catch them!"
+5910e74552812ffc14eedcdcb145004a.mp3,celebration,"You did it, Captain! Great catch! The truck is full!"
+62aff6beeaf952552b250f245e45ff79.mp3,dispatch,Calling Captain! Ouch! There are four deep holes in the street! Bring some gravel and fill them up!
+3949070355a2fa79defe9c2096d146d9.mp3,celebration,"You did it, Captain! All smooth! No more bumpy rides!"
+750ccfbe8621fd47431f67fc8dc0762b.mp3,dispatch,Calling Captain! The farm needs its pumpkins for the big fair! Drive them over the bumpy hills!
+f440728e166d2aa65cefa7bfbd91c47b.mp3,celebration,"You did it, Captain! Yippee! Every pumpkin made it to the farm!"
+67a2cc84ec921e1be55e334bd86df477.mp3,dispatch,"Calling Captain! The duck pond has no water! We dug up the pipes, and they are all turned the wrong way!"
+f65452e98442c9dfeefb32e0064d2a08.mp3,celebration,"You did it, Captain! Quack, quack! The water is running again!"
+03219e579d4f9b8cf153932472f60087.mp3,dispatch,"Calling Captain! The old wall has to go, so we can build a new playground! Bring the big round ball!"
+a7f5df7501280e7896e4c4d1f32fe4df.mp3,celebration,"You did it, Captain! Crash, boom! Hello, new playground!"
+9143aa23668043aa2535030bfb33c876.mp3,dispatch,"Calling Captain! Gears, bells and tools are all over the ground! Pick them up with the giant magnet!"
+3cae9ccaec3992440ef9eb058a9f8c26.mp3,celebration,"You did it, Captain! Click, clack! Everything is cleaned up!"
+68f68fee6eaf1682dca77e9276ce5939.mp3,dispatch,Calling Captain! The toy store wants the tallest block tower in town! Can you stack five giant blocks?
+c7b27772e65c477de0bb6f76d6579679.mp3,celebration,"You did it, Captain! One, two, three, four, five! What a tower!"
+77dfce4027d4897238d64e2457876b9d.mp3,dispatch,"Calling Captain! It is snowing in the park, and the crew wants a snowball fight with the police! Are you ready?"
+252fc7007c64225e2af4dafaa789a94d.mp3,celebration,"You did it, Captain! What a snow day! Hot cocoa for everybody!"
+013bb231704670f51b3abcff56e6ef60.mp3,dispatch,"Calling Captain! A brand new firefighter starts today, but all the gear is mixed up! Can you help with the helmet, the coat, the gloves and the boots?"
+fd4e3ca902f82752e0bd0c3c4274f54f.mp3,celebration,"You did it, Captain! Looking good! Welcome to the team!"
+c9d3bf7faaf4ab2ef2e4268248cf1b9a.mp3,dispatch,"Calling Captain! Some silly animals are up in a tall building, and they want to jump! Bring the big bouncy net!"
+bd40a2a018bc688e3c7fbe857483c4dc.mp3,celebration,"You did it, Captain! Boing, boing! Everybody landed safely!"
+5d75132f2d8c4fc588689a8f9f0b8d71.mp3,dispatch,"Calling Captain! There is no wind on the pond, and the little boats are stuck! Push them home with water!"
+3d97da31c51e452efb91b03468b4a3cb.mp3,celebration,"You did it, Captain! Ship ahoy! All the boats are home!"
+ddf79f608f758b8dc0524029ba8cdcdc.mp3,dispatch,"Calling Captain! Oh no, look at your fire truck! It is covered in mud from the last rescue! Time for a bath!"
+6a729f81ce56bb3ea5f90155e670e5f2.mp3,celebration,"You did it, Captain! Sparkling clean! Ready for the next call!"
+e50196097ae7d649fe307860f378abe9.mp3,dispatch,"Calling Captain! The campers want to put out their campfire, but the hose does not reach! Everybody make a line, and pass the bucket!"
+96fec3a07fae13fc37445d496326a7d5.mp3,celebration,"You did it, Captain! Great teamwork! The campfire is out!"
+74f37e8b8a8047d12032202ce8edc085.mp3,dispatch,Calling Captain! Stop that fox! It ran off with all the donuts from the bakery! Go get them back!
+e8dd8335b497a73efba28f99d4f80197.mp3,celebration,"You did it, Captain! Gotcha! The fox says sorry, and shares the donuts!"
+34c4ab6421e8c1dbcccb7b268bcaf0a7.mp3,dispatch,Calling Captain! The lost and found is full! Everybody is looking for something! Who lost what?
+c23a0069c78d6b1e6c61feca9fb3dc94.mp3,celebration,"You did it, Captain! How kind! Everybody has their things back!"
+85861c5fac92b47baa7a410f5fc8dc64.mp3,dispatch,"Calling Captain! Honk, honk! Nobody can move, and the school bus is stuck! Can you clear the road?"
+43ef8218b73d77f25aef9a86ee16adf7.mp3,celebration,"You did it, Captain! Beep, beep! The school bus is on its way!"
+369e6ad9577fb48e467e4d55ce866e21.mp3,dispatch,"Calling Captain! The petting zoo is locked, and the sheep want to come out and play! Which key goes where?"
+6c6be82561b02df2cdf4db6239fb4866.mp3,celebration,"You did it, Captain! Click, click, click! Come on out, sheep!"
+4973a92ac7c604c89b347def5d3b6b83.mp3,dispatch,"Calling Captain! The giant elephant balloon is floating away from the parade! Grab the rope, and pull it down!"
+662593f92ae0cba35ff32ae1de18ee66.mp3,celebration,"You did it, Captain! Phew! The parade can go on!"
+6fd86bf7a8c16176e6755a43cdb42084.mp3,dispatch,"Calling Captain! The hippo ate a whole wagon of watermelons, and now his teeth are all yellow! Bring a giant toothbrush!"
+dfec50adaefc97488c6067a1b9532476.mp3,celebration,"You did it, Captain! So shiny! What a beautiful smile!"
+aa9a0bf881d514326546fc5c2b5b9ce4.mp3,dispatch,Calling Captain! Ouch! The lion stepped on a cactus! There are prickles in his paw! Can you pull them out?
+6a3d94e78ef548ec4a8439d6e4e94afd.mp3,celebration,"You did it, Captain! All better! The lion gives you a big hug!"
+a4de503dd4572215e58efe4f159d4001.mp3,dispatch,Calling Captain! A girl twisted her ankle on the soccer field! Wrap a soft bandage around and around!
+1ff476c1ccf70c73bd89197d76c58b5d.mp3,celebration,"You did it, Captain! All wrapped up! Soon she can play again!"
+d01a049be94900d317efccaf9dea485d.mp3,dispatch,"Calling Captain! Achoo! The bear has a runny nose, and he needs some warm soup! Bring a big spoon!"
+0af4aaf100c9128a278317b2057c5625.mp3,celebration,"You did it, Captain! Yum, yum! The bear feels so much better!"
+32e6897875410a7402c6db9619db9ec6.mp3,dispatch,"Calling Captain! Lub dub, lub dub! It is time for a checkup! Can you tap along with the heartbeat?"
+f2786b084a68319ed40f943df456ab36.mp3,celebration,"You did it, Captain! Lub dub! That is one strong heart!"
 8fb9c8ee43dc52b5572458986993d027.mp3,minigame,Find three shiny moon stars! Follow the arrow!
 67bf24c5ff8ea145e1d244e7f0c0d2cf.mp3,minigame,The satellite is broken! Drive over and fix it!
 52d75c4e415fe8a10d5f1f102c1e2fbb.mp3,minigame,Space mail! Take the package to the big glass dome!

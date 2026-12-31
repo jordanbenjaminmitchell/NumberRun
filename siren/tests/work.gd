@@ -29,6 +29,22 @@ func go():
 	await scene_changed
 	g = current_scene
 	var R = load("res://siren/scripts/Rescue.gd")
+	# How many different things there are to do, and that no car or truck does the same thing every time
+	var kinds := {}
+	var by := {}
+	for s in g.gm.all_scenarios:
+		var id := int(s.id)
+		var k: String = "snow" if id == g.SNOW_DAY else R.JOBS[id][0] if R.JOBS.has(id) else ""
+		if k == "":
+			open(id)
+			k = g.task
+		kinds[k] = true
+		if not by.has(s.vehicle_type): by[s.vehicle_type] = {}
+		by[s.vehicle_type][k] = true
+	print(kinds.size(), " kinds: ", by.keys().map(func(v): return "%s %d" % [v, by[v].size()]))
+	check(kinds.size() >= 65, "65 different things to do, %d" % kinds.size())
+	for v in ["mail_truck", "bulldozer", "dump_truck", "excavator", "crane", "tow_truck"]: check(by[v].size() >= 3, v + " has more than one job")
+	for v in ["fire_truck", "police_car", "ambulance"]: check(by[v].size() >= 12, v + " has many")
 	var only = OS.get_environment("ONLY")
 	for hold in [false, true]:
 		g.gm.profile.hold = hold
@@ -42,12 +58,22 @@ func go():
 			var finger: Vector2 = w.seen(w.at_work())
 			var high := 0.0
 			if hold: g.start_action()
-			elif w.kind != "flock": press(finger)
+			elif w.mode() == "drag" and not w.kind in ["heal", "mail"]: press(finger)
 			while g.stage == "action" and secs < 90:
 				if not hold and w.over == 0:
 					var to: Vector2 = w.seen(w.guide())
-					if w.kind == "flock":
+					if w.mode() == "tap":
+						if w.pressed: press(to, false)
 						if int(secs * 60) % 40 == 0: press(to); press(to, false)
+					elif w.mode() == "carry":
+						if not w.pressed or w.hold_i < 0:
+							if w.pressed: press(finger, false)
+							finger = to
+							if int(secs * 60) % 20 == 0: press(finger)
+						else:
+							finger = finger.move_toward(to, 9)
+							drag(finger)
+							if finger.distance_to(to) < 12: press(finger, false)
 					elif w.kind == "heal":
 						if not w.pressed: finger = w.seen(w.at_work() + Vector3(0, 0.45, 0)); press(finger)
 						else: finger = finger.move_toward(to, 8); drag(finger)
@@ -59,6 +85,7 @@ func go():
 							drag(finger)
 							if finger.distance_to(to) < 30: press(finger, false)
 					else:
+						if not w.pressed: finger = w.seen(w.at_work()); press(finger)
 						finger = finger.move_toward(to, 8)
 						drag(finger)
 				check(g.progress >= high - 0.001 or g.stage != "action", "%d never goes back" % id); high = g.progress
@@ -76,7 +103,7 @@ func go():
 	# Two minutes of wild fingers on every kind of job: nothing breaks, nothing gets lost, and it can still be finished
 	g.gm.profile.hold = false
 	seed(7)
-	for id in [4, 85, 31, 41, 46, 44, 86, 11, 100, 48, 61, 21]:
+	for id in [4, 85, 31, 41, 46, 44, 86, 11, 100, 48, 61, 21] + R.JOBS.keys().filter(func(q): return not R.JOBS[q][0] in R.OLD):
 		if only != "" and not str(id) in only.split(","): continue
 		open(id)
 		var w = g.work

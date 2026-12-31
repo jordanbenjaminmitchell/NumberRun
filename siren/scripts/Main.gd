@@ -1368,7 +1368,6 @@ func start_drive(t):
 		_register_retract(btn(230,20,90,82,"✨","",toybox.reset_all_toys,cream),Vector2(-150,-110))
 		var go_wash:Button=btn(22,112,192,82,"🚿","Car Wash",go_to_wash,yellow)
 		_register_retract(go_wash,Vector2(-240,0))
-		_register_retract(btn(22,296 if can_sit() else 202,192,82,char(10052),"Snowballs",go_to_snow,"bfe0f2"),Vector2(-240,0))
 		if gm.turn_taking:
 			_register_retract(btn(910,20,122,82,"🔁",gm.next_turn_name(),open_turn_handoff.bind(true),yellow),Vector2(240,-60))
 		_register_retract(btn(1150,20,104,82,"🚓","",convoy,mint),Vector2(240,-60))
@@ -1460,8 +1459,7 @@ func update_unified_action_button(force:bool=false):
 	var job=is_job_ready()
 	var in_hq=stations.is_in_station()
 	var at_wash:bool=wash_near()
-	var at_snow:bool=not at_wash and snow_near()
-	var key=("job:" if job else ("wash:" if at_wash else "snow:" if at_snow else ("hq:"+str(stations.active_station_idx) if in_hq else "toy:")))+car.vehicle_type+":"+str(toybox.equip_active)+":"+str(not toybox.attached_prop.is_empty())+":"+str(toybox.stretcher_out)+":"+str(toybox.dump_loaded)+":"+str(toybox.heli_landed)
+	var key=("job:" if job else ("wash:" if at_wash else ("hq:"+str(stations.active_station_idx) if in_hq else "toy:")))+car.vehicle_type+":"+str(toybox.equip_active)+":"+str(not toybox.attached_prop.is_empty())+":"+str(toybox.stretcher_out)+":"+str(toybox.dump_loaded)+":"+str(toybox.heli_landed)
 	if not force and key==action_btn_mode and is_instance_valid(event_button):
 		event_button.visible=(jail_time<=0 and hospital_time<=0)
 		return
@@ -1480,10 +1478,6 @@ func update_unified_action_button(force:bool=false):
 		icon="🚿"
 		title="Car Wash"
 		col=yellow
-	elif at_snow:
-		icon=char(10052)
-		title="Snowball fight!"
-		col="bfe0f2"
 	elif in_hq:
 		var hq_lbl=stations.current_station_label()
 		icon=hq_lbl[0]
@@ -1512,9 +1506,6 @@ func on_unified_action():
 		do_event()
 	elif wash_near():
 		open_wash()
-		return
-	elif snow_near():
-		open_snow()
 		return
 	elif stations.is_in_station():
 		stations.trigger_station_alarm()
@@ -2553,58 +2544,42 @@ func reward(line="Great work, {kid}!"):
 	VoiceManager.named(line)
 var friends=preload("res://siren/scripts/Friends.gd").new()
 var puffs=preload("res://siren/scripts/Puffs.gd").new()
-# ---- The snowball fight
+# ---- One rescue is a snowball fight, the same one as in the arcade
 const Snowball=preload("res://scripts/Snowball.gd")
-const SNOW_AT:=Vector3(-8.4,0,-29.3)
-var snow_kids=preload("res://siren/scripts/SnowKids.gd").new()
+const SNOW_DAY:=125
 var snow_job
-func snow_near()->bool:
-	return mode==2 and stage=="drive" and jail_time<=0 and hospital_time<=0 and snow_kids.away(car)<snow_kids.NEAR
-func go_to_snow():
-	if stage!="drive" or mode!=2 or jail_time>0 or hospital_time>0:return
-	open_snow()
 func open_snow():
-	if stage!="drive" or is_instance_valid(snow_job):return
-	hud_retract=0.0
-	steer_hold_t=0.0
-	_update_hud_retract(1.0)
 	stage="snow"
 	car.enabled=false
-	car.steering=false
-	car.reset_sticks()
-	car.velocity=Vector3.ZERO
-	if car.siren_active:car.toggle_siren()
-	car.audio_player.volume_db=-80
 	VoiceManager.stop()
-	for b in ui.get_children():b.hide()
 	town.hide()
 	car.hide()
 	snow_job=Snowball.new()
+	snow_job.rescue=true
 	snow_job.position=-off
 	snow_job.size=Vector2(1280+off.x*2,get_viewport().get_visible_rect().size.y)
 	ui.add_child(snow_job)
 	snow_job.open(self)
 	ui.queue_redraw()
-## Back in town, next to the hill of snow.
-func snow_over():
-	if stage!="snow":return
+func snow_away():
 	snow_job.queue_free()
 	snow_job=null
 	Sound.hush()
 	town.show()
 	car.show()
-	car.audio_player.volume_db=-14
-	for b in ui.get_children():
-		if not b.is_queued_for_deletion():b.show()
-	stage="drive"
-	car.enabled=true
-	update_unified_action_button(true)
+## The house on the screen: back to the calls.
+func snow_over():
+	if stage!="snow":return
+	snow_away()
+	garage(mode)
+func snow_won():
+	if stage!="snow":return
+	snow_away()
+	win()
 func build_walkers():
 	town.add_child(walker_root)
 	town.add_child(friends)
 	friends.setup(self)
-	town.add_child(snow_kids)
-	snow_kids.setup(self,SNOW_AT)
 	add_child(puffs)
 	puffs.setup(car)
 	for i in 30:
@@ -2741,7 +2716,6 @@ func drive_tick(dt):
 	toybox.tick_fx(dt)
 	walk_tick(dt)
 	friends.tick(dt,car)
-	snow_kids.tick(dt,car)
 	for roll in rollers:roll.rotation.y+=dt*5
 	if is_instance_valid(ball_node):
 		if ball_delay<=0 and not car.flight and car.position.distance_to(ball_pos)<2.8:
@@ -3239,6 +3213,11 @@ func arrive():
 		job.size=Vector2(1280+off.x*2,720+off.y*2)
 		ui.add_child(job)
 		return
+	if int(s.id)==SNOW_DAY:
+		# The place is set up, so that the party afterwards has somewhere to be
+		task=""
+		open_snow()
+		return
 	prepare_task()
 	action_ui()
 var action_yaw:float=0.0
@@ -3326,7 +3305,7 @@ var mem_pick=-1
 var scrub_dist=0.0
 var wave_green=true
 var wave_timer=0.0
-const Rescue=preload("res://siren/scripts/Rescue.gd")
+const Rescue=preload("res://siren/scripts/Works.gd")
 var work:Node3D             # the scene where the machine really does the job
 const SIGNS=["🚨","⭐","💧"]
 
@@ -3649,7 +3628,7 @@ func paint_task_hint():
 	if task=="work":
 		if work.pressed or work.over>0:return
 		var ends:Array=work.hand()
-		if work.kind=="flock":paint_hand(ends[1],fposmod(action_time,0.9)<0.55)
+		if work.mode()=="tap":paint_hand(ends[1],fposmod(action_time,0.9)<0.55)
 		elif work.kind=="pour":paint_hand(ends[0]-Vector2(0,150*smoothstep(0.1,0.9,u)))
 		else:paint_hand((ends[0] as Vector2).lerp(ends[1],smoothstep(0.1,0.85,u)))
 		return

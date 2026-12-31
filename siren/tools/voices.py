@@ -73,6 +73,11 @@ for kid in ["Ezra", "Liam", "Captain"]:
         add("celebration", f"You did it, {kid}! " + s["celebration_line"].replace("{kid}", kid))
         prompt = s["action_prompt"].replace("TAP ", "HOLD ")
         add("action_prompt", prompt.lower())
+        # The other stories of the same rescue
+        for o in s.get("others", []):
+            add("dispatch", f"Calling {kid}! " + o["dispatch_script"])
+            add("wrong_vehicle", o.get("wrong_vehicle_hint", s["wrong_vehicle_hint"]) + " Try the " + vname + "!")
+            add("celebration", f"You did it, {kid}! " + o["celebration_line"].replace("{kid}", kid))
 
 # 3. Mini-game, town job and sticker lines
 for world in json.load(open("data/minigames.json", encoding="utf-8")).values():

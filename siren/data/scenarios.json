@@ -718,7 +718,7 @@
         0,
         -22
       ],
-      "pic": "🚗"
+      "pic": "🛞"
     },
     {
       "id": 40,
@@ -1841,6 +1841,601 @@
         -16
       ],
       "pic": "🎈"
+    },
+    {
+      "id": 106,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Fill the Elephant Pool",
+      "dispatch_script": "The zoo elephant wants a cool bath, but his pool is empty! Bring a hose to the fire hydrant!",
+      "wrong_vehicle_hint": "Good try! We need a big hose to fill that pool!",
+      "action_prompt": "HOLD TO FILL THE POOL!",
+      "celebration_line": "Splash! That is one happy elephant!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        6,
+        0,
+        22
+      ],
+      "pic": "🐘"
+    },
+    {
+      "id": 107,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Firehouse Bell Concert",
+      "dispatch_script": "It is concert day at the firehouse! Come and play a song on the big bells!",
+      "wrong_vehicle_hint": "Good try! The bells belong to the Fire Truck!",
+      "action_prompt": "HOLD TO RING THE BELLS!",
+      "celebration_line": "Ding dong! What a beautiful song!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        0,
+        0,
+        -24
+      ],
+      "pic": "🔔"
+    },
+    {
+      "id": 108,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Big Hole in the Road",
+      "dispatch_script": "Watch out! There is a big hole in the road! Put orange cones all around it, so nobody falls in!",
+      "wrong_vehicle_hint": "Good try! The Police Car brings the orange cones!",
+      "action_prompt": "HOLD TO SET THE CONES!",
+      "celebration_line": "Great job! Now everybody can see the hole!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        0,
+        0,
+        18
+      ],
+      "pic": "🚧"
+    },
+    {
+      "id": 109,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "The Paw Print Mystery",
+      "dispatch_script": "Somebody left muddy paw prints all over the garden! Who was it? Follow the clues!",
+      "wrong_vehicle_hint": "Good try! This mystery needs a Police Car!",
+      "action_prompt": "HOLD TO FOLLOW THE PRINTS!",
+      "celebration_line": "You solved it! It was a sleepy fox!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        86,
+        0,
+        112
+      ],
+      "pic": "🔍"
+    },
+    {
+      "id": 110,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Rush Hour to the Hospital",
+      "dispatch_script": "The road is full of cars, and the hospital needs you! Turn on the siren, and drive on through!",
+      "wrong_vehicle_hint": "Good try! Cars make room for the Ambulance!",
+      "action_prompt": "HOLD TO DRIVE!",
+      "celebration_line": "Wee woo! You made it to the hospital!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        22,
+        0,
+        -10
+      ],
+      "pic": "🏥"
+    },
+    {
+      "id": 111,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Bed on Wheels",
+      "dispatch_script": "Somebody twisted an ankle at the playground! Roll the bed up the ramp, nice and easy!",
+      "wrong_vehicle_hint": "Good try! The Ambulance has a bed on wheels!",
+      "action_prompt": "HOLD TO ROLL THE BED!",
+      "celebration_line": "All aboard! That was a smooth ride!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        20,
+        0,
+        4
+      ],
+      "pic": "👦"
+    },
+    {
+      "id": 112,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "Mixed Up Mail",
+      "dispatch_script": "Oh no! All the packages got mixed up at the post office! Can you sort them by color?",
+      "wrong_vehicle_hint": "Send the Mail Truck to sort the packages!",
+      "action_prompt": "HOLD TO SORT THE MAIL!",
+      "celebration_line": "Perfect! Every package is in the right place!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        86,
+        0,
+        102
+      ],
+      "pic": "📦"
+    },
+    {
+      "id": 113,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "Morning Newspapers",
+      "dispatch_script": "Good morning! Everybody is waiting for the newspaper! Throw one onto every porch!",
+      "wrong_vehicle_hint": "Send the Mail Truck with the newspapers!",
+      "action_prompt": "HOLD TO THROW PAPERS!",
+      "celebration_line": "Extra, extra! Everybody got the news!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -16,
+        0,
+        82
+      ],
+      "pic": "🏡"
+    },
+    {
+      "id": 114,
+      "mode": "emergency",
+      "vehicle_type": "mail_truck",
+      "title": "A Stamp on Every Letter",
+      "dispatch_script": "The stamp machine is broken, and the letters can not go out! Can you stamp them all?",
+      "wrong_vehicle_hint": "Send the Mail Truck to stamp the letters!",
+      "action_prompt": "HOLD TO STAMP!",
+      "celebration_line": "Stamp, stamp, hooray! The letters are on their way!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        16,
+        0,
+        94
+      ],
+      "pic": "📤"
+    },
+    {
+      "id": 115,
+      "mode": "construction",
+      "vehicle_type": "bulldozer",
+      "title": "The Bumpy Road",
+      "dispatch_script": "Bump, bump, bump! The new road is full of lumps! Can you press them flat?",
+      "wrong_vehicle_hint": "Send the heavy Bulldozer to press the road flat!",
+      "action_prompt": "HOLD TO FLATTEN!",
+      "celebration_line": "So smooth! Now everybody can ride on it!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -12,
+        0,
+        -22
+      ],
+      "pic": "🏁"
+    },
+    {
+      "id": 116,
+      "mode": "construction",
+      "vehicle_type": "bulldozer",
+      "title": "Snowed In",
+      "dispatch_script": "So much snow! Somebody can't get out of the front door! Push all the snow away!",
+      "wrong_vehicle_hint": "Send the Bulldozer to push the snow!",
+      "action_prompt": "HOLD TO PLOW!",
+      "celebration_line": "You did it! Time to go sledding!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -20,
+        0,
+        104
+      ],
+      "pic": "❄"
+    },
+    {
+      "id": 117,
+      "mode": "construction",
+      "vehicle_type": "bulldozer",
+      "title": "The Biggest Snowman",
+      "dispatch_script": "The kids want to build the biggest snowman ever, but the snowballs are too heavy! Can you push them?",
+      "wrong_vehicle_hint": "Send the strong Bulldozer to roll the snowballs!",
+      "action_prompt": "HOLD TO ROLL!",
+      "celebration_line": "Wow! That is the biggest snowman in town!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -20,
+        0,
+        104
+      ],
+      "pic": "❄"
+    },
+    {
+      "id": 118,
+      "mode": "construction",
+      "vehicle_type": "dump_truck",
+      "title": "Raining Rocks",
+      "dispatch_script": "The rock machine at the quarry is on, and nobody can stop it! Drive under the rocks and catch them!",
+      "wrong_vehicle_hint": "Send the Dump Truck to catch the rocks!",
+      "action_prompt": "HOLD TO CATCH ROCKS!",
+      "celebration_line": "Great catch! The truck is full!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        108,
+        0,
+        96
+      ],
+      "pic": "🪨"
+    },
+    {
+      "id": 119,
+      "mode": "construction",
+      "vehicle_type": "dump_truck",
+      "title": "Fill the Potholes",
+      "dispatch_script": "Ouch! There are four deep holes in the street! Bring some gravel and fill them up!",
+      "wrong_vehicle_hint": "Send the Dump Truck with the gravel!",
+      "action_prompt": "HOLD TO FILL HOLES!",
+      "celebration_line": "All smooth! No more bumpy rides!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -18,
+        0,
+        -4
+      ],
+      "pic": "🕳"
+    },
+    {
+      "id": 120,
+      "mode": "construction",
+      "vehicle_type": "dump_truck",
+      "title": "Pumpkins over the Hills",
+      "dispatch_script": "The farm needs its pumpkins for the big fair! Drive them over the bumpy hills!",
+      "wrong_vehicle_hint": "Send the Dump Truck for the pumpkins!",
+      "action_prompt": "HOLD TO DRIVE!",
+      "celebration_line": "Yippee! Every pumpkin made it to the farm!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        18,
+        0,
+        90
+      ],
+      "pic": "🚜"
+    },
+    {
+      "id": 121,
+      "mode": "construction",
+      "vehicle_type": "excavator",
+      "title": "The Broken Water Pipes",
+      "dispatch_script": "The duck pond has no water! We dug up the pipes, and they are all turned the wrong way!",
+      "wrong_vehicle_hint": "Send the Excavator to fix the pipes!",
+      "action_prompt": "HOLD TO TURN THE PIPES!",
+      "celebration_line": "Quack, quack! The water is running again!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        96,
+        0,
+        106
+      ],
+      "pic": "🔧"
+    },
+    {
+      "id": 122,
+      "mode": "construction",
+      "vehicle_type": "crane",
+      "title": "The Old Brick Wall",
+      "dispatch_script": "The old wall has to go, so we can build a new playground! Bring the big round ball!",
+      "wrong_vehicle_hint": "Send the Crane with the big ball!",
+      "action_prompt": "HOLD TO SWING!",
+      "celebration_line": "Crash, boom! Hello, new playground!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        96,
+        0,
+        114
+      ],
+      "pic": "🧱"
+    },
+    {
+      "id": 123,
+      "mode": "construction",
+      "vehicle_type": "crane",
+      "title": "The Magnet Mess",
+      "dispatch_script": "Gears, bells and tools are all over the ground! Pick them up with the giant magnet!",
+      "wrong_vehicle_hint": "Send the Crane with the magnet!",
+      "action_prompt": "HOLD TO LIFT!",
+      "celebration_line": "Click, clack! Everything is cleaned up!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        16,
+        0,
+        17
+      ],
+      "pic": "🧲"
+    },
+    {
+      "id": 124,
+      "mode": "construction",
+      "vehicle_type": "crane",
+      "title": "The Tallest Block Tower",
+      "dispatch_script": "The toy store wants the tallest block tower in town! Can you stack five giant blocks?",
+      "wrong_vehicle_hint": "Send the Crane to stack the blocks!",
+      "action_prompt": "HOLD TO STACK!",
+      "celebration_line": "One, two, three, four, five! What a tower!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        0,
+        0,
+        -10
+      ],
+      "pic": "🧱"
+    },
+    {
+      "id": 125,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Snow Day Showdown",
+      "dispatch_script": "It is snowing in the park, and the crew wants a snowball fight with the police! Are you ready?",
+      "wrong_vehicle_hint": "Good try! They want to play with the Police Car!",
+      "action_prompt": "HOLD TO THROW!",
+      "celebration_line": "What a snow day! Hot cocoa for everybody!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        14,
+        0,
+        102
+      ],
+      "pic": "❄"
+    },
+    {
+      "id": 126,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "New Firefighter, First Day",
+      "dispatch_script": "A brand new firefighter starts today, but all the gear is mixed up! Can you help with the helmet, the coat, the gloves and the boots?",
+      "wrong_vehicle_hint": "Good try! The gear is on the Fire Truck!",
+      "action_prompt": "HOLD TO GET DRESSED!",
+      "celebration_line": "Looking good! Welcome to the team!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        6,
+        0,
+        22
+      ],
+      "pic": "⛑"
+    },
+    {
+      "id": 127,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Jump into the Net",
+      "dispatch_script": "Some silly animals are up in a tall building, and they want to jump! Bring the big bouncy net!",
+      "wrong_vehicle_hint": "Good try! The Fire Truck has the bouncy net!",
+      "action_prompt": "HOLD TO CATCH THEM!",
+      "celebration_line": "Boing, boing! Everybody landed safely!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        0,
+        0,
+        -24
+      ],
+      "pic": "🐵"
+    },
+    {
+      "id": 128,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Little Boats on the Pond",
+      "dispatch_script": "There is no wind on the pond, and the little boats are stuck! Push them home with water!",
+      "wrong_vehicle_hint": "Good try! We need the water from the Fire Truck!",
+      "action_prompt": "HOLD TO SPRAY!",
+      "celebration_line": "Ship ahoy! All the boats are home!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        14,
+        0,
+        18
+      ],
+      "pic": "⛵"
+    },
+    {
+      "id": 129,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Muddy Fire Truck",
+      "dispatch_script": "Oh no, look at your fire truck! It is covered in mud from the last rescue! Time for a bath!",
+      "wrong_vehicle_hint": "Good try! It is the Fire Truck that needs a bath!",
+      "action_prompt": "HOLD TO SCRUB!",
+      "celebration_line": "Sparkling clean! Ready for the next call!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -22,
+        0,
+        16
+      ],
+      "pic": "🧽"
+    },
+    {
+      "id": 130,
+      "mode": "emergency",
+      "vehicle_type": "fire_truck",
+      "title": "Pass the Bucket",
+      "dispatch_script": "The campers want to put out their campfire, but the hose does not reach! Everybody make a line, and pass the bucket!",
+      "wrong_vehicle_hint": "Good try! The Fire Truck brings the water!",
+      "action_prompt": "HOLD TO PASS THE BUCKET!",
+      "celebration_line": "Great teamwork! The campfire is out!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -18,
+        0,
+        8
+      ],
+      "pic": "🪣"
+    },
+    {
+      "id": 131,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "The Donut Chase",
+      "dispatch_script": "Stop that fox! It ran off with all the donuts from the bakery! Go get them back!",
+      "wrong_vehicle_hint": "Good try! This chase needs the Police Car!",
+      "action_prompt": "HOLD TO CHASE!",
+      "celebration_line": "Gotcha! The fox says sorry, and shares the donuts!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        0,
+        0,
+        18
+      ],
+      "pic": "🍩"
+    },
+    {
+      "id": 132,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Lost and Found",
+      "dispatch_script": "The lost and found is full! Everybody is looking for something! Who lost what?",
+      "wrong_vehicle_hint": "Good try! The Police Car has the lost and found!",
+      "action_prompt": "HOLD TO GIVE THINGS BACK!",
+      "celebration_line": "How kind! Everybody has their things back!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -12,
+        0,
+        -16
+      ],
+      "pic": "📦"
+    },
+    {
+      "id": 133,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "The Great Traffic Jam",
+      "dispatch_script": "Honk, honk! Nobody can move, and the school bus is stuck! Can you clear the road?",
+      "wrong_vehicle_hint": "Good try! The Police Car can clear the road!",
+      "action_prompt": "HOLD TO MOVE CARS!",
+      "celebration_line": "Beep, beep! The school bus is on its way!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        0,
+        0,
+        0
+      ],
+      "pic": "🚌"
+    },
+    {
+      "id": 134,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Three Locks on the Gate",
+      "dispatch_script": "The petting zoo is locked, and the sheep want to come out and play! Which key goes where?",
+      "wrong_vehicle_hint": "Good try! The Police Car has all the keys!",
+      "action_prompt": "HOLD TO OPEN THE LOCKS!",
+      "celebration_line": "Click, click, click! Come on out, sheep!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -20,
+        0,
+        -6
+      ],
+      "pic": "🔒"
+    },
+    {
+      "id": 135,
+      "mode": "emergency",
+      "vehicle_type": "police_car",
+      "title": "Runaway Parade Balloon",
+      "dispatch_script": "The giant elephant balloon is floating away from the parade! Grab the rope, and pull it down!",
+      "wrong_vehicle_hint": "Good try! The Police Car is at the parade!",
+      "action_prompt": "HOLD TO PULL!",
+      "celebration_line": "Phew! The parade can go on!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        78,
+        0,
+        12
+      ],
+      "pic": "🎈"
+    },
+    {
+      "id": 136,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "The Biggest Smile in the Zoo",
+      "dispatch_script": "The hippo ate a whole wagon of watermelons, and now his teeth are all yellow! Bring a giant toothbrush!",
+      "wrong_vehicle_hint": "Good try! The Ambulance has the giant toothbrush!",
+      "action_prompt": "HOLD TO BRUSH!",
+      "celebration_line": "So shiny! What a beautiful smile!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -16,
+        0,
+        4
+      ],
+      "pic": "🍉"
+    },
+    {
+      "id": 137,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Prickles in the Paw",
+      "dispatch_script": "Ouch! The lion stepped on a cactus! There are prickles in his paw! Can you pull them out?",
+      "wrong_vehicle_hint": "Good try! The lion needs the Ambulance!",
+      "action_prompt": "HOLD TO PULL!",
+      "celebration_line": "All better! The lion gives you a big hug!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        0,
+        0,
+        14
+      ],
+      "pic": "🌿"
+    },
+    {
+      "id": 138,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Wrap It Up",
+      "dispatch_script": "A girl twisted her ankle on the soccer field! Wrap a soft bandage around and around!",
+      "wrong_vehicle_hint": "Good try! The Ambulance has the bandages!",
+      "action_prompt": "HOLD TO WRAP!",
+      "celebration_line": "All wrapped up! Soon she can play again!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        4,
+        0,
+        -14
+      ],
+      "pic": "🩹"
+    },
+    {
+      "id": 139,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Soup for a Sick Bear",
+      "dispatch_script": "Achoo! The bear has a runny nose, and he needs some warm soup! Bring a big spoon!",
+      "wrong_vehicle_hint": "Good try! The Ambulance has the soup!",
+      "action_prompt": "HOLD TO FEED THE BEAR!",
+      "celebration_line": "Yum, yum! The bear feels so much better!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        -14,
+        0,
+        18
+      ],
+      "pic": "💧"
+    },
+    {
+      "id": 140,
+      "mode": "emergency",
+      "vehicle_type": "ambulance",
+      "title": "Listen to the Heart",
+      "dispatch_script": "Lub dub, lub dub! It is time for a checkup! Can you tap along with the heartbeat?",
+      "wrong_vehicle_hint": "Good try! The Ambulance has the stethoscope!",
+      "action_prompt": "HOLD TO LISTEN!",
+      "celebration_line": "Lub dub! That is one strong heart!",
+      "sound_cue": "sparkle_heal",
+      "target_zone": [
+        68,
+        0,
+        100
+      ],
+      "pic": "👦"
     }
   ]
 }
