@@ -32,9 +32,6 @@ var pose := 0.0
 var note := ""
 var note_t := 0.0
 var help_rest := 0.0
-var coach := ""               # the first night shows one thing at a time
-var coached := {}
-var teach := false
 var said := {}
 var wait_for_me := false      # no rush: the night only moves while the player does something
 var budget := 0.0             # how much longer it moves
@@ -55,7 +52,6 @@ func _ready() -> void:
 	back_drop.show_behind_parent = true
 	back_drop.draw.connect(paint_back)
 	add_child(back_drop)
-	teach = g.set_up.get("coached", false) != true and s.day == 1
 	resized.connect(fit)
 	fit()
 	for e in s.schedule: P.pic("f_" + e.kind)
@@ -172,7 +168,6 @@ func down(p: Vector2, who: int) -> void:
 	if p.y > size.y - DOCK: return
 	finger = who
 	move(p)
-	if coach == "bottle" or coach == "steam_pick": return
 	if chosen == "Spell": use("Spell", aim)
 
 ## On a computer: the numbers pick what is in the dock, the space bar is the light bulb, and P is a rest.
@@ -254,8 +249,6 @@ func step(d: float) -> void:
 			set_process(false)
 			g.carry_on()
 		return
-	if teach: lesson()
-	if coach != "" and coach != "wand" and coach != "help": return events()
 	if finger != -9 and chosen == "Spell" and aim != Vector2.INF: use("Spell", aim)
 	if not waiting.is_empty():
 		waiting.t -= d
@@ -302,7 +295,7 @@ func wave_on(n: int) -> void:
 
 ## The first time a new kind of foe walks in, everything stops for its card.
 func meet() -> void:
-	if card or resting or over >= 0 or s.phase != "siege" or coach != "" or finger != -9 or chosen != "Spell": return
+	if card or resting or over >= 0 or s.phase != "siege" or finger != -9 or chosen != "Spell": return
 	var met: Array = g.set_up.get("met", [])
 	for e in s.enemies:
 		if e.hp <= 0 or e.x > 870 or e.kind in met or not g.words.foes.has(e.kind): continue
@@ -354,10 +347,6 @@ func meet_over(sure := false) -> void:
 func finish() -> void:
 	over = 0.0
 	finger = -9
-	coach = ""
-	if teach:
-		g.set_up.coached = true
-		g.Keep.keep_settings(g.set_up)
 	for id in seen: gone.append({x = seen[id].x, y = seen[id].y, kind = seen[id].kind, t = randf(), fast = randf() * 90})
 	seen = {}
 	g.keep()
@@ -382,7 +371,6 @@ func events() -> void:
 			"reaction":
 				fx.append({what = "word", p = e.pos - Vector2(0, 60), s = "Steam!", t = 0.0, long = 1.1})
 				g.sounds.play("squeak", 0.7)
-				coached.steam = true
 			"hit":
 				if seen.has(e.enemy): seen[e.enemy].hit = 0.12
 				if e.get("source", "") == "Spell": clink(e)
@@ -400,7 +388,6 @@ func events() -> void:
 				g.sounds.play("bump")
 			"deploy":
 				g.sounds.play("trade")
-				coached.turret = true
 			"load":
 				g.sounds.play("ding")
 				tell("Loaded! %d shots" % s.turret.shots)
@@ -435,64 +422,6 @@ func clink(e: Dictionary) -> void:
 			said.armor = true
 			var help: Array = Help.answers(s, q.kind, true)
 			tell("Thick armor! " + ("Try " + s.POTIONS[help[0]].label + "." if help.size() else "Keep zapping."))
-
-# ---------------------------------------------------------------- the first night
-func coach_on(what: String, line: String) -> void:
-	if coach == what: return
-	s.cast_cooldown = 0.0
-	coach = what
-	if line != "": g.say([line])
-
-func lesson() -> void:
-	var alive: Array = s.enemies.filter(func(e): return e.hp > 0 and e.x < 880)
-	if coach == "" :
-		if not coached.has("wand") and alive.size(): coach_on("wand", "u_t_wand")
-		elif coached.has("wand") and not coached.has("bottle") and s.clock > 7 and alive.size() >= 2 and s.stock.get("Fire", 0) > 0: coach_on("bottle", "u_t_bottle")
-		elif coached.has("bottle") and not coached.has("turret") and s.clock > 11.5 and s.deployments_left > 0: coach_on("turret", "u_t_turret")
-		elif coached.has("turret") and not coached.has("water") and s.clock > 14 and alive.size() >= 2 and s.stock.get("Water", 0) > 0: coach_on("water", "u_t_water")
-		elif coached.has("water") and not coached.has("steam") and s.stock.get("Fire", 0) > 0 and alive.any(func(e): return e.wet > 1): coach_on("steam", "u_t_steam")
-		elif coached.has("bottle") and not coached.has("help") and s.clock > 22: coach_on("help", "u_t_help")
-	match coach:
-		"wand":
-			if s.stats.basic_casts >= 3 or s.clock > 6.5: done("wand")
-		"bottle":
-			if chosen == "Fire" and not said.has("throw"):
-				said.throw = true
-				g.say(["u_t_throw"])
-			if s.stats.throws > 0: done("bottle")
-		"turret": if s.turret.life > 0: done("turret")
-		"water": if s.projectiles.any(func(p): return p.kind == "Water"): done("water")
-		"steam": if s.projectiles.any(func(p): return p.kind == "Fire"): done("steam")
-		"help": if s.clock > 26 or help_rest > 0: done("help")
-
-func done(what: String) -> void:
-	coached[what] = true
-	coach = ""
-	g.sounds.play("ding")
-
-## Where the paper hand points.
-func hand_at() -> Vector2:
-	var slot := func(n: String) -> Vector2:
-		for q in slots: if q[1] == n: return q[0].get_center()
-		return Vector2.INF
-	var crowd := func() -> Vector2:
-		var best := Vector2.INF
-		var n := 0
-		for a in s.enemies:
-			if a.hp <= 0 or a.x < 240 or a.x > 900: continue
-			var c := 0
-			for b in s.enemies: if b.hp > 0 and absf(a.x - b.x) < 80: c += 1
-			if c > n:
-				n = c
-				best = Vector2(a.x, a.y - 15)
-		return px(best) if best != Vector2.INF else best
-	match coach:
-		"wand", "": return crowd.call()
-		"bottle", "steam": return crowd.call() if chosen == "Fire" else slot.call("Fire")
-		"water": return crowd.call() if chosen == "Water" else slot.call("Water")
-		"turret": return px(s.PADS[1]) if chosen == "Turret" else slot.call("Turret")
-		"help": return slot.call("bulb")
-	return Vector2.INF
 
 # ---------------------------------------------------------------- pausing
 func rest() -> void:
@@ -603,10 +532,9 @@ func _draw() -> void:
 	aiming()
 	hud()
 	dock()
-	if teach and coach != "": pointer()
-	if note_t > 0 and over < 0 and coach == "": P.text(self, note, Vector2(size.x / 2, 152), 34, P.INK, true)
-	elif chosen != "Spell" and over < 0 and coach == "": P.text(self, about(), Vector2(size.x / 2, 152), P.size_for(about(), size.x - 760, 28, 20), P.INK, true)
-	if banner_t > 0 and over < 0 and coach == "" and chosen == "Spell": big_words()
+	if note_t > 0 and over < 0: P.text(self, note, Vector2(size.x / 2, 152), 34, P.INK, true)
+	elif chosen != "Spell" and over < 0: P.text(self, about(), Vector2(size.x / 2, 152), P.size_for(about(), size.x - 760, 28, 20), P.INK, true)
+	if banner_t > 0 and over < 0 and chosen == "Spell": big_words()
 
 ## What the thing in hand does.
 func about() -> String:
@@ -917,12 +845,3 @@ func tag(label: String, r: Rect2, last := false) -> void:
 	var words := label
 	if P.wide(words, 19) > r.size.x - 6 and words.contains(" "): words = words.split(" ")[-1 if last else 0]
 	P.text(self, words, Vector2(r.get_center().x, r.end.y - 16), P.size_for(words, r.size.x - 8, 20, 13), P.INK)
-
-func pointer() -> void:
-	var at := hand_at()
-	var line: String = {wand = "Tap a foe! Hold to keep zapping.", bottle = "Tap the Fire bottle!" if chosen != "Fire" else "Now tap the crowd!", turret = "Tap the turret!" if chosen != "Turret" else "Tap a glowing circle!", water = "Tap Water!" if chosen != "Water" else "Throw it on them!", steam = "They are wet. Tap Fire!" if chosen != "Fire" else "Throw it! Make steam!", help = "Stuck? Tap the light bulb!"}.get(coach, "")
-	P.text(self, line, Vector2(size.x / 2, 148), 38, P.INK, true)
-	if at == Vector2.INF: return
-	var press := fmod(t, 1.0) < 0.4
-	if press: P.ring(self, at, 42, P.RED, 8)
-	P.fit(self, "e_hand", at + Vector2(22, 48 if press else 66), Vector2(96, 96))

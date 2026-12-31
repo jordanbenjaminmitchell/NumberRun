@@ -108,13 +108,6 @@ func run() -> void:
 			check(g.where != "field" or g.page.stranger != kind, "the card closes, " + kind)
 			continue
 		if g.page.resting: await tap(g.page.find_children("*", "Button", true, false)[0].get_global_rect().get_center())
-		# The first night shows what to do, and waits for it
-		if g.page.coach in ["bottle", "steam", "water", "turret"]:
-			var want: String = {bottle = "Fire", steam = "Fire", water = "Water", turret = "Turret"}[g.page.coach]
-			var slot: Array = g.page.slots.filter(func(q): return q[1] == want)
-			await tap(slot[0][0].get_center() if g.page.chosen != want and not slot.is_empty() else g.page.hand_at())
-			await frames(8)
-			continue
 		var foes: Array = s.enemies.filter(func(e): return e.hp > 0 and e.x > 222 and e.x < 925)
 		if not foes.is_empty():
 			foes.sort_custom(func(a, b): return a.x < b.x)

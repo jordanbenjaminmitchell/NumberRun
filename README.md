@@ -80,6 +80,9 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**Next:**
+- **Alchemist Apprentice is a full roguelite.** There is no tutorial, every door in the workshop is open from night 1, and full nights are the ones it starts with. A lost tower ends a full run, and the book keeps every recipe. Easy and No rush are still on the title page, and there a lost night starts again.
+
 **2.20.1:** Alchemist Apprentice takes its time.
 - **Half as many foes, and twice the time.** A night is 23 to 42 foes in about a minute, a little less on Full. It used to be 41 to 90 in thirty seconds. They get tougher little by little from night 1 to night 9.
 - **Three waves, with a breather between them.** The next wave waits while you clear the road, and foes slow down while you aim a bottle.

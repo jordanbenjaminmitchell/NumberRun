@@ -157,11 +157,8 @@ func item(id: String) -> Dictionary:
 
 # ---------------------------------------------------------------- the page
 func locked(what: String) -> int:
-	# The first time through, the workshop opens up night by night
-	if s.bound_essences.size() > 0: return 0
-	var n: int = {read = 2, turret = 2, shop = 2, deal = 4, tech = 4}.get(what, 0)
-	if what in ["deal", "tech"]: return n if s.day < n else 0
-	return n if maxi(s.furthest_night, s.day) < n else 0
+	# Everything is open from the first night. Deals and tricks only exist from night 4 on
+	return 4 if what in ["deal", "tech"] and s.day < 4 and s.bound_essences.is_empty() else 0
 
 func add(b: Button) -> Button:
 	add_child(b)

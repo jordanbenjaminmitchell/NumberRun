@@ -21,7 +21,6 @@ func go() -> void:
 	await wait(5)
 	var s = m.sim
 	m.set_up.tale = true
-	m.set_up.coached = true
 	s.furthest_night = 9
 	for k in ["Acid", "Salt", "Moon", "Air", "Liquid", "Sun", "Iron"]: s.active_essences.append(k)
 	for k in ["Steam", "Flood"]: s.known_recipes[k] = true

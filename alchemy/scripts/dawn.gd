@@ -19,7 +19,7 @@ func _ready() -> void:
 			worst = k
 	if most < 4 and won: worst = ""
 	g.sounds.tune("night")
-	var lines: Array = ["u_win%d" % (s.day % 3)] if won else ["u_lose"]
+	var lines: Array = ["u_win%d" % (s.day % 3)] if won else ["u_lose" if s.gentle else "u_over"]
 	if worst != "": lines.append("f_" + worst)
 	if won and not s.stats.has("paid"):
 		# Once for every night, also when the page is opened again
@@ -35,17 +35,18 @@ func build() -> void:
 	add_child(Key.make(Rect2(20, 16, 84, 84), "home", "", P.RED, func():
 		g.sounds.play("tap")
 		g.go("title")))
-	var b := Key.make(Rect2(size.x / 2 - 250, size.y - 132, 500, 112), "next", "Next night" if won else "Try this night again", P.GREEN, func():
+	var b := Key.make(Rect2(size.x / 2 - 250, size.y - 132, 500, 112), "next", "Next night" if won else "Try this night again" if s.gentle else "New run", P.GREEN, func():
 		g.sounds.play("ding")
 		if won: s.next_night()
-		else: g.try_again()
+		elif s.gentle: g.try_again()
+		else: g.new_run()
 		g.suit()
 		g.keep()
 		g.go("night"))
 	b.picked = true
 	b.size_px = 46 if won else 38
 	add_child(b)
-	if won: return
+	if won or not s.gentle: return
 	var fresh := Key.make(Rect2(size.x - 264, size.y - 116, 240, 88), "", "From night 1", P.BLUE, func():
 		g.sounds.play("tap")
 		g.new_run()

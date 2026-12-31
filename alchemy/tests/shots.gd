@@ -82,7 +82,7 @@ func go() -> void:
 	var shot := {}
 	for i in 60 * 60:
 		await process_frame
-		if m.where != "field" or m.page.get_script() == null or not m.page.has_method("lesson"): break
+		if m.where != "field" or m.page.get_script() == null or not m.page.has_method("meet"): break
 		f = m.page
 		if f.card:
 			await wait(12)
@@ -90,25 +90,7 @@ func go() -> void:
 			f.meet_over(true)
 			await wait(4)
 			continue
-		var c: String = f.coach
-		var tag: String = c + (("_" + f.chosen) if c != "" else "")
-		if tag != "" and not shot.has(tag):
-			shot[tag] = true
-			await wait(10)
-			await snap("10coach_" + tag)
-		if c in ["bottle", "steam", "water", "turret"]:
-			var want: String = {bottle = "Fire", steam = "Fire", water = "Water", turret = "Turret"}[c]
-			if f.chosen != want: await tap(slot(want))
-			else:
-				var p: Vector2 = f.hand_at()
-				press(p, true)
-				await wait(4)
-				if not shot.has("aim" + want):
-					shot["aim" + want] = true
-					await snap("11aim" + want)
-				press(p, false)
-				await wait(3)
-		elif i % 14 == 0 and f.s.enemies.size():
+		if i % 14 == 0 and f.s.enemies.size():
 			var e = f.s.enemies[0]
 			for q in f.s.enemies: if q.x < e.x: e = q
 			await tap(f.px(Vector2(e.x, e.y - 18)))

@@ -960,13 +960,6 @@
   "brewed": "Bubble, bubble! Done.",
   "got": "You got it!",
   "poor": "Not enough gold yet.",
-  "t_wand": "Tap a foe to zap it. Hold your finger down to keep zapping!",
-  "t_bottle": "Lots of them! Tap the Fire bottle.",
-  "t_throw": "Now tap in the middle of the crowd!",
-  "t_turret": "Tap the turret, then tap a glowing circle.",
-  "t_water": "Tap Water, then throw it on them.",
-  "t_steam": "They are wet! Now throw Fire. You make steam!",
-  "t_help": "Stuck? The light bulb picks a good bottle for you.",
   "rush": "Here comes a big rush!",
   "rival": "The rival is here! Hit them while they glow.",
   "caught": "You stopped the spell!",
@@ -990,6 +983,7 @@
   "nomana": "Not enough mana yet.",
   "norush": "No rush. Foes wait, until you do something.",
   "wave2": "Here comes the second wave!",
-  "wave3": "Last wave! Hold on until the sun is up!"
+  "wave3": "Last wave! Hold on until the sun is up!",
+  "over": "The tower fell, and this run is over. But your book remembers everything you found."
  }
 }

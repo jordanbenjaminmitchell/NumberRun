@@ -40,10 +40,10 @@ func go() -> void:
 	root.add_child(m)
 	await wait(5)
 	m.set_up.tale = true
-	m.set_up.coached = true
 	m.set_up.norush = true
 	m.set_up.met = m.words.foes.keys()
-	m.set_up.erase("easy")
+	m.set_up.easy = true
+	m.sim.gentle = true
 	m.sim.stock.Fire = 5
 	m.go("field")
 	await wait(400)
@@ -87,6 +87,24 @@ func go() -> void:
 	check(m.sim.phase == "planning" and m.sim.day == 1 and m.sim.hp >= 70 and m.sim.stock.Fire == 6 and m.sim.clock == 0, "the same night, with one more bottle, %s" % [m.sim.stock])
 	m.new_run()
 	check(m.sim.day == 1 and m.sim.stock.Fire == 3, "or all of it from the start")
+	# On full nights a lost tower ends the run, and only the book stays
+	m.set_up.norush = false
+	m.set_up.easy = false
+	m.new_run()
+	m.sim.day = 5
+	m.sim.known_recipes.Steam = true
+	m.go("field")
+	await wait(5)
+	m.sim.hp = 0
+	m.sim.phase = "defeat"
+	m.keep()
+	check(m.Keep.read_run() == null, "a lost full run is gone")
+	m.go("dawn")
+	await wait(3)
+	m.page.get_children().filter(func(q): return q.get("words") == "New run")[0].pressed.emit()
+	await wait(3)
+	check(m.where == "night" and m.sim.day == 1 and m.sim.known_recipes.has("Steam") and not m.sim.gentle, "a new run knows the old recipes")
+	for q in ["brew", "gather", "mix", "read", "turret", "shop"]: check(m.page.locked(q) == 0 and (m.page.open(q) == null), q + " is open on night 1")
 	# The three kinds of night
 	m.go("title")
 	await wait(3)

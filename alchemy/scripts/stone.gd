@@ -80,7 +80,7 @@ func bind() -> void:
 	s.phase = "defeat"            # this run is over, and it was a good one
 	g.keep()
 	var was: Array = s.bound_essences.duplicate()
-	g.sim = g.Keep.fresh(g.on("easy"))
+	g.sim = g.Keep.fresh(g.on("easy", false))
 	s = g.sim
 	s.choose_route(s.Campaign.next_playable(was), s.Campaign.complete(was))
 	g.keep()

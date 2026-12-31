@@ -58,7 +58,7 @@ func build() -> void:
 		if run: P.text(z, "Night %d of 9" % g.sim.day, Vector2(m.x + 30, m.y + 32), 26, Color(P.CREAM, 0.9))
 	add_child(play)
 	var y := top + 152
-	var kind: int = 0 if g.on("norush", false) else 1 if g.on("easy") else 2
+	var kind: int = 0 if g.on("norush", false) else 1 if g.on("easy", false) else 2
 	var about: Array = [["i_Time", "No rush", "Foes wait for you", P.BLUE, "u_norush"], ["i_Moon", "Easy nights", "Slow and gentle", P.TEAL, "u_easy"], ["f_bruiser", "Full nights", "Quicker, and tougher foes", P.ORANGE, "u_hard"]]
 	var hard := Key.make(Rect2(x, y, w, 92), "", "", about[kind][3], func():
 		kind = (kind + 1) % 3

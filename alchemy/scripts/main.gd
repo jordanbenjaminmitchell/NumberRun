@@ -28,7 +28,7 @@ func _ready() -> void:
 	veil.z_index = 50
 	add_child(veil)
 	sim = Keep.read_run()
-	if sim == null: sim = Keep.fresh(on("easy"))
+	if sim == null: sim = Keep.fresh(on("easy", false))
 	go("title")
 
 func _exit_tree() -> void:
@@ -96,14 +96,15 @@ func keep() -> bool:
 	var ok := Keep.write_book(sim)
 	if sim.phase == "defeat":
 		# Closing the game now must not cost more than this one night
-		var s := Keep.again(sim)
+		# On full nights a lost tower is the end of the run
+		var s = Keep.again(sim) if sim.gentle else null
 		if s: ok = Keep.write_run(s) and ok
 		else: Keep.drop_run()
 	else: ok = Keep.write_run(sim) and ok
 	return ok
 
 ## Easy or full: a night that has begun stays as it is, the next one follows the title page.
-func suit() -> void: if sim.phase != "siege": sim.gentle = on("easy")
+func suit() -> void: if sim.phase != "siege": sim.gentle = on("easy", false)
 
 func try_again() -> void:
 	var s := Keep.again(sim)
@@ -128,14 +129,14 @@ func new_run() -> void:
 	if sim.phase == "defeat": sim.branch_failures[sim.route] = sim.branch_failures.get(sim.route, 0) + 1
 	Keep.write_book(sim)
 	Keep.drop_run()
-	sim = Keep.fresh(on("easy"))
+	sim = Keep.fresh(on("easy", false))
 	keep()
 
 func start_name(route: String) -> void:
 	# The name for the next run. The run that was open is over.
 	Keep.write_book(sim)
 	Keep.drop_run()
-	sim = Keep.fresh(on("easy"))
+	sim = Keep.fresh(on("easy", false))
 	sim.choose_route(route, route in sim.bound_essences)
 	keep()
 
