@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://blocky/crew/Mako/M_sleeping.png" id="M_sleeping"]
 [ext_resource type="Texture2D" path="res://blocky/crew/Mako/M_blinking.png" id="M_blinking"]
 [ext_resource type="Texture2D" path="res://blocky/crew/Mako/M_celebrating.png" id="M_celebrating"]
+[ext_resource type="Texture2D" path="res://blocky/crew/Mako/Specs.png" id="Specs"]
 [ext_resource type="Texture2D" path="res://blocky/crew/Mako/UfoSaucer.png" id="UfoSaucer"]
 [node name="Mako" type="Node2D"]
 script = ExtResource("script")
@@ -56,19 +57,19 @@ z_index = 1
 visible = true
 [node name="BootL" type="Sprite2D" parent="Rig"]
 texture = ExtResource("BootL")
-position = Vector2(-56, -238)
-scale = Vector2(0.86, 0.86)
-offset = Vector2(0, 70.56)
-rotation = -0.98
+position = Vector2(-128, -186)
+scale = Vector2(0.94, 0.94)
+offset = Vector2(128, 32)
+rotation = 0
 z_as_relative = false
 z_index = 5
 visible = true
 [node name="BootR" type="Sprite2D" parent="Rig"]
 texture = ExtResource("BootR")
-position = Vector2(56, -238)
-scale = Vector2(0.86, 0.86)
-offset = Vector2(0, 70.2)
-rotation = 0.98
+position = Vector2(128, -186)
+scale = Vector2(0.94, 0.94)
+offset = Vector2(-128, 32)
+rotation = 0
 z_as_relative = false
 z_index = 5
 visible = true
@@ -138,7 +139,7 @@ z_index = 11
 visible = true
 [node name="M_neutral" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_neutral")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -146,7 +147,7 @@ z_index = 12
 visible = true
 [node name="M_happy" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_happy")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -154,7 +155,7 @@ z_index = 13
 visible = false
 [node name="M_excited" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_excited")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -162,7 +163,7 @@ z_index = 14
 visible = false
 [node name="M_laughing" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_laughing")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -170,7 +171,7 @@ z_index = 15
 visible = false
 [node name="M_concentrating" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_concentrating")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -178,7 +179,7 @@ z_index = 16
 visible = false
 [node name="M_surprised" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_surprised")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -186,7 +187,7 @@ z_index = 17
 visible = false
 [node name="M_worried" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_worried")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -194,7 +195,7 @@ z_index = 18
 visible = false
 [node name="M_sad" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_sad")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -202,7 +203,7 @@ z_index = 19
 visible = false
 [node name="M_determined" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_determined")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -210,7 +211,7 @@ z_index = 20
 visible = false
 [node name="M_sleeping" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_sleeping")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -218,7 +219,7 @@ z_index = 21
 visible = false
 [node name="M_blinking" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_blinking")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
@@ -226,11 +227,20 @@ z_index = 22
 visible = false
 [node name="M_celebrating" type="Sprite2D" parent="Rig/Body/Head"]
 texture = ExtResource("M_celebrating")
-position = Vector2(0, -96)
+position = Vector2(0, -87)
 offset = Vector2(0, 0)
 rotation = 0
 z_as_relative = false
 z_index = 23
 visible = false
+[node name="Specs" type="Sprite2D" parent="Rig/Body/Head"]
+texture = ExtResource("Specs")
+position = Vector2(0, -192)
+scale = Vector2(1.03, 1.0)
+offset = Vector2(0, 0)
+rotation = 0
+z_as_relative = false
+z_index = 24
+visible = true
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {&"": ExtResource("lib")}

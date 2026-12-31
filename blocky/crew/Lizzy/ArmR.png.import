@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqyepvkx3k4k"
-path="res://.godot/imported/WingL.png-1e26d846e297601a8c12b33de0d4eb64.ctex"
+uid="uid://wiwg8dw5s7yy"
+path="res://.godot/imported/ArmR.png-7a38dbecc392e498ebc6c4aae766ea50.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://blocky/crew/Lizzy/WingL.png"
-dest_files=["res://.godot/imported/WingL.png-1e26d846e297601a8c12b33de0d4eb64.ctex"]
+source_file="res://blocky/crew/Lizzy/ArmR.png"
+dest_files=["res://.godot/imported/ArmR.png-7a38dbecc392e498ebc6c4aae766ea50.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

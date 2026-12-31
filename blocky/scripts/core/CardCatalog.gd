@@ -110,7 +110,7 @@ const PILOTS := [
 	},
 	{
 		"name": "Lizzy",
-		"role": "Starry lab scientist",
+		"role": "Great white scientist",
 		"card": "Alien Tax",
 		"perk": "Start with +1 extra Bottle Cap & +40% Spotlight color bonus.",
 		"quips": ["Smooth cosmic glide!", "Starlight precision!", "Ooh, shiny cap!"]

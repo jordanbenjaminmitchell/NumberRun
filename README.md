@@ -77,6 +77,11 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.19.2:** two of the crew look new. Lizzy is a great white shark in a lab coat, with long strawberry blond hair, long lashes, and small teeth when she laughs. She carries a clipboard with a brain on it. Mako took off his goggles and got round glasses, a light brown beard and a mustache, and sits cross-legged on his flying saucer with bare flippers.
+
+| ![Mako and Lizzy](docs/mako-and-lizzy.png) |
+|---|
+
 **2.19.1:** Blocky Blaster and Moon Bounce moved into the arcade, so the home screen has four big cards: ABC 123 Journey, Arcade, Our Town and Siren City. Every way to play is still there. Also fixed: one tap could go through two screens at once.
 
 **2.19.0:** the arcade, and a new game in it.

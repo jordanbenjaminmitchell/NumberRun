@@ -67,6 +67,7 @@ var _apple: Sprite2D = null
 var _ufo: Sprite2D = null
 var _boot_l: Sprite2D = null
 var _boot_r: Sprite2D = null
+var _hair: Sprite2D = null
 var _beacon_flare: Node2D = null
 var _beacon_flare_mat: Array[Polygon2D] = []
 var _curls: Array[Sprite2D] = []
@@ -113,9 +114,11 @@ func _ready() -> void:
 	_boot_l = rig.get_node_or_null("BootL") as Sprite2D
 	_boot_r = rig.get_node_or_null("BootR") as Sprite2D
 
+	_hair = head.get_node_or_null("Hair") as Sprite2D
+
 	_is_mako = (name == "Mako")
 	_is_opi = head.has_node("Bill")
-	_is_lizzy = (_specs != null)
+	_is_lizzy = (name == "Lizzy")
 
 	var el := head.get_node_or_null("EyeL") as Sprite2D
 	var er := head.get_node_or_null("EyeR") as Sprite2D
@@ -480,22 +483,25 @@ func _apply_secondary_motion() -> void:
 		var sway := sin(_sm_time * (8.5 if is_party else 3.2)) * (0.18 if is_party else 0.06)
 		_apple.rotation = -(_curls[1].rotation + body.rotation) + sway
 
-	# 6. Lizzy-specific: Gentle starry manta-ray hover glide, wing-fin wave, tail sway, & specs bounce!
+	# 6. Lizzy-specific: the great white glides up and down, waves her fins, and sways her tail
 	if _is_lizzy:
 		var glide_y := sin(_sm_time * (5.2 if is_party else 2.2)) * (26.0 if is_party else 14.0)
 		rig.position.y -= (10.0 + glide_y)
-		if _wing_l != null and _wing_r != null:
+		if _arm_l != null and _arm_r != null:
 			var wf := sin(_sm_time * (7.5 if is_party else 2.8)) * (0.22 if is_party else 0.09)
-			_wing_l.rotation -= wf
-			_wing_r.rotation += wf
+			_arm_l.rotation += wf
+			_arm_r.rotation -= wf
+		# Her long hair hangs, so it turns less than her head and swings after it
+		if _hair != null:
+			_hair.rotation = -head.rotation * 0.5 + sin(_sm_time * (6.5 if is_party else 2.0) - 0.9) * (0.05 if is_party else 0.018)
 		if _tail != null:
 			_tail.rotation += sin(_sm_time * (6.0 if is_party else 2.4) - 0.8) * (0.16 if is_party else 0.07)
-		if _specs != null:
-			var sp_b := -absf(sin(_sm_time * 8.5 * energy_scale)) * 14.0 if is_party else 0.0
-			_specs.position.y = _specs_base_y + sp_b
 
 	# 7. Mako-specific: Hovering cross-legged on his handmade craft UFO saucer + eager tail wag!
 	if _is_mako:
+		if _specs != null:
+			var sp_b := -absf(sin(_sm_time * 8.5 * energy_scale)) * 14.0 if is_party else 0.0
+			_specs.position.y = _specs_base_y + sp_b
 		if _tail != null:
 			var wag_f := 13.0 * energy_scale if is_party else 5.2
 			_tail.rotation += sin(_sm_time * wag_f) * (0.28 if is_party else 0.11)
@@ -505,15 +511,10 @@ func _apply_secondary_motion() -> void:
 			rig.position.y -= (24.0 + hov_y)
 			rig.rotation = sin(_sm_time * (4.2 if is_party else 1.7)) * (0.085 if is_party else 0.042)
 			_ufo.scale = Vector2(1.04 + sin(_sm_time * 4.8) * 0.018, 1.04 - sin(_sm_time * 4.8) * 0.012)
-			# Keep Mako's sneakers cleanly tucked cross-legged on the UFO deck (with playful heel kick!)
-			if _boot_l != null:
-				_boot_l.position = Vector2(-56.0, -238.0)
-				_boot_l.scale = Vector2(0.86, 0.86)
-				_boot_l.rotation = -0.98 + _boot_l.rotation * 0.20
-			if _boot_r != null:
-				_boot_r.position = Vector2(56.0, -238.0)
-				_boot_r.scale = Vector2(0.86, 0.86)
-				_boot_r.rotation = 0.98 + _boot_r.rotation * 0.20
+			# His legs stay crossed on the deck, and the flippers wiggle a little
+			var kick := sin(_sm_time * (9.0 * energy_scale if is_party else 2.4)) * (0.05 if is_party else 0.015)
+			if _boot_l != null: _boot_l.rotation = kick
+			if _boot_r != null: _boot_r.rotation = -kick
 		elif is_party:
 			rig.position.y -= absf(sin(_sm_time * 9.0 * energy_scale)) * 22.0
 

@@ -232,7 +232,7 @@ func signs_width(s: String, h: float) -> float:
 
 ## The crew as avatars. A player with one of these has a face below zero: -1 is the lion with Jack, and the lemur is -8.
 ## name, the middle of the body, the eyes, where a hat sits, and how wide the head is, in the pixels of art/av_N.png.
-const CREW := [["Liam and Jack", 152, 90, 34, 110], ["Ezra", 140, 164, 60, 215], ["Mako", 153, 135, 62, 220], ["Omi", 208, 133, 50, 200], ["Opi", 134, 195, 85, 215], ["Lizzy", 189, 155, 70, 210], ["Lemur", 142, 75, 35, 100]]
+const CREW := [["Liam and Jack", 152, 90, 34, 110], ["Ezra", 140, 164, 60, 215], ["Mako", 144, 137, 58, 222], ["Omi", 208, 133, 50, 200], ["Opi", 134, 195, 85, 215], ["Lizzy", 150, 164, 78, 216], ["Lemur", 142, 75, 35, 100]]
 
 static func crew_of(v: int) -> Array: return CREW[mini(-v, CREW.size()) - 1]
 ## Everybody who can be picked as a face.

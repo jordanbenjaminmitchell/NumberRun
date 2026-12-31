@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmumltsutegos"
-path="res://.godot/imported/Specs.png-c4fc5cd8a4ac6b2aa13b8d5ef3d1e7d8.ctex"
+uid="uid://1avlvlg6t4qy"
+path="res://.godot/imported/Specs.png-0848bacf2fb1a570c21563e2341d53eb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://blocky/crew/Lizzy/Specs.png"
-dest_files=["res://.godot/imported/Specs.png-c4fc5cd8a4ac6b2aa13b8d5ef3d1e7d8.ctex"]
+source_file="res://blocky/crew/Mako/Specs.png"
+dest_files=["res://.godot/imported/Specs.png-0848bacf2fb1a570c21563e2341d53eb.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.88
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
