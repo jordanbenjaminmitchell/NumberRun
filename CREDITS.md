@@ -22,3 +22,8 @@ A Mitchell Fam Game. Made by Jordan Mitchell, with Liam and Ezra.
 
 - Voice: the same Kokoro voice, made by `tools/card_voices.py`.
 - Fonts: the same two as ABC 123 Journey.
+
+## Pocket Science
+
+- Game design and direction: Jordan Mitchell. The physics, the art of the table and the cards, the sounds and the music were made for this game. See `pocket/licenses/MUSIC-NOTE.md`.
+- Fonts: narrow cuts of the same two fonts, made by `tools/narrow_fonts.py` and under the same SIL Open Font License 1.1.

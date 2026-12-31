@@ -1,7 +1,14 @@
 extends Control
 ## Mitchell Fam Games: one home screen, one set of players and one star wallet for three games.
 ## Only one game is in memory at a time. Each keeps its own folder: scripts, siren and blocky.
-const GAMES := {numbers = "res://scenes/Main.tscn", blocky = "res://blocky/scenes/Main.tscn", siren = "res://siren/scenes/Main.tscn"}
+const GAMES := {numbers = "res://scenes/Main.tscn", blocky = "res://blocky/scenes/Main.tscn", siren = "res://siren/scenes/Main.tscn", pocket = "res://pocket/main.tscn"}
+## A game that was made on its own and moved in with a tool. It tells its scene and its kind of screen in guest.json,
+## and it is only there when its folder is (see docs/adding-a-game.md).
+const GUESTS := {alchemy = "res://alchemy/guest.json"}
+static func guest(game: String) -> Dictionary:
+	if not GUESTS.has(game) or not FileAccess.file_exists(GUESTS[game]): return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(GUESTS[game]))
+	return d if d is Dictionary and ResourceLoader.exists(d.get("scene", "")) else {}
 const Fam := preload("res://scripts/Fam.gd")
 const WIDE := Vector2i(1280, 720)
 const TALL := Vector2i(540, 1170)
@@ -131,7 +138,8 @@ func arcade_game(what: String) -> void:
 	in_arcade = true
 	match what:
 		"blocky": play("blocky")
-		"add": play("numbers", "collect")
+		"big": play("numbers", "mega")
+		"pocket", "alchemy": play(what)
 		_: open(what)
 func snow_over() -> void: open.call_deferred("menu")
 
@@ -220,9 +228,10 @@ func play(game: String, first := "", data := {}) -> void:
 	set_up(game)
 	# Let the card show before the heavy work starts, and let the phone finish turning
 	for i in 3: await get_tree().process_frame
-	ResourceLoader.load_threaded_request(GAMES[game])
-	while ResourceLoader.load_threaded_get_status(GAMES[game]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: await get_tree().process_frame
-	var scene: PackedScene = ResourceLoader.load_threaded_get(GAMES[game])
+	var path: String = GAMES[game] if GAMES.has(game) else guest(game).get("scene", "")
+	ResourceLoader.load_threaded_request(path)
+	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: await get_tree().process_frame
+	var scene: PackedScene = ResourceLoader.load_threaded_get(path)
 	if where != "loading": return
 	if scene == null:
 		# Never leave a child on the loading card
@@ -232,6 +241,12 @@ func play(game: String, first := "", data := {}) -> void:
 		GameManager.read_save()
 		VoiceManager.muted = not Save.on("voice")
 		MusicManager.arrive()
+	# Pocket Science keeps a run, records and settings for every player
+	if game == "pocket": get_tree().set_meta("pocket_app", true)
+	if GUESTS.has(game):
+		var home: String = Save.folder() + game + "/"
+		DirAccess.make_dir_recursive_absolute(home)
+		Engine.set_meta(game + "_home", home)
 	show_screen(game, scene.instantiate())
 	if first != "":
 		if game == "siren": screen.call(first)
@@ -257,7 +272,7 @@ func next_note() -> void:
 	var w := minf(500, wide - 150)
 	# Among shop shelves and menus it only tells the news, down where nothing is in the way
 	var path: bool = n[0] == "path"
-	var low := not where in GAMES and not path
+	var low := not where in GAMES and not where in GUESTS and not path
 	var tall := get_viewport().get_visible_rect().size.y
 	# Over the three stickers of Blocky Blaster it goes to the free place below them
 	var under: bool = low or where == "blocky" and screen.get("view") == "reward"
@@ -311,6 +326,11 @@ func set_up(game: String) -> void:
 	win.content_scale_size = TALL if tall else WIDE
 	win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	fit_window()
+	var g := guest(game)
+	if not g.is_empty():
+		tall = g.get("upright", false)
+		win.content_scale_size = Vector2i(int(g.width), int(g.height))
+		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if g.get("aspect", "keep") == "expand" else Window.CONTENT_SCALE_ASPECT_KEEP
 	win.msaa_2d = Viewport.MSAA_DISABLED if game == "siren" or tall and Crumbs.simple else Viewport.MSAA_2X
 	win.msaa_3d = Viewport.MSAA_DISABLED
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR_PORTRAIT if tall else DisplayServer.SCREEN_SENSOR_LANDSCAPE)
@@ -351,7 +371,7 @@ func leave_game() -> void:
 	if where == "siren":
 		VoiceManager.stop()
 		MusicManager.leave()
-	if where in GAMES or shape == "bounce": set_up("numbers")
+	if where in GAMES or where in GUESTS or shape == "bounce": set_up("numbers")
 	Sound.come_back()
 
 func _notification(what: int) -> void:
@@ -360,6 +380,15 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_RESUMED: if is_inside_tree(): crumb()
 	# The games listen for the back swipe themselves
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_inside_tree(): return
+	if where in GUESTS:
+		# A guest closes what is open, or pauses. When there is nothing left to go back to, it leaves
+		var stay := false
+		if screen.has_method("step_back"): stay = screen.step_back()
+		elif screen.get("paused") == false and screen.has_method("_toggle_pause"):
+			screen._toggle_pause()
+			stay = screen.get("paused") == true
+		if not stay: open.call_deferred("menu")
+		return
 	match where:
 		"hub":
 			Crumbs.clear()

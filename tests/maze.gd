@@ -215,7 +215,7 @@ func slide() -> void:
 	check(m.me.at.x > 15, "through the tunnel, now at %s" % m.me.at)
 
 func others() -> void:
-	for q in [["bounce", "bounce"], ["snow", "snow"], ["blocky", "blocky"], ["add", "numbers"]]:
+	for q in [["bounce", "bounce"], ["snow", "snow"], ["blocky", "blocky"], ["big", "numbers"]]:
 		app.open("arcade")
 		await frames(4)
 		app.arcade_game(q[0])
@@ -223,9 +223,9 @@ func others() -> void:
 		await frames(10)
 		check(app.where == q[1], q[0] + " opens")
 		if q[0] == "blocky": check(app.screen.view == "home", "with all its games, " + app.screen.view)
-		if q[0] == "add": check(app.screen.where == "collect", "Add It Up")
+		if q[0] == "big": check(app.screen.where == "mega", "Big Number")
 		if q[0] == "blocky": app.screen._run_action("leave", null)
-		elif q[0] == "add": app.screen.open("menu")
+		elif q[0] == "big": app.screen.open("menu")
 		elif q[0] == "snow": app.screen.leave()
 		else: app.open("menu")
 		await frames(10)

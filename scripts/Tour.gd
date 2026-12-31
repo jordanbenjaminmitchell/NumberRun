@@ -3,7 +3,7 @@ extends Control
 const Fam := preload("res://scripts/Fam.gd")
 const GAMES := {
 	numbers = ["ABC 123 Journey", "4e7f4b", "Run, jump, and learn numbers, letters and reading."],
-	arcade = ["Arcade", "6a4a8c", "Five quick games. Try to beat the best score of the family!"],
+	arcade = ["Arcade", "6a4a8c", "Quick games for the whole family. Try to beat the best score!"],
 	blocky = ["Blocky Blaster", "2f5d8a", "Fill a row with blocks, and it pops!"],
 	bounce = ["Moon Bounce", "4a4e8a", "Bounce from the Earth all the way to the Moon."],
 	town = ["Our Town", "b0476a", "Build houses with your stars, and help your neighbors."],

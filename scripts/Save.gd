@@ -208,7 +208,7 @@ func remove_player(id: int) -> void:
 
 func clear_folder(id: int) -> void:
 	if id == 1: return
-	for sub in ["paint/", "photos/", ""]:
+	for sub in ["paint/", "photos/", "pocket/", "alchemy/", ""]:
 		var d := DirAccess.open(folder(id) + sub)
 		if d: for f in d.get_files(): d.remove(f)
 

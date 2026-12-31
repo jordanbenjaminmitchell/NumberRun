@@ -42,6 +42,7 @@ var bits: Array = []
 var toys := Toys.new()
 var rng := RandomNumberGenerator.new()
 var place := "meadow"
+var fresh := false       # fewer blocks than ever before
 
 func _ready() -> void:
 	rng.randomize()
@@ -323,6 +324,7 @@ func win() -> void:
 	state = "win"
 	jump = -1
 	var fewest: int = Save.cfg.get_value("mega", "fewest", 0)
+	fresh = picks < fewest
 	if fewest == 0 or picks < fewest: Save.cfg.set_value("mega", "fewest", picks)
 	Save.cfg.set_value("mega", "wins", Save.cfg.get_value("mega", "wins", 0) + 1)
 	Save.earn(20)
@@ -400,5 +402,6 @@ func hud() -> void:
 	elif state in ["run", "stop"] and asked: Art.text(self, "Which makes more?", Vector2(size.x / 2, size.y - 94), 42, Color.WHITE, 18)
 	elif state == "win":
 		Art.text(self, "The biggest number!", Vector2(size.x / 2, 270), 76, Color("e9b23b"), 30)
+		Art.text(self, "New record: %d blocks!" % picks if fresh else "%d blocks" % picks, Vector2(size.x / 2, 350), 44, Color.WHITE, 18)
 	var few: int = Save.cfg.get_value("mega", "fewest", 0)
 	Art.text(self, "Blocks: %d" % picks + ("   Best: %d" % few if few else ""), Vector2(size.x / 2, size.y - 38), 30, Color.WHITE, 16)
