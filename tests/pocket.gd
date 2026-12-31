@@ -118,3 +118,5 @@ func run() -> void:
 		await frames(10)
 	save.remove_player(id)
 	check(not FileAccess.file_exists("user://player_%d/pocket/settings.cfg" % id), "a player who leaves takes the run along")
+	print("ALL PASSED, %d checks" % done if bad == 0 else "%d FAILED of %d" % [bad, done])
+	quit(mini(bad, 100))
