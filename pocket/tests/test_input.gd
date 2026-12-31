@@ -395,7 +395,7 @@ func _go() -> void:
 	check(g.view.colorblind and g.view.number_tags and Engine.max_fps == 60, "options reach the game")
 	check(g.view._pot_color() != g.view._edge_color(), "pot and rattle colours differ")
 	var lb: Label = g._label("x", 13)
-	check(lb.get_theme_font_size("font_size") == 15, "larger text applies")
+	check(lb.get_theme_font_size("font_size") == 16, "larger text applies")
 	Engine.max_fps = 0
 	for name in ["settings", "controls", "title", "cue select", "shop"]:
 		match name:
