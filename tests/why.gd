@@ -64,6 +64,7 @@ func examples() -> void:
 	for right in [Y.times(3, 4, 12), Y.sum(8, "+", 3, 11), Y.sum(8, "-", 3, 5), Y.missing(5, 9, 4), Y.steps("9 - 2 = 7", 7), Y.sum(5, "+", 5, 17)]: check(right.is_empty(), "no reason is needed, %s" % right)
 
 func app_() -> void:
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("welcome")

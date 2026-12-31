@@ -8,6 +8,7 @@ func ok(c: bool, what: String) -> void:
 	if not c: bad += 1; print("WRONG ", what)
 func _initialize(): run.call_deferred()
 func run():
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate(); root.add_child(app)
 	for i in 3: await process_frame
 	app.play("siren")

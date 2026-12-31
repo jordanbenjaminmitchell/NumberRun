@@ -170,6 +170,26 @@ func next_call() -> String:
 	set_call(list[(list.find(call_of()) + 1) % list.size()])
 	return call_of()
 
+## Liam and Ezra are always on the list. Whoever is missing when the app starts comes back, and nobody who is there is touched.
+const REGULARS := [["Liam", -1], ["Ezra", -2]]
+var newcomers := false       # nobody ever played on this device
+func regulars() -> void:
+	newcomers = stranger()
+	for q in REGULARS:
+		if players().any(func(i): return str(people.get_value(str(i), "name", "")).strip_edges().to_lower() == q[0].to_lower()): continue
+		var id := 1
+		if stranger(): enlist(1, q[1], q[0])
+		else: id = add_player(q[1], q[0])
+		if id == 0: return
+		# Somebody new sees every game once, and every card that explains one
+		if id == who:
+			for k in ["on", "tour"]: cfg.set_value("first", k, true)
+			write()
+			continue
+		var c := ConfigFile.new()
+		for k in ["on", "tour"]: c.set_value("first", k, true)
+		write_file(c, save_path(id))
+
 ## True until somebody has said who is playing.
 func stranger() -> bool:
 	return players().size() == 1 and str(people.get_value(str(who), "name", "")) == "" and not people.has_section_key(str(who), "call")

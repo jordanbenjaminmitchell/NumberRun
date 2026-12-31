@@ -144,7 +144,7 @@ func _draw() -> void:
 			line("The browser did not open", Vector2(m.x, top + 90), 44, Color("7a3e5d"))
 			line("Try again later, or visit ko-fi.com/jordanbmitchell", Vector2(m.x, top + 190), 30)
 		_:
-			line("Mitchell Fam Games", Vector2(m.x, top + 60), 50, Color("7a3e5d"))
+			line("Mitchellaneous Games", Vector2(m.x, top + 60), 50, Color("7a3e5d"))
 			line("Version " + str(ProjectSettings.get_setting("application/config/version")), Vector2(m.x, top + 108), 24, Color("6b6257"))
 			line("Made at home by a dad, with two very honest testers.", Vector2(m.x, top + 172), 29)
 			line("No ads, no accounts, nothing to buy. It all works offline.", Vector2(m.x, top + 216), 29)

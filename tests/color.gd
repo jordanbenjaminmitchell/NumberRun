@@ -44,6 +44,7 @@ func buttons_fit(name: String) -> void:
 
 func run() -> void:
 	load("res://scripts/Season.gd").fake = {year = 2026, month = 6, day = 10}
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	var save = root.get_node("Save"); snd = root.get_node("Sound")

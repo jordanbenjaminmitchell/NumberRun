@@ -19,6 +19,7 @@ func run() -> void:
 	H.remember("meadow", 1, "tally")
 	for who in H.WHO: for i in 3: if who != "meadow": H.remember(who, 1, "plates")
 	check(H.memory("candy", 1) == [3, "plates"] and H.memory("candy", 2) == [], "they know who it was")
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("hub")

@@ -10,6 +10,7 @@ func ok(c: bool, what: String) -> void:
 func wait(k: int) -> void: for i in k: await process_frame
 func passes() -> int: return g.night.roads.filter(func(m): return m.next_pass != null).size()
 func run():
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate(); root.add_child(app)
 	var save = root.get_node("Save"); save.enlist(save.who, 1, "Liam"); save.set_call("liam")
 	await wait(3); app.play("siren")

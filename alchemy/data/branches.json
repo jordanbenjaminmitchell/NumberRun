@@ -1,0 +1,499 @@
+{
+  "Water": {
+    "aspects": [
+      "Water",
+      "Iron",
+      "Air"
+    ],
+    "effect": {
+      "ward": 12,
+      "advance": 8
+    },
+    "patrol": [
+      "shield",
+      "flyer"
+    ],
+    "hint": "Break shields or control the escort before it advances.",
+    "family": "guard"
+  },
+  "Air": {
+    "aspects": [
+      "Air",
+      "Quicksilver",
+      "Sun"
+    ],
+    "effect": {
+      "haste": 3,
+      "advance": 18
+    },
+    "patrol": [
+      "flyer",
+      "harrier"
+    ],
+    "hint": "Slow the fast approach and aim at airborne targets.",
+    "family": "swift"
+  },
+  "Earth": {
+    "aspects": [
+      "Earth",
+      "Lead",
+      "Salt"
+    ],
+    "effect": {
+      "armor": 5
+    },
+    "patrol": [
+      "shield",
+      "construct"
+    ],
+    "hint": "Erode armor or use large direct hits.",
+    "family": "guard"
+  },
+  "Sun": {
+    "aspects": [
+      "Sun",
+      "Platinum",
+      "Spirit"
+    ],
+    "effect": {
+      "drain": 3
+    },
+    "patrol": [
+      "siphon",
+      "flyer"
+    ],
+    "hint": "Interrupt the rival and keep your free spell as a fallback.",
+    "family": "gather"
+  },
+  "Digestion": {
+    "aspects": [
+      "Digestion",
+      "Vinegar",
+      "Acid"
+    ],
+    "effect": {
+      "mend": 4
+    },
+    "patrol": [
+      "regenerator",
+      "healer"
+    ],
+    "hint": "Seal recovery or focus the healer before its escort.",
+    "family": "recovery"
+  },
+  "Quicksilver": {
+    "aspects": [
+      "Quicksilver",
+      "Air",
+      "Dye"
+    ],
+    "effect": {
+      "haste": 3.5
+    },
+    "patrol": [
+      "runner",
+      "harrier"
+    ],
+    "hint": "Hold control for the burst of speed.",
+    "family": "swift"
+  },
+  "Acid": {
+    "aspects": [
+      "Acid",
+      "Vitriol",
+      "Sand"
+    ],
+    "effect": {
+      "corrosion": 2.5
+    },
+    "patrol": [
+      "spitter",
+      "shield"
+    ],
+    "hint": "Interrupt casts; Wet or seals stop the spitter.",
+    "family": "powder"
+  },
+  "Sand": {
+    "aspects": [
+      "Sand",
+      "Aether",
+      "Lead"
+    ],
+    "effect": {
+      "veil": 1.3
+    },
+    "patrol": [
+      "phantom",
+      "construct"
+    ],
+    "hint": "Reveal protected bodies or strike during visible windows.",
+    "family": "phase"
+  },
+  "Magnet": {
+    "aspects": [
+      "Magnet",
+      "Iron",
+      "Liquid"
+    ],
+    "effect": {
+      "regroup": 60
+    },
+    "patrol": [
+      "shield",
+      "splitter"
+    ],
+    "hint": "The rival groups its escort. Use that opening for splash.",
+    "family": "gather"
+  },
+  "Lead": {
+    "aspects": [
+      "Lead",
+      "Earth",
+      "Ash"
+    ],
+    "effect": {
+      "armor": 7,
+      "ward": 8
+    },
+    "patrol": [
+      "construct",
+      "shield"
+    ],
+    "hint": "Break protection with erosion, purge or sustained damage.",
+    "family": "guard"
+  },
+  "Sulfur": {
+    "aspects": [
+      "Sulfur",
+      "Oil",
+      "Saltpeter"
+    ],
+    "effect": {
+      "fury": 0.18
+    },
+    "patrol": [
+      "bomber",
+      "spitter"
+    ],
+    "hint": "Interrupt the buff and dampen fuses with Water.",
+    "family": "powder"
+  },
+  "Salt": {
+    "aspects": [
+      "Salt",
+      "Lime",
+      "Platinum"
+    ],
+    "effect": {
+      "cleanse": true,
+      "ward": 6
+    },
+    "patrol": [
+      "scribe",
+      "regenerator"
+    ],
+    "hint": "Stop the cast before it clears control. Purge the new wards.",
+    "family": "recovery"
+  },
+  "Iron": {
+    "aspects": [
+      "Iron",
+      "Magnet",
+      "Earth"
+    ],
+    "effect": {
+      "armor": 3,
+      "ward": 10
+    },
+    "patrol": [
+      "ram",
+      "shield"
+    ],
+    "hint": "Strip armor to stop the ram and weaken the escort.",
+    "family": "guard"
+  },
+  "Aether": {
+    "aspects": [
+      "Aether",
+      "Sand",
+      "Time"
+    ],
+    "effect": {
+      "veil": 2
+    },
+    "patrol": [
+      "phantom",
+      "burrower"
+    ],
+    "hint": "Reveal the hidden approach or use control to expose it.",
+    "family": "phase"
+  },
+  "Lime": {
+    "aspects": [
+      "Lime",
+      "Salt",
+      "Earth"
+    ],
+    "effect": {
+      "ward": 20
+    },
+    "patrol": [
+      "scribe",
+      "shield"
+    ],
+    "hint": "Purge shields or interrupt the Scribe before its ward lands.",
+    "family": "guard"
+  },
+  "Ash": {
+    "aspects": [
+      "Ash",
+      "Sulfur",
+      "Death"
+    ],
+    "effect": {
+      "fury": 0.09,
+      "cleanse": true
+    },
+    "patrol": [
+      "spitter",
+      "splitter"
+    ],
+    "hint": "Interrupt its cleansing cast and keep splash for the shards.",
+    "family": "powder"
+  },
+  "Platinum": {
+    "aspects": [
+      "Platinum",
+      "Sun",
+      "Lime"
+    ],
+    "effect": {
+      "ward": 26
+    },
+    "patrol": [
+      "warden",
+      "scribe"
+    ],
+    "hint": "Bring a ward-removing answer or commit focused damage.",
+    "family": "guard"
+  },
+  "Spirit": {
+    "aspects": [
+      "Spirit",
+      "Soul",
+      "Sun"
+    ],
+    "effect": {
+      "mend": 2,
+      "drain": 1
+    },
+    "patrol": [
+      "healer",
+      "siphon"
+    ],
+    "hint": "Seal the healer and interrupt mana-draining casts.",
+    "family": "recovery"
+  },
+  "Wax": {
+    "aspects": [
+      "Wax",
+      "Gum",
+      "Oil"
+    ],
+    "effect": {
+      "armor": 2,
+      "ward": 8
+    },
+    "patrol": [
+      "shield",
+      "burrower"
+    ],
+    "hint": "Control the escort early, then erode its protection.",
+    "family": "guard"
+  },
+  "Oil": {
+    "aspects": [
+      "Oil",
+      "Sulfur",
+      "Air"
+    ],
+    "effect": {
+      "fury": 0.15,
+      "advance": 8
+    },
+    "patrol": [
+      "bomber",
+      "runner"
+    ],
+    "hint": "Dampen fuses and slow the advancing pack.",
+    "family": "powder"
+  },
+  "Vinegar": {
+    "aspects": [
+      "Vinegar",
+      "Digestion",
+      "Salt"
+    ],
+    "effect": {
+      "cleanse": true,
+      "mend": 2
+    },
+    "patrol": [
+      "healer",
+      "regenerator"
+    ],
+    "hint": "Reapply recovery seals after a cleanse or interrupt it.",
+    "family": "recovery"
+  },
+  "Vitriol": {
+    "aspects": [
+      "Vitriol",
+      "Acid",
+      "Sulfur"
+    ],
+    "effect": {
+      "corrosion": 3.5
+    },
+    "patrol": [
+      "spitter",
+      "bomber"
+    ],
+    "hint": "Interrupt corrosion casts; Water buys time against both threats.",
+    "family": "powder"
+  },
+  "Gum": {
+    "aspects": [
+      "Gum",
+      "Wax",
+      "Magnet"
+    ],
+    "effect": {
+      "regroup": 90,
+      "armor": 2
+    },
+    "patrol": [
+      "runner",
+      "ram"
+    ],
+    "hint": "Exploit the grouping with splash and strip the ram armor.",
+    "family": "gather"
+  },
+  "Dye": {
+    "aspects": [
+      "Dye",
+      "Aether",
+      "Quicksilver"
+    ],
+    "effect": {
+      "veil": 0.9,
+      "ward": 8
+    },
+    "patrol": [
+      "veil",
+      "phantom"
+    ],
+    "hint": "Reveal the escort or wait for its exposure window.",
+    "family": "phase"
+  },
+  "Death": {
+    "aspects": [
+      "Death",
+      "Ash",
+      "Soul"
+    ],
+    "effect": {
+      "drain": 2,
+      "fury": 0.12
+    },
+    "patrol": [
+      "siphon",
+      "splitter"
+    ],
+    "hint": "Interrupt the leech and the rival; save splash for shards.",
+    "family": "powder"
+  },
+  "Liquid": {
+    "aspects": [
+      "Liquid",
+      "Water",
+      "Magnet"
+    ],
+    "effect": {
+      "advance": 30
+    },
+    "patrol": [
+      "runner",
+      "shield"
+    ],
+    "hint": "Slow or push back the advancing formation.",
+    "family": "swift"
+  },
+  "Saltpeter": {
+    "aspects": [
+      "Saltpeter",
+      "Sulfur",
+      "Air"
+    ],
+    "effect": {
+      "haste": 2,
+      "fury": 0.08
+    },
+    "patrol": [
+      "bomber",
+      "harrier"
+    ],
+    "hint": "Watch fuse and dive tells. Control them before the rush.",
+    "family": "swift"
+  },
+  "Wine": {
+    "aspects": [
+      "Wine",
+      "Vinegar",
+      "Spirit"
+    ],
+    "effect": {
+      "haste": 2,
+      "cleanse": true
+    },
+    "patrol": [
+      "runner",
+      "healer"
+    ],
+    "hint": "Stop the cleansing cast, then control the fast escort.",
+    "family": "recovery"
+  },
+  "Soul": {
+    "aspects": [
+      "Soul",
+      "Spirit",
+      "Platinum"
+    ],
+    "effect": {
+      "mend": 3,
+      "drain": 1.5
+    },
+    "patrol": [
+      "healer",
+      "warden"
+    ],
+    "hint": "Seal recovery and break wards before spending mana.",
+    "family": "recovery"
+  },
+  "Time": {
+    "aspects": [
+      "Time",
+      "Sand",
+      "Liquid"
+    ],
+    "effect": {
+      "advance": 12,
+      "veil": 1.4
+    },
+    "patrol": [
+      "phantom",
+      "runner"
+    ],
+    "hint": "Reveal or time your splash after the protected advance.",
+    "family": "phase"
+  }
+}

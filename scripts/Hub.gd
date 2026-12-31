@@ -216,7 +216,7 @@ func _draw() -> void:
 		for i in 13: p.append(Vector2(size.x * i / 12.0, size.y * q[0] - sin(i * 1.1 + q[3]) * q[2]))
 		p.append(size)
 		draw_colored_polygon(p, Color(q[1]))
-	var total := Art.cut_title(self, "Mitchell Fam Games", Vector2(size.x / 2 - 70, 70), 72, t)
+	var total := Art.cut_title(self, "Mitchellaneous Games", Vector2(size.x / 2 - 70, 70), 72, t)
 	var star_at := Vector2(minf(size.x - 220, size.x / 2 + total / 2 - 40), 30)
 	Art.panel(self, Rect2(star_at, Vector2(170, 80)), Art.CREAM)
 	Art.star(self, star_at + Vector2(40, 40), 24)

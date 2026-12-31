@@ -5,6 +5,7 @@ func run() -> void:
 	save = root.get_node("Save")
 	snd = root.get_node("Sound")
 	root.size = Vector2i(1080, 2400)
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("welcome")

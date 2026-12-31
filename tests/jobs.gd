@@ -400,6 +400,7 @@ func run() -> void:
 	if not "questions" in args:
 		save.enlist(1, 1, "Liam")
 		save.set_call("liam")
+		root.get_node("Save").set_meta("bare", true)  # players of its own
 		app = load("res://scenes/App.tscn").instantiate()
 		root.add_child(app)
 		await until("hub")

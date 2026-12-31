@@ -24,6 +24,7 @@ func run() -> void:
 	var sound = root.get_node("Sound")
 	check(not music.player.playing, "town music waits for the town")
 	save.enlist(1, 1, "Liam")
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	check(app.where == "intro", "starts with the family name")

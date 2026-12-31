@@ -4,7 +4,7 @@
 
 A cut-paper math and reading adventure for young kids. It used to be called Number Journey. In the running worlds you are the number. Run into a piece to grab it, tap to jump over it, and reach the gate as exactly the right number.
 
-**[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
+**[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
 ![Menu](menu.png)
 

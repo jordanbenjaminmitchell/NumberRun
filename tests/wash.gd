@@ -41,6 +41,7 @@ func scrub(w, what: String, two := false) -> void:
 	check(w.part != what, "after %s comes the next thing" % what)
 
 func run() -> void:
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	var save = root.get_node("Save"); var sound = root.get_node("Sound")

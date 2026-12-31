@@ -23,6 +23,7 @@ func run() -> void:
 	A.opener = func(u: String) -> int:
 		opened.append(u)
 		return works
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("welcome")

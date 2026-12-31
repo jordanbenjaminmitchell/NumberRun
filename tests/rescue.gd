@@ -63,6 +63,7 @@ func run() -> void:
 	check(T.friends() == T.FRIENDS.size(), "there is an end to it")
 	for w in T.FRIENDS: check(ResourceLoader.exists("res://art/e_%s.png" % w), w)
 	# ---- in the real app
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("welcome")

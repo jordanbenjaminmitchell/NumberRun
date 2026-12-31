@@ -4,7 +4,7 @@ extends Control
 ## Every player has their own runs, bests and stickers.
 var SAVE_PATH: String:
 	get: return Save.folder() + "blocky.json"
-## The Mitchell Fam Games home screen, when the game was opened from there.
+## The Mitchellaneous Games home screen, when the game was opened from there.
 var app: Node = null
 
 var view: String = "home"

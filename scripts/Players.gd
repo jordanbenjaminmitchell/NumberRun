@@ -42,6 +42,9 @@ func build_list() -> void:
 		var r := spot(i, many)
 		var b := Btn.make(r, "", "", Art.CREAM, func():
 			Save.switch_to(id)
+			if Save.cfg.get_value("first", "tour", false):
+				look_around()
+				return
 			Sound.say(["hello"])
 			main.open("menu"))
 		b.picked = id == Save.who
@@ -168,10 +171,15 @@ func save_it() -> void:
 	var fresh := making
 	close()
 	if fresh:
-		# Somebody new sees all the games first
-		var host = main if main.is_in_group("app") else main.app
-		if host: host.open("tour")
-		else: main.open("menu")
+		look_around()
+
+## Somebody new sees all the games first.
+func look_around() -> void:
+	Save.cfg.set_value("first", "tour", false)
+	Save.write()
+	var host = main if main.is_in_group("app") else main.app
+	if host: host.open("tour")
+	else: main.open("menu")
 
 func close() -> void:
 	drop_tape()

@@ -1,12 +1,12 @@
-<img src="docs/fam-logo.png" alt="Mitchell Fam Games logo" width="160">
+<img src="docs/fam-logo.png" alt="Mitchellaneous Games logo" width="160">
 
-# Mitchell Fam Games
+# Mitchellaneous Games
 
 Games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren City, Moon Bounce and an arcade. One home screen, one set of players, one star wallet, and one town that the whole family builds and helps.
 
-**[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
+**[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
-**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellFamGames.exe)** (271 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. The arrow keys or WASD drive in Siren City, steer in Moon Bounce and walk in Our Town, and the space bar is the big button. In the settings of Siren City the mouse can drive too. Stars are kept on each device separately.
+**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.exe)** (347 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. The arrow keys or WASD drive in Siren City, steer in Moon Bounce and walk in Our Town, and the space bar is the big button. In the settings of Siren City the mouse can drive too. Stars are kept on each device separately.
 
 ![Home screen](docs/fam-home.png)
 
@@ -16,12 +16,12 @@ Games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren City, Mo
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
 | **Moon Bounce:** bounce from the ground to the Moon, past real things at their real heights: a skyscraper, clouds, airplanes, a weather balloon, the northern lights and the space station. Eight helpers float by, a fall never ends the trip for good, and the record is the fewest jumps. Hard mode has three hearts. | ![Moon Bounce](docs/moon-bounce.png) |
-| **Arcade:** six cabinets, each with the best score of the family and whose it is. Munch Maze, Blocky Blaster, Moon Bounce, the snowball fight, Big Number (reach 999,999,999 in the fewest blocks) and Pocket Science. Every cabinet is built like the game inside it. | ![Arcade](docs/arcade.png) |
+| **Arcade:** seven cabinets on two floors, each with the best score of the family and whose it is. Munch Maze, Blocky Blaster, Moon Bounce, the snowball fight, Big Number (reach 999,999,999 in the fewest blocks), Pocket Science and Alchemist Apprentice. Every cabinet is built like the game inside it. | ![Arcade](docs/arcade.png) |
 | **Our Town:** the Help button leads here. Three neighbors always need a hand, and every one of them asks for something in a game that fits the child. Stars put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
 
 ## What they share
 
-- **Players:** up to four, each with a number or one of the crew as their face, and each with their own stars, stickers, paint jobs and saved games in all three.
+- **Players:** Liam and Ezra are on the list at every start, and there is room for two more. Up to four, each with a number or one of the crew as their face, and each with their own stars, stickers, paint jobs and saved games in all three.
 - **Stars:** every game pays into one wallet, and the ABC 123 Journey shop spends them.
 - **Music and voice:** switched once, for everything.
 - **Our Town:** built by everybody, with the stars from all three games.
@@ -36,7 +36,7 @@ To teach the voice another name, add it to `NAMES` in `tools/names.py` and run t
 
 ## Build
 
-Open `project.godot` with Godot 4.8. ABC 123 Journey lives in `scripts`, `art` and `voice`, Siren City in `siren`, Blocky Blaster in `blocky`, and Pocket Science in `pocket`. `scripts/App.gd` opens and closes the games, and only one is in memory at a time.
+Open `project.godot` with Godot 4.8. ABC 123 Journey lives in `scripts`, `art` and `voice`, Siren City in `siren`, Blocky Blaster in `blocky`, Pocket Science in `pocket`, and Alchemist Apprentice in `alchemy`. `scripts/App.gd` opens and closes the games, and only one is in memory at a time.
 
 ```sh
 godot --headless --import
@@ -64,6 +64,8 @@ godot --headless --fixed-fps 60 --script tests/bounce.gd
 godot --headless --fixed-fps 60 --script tests/snow.gd
 godot --headless --fixed-fps 60 --script tests/maze.gd
 godot --headless --fixed-fps 60 --script tests/pocket.gd
+godot --headless --fixed-fps 60 --script tests/alchemy.gd
+godot --headless --fixed-fps 60 --script tests/regulars.gd
 godot --headless --fixed-fps 60 --script tests/about.gd
 godot --headless --fixed-fps 60 --script tests/abc.gd
 godot --headless --fixed-fps 60 --script tests/jobs.gd
@@ -74,15 +76,28 @@ godot --headless --fixed-fps 60 --script tests/monkey.gd -- 1 2500
 godot --headless --fixed-fps 60 --script tests/test.gd
 ```
 
-`siren/tests`, `blocky/tests` and `pocket/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. The Windows preset works the same way, and `FAM_PC=1 godot --headless -s tests/pc.gd` checks its keys and layout on any computer. Keep signing files outside the repository. See [credits](CREDITS.md).
+`siren/tests`, `blocky/tests`, `pocket/tests` and `alchemy/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. The Windows preset works the same way, and `FAM_PC=1 godot --headless -s tests/pc.gd` checks its keys and layout on any computer. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
 
-**2.20.0:** **Pocket Science** stands in the arcade as the sixth cabinet: pool with real physics, where the chalk has to last nine tables.
+**2.20.0:** a new name, a new symbol, and two big games in the arcade.
+- **Mitchellaneous Games** is the new name. The saved games stay where they are, and the update installs over the old app.
+- **Liam and Ezra are always there.** They are on the list from the very first start. If one of them is ever missing, he is back at the next one.
+
+**Alchemist Apprentice.** Brew potions by night, and guard the tower till dawn.
+- Two candles every night: brew, gather, mix, read a page or improve the turret. Then the tower has to hold for 30 seconds against everything that comes out of the woods.
+- 64 potions, 32 spells, rivals on nights 3, 6 and 9, and 32 names to give to the Stone. Easy nights are for children, full nights for everybody else.
+- One finger plays all of it, the cards are read out loud, and a light bulb helps whoever is stuck.
+- Every player has their own book, and a night brings stars for the shop.
+
+| ![A siege](docs/alchemist.png) | ![The workshop](docs/alchemist-night.png) |
+|---|---|
+
+**Pocket Science.** Pool with real physics, where the chalk has to last nine tables.
 - Everything from Pocket Science 1.54 is here: 42 boards, 100 Elements, Isotopes, Catalysts, the Pro Shop, side bets, the daily challenge, handicaps, endless mode and the music.
 - It got the cut paper look of the other games. The table and the balls are the same.
 - Every player has their own run, records and settings, and a run is saved after every shot. The arcade shows who cleared the most tables.
-- **The cabinets** look like their games now: a hedge, a stack of wooden blocks, a rocket under the Moon, a snowy roof, hopping nines and a pool table.
+- **The arcade has two floors,** and the cabinets look like their games: a hedge, a stack of wooden blocks, a rocket under the Moon, a snowy roof, hopping nines, a pool table and a wizard's tower.
 - **Big Number** is in the arcade: reach 999,999,999 in as few blocks as possible. Add It Up is still in ABC 123 Journey.
 - On a computer, drag back with the mouse to shoot. On a phone, drag to aim and hold the green button.
 

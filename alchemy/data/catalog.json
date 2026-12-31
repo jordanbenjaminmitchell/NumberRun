@@ -1,0 +1,4465 @@
+{
+ "essences": {
+  "Fire": {
+   "display": "Fire",
+   "short": "F",
+   "rune": "🜂",
+   "color": "#f28a2e",
+   "text": "Balanced direct damage with a short burn."
+  },
+  "Water": {
+   "display": "Water",
+   "short": "W",
+   "rune": "🜄",
+   "color": "#74c9e8",
+   "text": "Wide control, strong slow, and Wet setup."
+  },
+  "Air": {
+   "display": "Air",
+   "short": "A",
+   "rune": "🜁",
+   "color": "#d5f7ff",
+   "text": "Knockback, spacing, and anti-flyer pressure."
+  },
+  "Earth": {
+   "display": "Earth",
+   "short": "E",
+   "rune": "🜃",
+   "color": "#b7a06a",
+   "text": "Short stun and armor cracking for front-line enemies."
+  },
+  "Sun": {
+   "display": "Sun",
+   "short": "S",
+   "rune": "☉",
+   "color": "#ffd56a",
+   "text": "Radiant burst that punishes flyers, Moon, and hidden enemies."
+  },
+  "Digestion": {
+   "display": "Digestion",
+   "short": "D",
+   "rune": "♌︎",
+   "color": "#c6d84c",
+   "text": "Weak opener, excellent armor digestion and anti-bruiser damage."
+  },
+  "Quicksilver": {
+   "display": "Quicksilver",
+   "short": "Q",
+   "rune": "☿",
+   "color": "#cfd3df",
+   "text": "Chain damage for loose groups."
+  },
+  "Acid": {
+   "display": "Acid",
+   "short": "Ac",
+   "rune": "🜊",
+   "color": "#9fd45a",
+   "text": "General armor reduction and corrosive damage over time."
+  },
+  "Sand": {
+   "display": "Sand",
+   "short": "Sa",
+   "rune": "🜇",
+   "color": "#b9ecff",
+   "text": "Blind and tower-damage reduction for enemies about to strike."
+  },
+  "Magnet": {
+   "display": "Magnet",
+   "short": "M",
+   "rune": "🝓",
+   "color": "#b895ff",
+   "text": "Grouping pull that sets up area potions."
+  },
+  "Moon": {
+   "display": "Moon",
+   "short": "M",
+   "rune": "☽",
+   "color": "#f0a6ff",
+   "text": "Low damage sleep control that breaks after follow-up damage."
+  },
+  "Lead": {
+   "display": "Lead",
+   "short": "L",
+   "rune": "♄",
+   "color": "#8f93a2",
+   "text": "Heavy slow and grounding control."
+  },
+  "Sulfur": {
+   "display": "Sulfur",
+   "short": "S",
+   "rune": "🜍",
+   "color": "#f4d14f",
+   "text": "Burning cloud area denial."
+  },
+  "Salt": {
+   "display": "Salt",
+   "short": "S",
+   "rune": "🜔",
+   "color": "#f5ead7",
+   "text": "Purifies buffs and blocks healing or shielding."
+  },
+  "Iron": {
+   "display": "Iron",
+   "short": "I",
+   "rune": "♂",
+   "color": "#b9b0a5",
+   "text": "Reliable shrapnel damage that cuts into armor."
+  },
+  "Aether": {
+   "display": "Aether",
+   "short": "Ae",
+   "rune": "🜀",
+   "color": "#8ee8ff",
+   "text": "Pinning gravity burst that grounds flyers and reveals phase."
+  },
+  "Lime": {
+   "display": "Lime",
+   "short": "Li",
+   "rune": "🝁",
+   "color": "#d9ff87",
+   "text": "Potion damage amplifier and anti-healing dust."
+  },
+  "Ash": {
+   "display": "Ash",
+   "short": "As",
+   "rune": "🝗",
+   "color": "#8b8790",
+   "text": "Wide smothering cloud that slows and weakens tower damage."
+  },
+  "Platinum": {
+   "display": "Platinum",
+   "short": "P",
+   "rune": "☽☉",
+   "color": "#f1c45b",
+   "text": "Low damage bounty mark for bonus gold."
+  },
+  "Spirit": {
+   "display": "Spirit",
+   "short": "Sp",
+   "rune": "🝇",
+   "color": "#e7d9ff",
+   "text": "Low damage tempo potion that refreshes magic cooldowns."
+  },
+  "Wax": {
+   "display": "Wax",
+   "short": "Wx",
+   "rune": "🝊",
+   "color": "#f0d58a",
+   "text": "Sticky patch control with a first-contact root."
+  },
+  "Oil": {
+   "display": "Oil",
+   "short": "O",
+   "rune": "🝆",
+   "color": "#6f5a45",
+   "text": "Slick setup control, weak alone but excellent for combos."
+  },
+  "Vinegar": {
+   "display": "Vinegar",
+   "short": "V",
+   "rune": "🜋",
+   "color": "#d7e6a1",
+   "text": "Defensive debuff that weakens enemy tower attacks."
+  },
+  "Vitriol": {
+   "display": "Vitriol",
+   "short": "Vi",
+   "rune": "🜖",
+   "color": "#5ee07d",
+   "text": "Clear area damage over time with light armor reduction."
+  },
+  "Gum": {
+   "display": "Gum",
+   "short": "G",
+   "rune": "🝉",
+   "color": "#d9b3ff",
+   "text": "Pure root and slow control."
+  },
+  "Dye": {
+   "display": "Dye",
+   "short": "Dy",
+   "rune": "🜞",
+   "color": "#ff7ac8",
+   "text": "Marks enemies for turret follow-up and reveals hidden threats."
+  },
+  "Death": {
+   "display": "Death",
+   "short": "De",
+   "rune": "🝎",
+   "color": "#b66a80",
+   "text": "Finisher potion that executes weak normal enemies."
+  },
+  "Liquid": {
+   "display": "Liquid",
+   "short": "Lq",
+   "rune": "🝈",
+   "color": "#84d8ff",
+   "text": "Flexible splash that repeats once."
+  },
+  "Saltpeter": {
+   "display": "Saltpeter",
+   "short": "Np",
+   "rune": "🜕",
+   "color": "#fff0a8",
+   "text": "Delayed skill-shot blast with high solo damage."
+  },
+  "Wine": {
+   "display": "Wine",
+   "short": "Wn",
+   "rune": "🜈",
+   "color": "#b45ac8",
+   "text": "Confusion control for a few enemies."
+  },
+  "Soul": {
+   "display": "Soul",
+   "short": "So",
+   "rune": "🜎",
+   "color": "#9fffe1",
+   "text": "Survival potion that heals the tower up to a per-bottle cap."
+  },
+  "Time": {
+   "display": "Time",
+   "short": "T",
+   "rune": "🝮",
+   "color": "#7bc3ff",
+   "text": "Emergency rewind and slow control."
+  }
+ },
+ "potions": {
+  "Fire": {
+   "identity": "A quick, modest splash that leaves a lasting burn.",
+   "counters": "Packed, unshielded bodies; oil-coated enemies.",
+   "weakness": "Weak immediate stopping power; burning wastes damage on nearly dead targets.",
+   "damage": 40.269875,
+   "radius": 80.0,
+   "burn": 3,
+   "burn_dps": 11.186125,
+   "ignite": true,
+   "shred": 0,
+   "budget": 90,
+   "budget_score": 140.6252,
+   "tier": "single",
+   "revamp": true,
+   "color": "#f28a2e",
+   "label": "Fire",
+   "numbers": "40.3 impact · 80px radius · 100% splash · burn 3.0s · burn 11.2/s.",
+   "note": "A quick, modest splash that leaves a lasting burn.\nGood against: Packed, unshielded bodies; oil-coated enemies.\nTrade-off: Weak immediate stopping power; burning wastes damage on nearly dead targets.\n40.3 impact · 80px radius · 100% splash · burn 3.0s · burn 11.2/s."
+  },
+  "Water": {
+   "identity": "A broad slowing splash that wets enemies and extinguishes burning.",
+   "counters": "Runners and an approaching cluster.",
+   "weakness": "Little finishing damage; do not extinguish a burn you still need.",
+   "damage": 29.051875,
+   "radius": 95.0,
+   "wet": 7.7472,
+   "slow": 0.32,
+   "slow_time": 5.8104,
+   "extinguish": true,
+   "shred": 0,
+   "budget": 90,
+   "budget_score": 125.6427,
+   "tier": "single",
+   "revamp": true,
+   "color": "#74c9e8",
+   "label": "Water",
+   "numbers": "29.1 impact · 95px radius · 100% splash · slow 5.8s · slow 32%.",
+   "note": "A broad slowing splash that wets enemies and extinguishes burning.\nGood against: Runners and an approaching cluster.\nTrade-off: Little finishing damage; do not extinguish a burn you still need.\n29.1 impact · 95px radius · 100% splash · slow 5.8s · slow 32%."
+  },
+  "Steam": {
+   "identity": "A scalding fog slows arrivals and weakens attacks inside it.",
+   "counters": "Crowds that must cross a choke point.",
+   "weakness": "Moving the fight out of the fog wastes its duration.",
+   "damage": 39.0625,
+   "radius": 112.5,
+   "field_time": 4.25,
+   "field_dps": 23.0,
+   "slow": 0.32,
+   "slow_time": 3.125,
+   "weak": 0.2,
+   "weak_time": 3.125,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 283.4598,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#d8e7df",
+   "label": "Steam Flask",
+   "numbers": "39.1 impact · 112.5px radius · 100% splash · 4.25s fog · 23 damage/s · 32% slow · 20% weaker attacks.",
+   "note": "A scalding fog slows arrivals and weakens attacks inside it.\nGood against: Crowds that must cross a choke point.\nTrade-off: Moving the fight out of the fog wastes its duration.\n39.1 impact · 112.5px radius · 100% splash · 4.25s fog · 23 damage/s · 32% slow · 20% weaker attacks."
+  },
+  "Air": {
+   "identity": "A sudden gust: shove enemies and cancel attack windups. Aim beside enemies to push them away from the impact point.",
+   "counters": "Fast light enemies or an attack about to land.",
+   "weakness": "Heavy mass resists displacement; little lasting damage.",
+   "damage": 35.976,
+   "radius": 115.0,
+   "push": 183.8772,
+   "interrupt": true,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 144.7012,
+   "tier": "single",
+   "revamp": true,
+   "color": "#d5f7ff",
+   "label": "Air",
+   "numbers": "36.0 impact · 115px radius · 100% splash · push 184px before mass.",
+   "note": "A sudden gust: shove enemies and cancel attack windups. Aim beside enemies to push them away from the impact point.\nGood against: Fast light enemies or an attack about to land.\nTrade-off: Heavy mass resists displacement; little lasting damage.\n36.0 impact · 115px radius · 100% splash · push 184px before mass."
+  },
+  "Earth": {
+   "identity": "A compact hammer blow that staggers a group.",
+   "counters": "Committed melee attackers and tightly packed pressure.",
+   "weakness": "Small coverage; delayed enemies still need finishing.",
+   "damage": 70.720375,
+   "radius": 65.0,
+   "stun": 1.9448,
+   "armor_pierce": 0.35,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 146.8894,
+   "tier": "single",
+   "revamp": true,
+   "color": "#b7a06a",
+   "label": "Earth",
+   "numbers": "70.7 impact · 65px radius · 100% splash · stagger 1.9s · ignore 35% armor.",
+   "note": "A compact hammer blow that staggers a group.\nGood against: Committed melee attackers and tightly packed pressure.\nTrade-off: Small coverage; delayed enemies still need finishing.\n70.7 impact · 65px radius · 100% splash · stagger 1.9s · ignore 35% armor."
+  },
+  "Sun": {
+   "identity": "Radiance overloads shields and exposes hidden enemies.",
+   "counters": "Wardens and veiled enemies before they breach.",
+   "weakness": "Less efficient against plain, unprotected crowds.",
+   "damage": 33.266125,
+   "radius": 100.0,
+   "shield_break": 38.7097,
+   "reveal": 6.0484,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 140.8411,
+   "tier": "single",
+   "revamp": true,
+   "color": "#ffd56a",
+   "label": "Sun",
+   "numbers": "33.3 impact · 100px radius · 100% splash · remove 38.7 shield.",
+   "note": "Radiance overloads shields and exposes hidden enemies.\nGood against: Wardens and veiled enemies before they breach.\nTrade-off: Less efficient against plain, unprotected crowds.\n33.3 impact · 100px radius · 100% splash · remove 38.7 shield."
+  },
+  "Digestion": {
+   "identity": "An enzyme continues eating armor while it burns through a target.",
+   "counters": "Thick armor that would otherwise blunt repeated attacks.",
+   "weakness": "Needs time and follow-up; weak against a last-second breach.",
+   "damage": 20.98875,
+   "radius": 70.0,
+   "dot": 11.6605,
+   "dot_time": 4,
+   "erode": 2.6119,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 147.5433,
+   "tier": "single",
+   "revamp": true,
+   "color": "#c6d84c",
+   "label": "Digestion",
+   "numbers": "21.0 impact · 70px radius · 100% splash · corrosion 11.7/s · corrosion 4.0s.",
+   "note": "An enzyme continues eating armor while it burns through a target.\nGood against: Thick armor that would otherwise blunt repeated attacks.\nTrade-off: Needs time and follow-up; weak against a last-second breach.\n21.0 impact · 70px radius · 100% splash · corrosion 11.7/s · corrosion 4.0s."
+  },
+  "Quicksilver": {
+   "identity": "A compact splash sends chains through separated enemies.",
+   "counters": "Loose formations outside ordinary splash range.",
+   "weakness": "A lone enemy gives the chain nowhere to jump.",
+   "damage": 62.0655,
+   "radius": 60.0,
+   "chain": 3,
+   "chain_damage": 32.274125,
+   "chain_range": 145,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 151.5995,
+   "tier": "single",
+   "revamp": true,
+   "color": "#cfd3df",
+   "label": "Quicksilver",
+   "numbers": "62.1 impact · 60px radius · 100% splash · 3 jumps · each jump 32.3.",
+   "note": "A compact splash sends chains through separated enemies.\nGood against: Loose formations outside ordinary splash range.\nTrade-off: A lone enemy gives the chain nowhere to jump.\n62.1 impact · 60px radius · 100% splash · 3 jumps · each jump 32.3."
+  },
+  "Acid": {
+   "identity": "Strip armor immediately, then leave a short corrosive wound.",
+   "counters": "Armored threats before spells or turret fire hit.",
+   "weakness": "Much of its value is wasted on enemies with no armor.",
+   "damage": 36.318125,
+   "radius": 82.5,
+   "shred": 0.8,
+   "shred_time": 5,
+   "dot": 6.409125,
+   "dot_time": 3,
+   "budget": 100,
+   "budget_score": 146.8215,
+   "tier": "single",
+   "revamp": true,
+   "color": "#9fd45a",
+   "label": "Acid",
+   "numbers": "36.3 impact · 82.5px radius · 100% splash · corrosion 6.4/s · corrosion 3.0s · strip 80% armor.",
+   "note": "Strip armor immediately, then leave a short corrosive wound.\nGood against: Armored threats before spells or turret fire hit.\nTrade-off: Much of its value is wasted on enemies with no armor.\n36.3 impact · 82.5px radius · 100% splash · corrosion 6.4/s · corrosion 3.0s · strip 80% armor."
+  },
+  "Sand": {
+   "identity": "A blinding abrasive cloud; wounds hurt more while enemies move.",
+   "counters": "Runners and clustered tower attackers.",
+   "weakness": "Stationary foes avoid movement damage; blindness does not stop walking.",
+   "damage": 26.045375,
+   "radius": 106.25,
+   "bleed": 14.883,
+   "bleed_time": 3,
+   "weak": 0.3,
+   "weak_time": 4.4649,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 149.4726,
+   "tier": "single",
+   "revamp": true,
+   "color": "#b9ecff",
+   "label": "Sand",
+   "numbers": "26.0 impact · 106.25px radius · 100% splash · movement bleed 14.9/s · weaken attacks 30%.",
+   "note": "A blinding abrasive cloud; wounds hurt more while enemies move.\nGood against: Runners and clustered tower attackers.\nTrade-off: Stationary foes avoid movement damage; blindness does not stop walking.\n26.0 impact · 106.25px radius · 100% splash · movement bleed 14.9/s · weaken attacks 30%."
+  },
+  "Magnet": {
+   "identity": "Draw enemies together; exposed metal makes the pull much stronger.",
+   "counters": "Armored formations that need bunching for a second potion.",
+   "weakness": "Less pull on unarmored enemies; positioning matters.",
+   "damage": 40.625,
+   "radius": 125.0,
+   "pull": 0.3,
+   "magnetic": true,
+   "slow": 0.2,
+   "slow_time": 4.0625,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 149.1815,
+   "tier": "single",
+   "revamp": true,
+   "color": "#b895ff",
+   "label": "Magnet",
+   "numbers": "40.6 impact · 125px radius · 100% splash · slow 4.1s · slow 20%.",
+   "note": "Draw enemies together; exposed metal makes the pull much stronger.\nGood against: Armored formations that need bunching for a second potion.\nTrade-off: Less pull on unarmored enemies; positioning matters.\n40.6 impact · 125px radius · 100% splash · slow 4.1s · slow 20%."
+  },
+  "Moon": {
+   "identity": "Put a small group to sleep; damage wakes them.",
+   "counters": "Long attack windups and isolated dangerous threats.",
+   "weakness": "Burns, poison and stray shots wake sleeping targets.",
+   "damage": 36.77425,
+   "radius": 77.5,
+   "sleep": 6.8645,
+   "interrupt": true,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 138.5714,
+   "tier": "single",
+   "revamp": true,
+   "color": "#f0a6ff",
+   "label": "Moon",
+   "numbers": "36.8 impact · 77.5px radius · 100% splash · sleep 6.9s.",
+   "note": "Put a small group to sleep; damage wakes them.\nGood against: Long attack windups and isolated dangerous threats.\nTrade-off: Burns, poison and stray shots wake sleeping targets.\n36.8 impact · 77.5px radius · 100% splash · sleep 6.9s."
+  },
+  "Lead": {
+   "identity": "A heavy splash slows a cluster and stops its swings.",
+   "counters": "Fast or high-pressure attackers packed together.",
+   "weakness": "Compact coverage; distant enemies need another throw.",
+   "damage": 92.5,
+   "radius": 47.5,
+   "slow": 0.55,
+   "slow_time": 5.0,
+   "interrupt": true,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 134.0179,
+   "tier": "single",
+   "revamp": true,
+   "color": "#8f93a2",
+   "label": "Lead",
+   "numbers": "92.5 impact · 47.5px radius · 100% splash · slow 5.0s · slow 55%.",
+   "note": "A heavy splash slows a cluster and stops its swings.\nGood against: Fast or high-pressure attackers packed together.\nTrade-off: Compact coverage; distant enemies need another throw.\n92.5 impact · 47.5px radius · 100% splash · slow 5.0s · slow 55%."
+  },
+  "Sulfur": {
+   "identity": "A toxic cloud denies recovery to enemies passing through.",
+   "counters": "Regenerators and enemies protected by a nearby healer.",
+   "weakness": "Mobile enemies can leave the cloud.",
+   "damage": 16.322625,
+   "radius": 107.5,
+   "field_time": 4,
+   "field_dps": 11.425875,
+   "antiheal": 5.2232,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 146.2234,
+   "tier": "single",
+   "revamp": true,
+   "color": "#f4d14f",
+   "label": "Sulfur",
+   "numbers": "16.3 impact · 107.5px radius · 100% splash · field 4.0s · field 11.4/s · deny recovery 5.2s.",
+   "note": "A toxic cloud denies recovery to enemies passing through.\nGood against: Regenerators and enemies protected by a nearby healer.\nTrade-off: Mobile enemies can leave the cloud.\n16.3 impact · 107.5px radius · 100% splash · field 4.0s · field 11.4/s · deny recovery 5.2s."
+  },
+  "Salt": {
+   "identity": "Strip wards and haste immediately, then briefly seal recovery.",
+   "counters": "Wardens, regenerators and hasted threats.",
+   "weakness": "Its short seal needs timely follow-up; Vinegar denies healing for longer.",
+   "damage": 41.15625,
+   "radius": 80.0,
+   "purge": true,
+   "antiheal": 3.5,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 140.6786,
+   "tier": "single",
+   "revamp": true,
+   "color": "#f5ead7",
+   "label": "Salt",
+   "numbers": "41.2 impact · 80px radius · 100% splash · deny recovery 3.5s · purge wards and haste.",
+   "note": "Strip wards and haste immediately, then briefly seal recovery.\nGood against: Wardens, regenerators and hasted threats.\nTrade-off: Its short seal needs timely follow-up; Vinegar denies healing for longer.\n41.2 impact · 80px radius · 100% splash · deny recovery 3.5s · purge wards and haste."
+  },
+  "Iron": {
+   "identity": "A compact piercing splash ignores most armor.",
+   "counters": "Armored targets clustered together.",
+   "weakness": "Low coverage; does not remove armor for the rest of your kit.",
+   "damage": 116.5,
+   "radius": 47.5,
+   "armor_pierce": 0.85,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 139.4464,
+   "tier": "single",
+   "revamp": true,
+   "color": "#b9b0a5",
+   "label": "Iron",
+   "numbers": "116.5 impact · 47.5px radius · 100% splash · ignore 85% armor.",
+   "note": "A compact piercing splash ignores most armor.\nGood against: Armored targets clustered together.\nTrade-off: Low coverage; does not remove armor for the rest of your kit.\n116.5 impact · 47.5px radius · 100% splash · ignore 85% armor."
+  },
+  "Aether": {
+   "identity": "Phase through shields and strike the bodies underneath.",
+   "counters": "Shielded enemies with vulnerable health beneath their ward.",
+   "weakness": "Does not destroy the shield for your other attacks.",
+   "damage": 106.5,
+   "radius": 55.0,
+   "shield_pierce": 1.0,
+   "armor_pierce": 0.35,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 158.8452,
+   "tier": "single",
+   "revamp": true,
+   "color": "#8ee8ff",
+   "label": "Aether",
+   "numbers": "106.5 impact · 55px radius · 100% splash · ignore 35% armor · bypass 100% shield.",
+   "note": "Phase through shields and strike the bodies underneath.\nGood against: Shielded enemies with vulnerable health beneath their ward.\nTrade-off: Does not destroy the shield for your other attacks.\n106.5 impact · 55px radius · 100% splash · ignore 35% armor · bypass 100% shield."
+  },
+  "Lime": {
+   "identity": "Make a group brittle: the next direct hit cracks it for extra damage.",
+   "counters": "Durable enemies before a spell or loaded-turret volley.",
+   "weakness": "Needs a follow-up hit; the primer expires.",
+   "damage": 33.395125,
+   "radius": 87.5,
+   "brittle": 64.007375,
+   "brittle_time": 4,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 156.2498,
+   "tier": "single",
+   "revamp": true,
+   "color": "#d9ff87",
+   "label": "Lime",
+   "numbers": "33.4 impact · 87.5px radius · 100% splash · next hit +64.0.",
+   "note": "Make a group brittle: the next direct hit cracks it for extra damage.\nGood against: Durable enemies before a spell or loaded-turret volley.\nTrade-off: Needs a follow-up hit; the primer expires.\n33.4 impact · 87.5px radius · 100% splash · next hit +64.0."
+  },
+  "Ash": {
+   "identity": "Smother a group’s attack strength and clear their haste.",
+   "counters": "Several attackers already at the tower.",
+   "weakness": "Does not buy much walking time or finish enemies.",
+   "damage": 6.363,
+   "radius": 105.0,
+   "weak": 0.5,
+   "weak_time": 5.6774,
+   "purge": true,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 128.1815,
+   "tier": "single",
+   "revamp": true,
+   "color": "#8b8790",
+   "label": "Ash",
+   "numbers": "6.4 impact · 105px radius · 100% splash · weaken attacks 50% · purge wards and haste.",
+   "note": "Smother a group’s attack strength and clear their haste.\nGood against: Several attackers already at the tower.\nTrade-off: Does not buy much walking time or finish enemies.\n6.4 impact · 105px radius · 100% splash · weaken attacks 50% · purge wards and haste."
+  },
+  "Platinum": {
+   "identity": "Mark a cluster for extra gold if you can finish it promptly.",
+   "counters": "Wounded groups; funds repairs after a costly siege.",
+   "weakness": "The mark pays nothing if the enemy survives to dawn.",
+   "damage": 82.142875,
+   "radius": 55.0,
+   "bounty": 17.1429,
+   "bounty_time": 5,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 152.4661,
+   "tier": "single",
+   "revamp": true,
+   "color": "#f1c45b",
+   "label": "Platinum",
+   "numbers": "82.1 impact · 55px radius · 100% splash · kill bounty +17g.",
+   "note": "Mark a cluster for extra gold if you can finish it promptly.\nGood against: Wounded groups; funds repairs after a costly siege.\nTrade-off: The mark pays nothing if the enemy survives to dawn.\n82.1 impact · 55px radius · 100% splash · kill bounty +17g."
+  },
+  "Spirit": {
+   "identity": "A compact splash returns mana and shortens learned-spell cooldowns.",
+   "counters": "A sturdy target while your key spell is recovering.",
+   "weakness": "Little benefit when mana is full and spells are ready.",
+   "damage": 71.9895,
+   "radius": 57.5,
+   "mana": 26.178,
+   "refund": 3.4031,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 140.9653,
+   "tier": "single",
+   "revamp": true,
+   "color": "#e7d9ff",
+   "label": "Spirit",
+   "numbers": "72.0 impact · 57.5px radius · 100% splash · on-hit mana +26.2 · cooldown refund 3.4s.",
+   "note": "A compact splash returns mana and shortens learned-spell cooldowns.\nGood against: A sturdy target while your key spell is recovering.\nTrade-off: Little benefit when mana is full and spells are ready.\n72.0 impact · 57.5px radius · 100% splash · on-hit mana +26.2 · cooldown refund 3.4s."
+  },
+  "Wax": {
+   "identity": "Lay a patch that slows now and hardens into a root after a delay.",
+   "counters": "An oncoming group crossing the marked patch.",
+   "weakness": "Poor emergency control: hardening takes time.",
+   "damage": 31.5505,
+   "radius": 97.5,
+   "field_time": 3,
+   "slow": 0.25,
+   "slow_time": 4.2067,
+   "harden": 2.524,
+   "harden_delay": 0.75,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 139.6476,
+   "tier": "single",
+   "revamp": true,
+   "color": "#f0d58a",
+   "label": "Wax",
+   "numbers": "31.6 impact · 97.5px radius · 100% splash · slow 4.2s · field 3.0s · delayed root 2.5s · slow 25%.",
+   "note": "Lay a patch that slows now and hardens into a root after a delay.\nGood against: An oncoming group crossing the marked patch.\nTrade-off: Poor emergency control: hardening takes time.\n31.6 impact · 97.5px radius · 100% splash · slow 4.2s · field 3.0s · delayed root 2.5s · slow 25%."
+  },
+  "Oil": {
+   "identity": "Leave an ignitable slick; Fire turns its remaining fuel into flame.",
+   "counters": "A choke point before a crowd arrives, with Fire held in reserve.",
+   "weakness": "Low damage by itself; needs ignition to spend its damage reserve.",
+   "damage": 20.76125,
+   "radius": 106.25,
+   "field_time": 4,
+   "slow": 0.2,
+   "slow_time": 4.1522,
+   "oil": 4,
+   "ignition_dps": 23.356375,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 152.048,
+   "tier": "single",
+   "revamp": true,
+   "color": "#6f5a45",
+   "label": "Oil",
+   "numbers": "20.8 impact · 106.25px radius · 100% splash · slow 4.2s · field 4.0s · ignited oil 23.4/s · slow 20%.",
+   "note": "Leave an ignitable slick; Fire turns its remaining fuel into flame.\nGood against: A choke point before a crowd arrives, with Fire held in reserve.\nTrade-off: Low damage by itself; needs ignition to spend its damage reserve.\n20.8 impact · 106.25px radius · 100% splash · slow 4.2s · field 4.0s · ignited oil 23.4/s · slow 20%."
+  },
+  "Vinegar": {
+   "identity": "Sour wounds prevent healing and soften incoming tower hits.",
+   "counters": "A regenerator or a group walking with a healer.",
+   "weakness": "Weak burst against enemies that cannot recover.",
+   "damage": 44.08225,
+   "radius": 80.0,
+   "antiheal": 7.6665,
+   "weak": 0.2,
+   "weak_time": 4.5999,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 141.7935,
+   "tier": "single",
+   "revamp": true,
+   "color": "#d7e6a1",
+   "label": "Vinegar",
+   "numbers": "44.1 impact · 80px radius · 100% splash · deny recovery 7.7s · weaken attacks 20%.",
+   "note": "Sour wounds prevent healing and soften incoming tower hits.\nGood against: A regenerator or a group walking with a healer.\nTrade-off: Weak burst against enemies that cannot recover.\n44.1 impact · 80px radius · 100% splash · deny recovery 7.7s · weaken attacks 20%."
+  },
+  "Vitriol": {
+   "identity": "A concentrated acid dissolves ward energy and eats health over time.",
+   "counters": "A shield that keeps recharging; isolated high-health enemies.",
+   "weakness": "Small splash and slow payoff.",
+   "damage": 25.777375,
+   "radius": 65.0,
+   "dot": 12.0295,
+   "dot_time": 4,
+   "shield_break": 48.1178,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 147.8725,
+   "tier": "single",
+   "revamp": true,
+   "color": "#5ee07d",
+   "label": "Vitriol",
+   "numbers": "25.8 impact · 65px radius · 100% splash · corrosion 12.0/s · corrosion 4.0s · remove 48.1 shield.",
+   "note": "A concentrated acid dissolves ward energy and eats health over time.\nGood against: A shield that keeps recharging; isolated high-health enemies.\nTrade-off: Small splash and slow payoff.\n25.8 impact · 65px radius · 100% splash · corrosion 12.0/s · corrosion 4.0s · remove 48.1 shield."
+  },
+  "Gum": {
+   "identity": "An elastic field resists movement in proportion to its speed.",
+   "counters": "Dashing runners and hasted enemies.",
+   "weakness": "Slow heavy enemies are less hindered.",
+   "damage": 36.76475,
+   "radius": 106.25,
+   "field_time": 4,
+   "tether": 0.5,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 143.6013,
+   "tier": "single",
+   "revamp": true,
+   "color": "#d9b3ff",
+   "label": "Gum",
+   "numbers": "36.8 impact · 106.25px radius · 100% splash · field 4.0s.",
+   "note": "An elastic field resists movement in proportion to its speed.\nGood against: Dashing runners and hasted enemies.\nTrade-off: Slow heavy enemies are less hindered.\n36.8 impact · 106.25px radius · 100% splash · field 4.0s."
+  },
+  "Dye": {
+   "identity": "Expose targets and direct turret fire toward their painted weak spots.",
+   "counters": "Veiled enemies and priority targets inside turret coverage.",
+   "weakness": "Needs an active turret in range. Marks draw its fire away from unmarked threats.",
+   "damage": 28.785625,
+   "radius": 97.5,
+   "reveal": 6.7731,
+   "turret_vulnerable": 0.35,
+   "vulnerable_time": 6.7731,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 138.3646,
+   "tier": "single",
+   "revamp": true,
+   "color": "#ff7ac8",
+   "label": "Dye",
+   "numbers": "28.8 impact · 97.5px radius · 100% splash · turret follow-up +35%.",
+   "note": "Expose targets and direct turret fire toward their painted weak spots.\nGood against: Veiled enemies and priority targets inside turret coverage.\nTrade-off: Needs an active turret in range. Marks draw its fire away from unmarked threats.\n28.8 impact · 97.5px radius · 100% splash · turret follow-up +35%."
+  },
+  "Death": {
+   "identity": "Finish wounded enemies in a compact splash; each finishing strike has a fixed damage cap.",
+   "counters": "A nearly defeated threat that still threatens a breach.",
+   "weakness": "Poor opening throw into full health.",
+   "damage": 100.8065,
+   "radius": 50.0,
+   "execute_threshold": 0.3,
+   "execute_damage": 115.207375,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 148.8096,
+   "tier": "single",
+   "revamp": true,
+   "color": "#b66a80",
+   "label": "Death",
+   "numbers": "100.8 impact · 50px radius · 100% splash · finisher up to 115.2.",
+   "note": "Finish wounded enemies in a compact splash; each finishing strike has a fixed damage cap.\nGood against: A nearly defeated threat that still threatens a breach.\nTrade-off: Poor opening throw into full health.\n100.8 impact · 50px radius · 100% splash · finisher up to 115.2."
+  },
+  "Liquid": {
+   "identity": "Two expanding splashes catch a moving formation twice.",
+   "counters": "A staggered crowd entering the splash at different times.",
+   "weakness": "The second pulse needs enemies to remain nearby.",
+   "damage": 49.934625,
+   "radius": 81.25,
+   "repeat_damage": 47.437875,
+   "repeat_delay": 0.55,
+   "repeat_growth": 1.3,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 156.25,
+   "tier": "single",
+   "revamp": true,
+   "color": "#84d8ff",
+   "label": "Liquid",
+   "numbers": "49.9 impact · 81.25px radius · 100% splash · second pulse 47.4.",
+   "note": "Two expanding splashes catch a moving formation twice.\nGood against: A staggered crowd entering the splash at different times.\nTrade-off: The second pulse needs enemies to remain nearby.\n49.9 impact · 81.25px radius · 100% splash · second pulse 47.4."
+  },
+  "Saltpeter": {
+   "identity": "Mark a spot, then detonate a large burst after a fuse.",
+   "counters": "Slow crowds, rooted enemies and predictable attack windups.",
+   "weakness": "Fast enemies can move out before detonation.",
+   "damage": 71.819375,
+   "radius": 107.5,
+   "delay": 0.8,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 156.2499,
+   "tier": "single",
+   "revamp": true,
+   "color": "#fff0a8",
+   "label": "Saltpeter",
+   "numbers": "71.8 impact · 107.5px radius · 100% splash · fuse 0.80s.",
+   "note": "Mark a spot, then detonate a large burst after a fuse.\nGood against: Slow crowds, rooted enemies and predictable attack windups.\nTrade-off: Fast enemies can move out before detonation.\n71.8 impact · 107.5px radius · 100% splash · fuse 0.80s."
+  },
+  "Wine": {
+   "identity": "Confuse a group so it retreats instead of attacking.",
+   "counters": "Light attackers already near the tower.",
+   "weakness": "Confusion does not kill; it can spread targets apart.",
+   "damage": 31.666625,
+   "radius": 87.5,
+   "confuse": 3.0667,
+   "interrupt": true,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 138.1951,
+   "tier": "single",
+   "revamp": true,
+   "color": "#b45ac8",
+   "label": "Wine",
+   "numbers": "31.7 impact · 87.5px radius · 100% splash · confuse 3.1s.",
+   "note": "Confuse a group so it retreats instead of attacking.\nGood against: Light attackers already near the tower.\nTrade-off: Confusion does not kill; it can spread targets apart.\n31.7 impact · 87.5px radius · 100% splash · confuse 3.1s."
+  },
+  "Soul": {
+   "identity": "A landed splash repairs the tower; immediate kills repair a little more.",
+   "counters": "A wounded cluster when the tower needs repair.",
+   "weakness": "Healing is wasted at full tower health; misses heal nothing.",
+   "damage": 47.72725,
+   "radius": 85.0,
+   "heal": 6.9421,
+   "heal_kill": 3.4711,
+   "heal_cap": 13.8843,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 134.7726,
+   "tier": "single",
+   "revamp": true,
+   "color": "#9fffe1",
+   "label": "Soul",
+   "numbers": "47.7 impact · 85px radius · 100% splash · on-hit heal 6.9.",
+   "note": "A landed splash repairs the tower; immediate kills repair a little more.\nGood against: A wounded cluster when the tower needs repair.\nTrade-off: Healing is wasted at full tower health; misses heal nothing.\n47.7 impact · 85px radius · 100% splash · on-hit heal 6.9."
+  },
+  "Time": {
+   "identity": "Rewind recent movement, and undo the current attack windup.",
+   "counters": "An enemy that just dashed or sprinted a long distance.",
+   "weakness": "Little displacement against a stationary or freshly spawned enemy.",
+   "damage": 36.044375,
+   "radius": 95.0,
+   "rewind": 2.8836,
+   "interrupt": true,
+   "slow": 0.2,
+   "slow_time": 3.2039,
+   "shred": 0,
+   "budget": 100,
+   "budget_score": 141.3062,
+   "tier": "single",
+   "revamp": true,
+   "color": "#7bc3ff",
+   "label": "Time",
+   "numbers": "36.0 impact · 95px radius · 100% splash · slow 3.2s · rewind 2.9s of travel · slow 20%.",
+   "note": "Rewind recent movement, and undo the current attack windup.\nGood against: An enemy that just dashed or sprinted a long distance.\nTrade-off: Little displacement against a stationary or freshly spawned enemy.\n36.0 impact · 95px radius · 100% splash · slow 3.2s · rewind 2.9s of travel · slow 20%."
+  },
+  "Flood": {
+   "identity": "A broad wave wets and shoves a crowd. A wider second wave catches enemies swept outward. Aim tower-side of a group to push it back.",
+   "counters": "A large runner formation close to the tower.",
+   "weakness": "Heavy mass reduces its displacement.",
+   "damage": 51.6168,
+   "radius": 115.0,
+   "repeat_damage": 54.0,
+   "repeat_delay": 0.3,
+   "repeat_growth": 1.7,
+   "push": 120.4392,
+   "wet": 5.1617,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 242.1497,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#74c9e8",
+   "label": "Flood Flask",
+   "numbers": "43.0 impact · 115px radius · 100% splash · 120px push before mass · after 0.3s: 45 damage and another push within 195.5px.",
+   "note": "A broad wave wets and shoves a crowd. A wider second wave catches enemies swept outward. Aim tower-side of a group to push it back.\nGood against: A large runner formation close to the tower.\nTrade-off: Heavy mass reduces its displacement.\n43.0 impact · 115px radius · 100% splash · 120px push before mass · after 0.3s: 45 damage and another push within 195.5px."
+  },
+  "SourSurge": {
+   "identity": "The first wave seals recovery. The second wave hits sealed targets harder and weakens their attacks.",
+   "counters": "A healer’s escort arriving in staggered groups.",
+   "weakness": "Limited control of movement.",
+   "damage": 43.03275,
+   "radius": 100.0,
+   "repeat_damage": 32.274625,
+   "repeat_delay": 0.55,
+   "antiheal": 5.7377,
+   "weak": 0.3,
+   "weak_time": 4.3033,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 248.934,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#a9d9d8",
+   "label": "Sour Surge",
+   "numbers": "43.0 impact · 100px radius · 100% splash · seals recovery for 5.7s · second pulse after 0.55s: 32.3 damage, plus 40 against already sealed targets · 30% weaker attacks.",
+   "note": "The first wave seals recovery. The second wave hits sealed targets harder and weakens their attacks.\nGood against: A healer’s escort arriving in staggered groups.\nTrade-off: Limited control of movement.\n43.0 impact · 100px radius · 100% splash · seals recovery for 5.7s · second pulse after 0.55s: 32.3 damage, plus 40 against already sealed targets · 30% weaker attacks.",
+   "repeat_sealed_damage": 40.0
+  },
+  "PicklingAcid": {
+   "identity": "Strip protection and leave an unhealable corrosive wound.",
+   "counters": "Armored regenerators or plated enemies near healers.",
+   "weakness": "Less efficient against unarmored disposable crowds.",
+   "damage": 33.278375,
+   "radius": 85.0,
+   "shred": 0.5325,
+   "shred_time": 5,
+   "dot": 11.6475,
+   "dot_time": 4,
+   "antiheal": 5.3245,
+   "budget": 150,
+   "budget_score": 219.83,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#b7d86f",
+   "label": "Pickling Acid",
+   "numbers": "33.3 impact · 85px radius · 100% splash · corrosion 11.6/s · corrosion 4.0s · deny recovery 5.3s · strip 53% armor.",
+   "note": "Strip protection and leave an unhealable corrosive wound.\nGood against: Armored regenerators or plated enemies near healers.\nTrade-off: Less efficient against unarmored disposable crowds.\n33.3 impact · 85px radius · 100% splash · corrosion 11.6/s · corrosion 4.0s · deny recovery 5.3s · strip 53% armor."
+  },
+  "CausticLime": {
+   "identity": "Dissolve armor and prime a large crack on the next direct hit.",
+   "counters": "A durable frontline before a burst volley.",
+   "weakness": "Requires a follow-up to cash in the brittle mark.",
+   "damage": 54.209375,
+   "radius": 82.5,
+   "shred": 0.8,
+   "shred_time": 5,
+   "brittle": 63.24425,
+   "brittle_time": 4,
+   "budget": 150,
+   "budget_score": 224.9463,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#caff72",
+   "label": "Caustic Lime",
+   "numbers": "54.2 impact · 82.5px radius · 100% splash · next hit +63.2 · strip 80% armor.",
+   "note": "Dissolve armor and prime a large crack on the next direct hit.\nGood against: A durable frontline before a burst volley.\nTrade-off: Requires a follow-up to cash in the brittle mark.\n54.2 impact · 82.5px radius · 100% splash · next hit +63.2 · strip 80% armor."
+  },
+  "Mortar": {
+   "identity": "A stone bed stops enemies, then hardens again under the next wave.",
+   "counters": "A dense group threatening to breach together.",
+   "weakness": "Best thrown early enough for the second hardening.",
+   "damage": 59.360375,
+   "radius": 102.5,
+   "stun": 1.1872,
+   "field_time": 3,
+   "harden": 2.0352,
+   "harden_delay": 0.8,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 216.4731,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#bcb07a",
+   "label": "Mortar Flask",
+   "numbers": "59.4 impact · 102.5px radius · 100% splash · stagger 1.2s · field 3.0s · delayed root 2.0s.",
+   "note": "A stone bed stops enemies, then hardens again under the next wave.\nGood against: A dense group threatening to breach together.\nTrade-off: Best thrown early enough for the second hardening.\n59.4 impact · 102.5px radius · 100% splash · stagger 1.2s · field 3.0s · delayed root 2.0s."
+  },
+  "Quicksand": {
+   "identity": "A dragging pit slows, wounds moving enemies and eats armor.",
+   "counters": "Fast and armored enemies packed into one choke point.",
+   "weakness": "Enemies outside the pit escape most of the value.",
+   "damage": 28.5385,
+   "radius": 110.0,
+   "field_time": 4,
+   "field_dps": 8.153875,
+   "slow": 0.35,
+   "slow_time": 3.2615,
+   "bleed": 10.192375,
+   "bleed_time": 3,
+   "erode": 1.6308,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 219.8538,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#c5b180",
+   "label": "Quicksand Flask",
+   "numbers": "28.5 impact · 110px radius · 100% splash · movement bleed 10.2/s · slow 3.3s · field 4.0s · field 8.2/s · slow 35%.",
+   "note": "A dragging pit slows, wounds moving enemies and eats armor.\nGood against: Fast and armored enemies packed into one choke point.\nTrade-off: Enemies outside the pit escape most of the value.\n28.5 impact · 110px radius · 100% splash · movement bleed 10.2/s · slow 3.3s · field 4.0s · field 8.2/s · slow 35%."
+  },
+  "Sandstorm": {
+   "identity": "A blinding gust drives enemies back through abrasive grit. Aim beside enemies to push them away from the impact point.",
+   "counters": "Runners mixed with several tower attackers.",
+   "weakness": "Heavy targets resist the gust.",
+   "damage": 36.8475,
+   "radius": 131.25,
+   "push": 104.4012,
+   "bleed": 10.747125,
+   "bleed_time": 3,
+   "weak": 0.35,
+   "weak_time": 3.6847,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 211.7803,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#d7e8d7",
+   "label": "Sandstorm Flask",
+   "numbers": "36.8 impact · 131.25px radius · 100% splash · movement bleed 10.7/s · push 104px before mass · weaken attacks 35%.",
+   "note": "A blinding gust drives enemies back through abrasive grit. Aim beside enemies to push them away from the impact point.\nGood against: Runners mixed with several tower attackers.\nTrade-off: Heavy targets resist the gust.\n36.8 impact · 131.25px radius · 100% splash · movement bleed 10.7/s · push 104px before mass · weaken attacks 35%."
+  },
+  "Vacuum": {
+   "identity": "Collapse a wide area into one point, stripping wards as it closes.",
+   "counters": "Spread-out shielded enemies before a follow-up splash.",
+   "weakness": "Does not keep the group pinned for long.",
+   "damage": 37.22975,
+   "radius": 140.0,
+   "pull": 0.84,
+   "shield_break": 30.8869,
+   "stun": 0.9,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 208.2866,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#b7edff",
+   "label": "Vacuum Flask",
+   "numbers": "37.2 impact · 140px radius · 100% splash · pulls 84% toward center · stagger 0.9s · remove 30.9 shield.",
+   "note": "Collapse a wide area into one point, stripping wards as it closes.\nGood against: Spread-out shielded enemies before a follow-up splash.\nTrade-off: Does not keep the group pinned for long.\n37.2 impact · 140px radius · 100% splash · pulls 84% toward center · stagger 0.9s · remove 30.9 shield.",
+   "followup_window": 2.0
+  },
+  "Singularity": {
+   "identity": "A persistent vortex drags enemies together and primes them for a burst.",
+   "counters": "A spreading formation that needs to stay clustered.",
+   "weakness": "Commit your follow-up while the vortex lasts.",
+   "damage": 36.384625,
+   "radius": 132.5,
+   "field_time": 4.1,
+   "pull": 0.4,
+   "field_pull": 108.0,
+   "magnetic": true,
+   "brittle": 32.341875,
+   "brittle_time": 4.2,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 237.3565,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#9a8cff",
+   "label": "Singularity Flask",
+   "numbers": "36.4 impact · 132.5px radius · 100% splash · 4.1s vortex pulls at up to 108px/s · next direct hit +32.3 within 4.2s.",
+   "note": "A persistent vortex drags enemies together and primes them for a burst.\nGood against: A spreading formation that needs to stay clustered.\nTrade-off: Commit your follow-up while the vortex lasts.\n36.4 impact · 132.5px radius · 100% splash · 4.1s vortex pulls at up to 108px/s · next direct hit +32.3 within 4.2s.",
+   "followup_window": 4.1
+  },
+  "LodestoneShot": {
+   "identity": "A piercing splash chains to nearby conductors and strips their armor.",
+   "counters": "An armored column with gaps between bodies.",
+   "weakness": "A lone target wastes the chain.",
+   "damage": 145.1972,
+   "radius": 52.5,
+   "armor_pierce": 0.7,
+   "chain": 2,
+   "chain_damage": 76.869,
+   "chain_range": 135,
+   "shred": 0.5694,
+   "shred_time": 4,
+   "budget": 150,
+   "budget_score": 211.6995,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#a7a9c6",
+   "label": "Lodestone Shot",
+   "numbers": "96.8 impact · 52.5px radius · 100% splash · 2 jumps · each jump 51.2 · strip 57% armor · ignore 70% armor.",
+   "note": "A piercing splash chains to nearby conductors and strips their armor.\nGood against: An armored column with gaps between bodies.\nTrade-off: A lone target wastes the chain.\n96.8 impact · 52.5px radius · 100% splash · 2 jumps · each jump 51.2 · strip 57% armor · ignore 70% armor."
+  },
+  "Cannonball": {
+   "identity": "A crushing direct hit pierces armor and throws nearby bodies aside. Aim beside enemies to push them away from the impact point.",
+   "counters": "One armored blocker with a close escort.",
+   "weakness": "Narrow impact requires a well-placed throw.",
+   "damage": 127.785625,
+   "radius": 62.5,
+   "armor_pierce": 0.65,
+   "stun": 1.363,
+   "push": 51.1142,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 225.5307,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#8f93a2",
+   "label": "Cannonball Flask",
+   "numbers": "127.8 impact · 62.5px radius · 100% splash · stagger 1.4s · push 51px before mass · ignore 65% armor.",
+   "note": "A crushing direct hit pierces armor and throws nearby bodies aside. Aim beside enemies to push them away from the impact point.\nGood against: One armored blocker with a close escort.\nTrade-off: Narrow impact requires a well-placed throw.\n127.8 impact · 62.5px radius · 100% splash · stagger 1.4s · push 51px before mass · ignore 65% armor."
+  },
+  "GraveWeight": {
+   "identity": "A heavy finishing splash slows survivors and cracks wounded health.",
+   "counters": "Wounded threats moving too fast to finish with basic casts.",
+   "weakness": "Not efficient as the first attack on a fresh target.",
+   "damage": 122.61225,
+   "radius": 53.75,
+   "slow": 0.45,
+   "slow_time": 7.7439,
+   "execute_threshold": 0.35,
+   "execute_damage": 122.61225,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 231.0358,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#927182",
+   "label": "Grave Weight",
+   "numbers": "122.6 impact · 53.75px radius · 100% splash · slow 7.7s · finisher up to 122.6 · slow 45%.",
+   "note": "A heavy finishing splash slows survivors and cracks wounded health.\nGood against: Wounded threats moving too fast to finish with basic casts.\nTrade-off: Not efficient as the first attack on a fresh target.\n122.6 impact · 53.75px radius · 100% splash · slow 7.7s · finisher up to 122.6 · slow 45%."
+  },
+  "SoulReap": {
+   "identity": "An area finisher converts immediate kills into capped tower repair.",
+   "counters": "Wounded groups already damaging the tower.",
+   "weakness": "Full-health targets deny the execution and kill-heal payoff.",
+   "damage": 64.52375,
+   "radius": 93.75,
+   "execute_threshold": 0.25,
+   "execute_damage": 64.52375,
+   "heal": 5.956,
+   "heal_kill": 5.956,
+   "heal_cap": 19.8535,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 210.9228,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#a7d9c8",
+   "label": "Soul Reap",
+   "numbers": "64.5 impact · 93.75px radius · 100% splash · finisher up to 64.5 · on-hit heal 6.0.",
+   "note": "An area finisher converts immediate kills into capped tower repair.\nGood against: Wounded groups already damaging the tower.\nTrade-off: Full-health targets deny the execution and kill-heal payoff.\n64.5 impact · 93.75px radius · 100% splash · finisher up to 64.5 · on-hit heal 6.0."
+  },
+  "GuardianWisp": {
+   "identity": "A landed burst repairs the tower, refunds mana and releases spell cooldowns.",
+   "counters": "Sustained pressure when both health and magic are running low.",
+   "weakness": "Weak when health and mana are already full.",
+   "damage": 67.1752,
+   "radius": 92.5,
+   "heal": 9.8425,
+   "heal_cap": 13.7795,
+   "mana": 23.622,
+   "refund": 2.9528,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 190.9696,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#c8ffe9",
+   "label": "Guardian Wisp",
+   "numbers": "51.7 impact · 92.5px radius · 100% splash · on-hit heal 9.8 · on-hit mana +23.6 · cooldown refund 3.0s.",
+   "note": "A landed burst repairs the tower, refunds mana and releases spell cooldowns.\nGood against: Sustained pressure when both health and magic are running low.\nTrade-off: Weak when health and mana are already full.\n51.7 impact · 92.5px radius · 100% splash · on-hit heal 9.8 · on-hit mana +23.6 · cooldown refund 3.0s."
+  },
+  "DreamWisp": {
+   "identity": "Sleep a group while recovering mana for the next cast.",
+   "counters": "Several dangerous windups while your spells recover.",
+   "weakness": "Persistent damage wakes the sleeping group.",
+   "damage": 44.695125,
+   "radius": 106.25,
+   "sleep": 4.4695,
+   "interrupt": true,
+   "mana": 14.3024,
+   "refund": 2.1454,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 204.0352,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#efc7ff",
+   "label": "Dream Wisp",
+   "numbers": "44.7 impact · 106.25px radius · 100% splash · sleep 4.5s · on-hit mana +14.3 · cooldown refund 2.1s.",
+   "note": "Sleep a group while recovering mana for the next cast.\nGood against: Several dangerous windups while your spells recover.\nTrade-off: Persistent damage wakes the sleeping group.\n44.7 impact · 106.25px radius · 100% splash · sleep 4.5s · on-hit mana +14.3 · cooldown refund 2.1s."
+  },
+  "LongNight": {
+   "identity": "Rewind a rushing group, interrupt it, and leave it deeply slowed.",
+   "counters": "A synchronized dash or fast wave near the tower.",
+   "weakness": "Recently spawned or stationary enemies have little history to rewind.",
+   "damage": 47.7991,
+   "radius": 118.75,
+   "rewind": 3.1158,
+   "slow": 0.45,
+   "slow_time": 4.2488,
+   "interrupt": true,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 207.5219,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#b3a8ff",
+   "label": "Long Night",
+   "numbers": "35.4 impact · 118.75px radius · 100% splash · slow 4.2s · rewind 3.1s of travel · slow 45%.",
+   "note": "Rewind a rushing group, interrupt it, and leave it deeply slowed.\nGood against: A synchronized dash or fast wave near the tower.\nTrade-off: Recently spawned or stationary enemies have little history to rewind.\n35.4 impact · 118.75px radius · 100% splash · slow 4.2s · rewind 3.1s of travel · slow 45%."
+  },
+  "SolarClock": {
+   "identity": "Two radiant pulses catch returning stealth and replenished shields.",
+   "counters": "Veiled and re-shielding enemies staggered across a lane.",
+   "weakness": "Space the fight so the delayed pulse still lands.",
+   "damage": 44.023875,
+   "radius": 100.0,
+   "repeat_damage": 40.502,
+   "repeat_delay": 0.7,
+   "shield_break": 32.4016,
+   "reveal": 5.6351,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 221.0001,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#ffc86a",
+   "label": "Solar Clock",
+   "numbers": "44.0 impact · 100px radius · 100% splash · remove 32.4 shield · second pulse 40.5.",
+   "note": "Two radiant pulses catch returning stealth and replenished shields.\nGood against: Veiled and re-shielding enemies staggered across a lane.\nTrade-off: Space the fight so the delayed pulse still lands.\n44.0 impact · 100px radius · 100% splash · remove 32.4 shield · second pulse 40.5."
+  },
+  "GildedSun": {
+   "identity": "Expose protected targets and mark the whole splash for bounty.",
+   "counters": "A killable group protected by wards or veils.",
+   "weakness": "Gold marks pay nothing for enemies left alive.",
+   "damage": 58.2353,
+   "radius": 106.25,
+   "shield_break": 35.8371,
+   "reveal": 6.5158,
+   "bounty": 6.5158,
+   "bounty_time": 4,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 210.1645,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#f4c859",
+   "label": "Gilded Sun",
+   "numbers": "44.8 impact · 106.25px radius · 100% splash · remove 35.8 shield · kill bounty +7g.",
+   "note": "Expose protected targets and mark the whole splash for bounty.\nGood against: A killable group protected by wards or veils.\nTrade-off: Gold marks pay nothing for enemies left alive.\n44.8 impact · 106.25px radius · 100% splash · remove 35.8 shield · kill bounty +7g."
+  },
+  "CoinSeal": {
+   "identity": "Purge a cluster, deny recovery and claim bounties.",
+   "counters": "Wounded wardens or regenerators grouped together.",
+   "weakness": "Narrow impact and a bounty that requires a kill.",
+   "damage": 117.5245,
+   "radius": 57.5,
+   "purge": true,
+   "antiheal": 8.0899,
+   "bounty": 14.1573,
+   "bounty_time": 5,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 231.1006,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#e7d389",
+   "label": "Coin Seal",
+   "numbers": "94.0 impact · 57.5px radius · 100% splash · deny recovery 8.1s · kill bounty +14g · purge wards and haste.",
+   "note": "Purge a cluster, deny recovery and claim bounties.\nGood against: Wounded wardens or regenerators grouped together.\nTrade-off: Narrow impact and a bounty that requires a kill.\n94.0 impact · 57.5px radius · 100% splash · deny recovery 8.1s · kill bounty +14g · purge wards and haste."
+  },
+  "BrimstoneSeal": {
+   "identity": "A purging toxic circle prevents both healing and new wards.",
+   "counters": "A protected crowd lingering near a healer.",
+   "weakness": "A moving formation can leave the seal.",
+   "damage": 17.0885,
+   "radius": 115.0,
+   "field_time": 4,
+   "field_dps": 10.413,
+   "purge": true,
+   "antiheal": 4.7602,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 209.4032,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#f0cf55",
+   "label": "Brimstone Seal",
+   "numbers": "17.1 impact · 115px radius · 100% splash · field 4.0s · field 10.4/s · deny recovery 4.8s · purge wards and haste.",
+   "note": "A purging toxic circle prevents both healing and new wards.\nGood against: A protected crowd lingering near a healer.\nTrade-off: A moving formation can leave the seal.\n17.1 impact · 115px radius · 100% splash · field 4.0s · field 10.4/s · deny recovery 4.8s · purge wards and haste."
+  },
+  "AcidFog": {
+   "identity": "Persistent corrosive fog dissolves armor and shield energy.",
+   "counters": "An armored or shielded group crossing a narrow space.",
+   "weakness": "Damage is spread over time, not delivered as a rescue burst.",
+   "damage": 25.143625,
+   "radius": 112.5,
+   "field_time": 4,
+   "field_dps": 13.41,
+   "erode": 4.0,
+   "shield_break": 32.1839,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 270.8796,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#a6db54",
+   "label": "Acid Fog",
+   "numbers": "25.1 impact · 112.5px radius · 100% splash · field 4.0s · 13.4 damage/s · erodes 4 armor/s inside · remove 32.2 shield.",
+   "note": "Persistent corrosive fog dissolves armor and shield energy.\nGood against: An armored or shielded group crossing a narrow space.\nTrade-off: Damage is spread over time, not delivered as a rescue burst.\n25.1 impact · 112.5px radius · 100% splash · field 4.0s · 13.4 damage/s · erodes 4 armor/s inside · remove 32.2 shield."
+  },
+  "Dissolver": {
+   "identity": "Concentrated solvent strips armor and wards while leaving a deep wound.",
+   "counters": "A heavily protected threat before repeated hits.",
+   "weakness": "Small coverage and delayed damage.",
+   "damage": 34.266125,
+   "radius": 73.75,
+   "shred": 0.7832,
+   "shred_time": 5,
+   "shield_break": 41.772,
+   "dot": 13.05375,
+   "dot_time": 4,
+   "budget": 150,
+   "budget_score": 217.8704,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#79d95d",
+   "label": "Dissolver Flask",
+   "numbers": "34.3 impact · 73.75px radius · 100% splash · corrosion 13.1/s · corrosion 4.0s · remove 41.8 shield · strip 78% armor.",
+   "note": "Concentrated solvent strips armor and wards while leaving a deep wound.\nGood against: A heavily protected threat before repeated hits.\nTrade-off: Small coverage and delayed damage.\n34.3 impact · 73.75px radius · 100% splash · corrosion 13.1/s · corrosion 4.0s · remove 41.8 shield · strip 78% armor."
+  },
+  "EnzymeGel": {
+   "identity": "Softens armor immediately. Enzymes tether fast targets and eat through armor while they stay in the patch.",
+   "counters": "Fast plated enemies and hasted escorts.",
+   "weakness": "Slow unarmored targets waste its specialty.",
+   "damage": 26.806375,
+   "radius": 105.0,
+   "field_time": 4,
+   "tether": 0.9,
+   "field_dps": 9.57375,
+   "erode": 3.2,
+   "shred": 0.45,
+   "budget": 150,
+   "budget_score": 300.6716,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#b7ce68",
+   "label": "Enzyme Gel",
+   "numbers": "26.8 impact · 105px radius · 100% splash · strips 45% armor for 5s · 4s field deals 9.6/s, erodes 3.2 armor/s and tethers fast targets.",
+   "note": "Softens armor immediately. Enzymes tether fast targets and eat through armor while they stay in the patch.\nGood against: Fast plated enemies and hasted escorts.\nTrade-off: Slow unarmored targets waste its specialty.\n26.8 impact · 105px radius · 100% splash · strips 45% armor for 5s · 4s field deals 9.6/s, erodes 3.2 armor/s and tethers fast targets.",
+   "shred_time": 5.0
+  },
+  "SealingWax": {
+   "identity": "An immediate root becomes a hardening patch for the next arrivals.",
+   "counters": "Consecutive waves crossing the same point.",
+   "weakness": "Most effective before the entire crowd has already passed.",
+   "damage": 43.698,
+   "radius": 108.75,
+   "stun": 1.1653,
+   "field_time": 3.5,
+   "harden": 1.8312,
+   "harden_delay": 0.7,
+   "weak": 0.25,
+   "weak_time": 4.9941,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 210.1312,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#e8bf90",
+   "label": "Sealing Wax",
+   "numbers": "43.7 impact · 108.75px radius · 100% splash · stagger 1.2s · field 3.5s · delayed root 1.8s · weaken attacks 25%.",
+   "note": "An immediate root becomes a hardening patch for the next arrivals.\nGood against: Consecutive waves crossing the same point.\nTrade-off: Most effective before the entire crowd has already passed.\n43.7 impact · 108.75px radius · 100% splash · stagger 1.2s · field 3.5s · delayed root 1.8s · weaken attacks 25%."
+  },
+  "SlickWax": {
+   "identity": "A gummy, ignitable slick hardens beneath trapped runners.",
+   "counters": "Runners with a Fire bottle ready to ignite the patch.",
+   "weakness": "Some damage is reserved for a second potion.",
+   "damage": 34.236125,
+   "radius": 112.5,
+   "field_time": 4,
+   "tether": 0.3,
+   "oil": 4,
+   "ignition_dps": 18.125,
+   "harden": 1.2889,
+   "harden_delay": 0.8,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 219.4348,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#b58d68",
+   "label": "Slick Wax",
+   "numbers": "34.2 impact · 112.5px radius · 100% splash · field 4.0s · ignited oil 18.1/s · delayed root 1.3s.",
+   "note": "A gummy, ignitable slick hardens beneath trapped runners.\nGood against: Runners with a Fire bottle ready to ignite the patch.\nTrade-off: Some damage is reserved for a second potion.\n34.2 impact · 112.5px radius · 100% splash · field 4.0s · ignited oil 18.1/s · delayed root 1.3s."
+  },
+  "SootSlick": {
+   "identity": "A smothering oil bed weakens tower hits and burns when ignited.",
+   "counters": "A large crowd at a choke point with Fire follow-up.",
+   "weakness": "Leaving the oil unlit trades burst for defense.",
+   "damage": 35.128375,
+   "radius": 121.25,
+   "field_time": 4,
+   "slow": 0.25,
+   "slow_time": 3.1225,
+   "weak": 0.35,
+   "weak_time": 4.6838,
+   "oil": 4,
+   "ignition_dps": 15.612625,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 220.4027,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#675d5a",
+   "label": "Soot Slick",
+   "numbers": "35.1 impact · 121.25px radius · 100% splash · slow 3.1s · field 4.0s · ignited oil 15.6/s · slow 25% · weaken attacks 35%.",
+   "note": "A smothering oil bed weakens tower hits and burns when ignited.\nGood against: A large crowd at a choke point with Fire follow-up.\nTrade-off: Leaving the oil unlit trades burst for defense.\n35.1 impact · 121.25px radius · 100% splash · slow 3.1s · field 4.0s · ignited oil 15.6/s · slow 25% · weaken attacks 35%."
+  },
+  "BlackInk": {
+   "identity": "Expose and smother a crowd, directing turret fire toward painted targets.",
+   "counters": "Veiled attackers entering an active turret’s coverage.",
+   "weakness": "Needs an active turret in range. Marks draw its fire away from unmarked threats.",
+   "damage": 38.751625,
+   "radius": 118.75,
+   "reveal": 6.7394,
+   "weak": 0.35,
+   "weak_time": 4.0436,
+   "turret_vulnerable": 0.3,
+   "vulnerable_time": 5.3915,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 209.4126,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#5c5868",
+   "label": "Black Ink",
+   "numbers": "38.8 impact · 118.75px radius · 100% splash · weaken attacks 35% · turret follow-up +30%.",
+   "note": "Expose and smother a crowd, directing turret fire toward painted targets.\nGood against: Veiled attackers entering an active turret’s coverage.\nTrade-off: Needs an active turret in range. Marks draw its fire away from unmarked threats.\n38.8 impact · 118.75px radius · 100% splash · weaken attacks 35% · turret follow-up +30%."
+  },
+  "StainedWine": {
+   "identity": "Reveal a hidden formation and send it stumbling away from the tower.",
+   "counters": "A veiled or fast group already winding up attacks.",
+   "weakness": "Retreat scatters enemies and can spoil tight splash follow-ups.",
+   "damage": 35.401125,
+   "radius": 112.5,
+   "confuse": 3.0784,
+   "interrupt": true,
+   "reveal": 4.9254,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 206.4661,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#ca5cae",
+   "label": "Stained Wine",
+   "numbers": "35.4 impact · 112.5px radius · 100% splash · confuse 3.1s.",
+   "note": "Reveal a hidden formation and send it stumbling away from the tower.\nGood against: A veiled or fast group already winding up attacks.\nTrade-off: Retreat scatters enemies and can spoil tight splash follow-ups.\n35.4 impact · 112.5px radius · 100% splash · confuse 3.1s."
+  },
+  "VolatileSpirits": {
+   "identity": "A fused blast breaks a cluster, then confuses survivors.",
+   "counters": "Slow clusters or a group held in place for the fuse.",
+   "weakness": "Fast targets can escape before detonation.",
+   "damage": 68.501375,
+   "radius": 117.5,
+   "delay": 0.75,
+   "confuse": 1.644,
+   "interrupt": true,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 220.078,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#e49a5c",
+   "label": "Volatile Spirits",
+   "numbers": "68.5 impact · 117.5px radius · 100% splash · confuse 1.6s · fuse 0.75s.",
+   "note": "A fused blast breaks a cluster, then confuses survivors.\nGood against: Slow clusters or a group held in place for the fuse.\nTrade-off: Fast targets can escape before detonation.\n68.5 impact · 117.5px radius · 100% splash · confuse 1.6s · fuse 0.75s."
+  },
+  "Fulminate": {
+   "identity": "A fused explosion jumps outward to enemies beyond the blast.",
+   "counters": "A dense center with a scattered escort.",
+   "weakness": "A lone moving target wastes the blast and chain.",
+   "damage": 83.069625,
+   "radius": 90.0,
+   "delay": 0.65,
+   "chain": 3,
+   "chain_damage": 34.079875,
+   "chain_range": 135,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 217.7611,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#f4e68c",
+   "label": "Fulminate Flask",
+   "numbers": "83.1 impact · 90px radius · 100% splash · fuse 0.65s · 3 jumps · each jump 34.1.",
+   "note": "A fused explosion jumps outward to enemies beyond the blast.\nGood against: A dense center with a scattered escort.\nTrade-off: A lone moving target wastes the blast and chain.\n83.1 impact · 90px radius · 100% splash · fuse 0.65s · 3 jumps · each jump 34.1."
+  },
+  "MercuryFlame": {
+   "identity": "A hot impact sends burning sparks through a loose formation.",
+   "counters": "Separated unshielded enemies; oil-coated targets.",
+   "weakness": "Burn needs time, and a lone target denies chain value.",
+   "damage": 66.552875,
+   "radius": 57.5,
+   "chain": 3,
+   "chain_damage": 38.395875,
+   "chain_range": 145,
+   "burn": 3,
+   "burn_dps": 15.358375,
+   "ignite": true,
+   "shred": 0,
+   "budget": 150,
+   "budget_score": 229.0651,
+   "tier": "combo",
+   "revamp": true,
+   "color": "#f0a76d",
+   "label": "Mercury Flame",
+   "numbers": "66.6 impact · 57.5px radius · 100% splash · burn 3.0s · burn 15.4/s · 3 jumps · each jump 38.4.",
+   "note": "A hot impact sends burning sparks through a loose formation.\nGood against: Separated unshielded enemies; oil-coated targets.\nTrade-off: Burn needs time, and a lone target denies chain value.\n66.6 impact · 57.5px radius · 100% splash · burn 3.0s · burn 15.4/s · 3 jumps · each jump 38.4."
+  }
+ },
+ "recipes": [
+  {
+   "id": "Steam",
+   "title": "Steam Flask",
+   "ingredients": [
+    "Fire",
+    "Water"
+   ],
+   "text": "Fire plus Water. A slow-burning steam cloud for early clusters."
+  },
+  {
+   "id": "Flood",
+   "title": "Flood Flask",
+   "ingredients": [
+    "Water",
+    "Liquid"
+   ],
+   "text": "Water plus Liquid. A wide wave that pushes enemies back and grounds flyers."
+  },
+  {
+   "id": "SourSurge",
+   "title": "Sour Surge",
+   "ingredients": [
+    "Liquid",
+    "Vinegar"
+   ],
+   "text": "Liquid plus Vinegar. A double splash that weakens tower attackers."
+  },
+  {
+   "id": "PicklingAcid",
+   "title": "Pickling Acid",
+   "ingredients": [
+    "Vinegar",
+    "Acid"
+   ],
+   "text": "Vinegar plus Acid. Corrosive damage that dulls enemy tower hits."
+  },
+  {
+   "id": "CausticLime",
+   "title": "Caustic Lime",
+   "ingredients": [
+    "Acid",
+    "Lime"
+   ],
+   "text": "Acid plus Lime. A strong armor crack and potion follow-up setup."
+  },
+  {
+   "id": "Mortar",
+   "title": "Mortar Flask",
+   "ingredients": [
+    "Lime",
+    "Earth"
+   ],
+   "text": "Lime plus Earth. A root and stone-ridge delay for crowded lanes."
+  },
+  {
+   "id": "Quicksand",
+   "title": "Quicksand Flask",
+   "ingredients": [
+    "Earth",
+    "Sand"
+   ],
+   "text": "Earth plus Sand. Heavy slow, pull, and armor crack."
+  },
+  {
+   "id": "Sandstorm",
+   "title": "Sandstorm Flask",
+   "ingredients": [
+    "Sand",
+    "Air"
+   ],
+   "text": "Sand plus Air. A blinding gust cloud that protects the tower."
+  },
+  {
+   "id": "Vacuum",
+   "title": "Vacuum Flask",
+   "ingredients": [
+    "Air",
+    "Aether"
+   ],
+   "text": "Air plus Aether. Pulls enemies together, pins them, and grounds flyers."
+  },
+  {
+   "id": "Singularity",
+   "title": "Singularity Flask",
+   "ingredients": [
+    "Aether",
+    "Magnet"
+   ],
+   "text": "Aether plus Magnet. A huge pinning pull that sets up area follow-up."
+  },
+  {
+   "id": "LodestoneShot",
+   "title": "Lodestone Shot",
+   "ingredients": [
+    "Magnet",
+    "Iron"
+   ],
+   "text": "Magnet plus Iron. Hard shrapnel that punishes armor and shields."
+  },
+  {
+   "id": "Cannonball",
+   "title": "Cannonball Flask",
+   "ingredients": [
+    "Iron",
+    "Lead"
+   ],
+   "text": "Iron plus Lead. Heavy single-lane burst with armor pierce and stun."
+  },
+  {
+   "id": "GraveWeight",
+   "title": "Grave Weight",
+   "ingredients": [
+    "Lead",
+    "Death"
+   ],
+   "text": "Lead plus Death. A heavy slow finisher that is boss-safe."
+  },
+  {
+   "id": "SoulReap",
+   "title": "Soul Reap",
+   "ingredients": [
+    "Death",
+    "Soul"
+   ],
+   "text": "Death plus Soul. A kill-focused potion that heals the tower."
+  },
+  {
+   "id": "GuardianWisp",
+   "title": "Guardian Wisp",
+   "ingredients": [
+    "Soul",
+    "Spirit"
+   ],
+   "text": "Soul plus Spirit. Defensive healing and magic cooldown recovery."
+  },
+  {
+   "id": "DreamWisp",
+   "title": "Dream Wisp",
+   "ingredients": [
+    "Spirit",
+    "Moon"
+   ],
+   "text": "Spirit plus Moon. Strong sleep control with a small cooldown refund."
+  },
+  {
+   "id": "LongNight",
+   "title": "Long Night",
+   "ingredients": [
+    "Moon",
+    "Time"
+   ],
+   "text": "Moon plus Time. Freezes, rewinds, and slows enemies."
+  },
+  {
+   "id": "SolarClock",
+   "title": "Solar Clock",
+   "ingredients": [
+    "Time",
+    "Sun"
+   ],
+   "text": "Time plus Sun. Radiant repeat flash that reveals hidden enemies."
+  },
+  {
+   "id": "GildedSun",
+   "title": "Gilded Sun",
+   "ingredients": [
+    "Sun",
+    "Platinum"
+   ],
+   "text": "Sun plus Platinum. Anti-air damage and bounty marks."
+  },
+  {
+   "id": "CoinSeal",
+   "title": "Coin Seal",
+   "ingredients": [
+    "Platinum",
+    "Salt"
+   ],
+   "text": "Platinum plus Salt. Purges buffs and marks valuable targets."
+  },
+  {
+   "id": "BrimstoneSeal",
+   "title": "Brimstone Seal",
+   "ingredients": [
+    "Salt",
+    "Sulfur"
+   ],
+   "text": "Salt plus Sulfur. Blocks healing and leaves a brimstone cloud."
+  },
+  {
+   "id": "AcidFog",
+   "title": "Acid Fog",
+   "ingredients": [
+    "Sulfur",
+    "Vitriol"
+   ],
+   "text": "Sulfur plus Vitriol. A corrosive fog for armored crowds."
+  },
+  {
+   "id": "Dissolver",
+   "title": "Dissolver Flask",
+   "ingredients": [
+    "Vitriol",
+    "Digestion"
+   ],
+   "text": "Vitriol plus Digestion. Extreme armor removal and enzyme burn."
+  },
+  {
+   "id": "EnzymeGel",
+   "title": "Enzyme Gel",
+   "ingredients": [
+    "Digestion",
+    "Gum"
+   ],
+   "text": "Digestion plus Gum. Sticky enzyme control for armored lanes."
+  },
+  {
+   "id": "SealingWax",
+   "title": "Sealing Wax",
+   "ingredients": [
+    "Gum",
+    "Wax"
+   ],
+   "text": "Gum plus Wax. Roots a crowd, then leaves them slowed and weakened."
+  },
+  {
+   "id": "SlickWax",
+   "title": "Slick Wax",
+   "ingredients": [
+    "Wax",
+    "Oil"
+   ],
+   "text": "Wax plus Oil. A long slick that trips fast enemies."
+  },
+  {
+   "id": "SootSlick",
+   "title": "Soot Slick",
+   "ingredients": [
+    "Oil",
+    "Ash"
+   ],
+   "text": "Oil plus Ash. A slowing soot field that weakens tower damage and burn follow-up."
+  },
+  {
+   "id": "BlackInk",
+   "title": "Black Ink",
+   "ingredients": [
+    "Ash",
+    "Dye"
+   ],
+   "text": "Ash plus Dye. Blind, reveal, and turret follow-up in one splash."
+  },
+  {
+   "id": "StainedWine",
+   "title": "Stained Wine",
+   "ingredients": [
+    "Dye",
+    "Wine"
+   ],
+   "text": "Dye plus Wine. Confuses several enemies and spoils tower attacks."
+  },
+  {
+   "id": "VolatileSpirits",
+   "title": "Volatile Spirits",
+   "ingredients": [
+    "Wine",
+    "Saltpeter"
+   ],
+   "text": "Wine plus Saltpeter. A delayed high-damage blast that confuses survivors."
+  },
+  {
+   "id": "Fulminate",
+   "title": "Fulminate Flask",
+   "ingredients": [
+    "Saltpeter",
+    "Quicksilver"
+   ],
+   "text": "Saltpeter plus Quicksilver. A burst that jumps after detonation."
+  },
+  {
+   "id": "MercuryFlame",
+   "title": "Mercury Flame",
+   "ingredients": [
+    "Quicksilver",
+    "Fire"
+   ],
+   "text": "Quicksilver plus Fire. Burning chain damage for scattered lanes."
+  }
+ ],
+ "pages": [
+  {
+   "id": "ember_glyph",
+   "kind": "spell",
+   "title": "Fire Glyph",
+   "tags": [
+    "Fire",
+    "Spell"
+   ],
+   "text": "Basic hits burn for 1.5s at 6 damage/s. Basic impact damage +2.",
+   "effect": {
+    "spellBurn": 1,
+    "spellDamage": 2
+   }
+  },
+  {
+   "id": "frost_motif",
+   "kind": "spell",
+   "title": "Water Motif",
+   "tags": [
+    "Water",
+    "Spell"
+   ],
+   "text": "Basic hits slow 15% for 2s; stacks to 70%. Basic hit radius +4px (minimum 15).",
+   "effect": {
+    "spellSlow": 1,
+    "spellRadius": 4
+   }
+  },
+  {
+   "id": "glass_needle",
+   "kind": "spell",
+   "title": "Sand Needle",
+   "tags": [
+    "Sand",
+    "Spell"
+   ],
+   "text": "Basic impact +11. Direct hit radius -4px. Splash radius -10px. Basic critical chance +15%, capped at 60%. Critical hits deal 1.75× damage.",
+   "effect": {
+    "spellDamage": 11,
+    "spellRadius": -4,
+    "spellCrit": 1,
+    "spellSplashRadius": -10
+   }
+  },
+  {
+   "id": "echo_chalk",
+   "kind": "spell",
+   "title": "Echo Chalk",
+   "tags": [
+    "Echo",
+    "Spell"
+   ],
+   "text": "+20% chance of a half-damage echo; capped at 75%.",
+   "effect": {
+    "spellEcho": 1
+   }
+  },
+  {
+   "id": "gravity_knot",
+   "kind": "spell",
+   "title": "Magnet Knot",
+   "tags": [
+    "Magnet",
+    "Spell"
+   ],
+   "text": "Basic hits push 18px and interrupt attacks. Basic hit radius +3px (minimum 15).",
+   "effect": {
+    "spellPush": 1,
+    "spellRadius": 3
+   }
+  },
+  {
+   "id": "quick_sigil",
+   "kind": "spell",
+   "title": "Quick Sigil",
+   "tags": [
+    "Tempo",
+    "Spell"
+   ],
+   "text": "Basic spell recovery rate +24%. More frequent casts; no damage bonus.",
+   "effect": {
+    "spellCooldown": 2
+   }
+  },
+  {
+   "id": "wide_circle",
+   "kind": "spell",
+   "title": "Wide Circle",
+   "tags": [
+    "Aim",
+    "Spell"
+   ],
+   "text": "Basic hit radius +10px (minimum 15).",
+   "effect": {
+    "spellRadius": 10
+   }
+  },
+  {
+   "id": "focused_palm",
+   "kind": "spell",
+   "title": "Focused Palm",
+   "tags": [
+    "Focus",
+    "Spell"
+   ],
+   "text": "Basic impact +14. Direct hit radius -6px. Splash radius -14px.",
+   "effect": {
+    "spellDamage": 14,
+    "spellRadius": -6,
+    "spellSplashRadius": -14
+   }
+  },
+  {
+   "id": "mana_etching",
+   "kind": "spell",
+   "title": "Mana Etching",
+   "tags": [
+    "Mana",
+    "Lance"
+   ],
+   "text": "Mana Lance costs 2 less mana (minimum 2).",
+   "effect": {
+    "lanceDiscount": 2
+   }
+  },
+  {
+   "id": "sky_glyph",
+   "kind": "spell",
+   "title": "Sky Glyph",
+   "tags": [
+    "Air",
+    "Lance"
+   ],
+   "text": "Mana Lance impact damage +12.",
+   "effect": {
+    "lanceDamage": 12
+   }
+  },
+  {
+   "id": "splinter_cast",
+   "kind": "spell",
+   "title": "Splinter Cast",
+   "tags": [
+    "Sand",
+    "Chain"
+   ],
+   "text": "Basic hits chain to 2 additional enemies at half damage.",
+   "effect": {
+    "spellChain": 2
+   }
+  },
+  {
+   "id": "kindling_palm",
+   "kind": "spell",
+   "title": "Kindling Palm",
+   "tags": [
+    "Fire",
+    "Spell"
+   ],
+   "text": "Basic hits burn for 3s at 6 damage/s.",
+   "effect": {
+    "spellBurn": 2
+   }
+  },
+  {
+   "id": "numbing_line",
+   "kind": "spell",
+   "title": "Numbing Line",
+   "tags": [
+    "Water",
+    "Spell"
+   ],
+   "text": "Basic hits slow 30% for 2s; stacks to 70%.",
+   "effect": {
+    "spellSlow": 2
+   }
+  },
+  {
+   "id": "coin_spark",
+   "kind": "spell",
+   "title": "Coin Spark",
+   "tags": [
+    "Gold",
+    "Spell"
+   ],
+   "text": "Basic hits have +15% chance of 1 gold (cap 50%).",
+   "effect": {
+    "spellGold": 1
+   }
+  },
+  {
+   "id": "mirror_rune",
+   "kind": "spell",
+   "title": "Mirror Rune",
+   "tags": [
+    "Echo",
+    "Spell"
+   ],
+   "text": "+20% chance of a half-damage echo; capped at 75%. Basic impact damage +3.",
+   "effect": {
+    "spellEcho": 1,
+    "spellDamage": 3
+   }
+  },
+  {
+   "id": "iron_cant",
+   "kind": "spell",
+   "title": "Iron Cant",
+   "tags": [
+    "Iron",
+    "Spell"
+   ],
+   "text": "Basic impact damage +3. Basic hits ignore up to 9 armor, regardless of enemy type.",
+   "effect": {
+    "spellDamage": 3,
+    "bruiserSpell": 3
+   }
+  },
+  {
+   "id": "salt_circle",
+   "kind": "spell",
+   "title": "Salt Circle",
+   "tags": [
+    "Salt",
+    "Control"
+   ],
+   "text": "Basic hit radius +8px (minimum 15). Basic hits slow 15% for 2s; stacks to 70%.",
+   "effect": {
+    "spellRadius": 8,
+    "spellSlow": 1
+   }
+  },
+  {
+   "id": "lead_measure",
+   "kind": "spell",
+   "title": "Lead Measure",
+   "tags": [
+    "Lead",
+    "Focus"
+   ],
+   "text": "Basic impact +18. Direct hit radius -8px. Splash radius -20px.",
+   "effect": {
+    "spellDamage": 18,
+    "spellRadius": -8,
+    "spellSplashRadius": -20
+   }
+  },
+  {
+   "id": "sulfur_match",
+   "kind": "spell",
+   "title": "Sulfur Match",
+   "tags": [
+    "Sulfur",
+    "Burn"
+   ],
+   "text": "Basic hits burn for 1.5s at 6 damage/s. Mana Lance burns for 2s.",
+   "effect": {
+    "spellBurn": 1,
+    "lanceBurn": 1
+   }
+  },
+  {
+   "id": "quicksilver_index",
+   "kind": "spell",
+   "title": "Quicksilver Index",
+   "tags": [
+    "Quicksilver",
+    "Chain"
+   ],
+   "text": "Basic hits chain to 1 additional enemy at half damage. Potion recovery rate +10%.",
+   "effect": {
+    "spellChain": 1,
+    "potionHaste": 1
+   }
+  },
+  {
+   "id": "moon_margin",
+   "kind": "spell",
+   "title": "Moon Margin",
+   "tags": [
+    "Moon",
+    "Control"
+   ],
+   "text": "Basic hits slow 15% for 2s; stacks to 70%. Maximum mana +6; refill immediately.",
+   "effect": {
+    "spellSlow": 1,
+    "maxMana": 6
+   }
+  },
+  {
+   "id": "sun_clause",
+   "kind": "spell",
+   "title": "Sun Clause",
+   "tags": [
+    "Sun",
+    "Lance"
+   ],
+   "text": "Mana Lance burns for 2s. Mana Lance impact damage +10.",
+   "effect": {
+    "lanceBurn": 1,
+    "lanceDamage": 10
+   }
+  },
+  {
+   "id": "earth_posture",
+   "kind": "spell",
+   "title": "Earth Posture",
+   "tags": [
+    "Earth",
+    "Defense"
+   ],
+   "text": "Basic hits ignore up to 3 armor per level, regardless of enemy type. Basic hit radius +5px (minimum 15).",
+   "effect": {
+    "bruiserSpell": 1,
+    "spellRadius": 5
+   }
+  },
+  {
+   "id": "apprentice_margin",
+   "kind": "spell",
+   "title": "Apprentice Margin",
+   "tags": [
+    "Focus",
+    "Brew"
+   ],
+   "text": "Split batches pack +1 bottle; full batches are unchanged. Basic impact damage +4.",
+   "effect": {
+    "splitBrewBonus": 1,
+    "spellDamage": 4
+   }
+  },
+  {
+   "id": "steam_theory",
+   "kind": "spell",
+   "title": "Steam Theory",
+   "tags": [
+    "Fire",
+    "Water"
+   ],
+   "text": "Basic hits burn for 1.5s at 6 damage/s. Basic hits slow 15% for 2s; stacks to 70%.",
+   "effect": {
+    "spellBurn": 1,
+    "spellSlow": 1
+   }
+  },
+  {
+   "id": "bruiser_ward",
+   "kind": "spell",
+   "title": "Bruiser Ward",
+   "tags": [
+    "Defense",
+    "Spell"
+   ],
+   "text": "Basic impact damage +8. Basic hits ignore up to 3 armor per level, regardless of enemy type.",
+   "effect": {
+    "spellDamage": 8,
+    "bruiserSpell": 1
+   }
+  },
+  {
+   "id": "apprentice_focus",
+   "kind": "spell",
+   "title": "Apprentice Focus",
+   "tags": [
+    "Focus",
+    "Tempo"
+   ],
+   "text": "Basic impact damage +5. Basic spell recovery rate +12%.",
+   "effect": {
+    "spellDamage": 5,
+    "spellCooldown": 1
+   }
+  },
+  {
+   "id": "ring_diagram",
+   "kind": "spell",
+   "title": "Ring Diagram",
+   "tags": [
+    "Aim",
+    "Mana"
+   ],
+   "text": "Basic hit radius +6px (minimum 15). Maximum mana +5; refill immediately.",
+   "effect": {
+    "spellRadius": 6,
+    "maxMana": 5
+   }
+  },
+  {
+   "id": "shatter_primer",
+   "kind": "spell",
+   "title": "Shatter Primer",
+   "tags": [
+    "Sand",
+    "Water"
+   ],
+   "text": "Basic hits deal +8 damage to Wet or slowed targets.",
+   "effect": {
+    "shatterDamage": 1
+   }
+  },
+  {
+   "id": "ember_lens",
+   "kind": "spell",
+   "title": "Fire Lens",
+   "tags": [
+    "Fire",
+    "Lance"
+   ],
+   "text": "Thrown potion fields last +1 second. Burns and loaded shots are unchanged.",
+   "effect": {
+    "potion_field_time": 1
+   }
+  },
+  {
+   "id": "clock_hand",
+   "kind": "spell",
+   "title": "Clock Hand",
+   "tags": [
+    "Time",
+    "Tempo"
+   ],
+   "text": "Kills remove 0.08s from basic cooldown.",
+   "effect": {
+    "killHaste": 1
+   }
+  },
+  {
+   "id": "larger_batch",
+   "kind": "spell",
+   "title": "Larger Batch",
+   "tags": [
+    "Alchemy",
+    "Brew"
+   ],
+   "text": "Every brew makes +1 bottle.",
+   "effect": {
+    "brewOutput": 1
+   }
+  },
+  {
+   "id": "free_trial",
+   "kind": "spell",
+   "title": "Free Trial Mark",
+   "tags": [
+    "Alchemy",
+    "Combo"
+   ],
+   "text": "First test each night costs zero actions; repeat tests never spend.",
+   "effect": {
+    "freeComboTest": 1
+   }
+  },
+  {
+   "id": "quickened_cork",
+   "kind": "spell",
+   "title": "Quickened Cork",
+   "tags": [
+    "Potion",
+    "Aim"
+   ],
+   "text": "Potion recovery rate +20%. Faster throws still share recovery with spells.",
+   "effect": {
+    "potionHaste": 2
+   }
+  },
+  {
+   "id": "double_cork",
+   "kind": "spell",
+   "title": "Double Cork Rhythm",
+   "tags": [
+    "Potion",
+    "Aim"
+   ],
+   "text": "Potion recovery rate +10%. Basic spell recovery rate +12%.",
+   "effect": {
+    "potionHaste": 1,
+    "spellCooldown": 1
+   }
+  },
+  {
+   "id": "anchor_core",
+   "kind": "spell",
+   "title": "Anchor Core",
+   "tags": [
+    "Turret",
+    "Start"
+   ],
+   "text": "+1 turret deployment each siege. Wait for the active turret to expire.",
+   "effect": {
+    "startTurretCore": 1
+   }
+  },
+  {
+   "id": "mana_siphon",
+   "kind": "spell",
+   "title": "Mana Siphon",
+   "tags": [
+    "Mana",
+    "Kills"
+   ],
+   "text": "Kills restore 2 mana.",
+   "effect": {
+    "manaOnKill": 2
+   }
+  },
+  {
+   "id": "watchtower_lens",
+   "kind": "spell",
+   "title": "Watchtower Lens",
+   "tags": [
+    "Scout",
+    "Forecast"
+   ],
+   "text": "Reveal exact arrival counts and timings. Thrown potion radius +8px.",
+   "effect": {
+    "scouting": 1,
+    "potion_radius": 8
+   }
+  },
+  {
+   "id": "rival_margins",
+   "kind": "spell",
+   "title": "Rival Margins",
+   "tags": [
+    "Scout",
+    "Rival"
+   ],
+   "text": "Show exact enemy counts in the three rush bands. Basic impact damage +2.",
+   "effect": {
+    "scouting": 1,
+    "spellDamage": 2
+   }
+  },
+  {
+   "id": "shifting_marginalia",
+   "kind": "spell",
+   "title": "Shifting Marginalia",
+   "tags": [
+    "Grimoire",
+    "Fate"
+   ],
+   "text": "Gain 3 Fate rerolls, capped at 6.",
+   "effect": {
+    "rerolls": 3
+   }
+  },
+  {
+   "id": "frost_nova_formula",
+   "kind": "spell",
+   "title": "Water Nova Formula",
+   "tags": [
+    "New Spell",
+    "Water"
+   ],
+   "text": "Learn Water Nova.",
+   "effect": {
+    "unlockSpell": "Nova"
+   }
+  },
+  {
+   "id": "chain_spark_formula",
+   "kind": "spell",
+   "title": "Chain Spark Formula",
+   "tags": [
+    "New Spell",
+    "Echo"
+   ],
+   "text": "Learn Chain Spark.",
+   "effect": {
+    "unlockSpell": "Chain"
+   }
+  },
+  {
+   "id": "gravity_snare_formula",
+   "kind": "spell",
+   "title": "Magnet Snare Formula",
+   "tags": [
+    "New Spell",
+    "Magnet"
+   ],
+   "text": "Learn Magnet Snare.",
+   "effect": {
+    "unlockSpell": "Snare"
+   }
+  },
+  {
+   "id": "void_needle_formula",
+   "kind": "spell",
+   "title": "Void Needle Formula",
+   "tags": [
+    "New Spell",
+    "Armor"
+   ],
+   "text": "Learn Void Needle.",
+   "effect": {
+    "unlockSpell": "VoidNeedle"
+   }
+  },
+  {
+   "id": "hex_ray_formula",
+   "kind": "spell",
+   "title": "Hex Ray Formula",
+   "tags": [
+    "New Spell",
+    "Setup"
+   ],
+   "text": "Learn Hex Ray.",
+   "effect": {
+    "unlockSpell": "HexRay"
+   }
+  },
+  {
+   "id": "echo_orb_formula",
+   "kind": "spell",
+   "title": "Echo Orb Formula",
+   "tags": [
+    "New Spell",
+    "Echo"
+   ],
+   "text": "Learn Echo Orb.",
+   "effect": {
+    "unlockSpell": "EchoOrb"
+   }
+  },
+  {
+   "id": "prism_splitter_formula",
+   "kind": "spell",
+   "title": "Prism Splitter Formula",
+   "tags": [
+    "New Spell",
+    "Prism"
+   ],
+   "text": "Learn Prism Splitter.",
+   "effect": {
+    "unlockSpell": "PrismSplitter"
+   }
+  },
+  {
+   "id": "portal_drop_formula",
+   "kind": "spell",
+   "title": "Portal Drop Formula",
+   "tags": [
+    "New Spell",
+    "Portal"
+   ],
+   "text": "Learn Portal Drop.",
+   "effect": {
+    "unlockSpell": "PortalDrop"
+   }
+  },
+  {
+   "id": "borrowed_time_formula",
+   "kind": "spell",
+   "title": "Borrowed Time Rite",
+   "tags": [
+    "New Spell",
+    "Time"
+   ],
+   "text": "Learn Borrowed Time.",
+   "effect": {
+    "unlockSpell": "BorrowedTime"
+   }
+  },
+  {
+   "id": "gilded_pact_formula",
+   "kind": "spell",
+   "title": "Gilded Pact Rite",
+   "tags": [
+    "New Spell",
+    "Gold"
+   ],
+   "text": "Learn Gilded Pact.",
+   "effect": {
+    "unlockSpell": "GildedPact"
+   }
+  },
+  {
+   "id": "maw_of_night_formula",
+   "kind": "spell",
+   "title": "Maw of Night Rite",
+   "tags": [
+    "New Spell",
+    "Pull"
+   ],
+   "text": "Learn Maw of Night.",
+   "effect": {
+    "unlockSpell": "MawOfNight"
+   }
+  },
+  {
+   "id": "soul_tithe_formula",
+   "kind": "spell",
+   "title": "Soul Tithe Rite",
+   "tags": [
+    "New Spell",
+    "Soul"
+   ],
+   "text": "Learn Soul Tithe.",
+   "effect": {
+    "unlockSpell": "SoulTithe"
+   }
+  },
+  {
+   "id": "eldritch_mirror_formula",
+   "kind": "spell",
+   "title": "Eldritch Mirror Rite",
+   "tags": [
+    "New Spell",
+    "Mirror"
+   ],
+   "text": "Learn Eldritch Mirror.",
+   "effect": {
+    "unlockSpell": "EldritchMirror"
+   }
+  },
+  {
+   "id": "bastion_field_formula",
+   "kind": "spell",
+   "title": "Bastion Field Diagram",
+   "tags": [
+    "New Spell",
+    "Tower"
+   ],
+   "text": "Learn Bastion Field.",
+   "effect": {
+    "unlockSpell": "BastionField"
+   }
+  },
+  {
+   "id": "arc_battery_formula",
+   "kind": "spell",
+   "title": "Arc Battery Diagram",
+   "tags": [
+    "New Spell",
+    "Turret"
+   ],
+   "text": "Learn Arc Battery.",
+   "effect": {
+    "unlockSpell": "ArcBattery"
+   }
+  },
+  {
+   "id": "overclock_prism_formula",
+   "kind": "spell",
+   "title": "Overclock Prism Diagram",
+   "tags": [
+    "New Spell",
+    "Turret"
+   ],
+   "text": "Learn Overclock Prism.",
+   "effect": {
+    "unlockSpell": "OverclockPrism"
+   }
+  },
+  {
+   "id": "targeting_lattice_formula",
+   "kind": "spell",
+   "title": "Targeting Lattice Diagram",
+   "tags": [
+    "New Spell",
+    "Network"
+   ],
+   "text": "Learn Targeting Lattice.",
+   "effect": {
+    "unlockSpell": "TargetingLattice"
+   }
+  },
+  {
+   "id": "homunculus_forge_formula",
+   "kind": "spell",
+   "title": "Homunculus Forge Diagram",
+   "tags": [
+    "New Spell",
+    "Summon"
+   ],
+   "text": "Learn Homunculus Forge.",
+   "effect": {
+    "unlockSpell": "HomunculusForge"
+   }
+  },
+  {
+   "id": "bulwark_sentinel_formula",
+   "kind": "spell",
+   "title": "Bulwark Sentinel Diagram",
+   "tags": [
+    "New Spell",
+    "Summon",
+    "Defense"
+   ],
+   "text": "Learn Bulwark Sentinel.",
+   "effect": {
+    "unlockSpell": "BulwarkSentinel"
+   }
+  },
+  {
+   "id": "needlewing_construct_formula",
+   "kind": "spell",
+   "title": "Needlewing Construct Diagram",
+   "tags": [
+    "New Spell",
+    "Summon",
+    "Anti-Air"
+   ],
+   "text": "Learn Needlewing Construct.",
+   "effect": {
+    "unlockSpell": "NeedlewingConstruct"
+   }
+  },
+  {
+   "id": "lure_beacon_formula",
+   "kind": "spell",
+   "title": "Lure Beacon Diagram",
+   "tags": [
+    "New Spell",
+    "Summon",
+    "Control"
+   ],
+   "text": "Learn Lure Beacon.",
+   "effect": {
+    "unlockSpell": "LureBeacon"
+   }
+  },
+  {
+   "id": "bombard_drone_formula",
+   "kind": "spell",
+   "title": "Bombard Drone Diagram",
+   "tags": [
+    "New Spell",
+    "Summon",
+    "AOE"
+   ],
+   "text": "Learn Bombard Drone.",
+   "effect": {
+    "unlockSpell": "BombardDrone"
+   }
+  },
+  {
+   "id": "salvage_automaton_formula",
+   "kind": "spell",
+   "title": "Salvage Automaton Diagram",
+   "tags": [
+    "New Spell",
+    "Summon",
+    "Economy"
+   ],
+   "text": "Learn Salvage Automaton.",
+   "effect": {
+    "unlockSpell": "SalvageAutomaton"
+   }
+  },
+  {
+   "id": "weather_thundercloud",
+   "kind": "spell",
+   "title": "Thundercloud Diagram",
+   "tags": [
+    "Weather",
+    "Lightning"
+   ],
+   "text": "Learn Thundercloud.",
+   "effect": {
+    "unlockSpell": "Thundercloud"
+   }
+  },
+  {
+   "id": "weather_snowfall",
+   "kind": "spell",
+   "title": "Snowfall Diagram",
+   "tags": [
+    "Weather",
+    "Water"
+   ],
+   "text": "Learn Snowfall.",
+   "effect": {
+    "unlockSpell": "Snowfall"
+   }
+  },
+  {
+   "id": "weather_heatwave",
+   "kind": "spell",
+   "title": "Heatwave Diagram",
+   "tags": [
+    "Weather",
+    "Fire"
+   ],
+   "text": "Learn Heatwave.",
+   "effect": {
+    "unlockSpell": "Heatwave"
+   }
+  },
+  {
+   "id": "weather_acid_rain",
+   "kind": "spell",
+   "title": "Acid Rain Diagram",
+   "tags": [
+    "Weather",
+    "Acid"
+   ],
+   "text": "Learn Acid Rain.",
+   "effect": {
+    "unlockSpell": "AcidRain"
+   }
+  },
+  {
+   "id": "weather_tailwind",
+   "kind": "spell",
+   "title": "Tailwind Diagram",
+   "tags": [
+    "Weather",
+    "Air"
+   ],
+   "text": "Learn Tailwind.",
+   "effect": {
+    "unlockSpell": "Tailwind"
+   }
+  },
+  {
+   "id": "weather_eclipse",
+   "kind": "spell",
+   "title": "Eclipse Gloom Diagram",
+   "tags": [
+    "Weather",
+    "Moon"
+   ],
+   "text": "Learn Eclipse Gloom.",
+   "effect": {
+    "unlockSpell": "EclipseGloom"
+   }
+  },
+  {
+   "id": "weather_magnet_storm",
+   "kind": "spell",
+   "title": "Magnet Storm Diagram",
+   "tags": [
+    "Weather",
+    "Magnet"
+   ],
+   "text": "Learn Magnet Storm.",
+   "effect": {
+    "unlockSpell": "MagnetStorm"
+   }
+  },
+  {
+   "id": "weather_golden_haze",
+   "kind": "spell",
+   "title": "Golden Haze Diagram",
+   "tags": [
+    "Weather",
+    "Gold"
+   ],
+   "text": "Learn Golden Haze.",
+   "effect": {
+    "unlockSpell": "GoldenHaze"
+   }
+  },
+  {
+   "id": "discover_air",
+   "kind": "spell",
+   "title": "Discover Air",
+   "tags": [
+    "New Essence",
+    "Air"
+   ],
+   "text": "Record Air in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Air",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_earth",
+   "kind": "spell",
+   "title": "Discover Earth",
+   "tags": [
+    "New Essence",
+    "Earth"
+   ],
+   "text": "Record Earth in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Earth",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_sun",
+   "kind": "spell",
+   "title": "Discover Sun",
+   "tags": [
+    "New Essence",
+    "Sun"
+   ],
+   "text": "Record Sun in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Sun",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_poison",
+   "kind": "spell",
+   "title": "Discover Acid",
+   "tags": [
+    "New Essence",
+    "Acid"
+   ],
+   "text": "Record Acid in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Acid",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_glass",
+   "kind": "spell",
+   "title": "Discover Sand",
+   "tags": [
+    "New Essence",
+    "Sand"
+   ],
+   "text": "Record Sand in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Sand",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_gravity",
+   "kind": "spell",
+   "title": "Discover Magnet",
+   "tags": [
+    "New Essence",
+    "Magnet"
+   ],
+   "text": "Record Magnet in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Magnet",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_dream",
+   "kind": "spell",
+   "title": "Discover Moon",
+   "tags": [
+    "New Essence",
+    "Moon"
+   ],
+   "text": "Record Moon in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Moon",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_digestion",
+   "kind": "spell",
+   "title": "Discover Digestion",
+   "tags": [
+    "New Essence",
+    "Digestion"
+   ],
+   "text": "Record Digestion in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Digestion",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_quicksilver",
+   "kind": "spell",
+   "title": "Discover Quicksilver",
+   "tags": [
+    "New Essence",
+    "Quicksilver"
+   ],
+   "text": "Record Quicksilver in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Quicksilver",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_lead",
+   "kind": "spell",
+   "title": "Discover Lead",
+   "tags": [
+    "New Essence",
+    "Lead"
+   ],
+   "text": "Record Lead in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Lead",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_sulfur",
+   "kind": "spell",
+   "title": "Discover Sulfur",
+   "tags": [
+    "New Essence",
+    "Sulfur"
+   ],
+   "text": "Record Sulfur in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Sulfur",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_salt",
+   "kind": "spell",
+   "title": "Discover Salt",
+   "tags": [
+    "New Essence",
+    "Salt"
+   ],
+   "text": "Record Salt in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Salt",
+    "grantEssence": 2
+   }
+  },
+  {
+   "id": "discover_iron",
+   "kind": "spell",
+   "title": "Discover Iron",
+   "tags": [
+    "New Essence",
+    "Iron"
+   ],
+   "text": "Record Iron in your grimoire, unlock its brewing and pack 2 trial bottles immediately. Full batches still cost a separate action.",
+   "effect": {
+    "unlockEssence": "Iron",
+    "grantEssence": 2
+   }
+  }
+ ],
+ "turret_mods": [
+  {
+   "id": "turret_damage",
+   "kind": "turret",
+   "title": "Sharpened Lens",
+   "tags": [
+    "Damage",
+    "Armor"
+   ],
+   "text": "Shot damage +2; erodes 1 armor per hit. Pierces one enemy lined up behind the target for 35% shot damage.",
+   "effect": {
+    "damage": 2,
+    "puncture": 1
+   }
+  },
+  {
+   "id": "turret_range",
+   "kind": "turret",
+   "title": "Brass Rangefinder",
+   "tags": [
+    "Range",
+    "Longshot"
+   ],
+   "text": "Range +32. Shots beyond 130px gain +6 damage and ignore half the target armor.",
+   "effect": {
+    "range": 32,
+    "longshot": 1
+   }
+  },
+  {
+   "id": "turret_rate",
+   "kind": "turret",
+   "title": "Clockwork Feeder",
+   "tags": [
+    "Rate",
+    "Fork"
+   ],
+   "text": "Turret fires 12% faster. Every fourth shot forks to another enemy.",
+   "effect": {
+    "rate": 0.12,
+    "fork": 1
+   }
+  },
+  {
+   "id": "turret_slow",
+   "kind": "turret",
+   "title": "Chilled Bearings",
+   "tags": [
+    "Slow",
+    "Crowd"
+   ],
+   "text": "Shots slow 20% for 1.5s. Every third shot sends a 65px chill pulse: 40% slow for 2s. Weak slows never prolong stronger ones.",
+   "effect": {
+    "slow": 1,
+    "chillPulse": 1
+   }
+  },
+  {
+   "id": "turret_poison",
+   "kind": "turret",
+   "title": "Acid Needle",
+   "tags": [
+    "Acid",
+    "Focus"
+   ],
+   "text": "Turret shots apply acid and make repeated hits more vulnerable.",
+   "effect": {
+    "poison": 1,
+    "acidStack": 1
+   }
+  },
+  {
+   "id": "turret_armor",
+   "kind": "turret",
+   "title": "Iron Tripod",
+   "tags": [
+    "Duration",
+    "Stable"
+   ],
+   "text": "Turret lifetime +5 seconds (15s total). Loading still never refreshes its life.",
+   "effect": {
+    "duration": 5
+   }
+  },
+  {
+   "id": "turret_overcharge",
+   "kind": "turret",
+   "title": "Overcharge Coil",
+   "tags": [
+    "Combo",
+    "Splash"
+   ],
+   "text": "Loaded effects last 50% longer. Loaded shots splash for 5 damage. No lifetime refresh.",
+   "effect": {
+    "overcharge": 1,
+    "loadedSplash": 1
+   }
+  }
+ ],
+ "spells": {
+  "Nova": {
+   "label": "Water Nova",
+   "color": "#74c9e8",
+   "cost": 16,
+   "cooldown": 1.55,
+   "duration": 3.2,
+   "tags": [
+    "AoE",
+    "Slow",
+    "Water"
+   ],
+   "text": "24 damage in a wide burst and 58% slow for 3.2s."
+  },
+  "Chain": {
+   "label": "Chain Spark",
+   "color": "#d5d8ff",
+   "cost": 14,
+   "cooldown": 1.25,
+   "duration": 0,
+   "tags": [
+    "Chain",
+    "Cluster"
+   ],
+   "text": "Leaps up to 5 enemies for 28/24/20/16/12 damage and tiny stun."
+  },
+  "Snare": {
+   "label": "Magnet Snare",
+   "color": "#b895ff",
+   "cost": 15,
+   "cooldown": 1.45,
+   "duration": 3.2,
+   "tags": [
+    "Pull",
+    "Control",
+    "Magnet"
+   ],
+   "text": "Places a 3.2s field that drags and slows enemies."
+  },
+  "VoidNeedle": {
+   "label": "Void Needle",
+   "color": "#b895ff",
+   "cost": 14,
+   "cooldown": 1.35,
+   "duration": 0,
+   "tags": [
+    "Pierce",
+    "Armor",
+    "Single"
+   ],
+   "text": "42 damage to one target, passing through all armor and shields. A narrow 22px aim window. Stops an enemy cast on hit."
+  },
+  "HexRay": {
+   "label": "Hex Ray",
+   "color": "#d8a4ff",
+   "cost": 13,
+   "cooldown": 1.7,
+   "duration": 4,
+   "tags": [
+    "Mark",
+    "Beam",
+    "Setup"
+   ],
+   "text": "12 area damage; targets take 20% extra spell damage for 4s."
+  },
+  "EchoOrb": {
+   "label": "Echo Orb",
+   "color": "#d5d8ff",
+   "cost": 14,
+   "cooldown": 2.1,
+   "duration": 7,
+   "tags": [
+    "Echo",
+    "Setup",
+    "Area"
+   ],
+   "text": "For 7s, each spell cast adds a 10-damage echo on a random enemy."
+  },
+  "PrismSplitter": {
+   "label": "Prism Splitter",
+   "color": "#d8e7df",
+   "cost": 18,
+   "cooldown": 2.6,
+   "duration": 5,
+   "tags": [
+    "Amplify",
+    "Setup",
+    "Prism"
+   ],
+   "text": "For 5s, attacks near your placed prism splash 8 damage on nearby enemies."
+  },
+  "PortalDrop": {
+   "label": "Portal Drop",
+   "color": "#7ec8ff",
+   "cost": 18,
+   "cooldown": 2.8,
+   "duration": 3,
+   "tags": [
+    "Delay",
+    "Control",
+    "Portal"
+   ],
+   "text": "After 0.6s, deal 18 area damage, push enemies 160px back, and stun for 0.6s."
+  },
+  "BorrowedTime": {
+   "label": "Borrowed Time",
+   "color": "#8fd36b",
+   "cost": 26,
+   "cooldown": 15,
+   "duration": 5.5,
+   "tags": [
+    "Tempo",
+    "Slow",
+    "Haste"
+   ],
+   "text": "Slows enemies by 45% while spell cooldowns recover 35% faster."
+  },
+  "GildedPact": {
+   "label": "Gilded Pact",
+   "color": "#f1c45b",
+   "cost": 18,
+   "cooldown": 13,
+   "duration": 8,
+   "tags": [
+    "Gold",
+    "Risk",
+    "Global"
+   ],
+   "text": "For 8s, double base enemy kill bounties, but enemies move 12% faster. Other gold bonuses are added separately."
+  },
+  "MawOfNight": {
+   "label": "Maw of Night",
+   "color": "#7d5cff",
+   "cost": 23,
+   "cooldown": 12.5,
+   "duration": 4.5,
+   "tags": [
+    "Pull",
+    "Damage",
+    "Field"
+   ],
+   "text": "A 4.5s field pulls enemies together and deals 5 damage per second, increasing as it ages."
+  },
+  "SoulTithe": {
+   "label": "Soul Tithe",
+   "color": "#9ef0cf",
+   "cost": 12,
+   "cooldown": 10,
+   "duration": 8,
+   "tags": [
+    "Mana",
+    "Gold",
+    "Mark"
+   ],
+   "text": "For 8s, spell hits claim enemies for 3s. Their deaths restore 4 mana and grant 2 gold, even if a potion, turret or tower finishes them. Claims can outlast the spell."
+  },
+  "EldritchMirror": {
+   "label": "Eldritch Mirror",
+   "color": "#f0a6ff",
+   "cost": 12,
+   "cooldown": 11.5,
+   "duration": 6,
+   "tags": [
+    "Copy",
+    "Setup",
+    "Combo"
+   ],
+   "text": "The next direct-damage spell repeats at full strength after 0.2s, without another mana cost. Expires after 6s. Applies to Mana Lance, Water Nova, Chain Spark, Void Needle and Hex Ray."
+  },
+  "BastionField": {
+   "label": "Bastion Field",
+   "color": "#8fd36b",
+   "cost": 18,
+   "cooldown": 10.5,
+   "duration": 6,
+   "tags": [
+    "Shield",
+    "Tower",
+    "Defense"
+   ],
+   "text": "For 6s, absorb up to half of tower damage by spending 1 mana per prevented HP."
+  },
+  "ArcBattery": {
+   "label": "Arc Battery",
+   "color": "#74c9e8",
+   "cost": 17,
+   "cooldown": 8.5,
+   "duration": 6,
+   "tags": [
+    "Turret",
+    "Charge",
+    "Haste"
+   ],
+   "text": "For 6s, turret fires 25% faster; immediately adds 4 shots to an active loaded turret. Never extends its life. Requires a currently deployed turret."
+  },
+  "OverclockPrism": {
+   "label": "Overclock Prism",
+   "color": "#f1c45b",
+   "cost": 24,
+   "cooldown": 12,
+   "duration": 10,
+   "tags": [
+    "Turret",
+    "Burst",
+    "Prism"
+   ],
+   "text": "For 10s, turret fires 60% faster and its shots deal 6 splash damage. Never extends its life. Requires a currently deployed turret."
+  },
+  "TargetingLattice": {
+   "label": "Targeting Lattice",
+   "color": "#d5f7ff",
+   "cost": 20,
+   "cooldown": 11,
+   "duration": 8,
+   "tags": [
+    "Support",
+    "Crit",
+    "Network"
+   ],
+   "text": "For 8s, turret and constructs gain 60 range and deal 25% more damage."
+  },
+  "HomunculusForge": {
+   "label": "Homunculus Forge",
+   "color": "#f28a2e",
+   "cost": 28,
+   "cooldown": 14,
+   "duration": 0,
+   "tags": [
+    "Summon",
+    "Homunculi",
+    "Forge"
+   ],
+   "text": "Creates one random Homunculus support unit."
+  },
+  "BulwarkSentinel": {
+   "label": "Bulwark Sentinel",
+   "color": "#8fd36b",
+   "cost": 42,
+   "cooldown": 20,
+   "duration": 14,
+   "tags": [
+    "Summon",
+    "Defense",
+    "Taunt"
+   ],
+   "text": "Place a 14s sentinel that slows nearby enemies 55% and shoves them back."
+  },
+  "NeedlewingConstruct": {
+   "label": "Needlewing Construct",
+   "color": "#74c9e8",
+   "cost": 38,
+   "cooldown": 16,
+   "duration": 12,
+   "tags": [
+    "Summon",
+    "Anti-Air",
+    "Focus"
+   ],
+   "text": "Place a 12s construct that deals 12 damage per second to the nearest threat."
+  },
+  "LureBeacon": {
+   "label": "Lure Beacon",
+   "color": "#d8a4ff",
+   "cost": 40,
+   "cooldown": 18,
+   "duration": 10,
+   "tags": [
+    "Summon",
+    "Control",
+    "Lured"
+   ],
+   "text": "Place a 10s beacon that pulls enemies together and slows them 35%."
+  },
+  "BombardDrone": {
+   "label": "Bombard Drone",
+   "color": "#f1c45b",
+   "cost": 55,
+   "cooldown": 24,
+   "duration": 12,
+   "tags": [
+    "Summon",
+    "AOE",
+    "Delayed"
+   ],
+   "text": "Place a 12s drone that marks a cluster every 2s, then blasts it for 28 damage after 0.6s."
+  },
+  "SalvageAutomaton": {
+   "label": "Salvage Automaton",
+   "color": "#9ef0cf",
+   "cost": 28,
+   "cooldown": 22,
+   "duration": 14,
+   "tags": [
+    "Summon",
+    "Economy",
+    "Repair"
+   ],
+   "text": "Place a 14s automaton. Deaths within 220 horizontal pixels grant 2 gold and repair 1 tower HP. Overlapping salvagers never multiply the reward."
+  },
+  "Thundercloud": {
+   "label": "Thundercloud",
+   "color": "#d5d8ff",
+   "cost": 22,
+   "cooldown": 8.5,
+   "duration": 7.2,
+   "tags": [
+    "Weather",
+    "Chain",
+    "Air"
+   ],
+   "text": "For 7.2s, strike up to 3 enemies every second for 6 damage."
+  },
+  "Snowfall": {
+   "label": "Snowfall",
+   "color": "#d5f7ff",
+   "cost": 18,
+   "cooldown": 8,
+   "duration": 8,
+   "tags": [
+    "Weather",
+    "Slow",
+    "Field"
+   ],
+   "text": "For 8s, slow all enemies 25% and deal 1 damage per second."
+  },
+  "Heatwave": {
+   "label": "Heatwave",
+   "color": "#f28a2e",
+   "cost": 18,
+   "cooldown": 8,
+   "duration": 7.5,
+   "tags": [
+    "Weather",
+    "Burn",
+    "Field"
+   ],
+   "text": "For 7.5s, burn the field for 2 damage per second; existing burns deal 25% more."
+  },
+  "AcidRain": {
+   "label": "Acid Rain",
+   "color": "#9fd45a",
+   "cost": 21,
+   "cooldown": 9,
+   "duration": 7.2,
+   "tags": [
+    "Weather",
+    "Armor",
+    "Field"
+   ],
+   "text": "For 7.2s, deal 2 damage per second and strip 0.5 armor per second."
+  },
+  "Tailwind": {
+   "label": "Tailwind",
+   "color": "#d5f7ff",
+   "cost": 16,
+   "cooldown": 7.5,
+   "duration": 6.8,
+   "tags": [
+    "Weather",
+    "Push",
+    "Air"
+   ],
+   "text": "For 6.8s, push enemies back by 20px per second."
+  },
+  "EclipseGloom": {
+   "label": "Eclipse Gloom",
+   "color": "#d8a4ff",
+   "cost": 23,
+   "cooldown": 9.5,
+   "duration": 7,
+   "tags": [
+    "Weather",
+    "Sleep",
+    "Control"
+   ],
+   "text": "For 7s, slow all enemies 20%; every second a weak enemy sleeps for 0.5s."
+  },
+  "MagnetStorm": {
+   "label": "Magnet Storm",
+   "color": "#b895ff",
+   "cost": 22,
+   "cooldown": 9,
+   "duration": 6.6,
+   "tags": [
+    "Weather",
+    "Armor",
+    "Pull"
+   ],
+   "text": "For 6.6s, slow armored enemies 40% and drag them toward the field center."
+  },
+  "GoldenHaze": {
+   "label": "Golden Haze",
+   "color": "#f1c45b",
+   "cost": 14,
+   "cooldown": 8.5,
+   "duration": 7,
+   "tags": [
+    "Weather",
+    "Gold",
+    "Field"
+   ],
+   "text": "For 7s, mark all enemies for +2 gold on death from any source. Marks linger for 2s after the haze ends."
+  },
+  "Lance": {
+   "label": "Mana Lance",
+   "color": "#f1c45b",
+   "cost": 12,
+   "cooldown": 1.5,
+   "duration": 0,
+   "text": "45 damage in a precise strike. Pages can improve damage, burn, and mana cost. Stops an enemy cast on hit."
+  }
+ },
+ "weather": [
+  "Thundercloud",
+  "Snowfall",
+  "Heatwave",
+  "AcidRain",
+  "Tailwind",
+  "EclipseGloom",
+  "MagnetStorm",
+  "GoldenHaze"
+ ],
+ "shop": [
+  {
+   "id": "repair",
+   "title": "Repair kit",
+   "text": "Restore 25 HP. Up to 2 purchases per night.",
+   "cost": 25,
+   "effect": {}
+  },
+  {
+   "id": "armor",
+   "title": "Tower plating",
+   "text": "Reduce tower damage by 12% per level, capped at 60%.",
+   "cost": 78,
+   "effect": {
+    "tower_armor": 0.12
+   }
+  },
+  {
+   "id": "mana",
+   "title": "Deep mana well",
+   "text": "Increase maximum mana by 10; refill it.",
+   "cost": 68,
+   "effect": {
+    "maxMana": 10
+   }
+  },
+  {
+   "id": "core",
+   "title": "Spare core",
+   "text": "One extra deployment this siege only. Turrets cannot overlap.",
+   "cost": 92,
+   "effect": {}
+  },
+  {
+   "id": "range",
+   "title": "Turret optics",
+   "text": "Turret range +20.",
+   "cost": 72,
+   "effect": {
+    "turret_range": 20
+   }
+  },
+  {
+   "id": "rate",
+   "title": "Turret feeder",
+   "text": "Turret fire rate +10%.",
+   "cost": 82,
+   "effect": {
+    "turret_haste": 0.1
+   }
+  },
+  {
+   "id": "belt",
+   "title": "Belt supplies",
+   "text": "Two random bottles from available essences and known recipes you can currently brew.",
+   "cost": 46,
+   "effect": {}
+  },
+  {
+   "id": "haste",
+   "title": "Quick corks",
+   "text": "Potion recovery 10% faster.",
+   "cost": 70,
+   "effect": {
+    "potionHaste": 1
+   }
+  },
+  {
+   "id": "planning",
+   "title": "Extra candle",
+   "text": "One additional action each night, including this night. Max +2.",
+   "cost": 200,
+   "effect": {
+    "night_actions": 1
+   }
+  },
+  {
+   "id": "laser",
+   "title": "Aiming lens",
+   "text": "Potion impact radius +12. Once per run.",
+   "cost": 86,
+   "effect": {
+    "potion_radius": 12
+   }
+  },
+  {
+   "id": "grimoireOption",
+   "title": "Page markers",
+   "text": "One extra Read Grimoire offer, up to 6.",
+   "cost": 82,
+   "effect": {
+    "offer_count": 1
+   }
+  },
+  {
+   "id": "dice",
+   "title": "Mess with Fate",
+   "text": "One offer reroll. Store at most 6.",
+   "cost": 38,
+   "effect": {}
+  }
+ ],
+ "master_notes": [
+  "Two choices tonight. Make them count.",
+  "A good potion changes the fight, not just the health bar.",
+  "Your turret is a moment. Choose it.",
+  "The grimoire keeps the lesson. You keep moving."
+ ],
+ "milestones": [
+  {
+   "runs": 1,
+   "title": "First Binding",
+   "text": "The Stone remembers your first stand."
+  },
+  {
+   "runs": 4,
+   "title": "Nearby Deaths",
+   "text": "A recipe is a promise you can throw."
+  },
+  {
+   "runs": 8,
+   "title": "True Names",
+   "text": "A rival casts. You answer."
+  },
+  {
+   "runs": 12,
+   "title": "Nick's Fear",
+   "text": "Every failed loop leaves a useful mark."
+  },
+  {
+   "runs": 16,
+   "title": "The Stone's Hunger",
+   "text": "The tower is borrowed time."
+  },
+  {
+   "runs": 20,
+   "title": "Branch Grammar",
+   "text": "Their second aspect is another weakness to find."
+  },
+  {
+   "runs": 24,
+   "title": "The Missing Owner",
+   "text": "The master left tools, not instructions."
+  },
+  {
+   "runs": 28,
+   "title": "Almost Whole",
+   "text": "Three aspects. One last stand."
+  },
+  {
+   "runs": 31,
+   "title": "Last Unbound Name",
+   "text": "A true name holds when a tower cannot."
+  },
+  {
+   "runs": 32,
+   "title": "Whole Stone",
+   "text": "Keep the name. Begin again."
+  }
+ ],
+ "whispers": {
+  "win": [
+   "Hold. Learn. Return.",
+   "One more name remembered."
+  ],
+  "loss": [
+   "The tower falls. The lesson stays.",
+   "Different bottles. Another dawn."
+  ]
+ },
+ "branches": {
+  "Ember": "the Cinder-Crowned Alchemist",
+  "Frost": "the Blue Vessel Alchemist",
+  "Air": "the Glass-Breathed Alchemist",
+  "Earth": "the Stone-Root Alchemist",
+  "Sun": "the Gilded Solar Alchemist",
+  "Dream": "the Silver-Veiled Alchemist",
+  "Digestion": "the Maw-Sealed Alchemist",
+  "Quicksilver": "the Mirror-Fluid Alchemist",
+  "Lead": "the Saturnine Weight-Bearer",
+  "Sulfur": "the Brimstone-Crowned Alchemist",
+  "Salt": "the White-Circle Alchemist",
+  "Platinum": "the Noble Crucible Alchemist",
+  "Iron": "the Red-Metal Alchemist",
+  "Spirit": "the Breath-Bound Alchemist",
+  "Poison": "the Green-Vial Alchemist",
+  "Gravity": "the Lodestone-Bound Alchemist",
+  "Aether": "the Gravity-Sealed Alchemist",
+  "Glass": "the Hourglass Alchemist",
+  "Lime": "the White-Kiln Alchemist",
+  "Ash": "the Ashen Crucible Alchemist",
+  "Wax": "the Candle-Sealed Alchemist",
+  "Oil": "the Black-Lamp Alchemist",
+  "Vinegar": "the Sharp-Cask Alchemist",
+  "Vitriol": "the Blue-Fire Alchemist",
+  "Gum": "the Amber-Bound Alchemist",
+  "Dye": "the Stained-Veil Alchemist",
+  "Death": "the Black-Seal Alchemist",
+  "Liquid": "the Shifting Vessel Alchemist",
+  "Saltpeter": "the Powder-Star Alchemist",
+  "Wine": "the Red-Cup Alchemist",
+  "Soul": "the Hollow-Flame Alchemist",
+  "Time": "the Clock-Sealed Alchemist"
+ },
+ "anchors": [
+  {
+   "id": "anchor_master_candle",
+   "title": "Master's First Candle",
+   "tags": [
+    "Gold",
+    "Fate"
+   ],
+   "text": "Start every run with +10 gold and +1 Mess with Fate use. The Stone preserves better guidance, not extra hours.",
+   "effect": {
+    "starterGold": 10,
+    "rerolls": 1
+   }
+  },
+  {
+   "id": "anchor_random_potions",
+   "title": "Familiar Bottle Rain",
+   "tags": [
+    "Potions",
+    "Daily"
+   ],
+   "text": "+4 random single-essence bottles at the start of each night. No action cost; receiving a bottle does not unlock brewing.",
+   "effect": {
+    "dailyRandomPotions": 4
+   }
+  },
+  {
+   "id": "anchor_extra_pages",
+   "title": "Luminous Index",
+   "tags": [
+    "Grimoire",
+    "Choice"
+   ],
+   "text": "Read Grimoire reveals +2 extra page choices.",
+   "effect": {
+    "grimoirePages": 2
+   }
+  },
+  {
+   "id": "anchor_mana_regen",
+   "title": "Blue Heart Anchor",
+   "tags": [
+    "Mana",
+    "Regen"
+   ],
+   "text": "+10 mana every 10 seconds during a siege, up to your maximum.",
+   "effect": {
+    "manaRegen": 10
+   }
+  },
+  {
+   "id": "anchor_starter_gold",
+   "title": "Coin Under The Tongue",
+   "tags": [
+    "Gold",
+    "Start"
+   ],
+   "text": "Start every run with +20 gold.",
+   "effect": {
+    "starterGold": 20
+   }
+  },
+  {
+   "id": "anchor_extra_core",
+   "title": "Second Artificer Core",
+   "tags": [
+    "Turret",
+    "Start"
+   ],
+   "text": "Start every siege with +1 turret core.",
+   "effect": {
+    "starterCores": 1
+   }
+  },
+  {
+   "id": "anchor_bigger_batches",
+   "title": "Master's Batch Marks",
+   "tags": [
+    "Alchemy",
+    "Brew"
+   ],
+   "text": "Alchemy brews +1 potion per action.",
+   "effect": {
+    "brewOutput": 1
+   }
+  },
+  {
+   "id": "anchor_quick_corks",
+   "title": "Quick-Cork Satchel",
+   "tags": [
+    "Potion",
+    "Aim"
+   ],
+   "text": "Throw cooldown is divided by 1.1. Faster corks, more time to react.",
+   "effect": {
+    "potionHaste": 1
+   }
+  },
+  {
+   "id": "anchor_deep_well",
+   "title": "Deep Mana Well",
+   "tags": [
+    "Mana",
+    "Start"
+   ],
+   "text": "Start every run with +15 max mana.",
+   "effect": {
+    "maxMana": 15
+   }
+  },
+  {
+   "id": "anchor_margin_reroll",
+   "title": "Restless Margins",
+   "tags": [
+    "Grimoire",
+    "Fate"
+   ],
+   "text": "+1 Fate reroll at the start of each new run.",
+   "effect": {
+    "rerolls": 1
+   }
+  }
+ ],
+ "enemy_archive": {
+  "minion": {
+   "name": "Minion",
+   "hp": 40,
+   "speed": 36,
+   "radius": 12,
+   "damage": 7,
+   "gold": 1,
+   "color": "#7f86a8",
+   "contact": "strike",
+   "essenceWeakTo": [
+    "Ember",
+    "Frost",
+    "Air"
+   ],
+   "weakTo": [
+    "aoe",
+    "zone",
+    "chain",
+    "turret"
+   ],
+   "note": "Small common attacker. Turrets and splash potions keep packs from reaching the wall."
+  },
+  "runner": {
+   "name": "Runner",
+   "hp": 32,
+   "speed": 58,
+   "radius": 10,
+   "damage": 7,
+   "gold": 2,
+   "color": "#d6a15c",
+   "contact": "sabotage",
+   "essenceWeakTo": [
+    "Frost",
+    "Earth",
+    "Gravity",
+    "Time"
+   ],
+   "weakTo": [
+    "slow",
+    "stun",
+    "root",
+    "rewind",
+    "water"
+   ],
+   "resistTo": [
+    "delayed"
+   ],
+   "note": "Fast saboteur. Explodes at the tower, then retreats; slow fields and early turret fire punish it."
+  },
+  "shield": {
+   "name": "Shieldbearer",
+   "hp": 88,
+   "speed": 24,
+   "radius": 16,
+   "damage": 12,
+   "gold": 4,
+   "color": "#7d8c9f",
+   "armor": 0.42,
+   "contact": "climb",
+   "essenceWeakTo": [
+    "Earth",
+    "Iron",
+    "Digestion",
+    "Poison"
+   ],
+   "weakTo": [
+    "armor",
+    "pierce",
+    "earth",
+    "acid",
+    "material"
+   ],
+   "resistTo": [
+    "small"
+   ],
+   "note": "Armored climber. Earth, Digestion, Sun, Iron, and armor shred break its rhythm."
+  },
+  "bruiser": {
+   "name": "Bruiser",
+   "hp": 148,
+   "speed": 17,
+   "radius": 22,
+   "damage": 23,
+   "gold": 7,
+   "color": "#b2665e",
+   "contact": "demolish",
+   "essenceWeakTo": [
+    "Ember",
+    "Sulfur",
+    "Death",
+    "Iron"
+   ],
+   "weakTo": [
+    "burst",
+    "burn",
+    "armor",
+    "execute",
+    "zone"
+   ],
+   "resistTo": [
+    "sleep"
+   ],
+   "note": "Large wall smasher. Save burst damage, Steam zones, Earth, Digestion, or Iron for it."
+  },
+  "flyer": {
+   "name": "Flying Gear",
+   "hp": 54,
+   "speed": 40,
+   "radius": 14,
+   "damage": 10,
+   "gold": 3,
+   "color": "#9fcbd3",
+   "contact": "shoot",
+   "essenceWeakTo": [
+    "Air",
+    "Sun",
+    "Lead",
+    "Quicksilver"
+   ],
+   "weakTo": [
+    "air",
+    "sun",
+    "ground",
+    "lance"
+   ],
+   "resistTo": [
+    "ground-zone"
+   ],
+   "note": "Airborne shooter. Sun, Air, Mana Lance, and turret range are reliable answers."
+  },
+  "healer": {
+   "name": "Mender",
+   "hp": 48,
+   "speed": 28,
+   "radius": 13,
+   "damage": 5,
+   "gold": 4,
+   "color": "#8fd36b",
+   "contact": "strike",
+   "support": "heal",
+   "essenceWeakTo": [
+    "Salt",
+    "Sun",
+    "Death",
+    "Vitriol"
+   ],
+   "weakTo": [
+    "burst",
+    "block",
+    "salt",
+    "chain"
+   ],
+   "note": "Heals nearby enemies. Burst it down before bruisers and shields get patched up."
+  },
+  "construct": {
+   "name": "Clockwork Bulwark",
+   "hp": 112,
+   "speed": 20,
+   "radius": 18,
+   "damage": 16,
+   "gold": 6,
+   "color": "#9c8f7a",
+   "armor": 0.5,
+   "contact": "demolish",
+   "construct": true,
+   "essenceWeakTo": [
+    "Iron",
+    "Gravity",
+    "Lead",
+    "Quicksilver"
+   ],
+   "weakTo": [
+    "metal",
+    "magnet",
+    "armor",
+    "material"
+   ],
+   "resistTo": [
+    "sleep",
+    "poison"
+   ],
+   "note": "Armored construct. Iron, Magnet, Lead, Earth, and armor shred answer it cleanly."
+  },
+  "burrower": {
+   "name": "Burrower",
+   "hp": 50,
+   "speed": 52,
+   "radius": 11,
+   "damage": 12,
+   "gold": 3,
+   "color": "#b88962",
+   "contact": "climb",
+   "burrow": true,
+   "essenceWeakTo": [
+    "Earth",
+    "Frost",
+    "Gravity",
+    "Gum"
+   ],
+   "weakTo": [
+    "stun",
+    "slow",
+    "pull",
+    "earth",
+    "water"
+   ],
+   "resistTo": [
+    "splash"
+   ],
+   "note": "Ducks through weak splash and climbs the tower. Earth stuns, Magnet pulls, and Water slows help pin it."
+  },
+  "summoner": {
+   "name": "Candle Caller",
+   "hp": 64,
+   "speed": 22,
+   "radius": 14,
+   "damage": 6,
+   "gold": 5,
+   "color": "#c99ad9",
+   "contact": "shoot",
+   "support": "summon",
+   "essenceWeakTo": [
+    "Dream",
+    "Salt",
+    "Spirit",
+    "Quicksilver"
+   ],
+   "weakTo": [
+    "burst",
+    "chain",
+    "confuse",
+    "silence"
+   ],
+   "note": "Calls extra minions while alive. Long-range spells or focused potion shots stop the snowball."
+  },
+  "siphon": {
+   "name": "Mana Leech",
+   "hp": 52,
+   "speed": 34,
+   "radius": 12,
+   "damage": 8,
+   "gold": 4,
+   "color": "#6bb6c8",
+   "contact": "shoot",
+   "support": "mana",
+   "essenceWeakTo": [
+    "Dream",
+    "Sun",
+    "Spirit",
+    "Soul"
+   ],
+   "weakTo": [
+    "sleep",
+    "sun",
+    "spirit",
+    "burst"
+   ],
+   "note": "Drains mana while it channels near the tower. Moon, Sun, and quick spell focus keep your mana plan intact."
+  },
+  "bomber": {
+   "name": "Powder Imp",
+   "hp": 38,
+   "speed": 44,
+   "radius": 11,
+   "damage": 16,
+   "gold": 3,
+   "color": "#e0a553",
+   "contact": "sabotage",
+   "volatile": true,
+   "essenceWeakTo": [
+    "Frost",
+    "Ash",
+    "Vinegar",
+    "Liquid"
+   ],
+   "weakTo": [
+    "slow",
+    "water",
+    "ash",
+    "weaken",
+    "stun"
+   ],
+   "resistTo": [
+    "delayed"
+   ],
+   "note": "Explosive runner with a visible fuse tell. Water, Ash, and early turret shots stop it before the boom."
+  },
+  "splitter": {
+   "name": "Glass Husk",
+   "hp": 58,
+   "speed": 30,
+   "radius": 14,
+   "damage": 8,
+   "gold": 4,
+   "color": "#b9ecff",
+   "contact": "strike",
+   "armor": 0.2,
+   "splitOnDeath": 2,
+   "essenceWeakTo": [
+    "Air",
+    "Quicksilver",
+    "Glass",
+    "Earth"
+   ],
+   "weakTo": [
+    "turret",
+    "aoe",
+    "chain",
+    "zone"
+   ],
+   "resistTo": [
+    "single"
+   ],
+   "note": "Cracked armor marks a splitter. It breaks into small bodies when killed, so keep AoE or turret cleanup ready."
+  },
+  "phantom": {
+   "name": "Moon Wisp",
+   "hp": 42,
+   "speed": 38,
+   "radius": 12,
+   "damage": 9,
+   "gold": 5,
+   "color": "#d8a4ff",
+   "contact": "shoot",
+   "support": "phase",
+   "phase": true,
+   "essenceWeakTo": [
+    "Sun",
+    "Dream",
+    "Aether",
+    "Salt"
+   ],
+   "weakTo": [
+    "reveal",
+    "sun",
+    "moon",
+    "aether"
+   ],
+   "resistTo": [
+    "ordinary"
+   ],
+   "note": "PHASE label means ordinary hits are weak. Sun, Moon, Aether, and Star Salt reveal it cleanly."
+  },
+  "warder": {
+   "name": "Ward Scribe",
+   "hp": 82,
+   "speed": 23,
+   "radius": 14,
+   "damage": 6,
+   "gold": 5,
+   "color": "#f5ead7",
+   "contact": "shoot",
+   "support": "ward",
+   "essenceWeakTo": [
+    "Salt",
+    "Poison",
+    "Lime",
+    "Vitriol"
+   ],
+   "weakTo": [
+    "salt",
+    "block",
+    "acid",
+    "burst"
+   ],
+   "resistTo": [
+    "small"
+   ],
+   "note": "Backline warder. It gives shields to nearby enemies, so Salt, Acid, and burst focus matter."
+  },
+  "skulker": {
+   "name": "Veil Skulker",
+   "hp": 64,
+   "speed": 50,
+   "radius": 11,
+   "damage": 10,
+   "gold": 4,
+   "color": "#8ee8ff",
+   "contact": "climb",
+   "phase": true,
+   "essenceWeakTo": [
+    "Sun",
+    "Aether",
+    "Earth",
+    "Dream"
+   ],
+   "weakTo": [
+    "reveal",
+    "sun",
+    "aether",
+    "stun"
+   ],
+   "resistTo": [
+    "ordinary",
+    "delayed"
+   ],
+   "note": "Phased climber. It punishes ordinary shots until revealed by Sun, Aether, Moon, or bright combo effects."
+  },
+  "harrier": {
+   "name": "Sky Harrier",
+   "hp": 52,
+   "speed": 78,
+   "radius": 12,
+   "damage": 9,
+   "gold": 4,
+   "color": "#d5f7ff",
+   "contact": "dive",
+   "evasive": true,
+   "essenceWeakTo": [
+    "Air",
+    "Sun",
+    "Quicksilver",
+    "Lead"
+   ],
+   "weakTo": [
+    "air",
+    "sun",
+    "ground",
+    "chain",
+    "lance"
+   ],
+   "resistTo": [
+    "slow",
+    "delayed"
+   ],
+   "note": "Fast flyer that dodges lazy arcs. Air, Sun, Chain, and Mana Lance are clean answers."
+  },
+  "spitter": {
+   "name": "Vitriol Spitter",
+   "hp": 78,
+   "speed": 27,
+   "radius": 13,
+   "damage": 7,
+   "gold": 5,
+   "color": "#5ee07d",
+   "contact": "shoot",
+   "support": "acid",
+   "essenceWeakTo": [
+    "Sun",
+    "Frost",
+    "Salt",
+    "Ash"
+   ],
+   "weakTo": [
+    "sun",
+    "burst",
+    "block",
+    "water"
+   ],
+   "resistTo": [
+    "poison",
+    "acid"
+   ],
+   "note": "Ranged acid support. It chips the tower and softens armor unless focused or washed down."
+  },
+  "ram": {
+   "name": "Iron Ram",
+   "hp": 154,
+   "speed": 29,
+   "radius": 18,
+   "damage": 18,
+   "gold": 6,
+   "color": "#b9b0a5",
+   "armor": 0.34,
+   "contact": "demolish",
+   "essenceWeakTo": [
+    "Gravity",
+    "Earth",
+    "Lead",
+    "Iron"
+   ],
+   "weakTo": [
+    "magnet",
+    "earth",
+    "armor",
+    "pierce",
+    "slow"
+   ],
+   "resistTo": [
+    "small",
+    "sleep"
+   ],
+   "note": "Charging armor. It hits hard, backs up after enough damage, then charges again if ignored."
+  }
+ },
+ "legacy_supplies": [
+  {
+   "id": "embercap_bundle",
+   "kind": "ingredient",
+   "title": "Fire Cache",
+   "tags": [
+    "Fire"
+   ],
+   "text": "Make Fire available for this run.",
+   "effect": {
+    "ember": 3
+   }
+  },
+  {
+   "id": "frostflower_bundle",
+   "kind": "ingredient",
+   "title": "Water Cache",
+   "tags": [
+    "Water"
+   ],
+   "text": "Make Water available for this run.",
+   "effect": {
+    "frost": 3
+   }
+  },
+  {
+   "id": "balanced_satchel",
+   "kind": "ingredient",
+   "title": "Balanced Satchel",
+   "tags": [
+    "Fire",
+    "Water"
+   ],
+   "text": "Make Fire and Water available for this run.",
+   "effect": {
+    "ember": 2,
+    "frost": 2
+   }
+  },
+  {
+   "id": "hissing_vial",
+   "kind": "ingredient",
+   "title": "Hissing Vial",
+   "tags": [
+    "Steam"
+   ],
+   "text": "Gain 1 brewed Steam potion.",
+   "effect": {
+    "steamPotion": 1
+   }
+  },
+  {
+   "id": "red_bottle_rack",
+   "kind": "ingredient",
+   "title": "Red Bottle Rack",
+   "tags": [
+    "Fire"
+   ],
+   "text": "Gain 2 Fire potions.",
+   "effect": {
+    "emberPotion": 2
+   }
+  },
+  {
+   "id": "blue_bottle_rack",
+   "kind": "ingredient",
+   "title": "Blue Bottle Rack",
+   "tags": [
+    "Water"
+   ],
+   "text": "Gain 2 Water potions.",
+   "effect": {
+    "frostPotion": 2
+   }
+  },
+  {
+   "id": "dense_frost_core",
+   "kind": "ingredient",
+   "title": "Dense Water Core",
+   "tags": [
+    "Water",
+    "Dense"
+   ],
+   "text": "Make Water available and gain 1 Steam clue.",
+   "effect": {
+    "frost": 2,
+    "steamHint": 1
+   }
+  },
+  {
+   "id": "warm_glassware",
+   "kind": "ingredient",
+   "title": "Warm Glassware",
+   "tags": [
+    "Fire",
+    "Sand"
+   ],
+   "text": "Make Fire available and gain 1 extra Fire bottle.",
+   "effect": {
+    "ember": 2,
+    "emberPotion": 1
+   }
+  },
+  {
+   "id": "swamp_reduction",
+   "kind": "ingredient",
+   "title": "Swamp Reduction",
+   "tags": [
+    "Alchemy"
+   ],
+   "text": "Make Fire and Water available, and gain 8 gold.",
+   "effect": {
+    "ember": 1,
+    "frost": 1,
+    "gold": 8
+   }
+  },
+  {
+   "id": "tower_stash",
+   "kind": "ingredient",
+   "title": "Tower Stash",
+   "tags": [
+    "Supply"
+   ],
+   "text": "Gain 1 of each bottle type.",
+   "effect": {
+    "emberPotion": 1,
+    "frostPotion": 1,
+    "steamPotion": 1
+   }
+  },
+  {
+   "id": "familiar_haul",
+   "kind": "ingredient",
+   "title": "Familiar Haul",
+   "tags": [
+    "Safe"
+   ],
+   "text": "Make random basic essences available and gain 5 gold.",
+   "effect": {
+    "randomBasic": 2,
+    "gold": 5
+   }
+  },
+  {
+   "id": "ruin_snowmelt",
+   "kind": "ingredient",
+   "title": "Ruin Snowmelt",
+   "tags": [
+    "Water",
+    "Steam"
+   ],
+   "text": "Make Water available and gain 1 Steam potion.",
+   "effect": {
+    "frost": 2,
+    "steamPotion": 1
+   }
+  },
+  {
+   "id": "cinder_pocket",
+   "kind": "ingredient",
+   "title": "Cinder Pocket",
+   "tags": [
+    "Fire",
+    "Gold"
+   ],
+   "text": "Make Fire available and gain 10 gold.",
+   "effect": {
+    "ember": 2,
+    "gold": 10
+   }
+  },
+  {
+   "id": "cold_map",
+   "kind": "ingredient",
+   "title": "Cold Map",
+   "tags": [
+    "Scout"
+   ],
+   "text": "Make Water available and gain a grimoire hint.",
+   "effect": {
+    "frost": 1,
+    "study": 1
+   }
+  },
+  {
+   "id": "boiling_spring",
+   "kind": "ingredient",
+   "title": "Boiling Spring",
+   "tags": [
+    "Steam"
+   ],
+   "text": "Make Fire and Water available, and gain 1 Steam potion.",
+   "effect": {
+    "ember": 1,
+    "frost": 1,
+    "steamPotion": 1
+   }
+  },
+  {
+   "id": "cracked_crate",
+   "kind": "ingredient",
+   "title": "Cracked Crate",
+   "tags": [
+    "Supply"
+   ],
+   "text": "Make random basic essences available for this run.",
+   "effect": {
+    "randomBasic": 3
+   }
+  }
+ ]
+}

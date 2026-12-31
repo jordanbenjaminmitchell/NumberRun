@@ -283,6 +283,7 @@ func run() -> void:
 	root.size = flat
 	B = load("res://scripts/Band.gd")
 	T = load("res://scripts/Tunes.gd")
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("welcome")

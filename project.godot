@@ -1,8 +1,11 @@
 config_version=5
 
 [application]
-config/name="Mitchell Fam Games"
-config/description="ABC 123 Journey, Blocky Blaster and Siren City in one app. A Mitchell Fam Game."
+config/name="Mitchellaneous Games"
+; The folder with the saved games keeps its old name, so nobody loses anything
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Mitchell Fam Games"
+config/description="ABC 123 Journey, Siren City, Our Town and an arcade in one app. By Mitchellaneous Games."
 config/version="2.20.0"
 run/main_scene="res://scenes/App.tscn"
 config/features=PackedStringArray("4.8", "Mobile")

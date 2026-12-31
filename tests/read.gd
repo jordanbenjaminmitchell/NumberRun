@@ -263,6 +263,7 @@ func run() -> void:
 	RJ = load("res://siren/scripts/ReadJob.gd")
 	for a in OS.get_cmdline_user_args(): if "x" in a: flat = Vector2i(int(a.get_slice("x", 0)), int(a.get_slice("x", 1)))
 	root.size = flat
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	save.enlist(save.who, 3, "Liam")

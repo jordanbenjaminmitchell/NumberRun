@@ -29,6 +29,12 @@ func fit(s: String, w: float, sz: int) -> int:
 	while sz > 16 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w: sz -= 1
 	return sz
 
+## The players are there already, so this leads to the question who is playing. On an empty list somebody makes the first one.
+func start() -> void:
+	Save.newcomers = false
+	if main and Save.players().size() > 1: main.open("players")
+	else: go("face")
+
 func back() -> void: go("hello" if step == "grown" else STEPS[maxi(0, STEPS.find(step) - 1)])
 
 # ---------------------------------------------------------------- buttons
@@ -43,7 +49,7 @@ func build() -> void:
 		if step != "grown": add_child(Btn.make(Rect2(144, 24, 88, 88), "voice", "", Color("2f5d8a"), func(): Sound.say({face = ["we_face"], name = ["we_name"]}[step])))
 	match step:
 		"hello":
-			big_one("Let's go!", func(): go("face"), size.y - 280)
+			big_one("Let's go!", start, size.y - 280)
 			var g := Btn.make(Rect2(c.x - 170, size.y - 116, 340, 84), "", "For grown-ups", Color("8d867b"), func(): go("grown"))
 			g.size_px = 34
 			add_child(g)
@@ -141,7 +147,7 @@ func _draw() -> void:
 	var c := size / 2
 	match step:
 		"hello":
-			Art.cut_title(self, "Mitchell Fam Games", Vector2(c.x, 96), 92, t)
+			Art.cut_title(self, "Mitchellaneous Games", Vector2(c.x, 96), 92, t)
 			var who := [-1, 1, -2, 2, -6, 3, -4]
 			var w := minf(170, (size.x - 120) / who.size())
 			for i in who.size():

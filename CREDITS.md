@@ -1,6 +1,6 @@
 # Credits
 
-A Mitchell Fam Game. Made by Jordan Mitchell, with Liam and Ezra.
+By Mitchellaneous Games. Made by Jordan Mitchell, with Liam and Ezra.
 
 ## ABC 123 Journey
 
@@ -27,3 +27,8 @@ A Mitchell Fam Game. Made by Jordan Mitchell, with Liam and Ezra.
 
 - Game design and direction: Jordan Mitchell. The physics, the art of the table and the cards, the sounds and the music were made for this game. See `pocket/licenses/MUSIC-NOTE.md`.
 - Fonts: narrow cuts of the same two fonts, made by `tools/narrow_fonts.py` and under the same SIL Open Font License 1.1.
+
+## Alchemist Apprentice
+
+- Game design and direction: Jordan Mitchell. The pictures are cut out of the same paper, and the three tunes were written for this game.
+- Voice, fonts and sound effects: the same as ABC 123 Journey. See `alchemy/CREDITS.md`.

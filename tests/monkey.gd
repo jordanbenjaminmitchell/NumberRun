@@ -32,6 +32,7 @@ func run() -> void:
 	var steps := int(args[1]) if args.size() > 1 else 3000
 	root.size = flat
 	# The real app closes on a back swipe from home. Here it stays.
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	var sizes := [Vector2i(2400, 1080), Vector2i(1280, 720), Vector2i(2048, 1536), Vector2i(1080, 2400)]
@@ -73,7 +74,7 @@ func run() -> void:
 		elif r < 0.93: root.size = sizes[rng.randi() % sizes.size()]
 		elif r < 0.945 and app.where != "loading" : app.open("menu")
 		elif r < 0.955 and app.where in ["hub", "shop", "book", "books", "prize"]: app.open(["shop", "book", "books", "prize", "town", "make", "things", "bounce", "tour", "arcade", "maze"][rng.randi() % 11])
-		elif r < 0.965 and app.where == "hub": app.play(["numbers", "blocky", "siren"][rng.randi() % 3])
+		elif r < 0.965 and app.where == "hub": app.play(["numbers", "blocky", "siren", "pocket", "alchemy"][rng.randi() % 5])
 		elif r < 0.985 and app.where == "numbers":
 			var names: Array = app.screen.SCREENS.keys()
 			var go: String = names[rng.randi() % names.size()]
@@ -83,7 +84,7 @@ func run() -> void:
 				app.screen.open("act", {mode = one[0], level = one[1] + rng.randi() % 6})
 			else: app.screen.open(go, {mode = mode, level = rng.randi_range(1, 24)} if go in ["run", "puzzle", "times", "frac", "meas", "battle"] else {mode = mode} if go == "map" else {})
 		else: await frames(rng.randi_range(1, 40))
-		check(app.where in ["intro", "hub", "shop", "book", "books", "prize", "players", "welcome", "town", "room", "fair", "work", "music", "color", "make", "things", "bounce", "tour", "arcade", "maze", "snow", "loading", "numbers", "blocky", "siren"], "somewhere unknown: " + app.where)
+		check(app.where in ["intro", "hub", "shop", "book", "books", "prize", "players", "welcome", "town", "room", "fair", "work", "music", "color", "make", "things", "bounce", "tour", "arcade", "maze", "snow", "pocket", "alchemy", "loading", "numbers", "blocky", "siren"], "somewhere unknown: " + app.where)
 	for i in 600:
 		if app.where != "loading": break
 		await process_frame

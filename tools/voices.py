@@ -126,7 +126,7 @@ L |= dict(measure="Let's measure!", longest="Tap the longest one!", shortest="Ta
   tempq="What temperature is it?", wearq="Look at the temperature. What should you wear?", wearno="Is that hot, or cold? Look again.", brr="Brr! Bundle up!", hot="It's hot out! Get your shades!", gmost="Which one has the most?", gleast="Which one has the fewest?", graphno="Look at the graph again, and count.",
   tool_long="Which tool tells how long it is?", tool_heavy="Which tool tells how heavy it is?", tool_hold="Which tool tells how much it holds?", tool_hot="Which tool tells how hot it is?", toolno="That tool measures something else.", rulertool="A ruler!", scaletool="A scale!", cuptool="A measuring cup!", thermotool="A thermometer!")
 L |= dict(story_meas_1="Welcome to Ruler Ranch! Corvin mixed up all the rulers. Help Chick measure!", story_meas_2="Sweet Scales! Cake Grump keeps saying everything is heavy. Let's weigh it!", story_meas_3="Pour Bay! Old Crab spilled all the cups. Fill them up for Octopus.", story_meas_4="Weather Mountain! Shag wants to know everything about today. Let's find out!")
-L |= dict(fam_intro="A Mitchell Fam Game!", fam_pick="Pick a game!", fam_numbers="A, B, C, one, two, three, Journey!", fam_blocky="Blocky Blaster!", fam_siren="Siren City!")
+L |= dict(fam_intro="Mitchellaneous Games!", fam_pick="Pick a game!", fam_numbers="A, B, C, one, two, three, Journey!", fam_blocky="Blocky Blaster!", fam_siren="Siren City!")
 L |= dict(whoplays="Who is playing?", newplayer="A new player! Pick your number.", hello="Let's go!")
 # One big world: the shared shop, sticker book, big journey and friends in town
 L |= dict(sh_wear="Pick something to wear!", sh_rider="Who gets to ride on the truck?", sh_puff="What comes out behind the truck?", sh_block="Pick new blocks for Blocky Blaster!", sh_sky="Pick a place for Blocky Blaster!",
@@ -341,7 +341,7 @@ for _k, _n in _re.findall(r'(\w+) = "([^"]+)"', _help[_help.index("const THANKS"
 L |= dict(hp_go="Let's see who needs your help!", hp_more="Somebody else is waving! Do you want to help?", hp_party="Five good deeds! It is time for a party!", hp_gift="The neighbors have a present for the town!", hp_stars="The neighbors have ten stars for the town!",
   ui_play="Play", ui_i_can_help="I can help!", ui_put_it_in_town="Put it in town", ui_where_should_we_start="Where should we start?")
 # The first minutes
-L |= dict(we_hello="Hello! Welcome to Mitchell Fam Games!", we_face="Who do you want to be? Pick one!", we_name="What is your name? A grown-up can help you type it.", hub_first="This is your home. Tap the big green button to start!")
+L |= dict(we_hello="Hello! Welcome to Mitchellaneous Games!", we_face="Who do you want to be? Pick one!", we_name="What is your name? A grown-up can help you type it.", hub_first="This is your home. Tap the big green button to start!")
 _first = Path(__file__).resolve().parents[1].joinpath("scripts/First.gd").read_text()
 for _k, _n in _re.findall(r'(\w+) = "([^"]+)"', _first[_first.index("const SAY"):_first.index("const SAY_PC")]): L["fl_" + _k] = _n
 for _k, _n in _re.findall(r'(\w+) = "([^"]+)"', _first[_first.index("const SAY_PC"):_first.index("const COLOR")]): L["fl_" + _k + "_pc"] = _n
@@ -441,6 +441,7 @@ def load(folder):
 def make(g, v, k, speed=None):
     import re, numpy as np, lameenc
     s = L[k]; ph = alone(k[3:], g(s)[0]) if k.startswith("wd_") else g(s)[0].replace("ænd ɹˈɛd", "ænd ɹˈid"); ph = ph.replace("ɹijˈus.", "ɹijˈuz.").replace("wˌʌt ɪz", "wˌʌt ˈɪz").replace("sˈɪksθs", "sˈɪksəθs")
+    if "Mitchellaneous" in s: ph = g(s.replace("Mitchellaneous", "Zebra"))[0].replace(g("Zebra")[0], "mˌɪʧəl ˈAniəs")
     if k.startswith("pt_"): return save(k, *lone(v, PART.get(s) or alone(s, g(s)[0]), .8))
     if k.startswith("rm_"): return save(k, *lone(v, RIME[k[3:]], .8))
     if k.endswith("_rest") and not re.search(r"[.!?] \w", s): return save(k, *lone(v, ph, .92, len(s) * .036))

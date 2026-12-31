@@ -1,0 +1,992 @@
+{
+ "potions": {
+  "Fire": [
+   "A splash that keeps on burning.",
+   "packed crowds and oily foes"
+  ],
+  "Water": [
+   "A wide splash. It slows foes and makes them wet.",
+   "runners and lit fuses"
+  ],
+  "Steam": [
+   "A hot cloud that slows everyone who walks in.",
+   "big crowds"
+  ],
+  "Air": [
+   "A gust that blows foes away from where it lands.",
+   "fast, light foes"
+  ],
+  "Earth": [
+   "A heavy thump that stops a small group.",
+   "foes hitting the tower"
+  ],
+  "Sun": [
+   "Bright light. It cracks shields and finds hidden foes.",
+   "shields and hidden foes"
+  ],
+  "Digestion": [
+   "Juice that keeps eating armor.",
+   "very thick armor"
+  ],
+  "Quicksilver": [
+   "It jumps from foe to foe.",
+   "foes that are spread out"
+  ],
+  "Acid": [
+   "It melts armor right away.",
+   "armored foes"
+  ],
+  "Sand": [
+   "A scratchy cloud. It hurts more when foes move.",
+   "runners"
+  ],
+  "Magnet": [
+   "It pulls foes together, and metal ones most of all.",
+   "armored groups"
+  ],
+  "Moon": [
+   "It puts a small group to sleep. Hitting them wakes them up.",
+   "big foes about to strike"
+  ],
+  "Lead": [
+   "A very heavy splash that slows foes down.",
+   "fast foes close together"
+  ],
+  "Sulfur": [
+   "A stinky cloud. Nobody inside it can heal.",
+   "menders and healing foes"
+  ],
+  "Salt": [
+   "It wipes away shields and speed.",
+   "shields and fast foes"
+  ],
+  "Iron": [
+   "A small, hard hit that goes through armor.",
+   "armored foes"
+  ],
+  "Aether": [
+   "It goes right through shields.",
+   "foes with shields"
+  ],
+  "Lime": [
+   "It makes foes brittle. The next hit cracks them.",
+   "tough foes, before a big hit"
+  ],
+  "Ash": [
+   "It smothers foes, so they hit softly.",
+   "foes at the tower"
+  ],
+  "Platinum": [
+   "Foes it marks drop extra gold.",
+   "weak foes, for gold"
+  ],
+  "Spirit": [
+   "It gives back mana.",
+   "when your magic runs low"
+  ],
+  "Wax": [
+   "A sticky patch that turns hard.",
+   "a group walking in"
+  ],
+  "Oil": [
+   "A slippery puddle. Fire sets it alight.",
+   "a crowd, with Fire next"
+  ],
+  "Vinegar": [
+   "It stops healing and makes foes hit softly.",
+   "healing foes"
+  ],
+  "Vitriol": [
+   "Strong acid that dissolves shields.",
+   "shields that grow back"
+  ],
+  "Gum": [
+   "Stretchy gum. The faster they run, the more it holds.",
+   "runners"
+  ],
+  "Dye": [
+   "Bright paint. Your turret aims at it.",
+   "hidden foes near your turret"
+  ],
+  "Death": [
+   "It finishes foes that are already weak.",
+   "a big foe that is almost done"
+  ],
+  "Liquid": [
+   "Two splashes, one after the other.",
+   "a crowd still walking in"
+  ],
+  "Saltpeter": [
+   "It waits a moment. Then it goes boom!",
+   "slow or stuck foes"
+  ],
+  "Wine": [
+   "Dizzy foes walk the wrong way.",
+   "foes at the tower"
+  ],
+  "Soul": [
+   "It mends your tower when it hits.",
+   "when the tower is hurt"
+  ],
+  "Time": [
+   "It sends foes back to where they were.",
+   "foes that just ran fast"
+  ],
+  "Flood": [
+   "A big wave that pushes everyone back.",
+   "runners near the tower"
+  ],
+  "SourSurge": [
+   "Two sour waves. They stop healing.",
+   "a mender and friends"
+  ],
+  "PicklingAcid": [
+   "It melts armor and stops healing.",
+   "armored foes that heal"
+  ],
+  "CausticLime": [
+   "It melts armor and makes foes crack.",
+   "one very tough foe"
+  ],
+  "Mortar": [
+   "Wet stone. It holds foes, then hardens again.",
+   "a crowd at the tower"
+  ],
+  "Quicksand": [
+   "A pit that drags foes down and eats armor.",
+   "fast and armored foes"
+  ],
+  "Sandstorm": [
+   "A sandy wind that blows foes back.",
+   "runners at the tower"
+  ],
+  "Vacuum": [
+   "It pulls everyone into one spot.",
+   "spread out foes, before a splash"
+  ],
+  "Singularity": [
+   "A swirl that keeps pulling foes together.",
+   "a crowd, before a splash"
+  ],
+  "LodestoneShot": [
+   "A metal shot that jumps to other metal.",
+   "a row of armored foes"
+  ],
+  "Cannonball": [
+   "One huge hit that throws foes aside.",
+   "one big armored foe"
+  ],
+  "GraveWeight": [
+   "A heavy splash that finishes weak foes.",
+   "weak foes that run"
+  ],
+  "SoulReap": [
+   "It finishes foes and mends your tower.",
+   "weak foes at the tower"
+  ],
+  "GuardianWisp": [
+   "It mends the tower and gives back mana.",
+   "when you need help"
+  ],
+  "DreamWisp": [
+   "Foes sleep, and you get mana.",
+   "big foes about to strike"
+  ],
+  "LongNight": [
+   "It sends foes back and makes them very slow.",
+   "a fast group"
+  ],
+  "SolarClock": [
+   "Two flashes of sunlight.",
+   "hidden foes and shields"
+  ],
+  "GildedSun": [
+   "Sunlight that turns foes into gold.",
+   "shields, for gold"
+  ],
+  "CoinSeal": [
+   "It wipes away shields and marks foes for gold.",
+   "weak foes with shields"
+  ],
+  "BrimstoneSeal": [
+   "A stinky ring. No healing and no new shields.",
+   "a crowd with a mender"
+  ],
+  "AcidFog": [
+   "A fog that eats armor and shields.",
+   "armored crowds"
+  ],
+  "Dissolver": [
+   "It strips everything off one spot.",
+   "the toughest foe"
+  ],
+  "EnzymeGel": [
+   "Gel that holds fast foes and eats armor.",
+   "fast, armored foes"
+  ],
+  "SealingWax": [
+   "It stops foes now, and the next ones too.",
+   "one wave after another"
+  ],
+  "SlickWax": [
+   "Sticky oil. Add Fire!",
+   "runners, with Fire next"
+  ],
+  "SootSlick": [
+   "A big oily patch. Foes in it hit softly.",
+   "a big crowd, with Fire next"
+  ],
+  "BlackInk": [
+   "Ink that shows hidden foes to your turret.",
+   "hidden foes near your turret"
+  ],
+  "StainedWine": [
+   "It finds hidden foes and makes them dizzy.",
+   "hidden, fast foes"
+  ],
+  "VolatileSpirits": [
+   "Boom! Then everyone is dizzy.",
+   "slow crowds"
+  ],
+  "Fulminate": [
+   "Boom! Sparks jump to foes further away.",
+   "a crowd with stragglers"
+  ],
+  "MercuryFlame": [
+   "Hot sparks that jump from foe to foe.",
+   "spread out foes"
+  ]
+ },
+ "foes": {
+  "minion": [
+   "Crowd",
+   "They come in big groups. A splash hits lots at once."
+  ],
+  "runner": [
+   "Sprinter",
+   "Very fast! Slow it down with Water."
+  ],
+  "bruiser": [
+   "Iron Brute",
+   "Slow, with thick armor. Melt it with Acid."
+  ],
+  "warden": [
+   "Ward Bearer",
+   "Its shield grows back. Keep hitting it, or use Salt."
+  ],
+  "regenerator": [
+   "Regenerator",
+   "It heals itself. Vinegar and Sulfur stop that."
+  ],
+  "healer": [
+   "Mender",
+   "It heals its friends. Get this one first!"
+  ],
+  "veil": [
+   "Veil Stalker",
+   "Your turret can't see it. Light it up with Sun."
+  ],
+  "ram": [
+   "Iron Ram",
+   "It stops, then charges! Hit it hard, or blow it back."
+  ],
+  "scribe": [
+   "Ward Scribe",
+   "It gives shields to its friends. Stop it while it reads."
+  ],
+  "rival": [
+   "Rival Alchemist",
+   "They cast big spells. Hit them while they glow!"
+  ],
+  "shield": [
+   "Shieldbearer",
+   "A strong shield in front. Acid melts it."
+  ],
+  "flyer": [
+   "Flying Gear",
+   "It flies! Aim up high."
+  ],
+  "construct": [
+   "Clockwork Bulwark",
+   "Lots of armor. It opens up just before it strikes."
+  ],
+  "burrower": [
+   "Burrower",
+   "It digs under the ground. Water brings it up."
+  ],
+  "summoner": [
+   "Candle Caller",
+   "It calls more foes. Stop it while it calls!"
+  ],
+  "siphon": [
+   "Mana Leech",
+   "It drinks your mana. Stop it while it drinks!"
+  ],
+  "bomber": [
+   "Powder Imp",
+   "Watch the fuse! Water slows it down."
+  ],
+  "splitter": [
+   "Glass Husk",
+   "It breaks into two small ones. Save a splash!"
+  ],
+  "phantom": [
+   "Moon Wisp",
+   "It fades in and out. Hit it when you can see it."
+  ],
+  "harrier": [
+   "Sky Harrier",
+   "It stops, then dives at you. Hit it in the air!"
+  ],
+  "spitter": [
+   "Vitriol Spitter",
+   "It spits on your tower. Water stops it."
+  ]
+ },
+ "magic": {
+  "Lance": [
+   "One strong hit. It stops foes from casting."
+  ],
+  "Nova": [
+   "A big burst of cold water. It slows everyone."
+  ],
+  "Chain": [
+   "A spark that jumps to five foes."
+  ],
+  "Snare": [
+   "A magnet on the ground that holds foes."
+  ],
+  "VoidNeedle": [
+   "A needle that goes through anything."
+  ],
+  "HexRay": [
+   "Marked foes take more magic."
+  ],
+  "EchoOrb": [
+   "Every spell makes an extra spark."
+  ],
+  "PrismSplitter": [
+   "A prism that splashes your hits."
+  ],
+  "PortalDrop": [
+   "A portal that throws foes far back."
+  ],
+  "BorrowedTime": [
+   "Foes slow down, and your magic speeds up."
+  ],
+  "GildedPact": [
+   "Double gold! But foes walk a little faster."
+  ],
+  "MawOfNight": [
+   "A dark hole that pulls foes in and hurts them."
+  ],
+  "SoulTithe": [
+   "Foes you hit give back mana and gold."
+  ],
+  "EldritchMirror": [
+   "Your next spell happens twice."
+  ],
+  "BastionField": [
+   "Your mana takes half of the hits for the tower."
+  ],
+  "ArcBattery": [
+   "Your turret fires faster, with four more shots."
+  ],
+  "OverclockPrism": [
+   "Your turret goes super fast."
+  ],
+  "TargetingLattice": [
+   "Your turret and helpers see further and hit harder."
+  ],
+  "HomunculusForge": [
+   "Make a surprise helper!"
+  ],
+  "BulwarkSentinel": [
+   "A stone helper that blocks the road."
+  ],
+  "NeedlewingConstruct": [
+   "A big bee that stings foes."
+  ],
+  "LureBeacon": [
+   "A lantern. Foes can't stay away from it."
+  ],
+  "BombardDrone": [
+   "A drone that drops a bomb every two seconds."
+  ],
+  "SalvageAutomaton": [
+   "A robot that turns foes into gold and mends the tower."
+  ],
+  "Thundercloud": [
+   "A cloud with lightning."
+  ],
+  "Snowfall": [
+   "Snow slows everyone."
+  ],
+  "Heatwave": [
+   "A hot day. Burning foes burn more."
+  ],
+  "AcidRain": [
+   "Rain that melts armor."
+  ],
+  "Tailwind": [
+   "A wind that pushes everyone back."
+  ],
+  "EclipseGloom": [
+   "It gets dark, and sleepy."
+  ],
+  "MagnetStorm": [
+   "A storm that drags armored foes."
+  ],
+  "GoldenHaze": [
+   "Every foe drops extra gold."
+  ]
+ },
+ "pages": {
+  "ember_glyph": [
+   "Fire Glyph",
+   "Your wand makes foes burn."
+  ],
+  "frost_motif": [
+   "Water Motif",
+   "Your wand slows foes."
+  ],
+  "glass_needle": [
+   "Sand Needle",
+   "A much stronger wand, with a smaller splash."
+  ],
+  "echo_chalk": [
+   "Echo Chalk",
+   "Sometimes your wand hits twice."
+  ],
+  "gravity_knot": [
+   "Magnet Knot",
+   "Your wand pushes foes back."
+  ],
+  "quick_sigil": [
+   "Quick Sigil",
+   "Your wand is much faster."
+  ],
+  "wide_circle": [
+   "Wide Circle",
+   "Your wand is easier to aim."
+  ],
+  "focused_palm": [
+   "Focused Palm",
+   "A stronger wand, with a smaller splash."
+  ],
+  "mana_etching": [
+   "Mana Etching",
+   "Mana Lance costs less mana."
+  ],
+  "sky_glyph": [
+   "Sky Glyph",
+   "Mana Lance hits harder."
+  ],
+  "splinter_cast": [
+   "Splinter Cast",
+   "Your wand jumps to two more foes."
+  ],
+  "kindling_palm": [
+   "Kindling Palm",
+   "Your wand makes foes burn for longer."
+  ],
+  "numbing_line": [
+   "Numbing Line",
+   "Your wand slows foes a lot."
+  ],
+  "coin_spark": [
+   "Coin Spark",
+   "Your wand sometimes finds a coin."
+  ],
+  "mirror_rune": [
+   "Mirror Rune",
+   "A stronger wand that sometimes hits twice."
+  ],
+  "iron_cant": [
+   "Iron Cant",
+   "Your wand goes through armor."
+  ],
+  "salt_circle": [
+   "Salt Circle",
+   "Your wand slows foes and is easier to aim."
+  ],
+  "lead_measure": [
+   "Lead Measure",
+   "The strongest wand hit, with a tiny splash."
+  ],
+  "sulfur_match": [
+   "Sulfur Match",
+   "Your wand and your Mana Lance both burn."
+  ],
+  "quicksilver_index": [
+   "Quicksilver Index",
+   "Your wand jumps to one more foe. Throw a bit faster."
+  ],
+  "moon_margin": [
+   "Moon Margin",
+   "Your wand slows foes. A little more mana."
+  ],
+  "sun_clause": [
+   "Sun Clause",
+   "Mana Lance hits harder and burns."
+  ],
+  "earth_posture": [
+   "Earth Posture",
+   "Your wand cracks armor and is easier to aim."
+  ],
+  "apprentice_margin": [
+   "Apprentice Margin",
+   "One more bottle when you brew two kinds at once."
+  ],
+  "steam_theory": [
+   "Steam Theory",
+   "Your wand burns foes and slows them."
+  ],
+  "bruiser_ward": [
+   "Bruiser Ward",
+   "A stronger wand that cracks armor."
+  ],
+  "apprentice_focus": [
+   "Apprentice Focus",
+   "A stronger and faster wand."
+  ],
+  "ring_diagram": [
+   "Ring Diagram",
+   "Your wand is easier to aim. A little more mana."
+  ],
+  "shatter_primer": [
+   "Shatter Primer",
+   "Your wand hits wet or slow foes harder."
+  ],
+  "ember_lens": [
+   "Fire Lens",
+   "Puddles and clouds stay longer."
+  ],
+  "clock_hand": [
+   "Clock Hand",
+   "Every foe you beat makes your wand faster."
+  ],
+  "larger_batch": [
+   "Larger Batch",
+   "Every brew makes one more bottle."
+  ],
+  "free_trial": [
+   "Free Trial Mark",
+   "Your first mix each night is free."
+  ],
+  "quickened_cork": [
+   "Quickened Cork",
+   "Throw bottles much faster."
+  ],
+  "double_cork": [
+   "Double Cork Rhythm",
+   "Throw faster, and a faster wand."
+  ],
+  "anchor_core": [
+   "Anchor Core",
+   "You can place your turret one more time."
+  ],
+  "mana_siphon": [
+   "Mana Siphon",
+   "Every foe you beat gives you mana."
+  ],
+  "watchtower_lens": [
+   "Watchtower Lens",
+   "Bigger splashes."
+  ],
+  "rival_margins": [
+   "Rival Margins",
+   "See what is coming. A slightly stronger wand."
+  ],
+  "shifting_marginalia": [
+   "Shifting Marginalia",
+   "Three more shuffles."
+  ],
+  "frost_nova_formula": [
+   "Water Nova",
+   "A big burst of cold water. It slows everyone."
+  ],
+  "chain_spark_formula": [
+   "Chain Spark",
+   "A spark that jumps to five foes."
+  ],
+  "gravity_snare_formula": [
+   "Magnet Snare",
+   "A magnet on the ground that holds foes."
+  ],
+  "void_needle_formula": [
+   "Void Needle",
+   "A needle that goes through anything."
+  ],
+  "hex_ray_formula": [
+   "Hex Ray",
+   "Marked foes take more magic."
+  ],
+  "echo_orb_formula": [
+   "Echo Orb",
+   "Every spell makes an extra spark."
+  ],
+  "prism_splitter_formula": [
+   "Prism Splitter",
+   "A prism that splashes your hits."
+  ],
+  "portal_drop_formula": [
+   "Portal Drop",
+   "A portal that throws foes far back."
+  ],
+  "borrowed_time_formula": [
+   "Borrowed Time",
+   "Foes slow down, and your magic speeds up."
+  ],
+  "gilded_pact_formula": [
+   "Gilded Pact",
+   "Double gold! But foes walk a little faster."
+  ],
+  "maw_of_night_formula": [
+   "Maw of Night",
+   "A dark hole that pulls foes in and hurts them."
+  ],
+  "soul_tithe_formula": [
+   "Soul Tithe",
+   "Foes you hit give back mana and gold."
+  ],
+  "eldritch_mirror_formula": [
+   "Eldritch Mirror",
+   "Your next spell happens twice."
+  ],
+  "bastion_field_formula": [
+   "Bastion Field",
+   "Your mana takes half of the hits for the tower."
+  ],
+  "arc_battery_formula": [
+   "Arc Battery",
+   "Your turret fires faster, with four more shots."
+  ],
+  "overclock_prism_formula": [
+   "Overclock Prism",
+   "Your turret goes super fast."
+  ],
+  "targeting_lattice_formula": [
+   "Targeting Lattice",
+   "Your turret and helpers see further and hit harder."
+  ],
+  "homunculus_forge_formula": [
+   "Homunculus Forge",
+   "Make a surprise helper!"
+  ],
+  "bulwark_sentinel_formula": [
+   "Bulwark Sentinel",
+   "A stone helper that blocks the road."
+  ],
+  "needlewing_construct_formula": [
+   "Needlewing Construct",
+   "A big bee that stings foes."
+  ],
+  "lure_beacon_formula": [
+   "Lure Beacon",
+   "A lantern. Foes can't stay away from it."
+  ],
+  "bombard_drone_formula": [
+   "Bombard Drone",
+   "A drone that drops a bomb every two seconds."
+  ],
+  "salvage_automaton_formula": [
+   "Salvage Automaton",
+   "A robot that turns foes into gold and mends the tower."
+  ],
+  "weather_thundercloud": [
+   "Thundercloud",
+   "A cloud with lightning."
+  ],
+  "weather_snowfall": [
+   "Snowfall",
+   "Snow slows everyone."
+  ],
+  "weather_heatwave": [
+   "Heatwave",
+   "A hot day. Burning foes burn more."
+  ],
+  "weather_acid_rain": [
+   "Acid Rain",
+   "Rain that melts armor."
+  ],
+  "weather_tailwind": [
+   "Tailwind",
+   "A wind that pushes everyone back."
+  ],
+  "weather_eclipse": [
+   "Eclipse Gloom",
+   "It gets dark, and sleepy."
+  ],
+  "weather_magnet_storm": [
+   "Magnet Storm",
+   "A storm that drags armored foes."
+  ],
+  "weather_golden_haze": [
+   "Golden Haze",
+   "Every foe drops extra gold."
+  ],
+  "discover_air": [
+   "Find Air",
+   "You can brew Air now, and you get two bottles."
+  ],
+  "discover_earth": [
+   "Find Earth",
+   "You can brew Earth now, and you get two bottles."
+  ],
+  "discover_sun": [
+   "Find Sun",
+   "You can brew Sun now, and you get two bottles."
+  ],
+  "discover_poison": [
+   "Find Acid",
+   "You can brew Acid now, and you get two bottles."
+  ],
+  "discover_glass": [
+   "Find Sand",
+   "You can brew Sand now, and you get two bottles."
+  ],
+  "discover_gravity": [
+   "Find Magnet",
+   "You can brew Magnet now, and you get two bottles."
+  ],
+  "discover_dream": [
+   "Find Moon",
+   "You can brew Moon now, and you get two bottles."
+  ],
+  "discover_digestion": [
+   "Find Digestion",
+   "You can brew Digestion now, and you get two bottles."
+  ],
+  "discover_quicksilver": [
+   "Find Quicksilver",
+   "You can brew Quicksilver now, and you get two bottles."
+  ],
+  "discover_lead": [
+   "Find Lead",
+   "You can brew Lead now, and you get two bottles."
+  ],
+  "discover_sulfur": [
+   "Find Sulfur",
+   "You can brew Sulfur now, and you get two bottles."
+  ],
+  "discover_salt": [
+   "Find Salt",
+   "You can brew Salt now, and you get two bottles."
+  ],
+  "discover_iron": [
+   "Find Iron",
+   "You can brew Iron now, and you get two bottles."
+  ]
+ },
+ "shop": {
+  "repair": [
+   "Mend the Tower",
+   "Mend twenty five hearts."
+  ],
+  "armor": [
+   "Tower Plates",
+   "Foes hurt the tower less."
+  ],
+  "mana": [
+   "Mana Well",
+   "Room for ten more mana, and a full refill."
+  ],
+  "core": [
+   "Spare Turret",
+   "Place your turret one more time tonight."
+  ],
+  "range": [
+   "Long Lens",
+   "Your turret sees further."
+  ],
+  "rate": [
+   "Quick Gears",
+   "Your turret fires faster."
+  ],
+  "belt": [
+   "Lucky Bag",
+   "Two surprise bottles."
+  ],
+  "haste": [
+   "Quick Corks",
+   "Throw bottles faster."
+  ],
+  "planning": [
+   "Extra Candle",
+   "One more thing to do every night!"
+  ],
+  "laser": [
+   "Big Splash",
+   "All your splashes get bigger."
+  ],
+  "grimoireOption": [
+   "Bookmark",
+   "See one more page when you read."
+  ],
+  "dice": [
+   "Lucky Die",
+   "One shuffle, for new pages."
+  ]
+ },
+ "mods": {
+  "turret_damage": [
+   "Sharpened Lens",
+   "Harder shots that go through armor."
+  ],
+  "turret_range": [
+   "Brass Rangefinder",
+   "It sees much further."
+  ],
+  "turret_rate": [
+   "Clockwork Feeder",
+   "Faster shots, and some split in two."
+  ],
+  "turret_slow": [
+   "Chilled Bearings",
+   "Cold shots that slow foes."
+  ],
+  "turret_poison": [
+   "Acid Needle",
+   "Acid shots. Every hit on the same foe is stronger."
+  ],
+  "turret_armor": [
+   "Iron Tripod",
+   "It stays for five more seconds."
+  ],
+  "turret_overcharge": [
+   "Overcharge Coil",
+   "Bottles you load into it work better."
+  ]
+ },
+ "anchors": {
+  "anchor_master_candle": [
+   "Master's First Candle",
+   "Start every run with ten gold and a shuffle."
+  ],
+  "anchor_random_potions": [
+   "Familiar Bottle Rain",
+   "Four surprise bottles every night."
+  ],
+  "anchor_extra_pages": [
+   "Luminous Index",
+   "See two more pages when you read."
+  ],
+  "anchor_mana_regen": [
+   "Blue Heart Anchor",
+   "Your mana refills by itself."
+  ],
+  "anchor_starter_gold": [
+   "Coin Under The Tongue",
+   "Start every run with twenty gold."
+  ],
+  "anchor_extra_core": [
+   "Second Artificer Core",
+   "Place your turret one more time every night."
+  ],
+  "anchor_bigger_batches": [
+   "Master's Batch Marks",
+   "Every brew makes one more bottle."
+  ],
+  "anchor_quick_corks": [
+   "Quick-Cork Satchel",
+   "Throw bottles faster."
+  ],
+  "anchor_deep_well": [
+   "Deep Mana Well",
+   "Start every run with more mana."
+  ],
+  "anchor_margin_reroll": [
+   "Restless Margins",
+   "Start every run with a shuffle."
+  ]
+ },
+ "tech": {
+  "quick_fuse": [
+   "Your first two bottles each night fly super fast."
+  ],
+  "long_steam": [
+   "Steam from Water and Fire is bigger and lasts longer."
+  ],
+  "last_salvo": [
+   "When your turret runs out, it goes boom."
+  ]
+ },
+ "deals": {
+  "armored": [
+   "Beat the two marked armored foes."
+  ],
+  "recovery": [
+   "Beat the marked healer and its friend."
+  ],
+  "air": [
+   "Beat the two marked flyers."
+  ],
+  "powder": [
+   "Beat the marked bomb and its friend."
+  ],
+  "dampen_fuse": [
+   "Splash the marked bomb with Water while its fuse burns."
+  ],
+  "break_ward": [
+   "Stop the marked scribe while it reads."
+  ],
+  "open_armor": [
+   "Melt the marked foe's armor, then hit it."
+  ]
+ },
+ "ui": {
+  "title": "Alchemist Apprentice!",
+  "story1": "You are the new apprentice. The old master left you a tower, a cauldron and an empty book.",
+  "story2": "Every night, silly foes march to the tower. Keep them away until the sun comes up!",
+  "story3": "Hold for nine nights, and a stone gets its true name. There are thirty two.",
+  "night": "Night time. What will you make?",
+  "last": "One candle left. One more thing to do.",
+  "ready": "You are ready! Tap the big door.",
+  "locked": "That opens on another night.",
+  "brew": "Pick a bottle to brew.",
+  "gather": "Pick something new to gather.",
+  "mix": "Pick two things for the cauldron. What will happen?",
+  "read": "Pick a page. You keep it for this run.",
+  "turret": "Pick something for your turret.",
+  "shop": "The shop! It costs gold, but no candle.",
+  "book": "Your book. Everything you have found.",
+  "deal": "Want a deal? Do it for extra gold.",
+  "tech": "Pick one trick to keep.",
+  "tonight": "Look who is coming tonight!",
+  "made": "You made a new potion!",
+  "nothing": "Nothing new. But you keep both bottles.",
+  "known": "You tried that one already.",
+  "brewed": "Bubble, bubble! Done.",
+  "got": "You got it!",
+  "poor": "Not enough gold yet.",
+  "t_wand": "Tap a foe to zap it. Hold your finger down to keep zapping!",
+  "t_bottle": "Lots of them! Tap the Fire bottle.",
+  "t_throw": "Now tap in the middle of the crowd!",
+  "t_turret": "Tap the turret, then tap a glowing circle.",
+  "t_water": "Tap Water, then throw it on them.",
+  "t_steam": "They are wet! Now throw Fire. You make steam!",
+  "t_help": "Stuck? The light bulb picks a good bottle for you.",
+  "rush": "Here comes a big rush!",
+  "rival": "The rival is here! Hit them while they glow.",
+  "caught": "You stopped the spell!",
+  "routed": "The rival ran away!",
+  "win0": "The sun is up! The tower stands!",
+  "win1": "Good morning! You did it!",
+  "win2": "They all ran home to bed!",
+  "lose": "The tower is worn out. But the book remembers everything.",
+  "lose2": "Try again. You know more now.",
+  "anchor": "The rival dropped a time anchor! Pick one. You keep it forever.",
+  "bind": "Nine nights! The stone has a true name now.",
+  "next": "Pick the next name for the stone.",
+  "stone": "The Stone. Every name is a new adventure.",
+  "half": "Half of the stone is awake!",
+  "end": "The stone is whole. Thirty two names! You are not an apprentice anymore. You are an alchemist!",
+  "easy": "Easy nights. Foes are gentle.",
+  "hard": "Full nights. The real thing!",
+  "saved": "Your game is saved.",
+  "low": "The tower needs mending!",
+  "empty": "No more of those.",
+  "nomana": "Not enough mana yet."
+ }
+}

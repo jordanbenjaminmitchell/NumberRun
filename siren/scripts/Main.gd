@@ -716,7 +716,7 @@ func press_way_out():
 		if b is Button and b.visible and not b.is_queued_for_deletion() and b.get_meta("read","")=="Home":
 			b.pressed.emit()
 			return
-# Back to the Mitchell Fam Games home screen
+# Back to the Mitchellaneous Games home screen
 func go_home():
 	gm.save_profile()
 	if app:app.open("menu")

@@ -13,6 +13,7 @@ func run() -> void:
 	snd = root.get_node("Sound")
 	var H: Dictionary = load("res://scripts/Hints.gd").SAY
 	for k in H: check(have("ht_" + k) and H[k].length() < 150 and H[k].count(".") + H[k].count("!") <= 2, "%s is short and spoken" % k)
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("welcome")

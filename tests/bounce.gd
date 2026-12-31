@@ -5,6 +5,7 @@ func run() -> void:
 	root.size = Vector2i(1080, 2400)
 	save.enlist(1, 1, "Liam")
 	for q in save.FAM: save.give_sticker(q)
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await frames(5)

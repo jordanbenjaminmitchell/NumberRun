@@ -108,7 +108,7 @@ static func complaints() -> String:
 	return f.get_buffer(2500).get_string_from_utf8()
 
 static func report() -> String:
-	var out := "Mitchell Fam Games %s on %s, %s, %s, simple %d\n" % [ProjectSettings.get_setting("application/config/version", ""), OS.get_model_name(), OS.get_version(), RenderingServer.get_video_adapter_name(), simple]
+	var out := "Mitchellaneous Games %s on %s, %s, %s, simple %d\n" % [ProjectSettings.get_setting("application/config/version", ""), OS.get_model_name(), OS.get_version(), RenderingServer.get_video_adapter_name(), simple]
 	out += "Stopped by itself:\n%s\n" % ("\n".join(stops()) if stops().size() else "never")
 	var phone := android()
 	if phone != "": out += "What Android says:\n" + phone + "\n"

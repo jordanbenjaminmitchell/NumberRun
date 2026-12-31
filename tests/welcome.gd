@@ -41,6 +41,7 @@ func run() -> void:
 			save.people.set_value("1", "face", 1)
 			for s in save.cfg.get_sections(): save.cfg.erase_section(s)
 		check(save.stranger(), "nobody is here yet")
+		root.get_node("Save").set_meta("bare", true)  # players of its own
 		app = load("res://scenes/App.tscn").instantiate()
 		root.add_child(app)
 		await until("welcome")

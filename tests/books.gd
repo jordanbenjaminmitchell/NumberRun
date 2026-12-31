@@ -63,6 +63,7 @@ func run() -> void:
 	for q in [["Maya", "maya"], [" MAYA ", "maya"], ["Zo\u00eb", "zoe"], ["Jos\u00e9", "jose"], ["Zyler", ""], ["", ""], ["Liam", "liam"]]: check(save.known(q[0]) == q[1], "%s is %s" % q)
 	for line in snd.places(): check(have(line) or line == "hey", "plain line " + line)
 
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("welcome")

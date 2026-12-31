@@ -1,86 +1,74 @@
-"""The symbol of the whole app, cut from paper. Usage: python3 tools/app_icon.py [city|letter|crew]
-Without a name it only draws the three ideas side by side. With one it writes the icons for the phone and the computer."""
+"""The symbol of the whole app, cut from paper: a fire truck comes out of Siren City at night, with Liam and Ezra behind the window.
+Usage: python3 tools/app_icon.py   writes art/icon*.png for the phone and the computer, and docs/fam-logo.png"""
 import sys, math
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from paper import *
-from PIL import ImageDraw, ImageFont, ImageFilter
-ROOT = Path(__file__).resolve().parents[1]; FONT = str(ROOT / "fonts/Grandstander-Black.ttf"); N = 1024
-INK, CREAM, RED, BLUE, ORANGE, YELLOW, GREEN, PLUM, TEAL, PINK = "2a2622", "fbf3e0", "c4472d", "2f5d8a", "e07a2f", "e9b23b", "4e7f4b", "7a3e5d", "2a7f7a", "b0476a"
-DEEP = (7, 11, 9, .4); SOFT = (4, 6, 5, .34)
-def disc(s, x, y, r, c, sh=None, ry=None): s.cut(oval(x, y, r, ry, n=60), c, step=min(38, max(8, r * .42)), wob=min(2, r * .04), shadow=sh)
-def eye(s, x, y, r): disc(s, x, y, r, CREAM, SOFT, r * 1.12); s.cut(oval(x + r * .16, y + r * .1, r * .5, r * .58, n=24), INK, step=r * .35, wob=.6, shadow=None, edge=0); s.cut(oval(x + r * .02, y - r * .14, r * .17, n=14), CREAM, step=8, wob=.3, shadow=None, edge=0)
-def smile(s, x, y, w, h, t=15): s.crayon([(x - w + 2 * w * i / 12, y + h * math.sin(math.pi * i / 12)) for i in range(13)], t, INK, 1, 0)
-def rays(s, x, y, c, n=14, turn=0.0):
-    for i in range(n): a = math.tau * i / n + turn; s.cut([(x, y), (x + math.cos(a - .1) * 1100, y + math.sin(a - .1) * 1100), (x + math.cos(a + .1) * 1100, y + math.sin(a + .1) * 1100)], c, step=90, wob=2.4, shadow=None)
-def ground(s, y, a, c, p=0.0, w=240): s.cut([(x, y - a * math.sin(x / w + p)) for x in range(-60, N + 90, 40)] + [(N + 90, N + 60), (-60, N + 60)], c, step=60, wob=3, shadow=(0, -7, 11, .3))
-def windows(s, x, y, cols, rows, w, h, dx, dy, on="f8dc8e", off="f8dc8e"):
-    for i in range(cols):
-        for j in range(rows): s.cut(box(x + i * dx, y + j * dy, w, h), on if (i * 2 + j) % 3 else off, step=40, wob=1.2, shadow=None)
-def siren(s, x, y, k=1.0, beams=True):
-    """The red light, with paper beams to both sides."""
-    if beams:
-        for q in (-1, 1):
-            for a, l in ((-.46, 215), (0, 250), (.46, 215)): d = (math.cos(a) * q, math.sin(a)); n = (-d[1], d[0]); p = lambda t, w: (x + d[0] * t * k + n[0] * w * k, y - 46 * k + d[1] * t * k + n[1] * w * k); s.cut([p(112, -9), p(l, -21), p(l, 21), p(112, 9)], "ffd25e", step=60, wob=1.4, shadow=SOFT)
-    s.cut(curve([(x - 72 * k, y), (x - 70 * k, y - 62 * k), (x - 40 * k, y - 112 * k), (x, y - 122 * k), (x + 40 * k, y - 112 * k), (x + 70 * k, y - 62 * k), (x + 72 * k, y)], 8), "e23b2e", step=24, wob=1.4, shadow=DEEP)
-    s.cut(curve([(x - 44 * k, y - 30 * k), (x - 44 * k, y - 66 * k), (x - 22 * k, y - 94 * k), (x - 16 * k, y - 88 * k), (x - 26 * k, y - 62 * k), (x - 28 * k, y - 30 * k)], 6), "ff9c86", step=18, wob=.8, shadow=None)
-    s.cut(rbox(x - 98 * k, y - 10 * k, 196 * k, 42 * k, 12 * k), "3b3a48", step=50, wob=1.4, shadow=DEEP)
+from PIL import ImageDraw, ImageFilter, ImageChops
+ROOT = Path(__file__).resolve().parents[1]; N = 1024; P = 256; W = N + P * 2     # phones trim the outside, so the picture goes on for 256 all around
+INK, CREAM, RED, BLUE, ORANGE, YELLOW, GREEN, PLUM, TEAL = "2a2622", "fbf3e0", "c4472d", "2f5d8a", "e07a2f", "e9b23b", "4e7f4b", "7a3e5d", "2a7f7a"
+DEEP = (7, 11, 9, .42); SOFT = (4, 6, 5, .34)
+at = lambda pts: [(x + P, y + P) for x, y in pts]
+def cut(s, pts, c, step=60, wob=2.0, sh=DEEP): s.cut(at(pts), c, step=step, wob=wob, shadow=sh)
+def disc(s, x, y, r, c, sh=None, ry=None): cut(s, oval(x, y, r, ry, n=60), c, min(34, max(7, r * .42)), min(1.8, r * .04), sh)
 
-def city(layer="all"):
-    """A house of the city that is somebody: it smiles, and it has a siren for a hat."""
-    b = Sheet(N, N, 51, bg="9fcfc8", bgbrush=.5); rays(b, 512, 560, "b3dad2", 12, .13)
-    b.cut(oval(806, 232, 118, n=40), "f8e6b0", step=40, wob=2, shadow=SOFT); [disc(b, 806 + x, 232 + y, r, "e8cf8c") for x, y, r in ((-42, -28, 24), (34, 22, 30), (-18, 52, 15))]
-    s = Sheet(N, N, 52); R = lambda x, y, w, h, c, sh=DEEP: s.cut(box(x, y, w, h), c, step=70, wob=2.6, shadow=sh)
-    # Neighbors
-    R(64, 470, 190, 420, BLUE); windows(s, 92, 510, 2, 4, 50, 52, 84, 84); s.cut([(44, 476), (159, 372), (274, 476)], PLUM, step=70, wob=2.4, shadow=DEEP)
-    R(772, 420, 196, 470, GREEN); windows(s, 800, 462, 2, 5, 52, 50, 86, 82); s.cut(box(754, 396, 232, 40), "3b623a", step=60, wob=2, shadow=DEEP)
-    # The one in the middle
-    s.cut(rbox(262, 330, 500, 600, 34), RED, step=80, wob=3, shadow=(9, 14, 12, .46)); s.cut(box(236, 312, 552, 54), "9d3522", step=80, wob=2.4, shadow=DEEP)
-    for q in (-1, 1): eye(s, 512 + q * 104, 500, 78)
-    smile(s, 512, 610, 78, 46, 20); [disc(s, 512 + q * 196, 600, 30, "e0705a", None, 22) for q in (-1, 1)]
-    s.cut(rbox(426, 712, 172, 230, 80), CREAM, step=50, wob=2, shadow=SOFT); s.cut(rbox(446, 734, 132, 210, 62), BLUE, step=50, wob=1.8, shadow=None); disc(s, 552, 846, 12, YELLOW, SOFT)
-    for x in (300, 634): s.cut(box(x, 734, 92, 92), CREAM, step=50, wob=1.6, shadow=SOFT); s.cut(box(x + 11, 745, 70, 70), "f8dc8e", step=40, wob=1.2, shadow=None)
-    siren(s, 512, 316, 1.12)
-    g = Sheet(N, N, 53); ground(g, 926, 14, "5d8a50", .6)
-    return b, [s, g]
+def back():
+    s = Sheet(W, W, 71, bg="34508c", bgbrush=.55); cx, cy = 512, 640
+    for i in range(16): a = math.tau * i / 16 + .1; cut(s, [(cx, cy), (cx + math.cos(a - .09) * 1500, cy + math.sin(a - .09) * 1500), (cx + math.cos(a + .09) * 1500, cy + math.sin(a + .09) * 1500)], "40609f", 90, 2.4, None)
+    disc(s, 806, 196, 104, "f8e6b0", SOFT); [disc(s, 806 + x, 196 + y, r, "e8cf8c") for x, y, r in ((-36, -24, 21), (32, 20, 27), (-16, 48, 13))]
+    # Houses, further away and nearer
+    for x, y, w, c, roof in ((-250, 420, 190, PLUM, 0), (-50, 350, 170, TEAL, 0), (120, 270, 170, "35477a", 0), (720, 330, 180, "35477a", 0), (905, 390, 180, ORANGE, 0), (1090, 440, 200, PLUM, 0)):
+        cut(s, box(x, y, w, 700), c, 80, 2.6)
+        for i in range(2):
+            for j in range(6): cut(s, box(x + 28 + i * (w - 98), y + 38 + j * 82, 44, 46), "f8dc8e" if (i + j + x // 10) % 4 else "2a3358", 40, 1.2, None)
+    for x, y, w, c, r in ((30, 480, 190, GREEN, RED), (815, 500, 190, YELLOW, BLUE)):
+        cut(s, box(x, y, w, 600), c, 80, 2.6); cut(s, [(x - 26, y + 8), (x + w / 2, y - 100), (x + w + 26, y + 8)], r, 70, 2.4)
+        for i in range(2): cut(s, box(x + 30 + i * 80, y + 50, 48, 52), "fdf0c4", 40, 1.2, None)
+    # The road comes right at us
+    cut(s, [(-320, 800), (1340, 800), (1340, 1340), (-320, 1340)], "5d8a50", 90, 3, (0, -7, 11, .3)); cut(s, [(120, 790), (904, 790), (1300, 1340), (-276, 1340)], "4b4d5c", 90, 3, SOFT)
+    for q in (-1, 1): cut(s, [(512 + q * 430, 870), (512 + q * 452, 870), (512 + q * 700, 1330), (512 + q * 650, 1330)], CREAM, 80, 2, None)
+    return s
 
-def letter():
-    """M is for Mitchell. The same kind of friend as A and 1, on the way to help."""
-    b = Sheet(N, N, 61, bg="f0c255", bgbrush=.6); rays(b, 512, 600, "f7d57e", 12, .05); ground(b, 868, 22, "5d8a50", .3)
-    s = Sheet(N, N, 62)
-    for q in (-1, 1): s.cut(ribbon([(512 + q * 170, 760), (512 + q * 190, 900)], 42, 36), INK, step=60, wob=1.4); s.cut(move(curve([(-84, 28), (-82, -26), (-18, -50), (30, -16), (94, 0), (98, 32)], 7), 512 + q * 196 + 6, 914, 1.05), BLUE, step=28, wob=1.8, shadow=SOFT)
-    for q in (-1, 1): s.cut(ribbon([(512 + q * 270, 590), (512 + q * 372, 560 if q < 0 else 500), (512 + q * 398, 640 if q < 0 else 392)], 40, 32), INK, step=50, wob=1.4); disc(s, 512 + q * 400, 660 if q < 0 else 372, 50, CREAM, SOFT)
-    m = Image.new("L", (N, N), 0); f = ImageFont.truetype(FONT, 720); ImageDraw.Draw(m).text((512, 560), "M", font=f, fill=255, anchor="mm")
-    from scipy import ndimage as nd
-    a = np.asarray(m, np.float32) / 255; d = nd.distance_transform_edt(a < .5); rim = np.clip(28 - d, 0, 1) * (a < .5) + (a >= .5)
-    s.put(nd.gaussian_filter(rim, .7), s.paint(CREAM, 0, 0, N, N, .25), 0, 0, (8, 13, 11, .45)); s.put(a, s.paint(RED, 0, 0, N, N, 1.0), 0, 0, None)
-    bb = m.getbbox(); top = bb[1]
-    for q in (-1, 1): eye(s, 512 + q * 122, top + 196, 82)
-    smile(s, 512, top + 330, 66, 38, 19); siren(s, 512, top + 22, 1.1); return b, [s]
+def beams(s, x, y):
+    for q in (-1, 1):
+        for a, l in ((-.52, 250), (-.04, 300), (.42, 235)):
+            d = (math.cos(a) * q, math.sin(a)); n = (-d[1], d[0]); p = lambda t, w: (x + q * 120 + d[0] * t + n[0] * w, y + d[1] * t + n[1] * w); cut(s, [p(60, -11), p(l, -27), p(l, 27), p(60, 11)], "ffd25e", 60, 1.6, SOFT)
 
-def crew():
-    """Liam and Ezra look out over the city."""
-    b = Sheet(N, N, 71, bg="3c67a0", bgbrush=.6); rays(b, 512, 620, "4b78b2", 14, .1); disc(b, 512, 520, 392, "f8dc8e", SOFT); disc(b, 512, 520, 346, "f3c95c")
-    ims = []
-    for f, h, x, y in (("av_2", 900, 716, 236), ("av_1", 860, 330, 262)):
-        a = Image.open(ROOT / f"art/{f}.png").convert("RGBA")
-        if f == "av_1": a = a.crop((62, 0, 240, a.height))
-        a = a.resize((round(a.width * h / a.height), h), Image.LANCZOS); lay = Image.new("RGBA", (N, N)); sh = Image.new("RGBA", (N, N)); k = Image.new("RGBA", a.size, (20, 22, 40, 120)); k.putalpha(a.getchannel("A").point(lambda v: v * 120 // 255)); sh.paste(k, (x - a.width // 2 + 10, y + 16), k); lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); lay.paste(a, (x - a.width // 2, y), a) if y >= 0 else None
-        lay2 = Image.new("RGBA", (N, N)); lay2.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12))); lay2.alpha_composite(a, (max(0, x - a.width // 2), y), (max(0, a.width // 2 - x), 0)); ims.append(lay2)
-    s = Sheet(N, N, 72); R = lambda x, y, w, h, c: s.cut(box(x, y, w, h), c, step=70, wob=2.6, shadow=(4, -4, 10, .4))
-    R(-30, 770, 190, 300, RED); R(130, 830, 170, 250, GREEN); R(276, 760, 170, 320, ORANGE); R(430, 836, 176, 250, PLUM); R(590, 784, 168, 300, TEAL); R(744, 836, 160, 250, YELLOW); R(884, 760, 190, 320, BLUE)
-    for x, y, c, r in ((8, 806, 2, 2), (160, 866, 2, 2), (306, 800, 2, 3), (462, 872, 2, 2), (620, 824, 2, 2), (770, 872, 2, 2), (912, 800, 2, 3)): windows(s, x, y, c, r, 40, 44, 66, 74, "fdf0c4", "fdf0c4")
-    return b, ims + [s]
+def truck():
+    a = Sheet(W, W, 72); R = lambda s, x, y, w, h, r, c, sh=DEEP: cut(s, rbox(x, y, w, h, r), c, 70, 2.4, sh)
+    beams(a, 512, 226)
+    for x in (206, 690): R(a, x, 800, 128, 170, 34, INK)                    # wheels
+    for q in (-1, 1): cut(a, ribbon([(512 + q * 300, 520), (512 + q * 372, 500)], 20), INK, 40, 1.2, SOFT); R(a, 512 + q * 392 - 38, 430, 76, 150, 22, "3b3a48"); R(a, 512 + q * 392 - 24, 446, 48, 116, 14, "9fcbd8", None)
+    # The light on the roof
+    R(a, 332, 252, 360, 46, 14, "3b3a48")
+    for x, c, hi in ((352, "e23b2e", "ff9c86"), (532, "2f7fd0", "9cd0f5")): cut(a, curve([(x, 256), (x + 4, 196), (x + 34, 160), (x + 70, 154), (x + 106, 160), (x + 136, 196), (x + 140, 256)], 8), c, 26, 1.4, DEEP); cut(a, curve([(x + 24, 240), (x + 26, 204), (x + 46, 180), (x + 54, 186), (x + 42, 210), (x + 40, 240)], 6), hi, 16, .8, None)
+    cut(a, curve([(212, 852), (206, 380), (226, 310), (290, 288), (734, 288), (798, 310), (818, 380), (812, 852)], 8), RED, 70, 2.6, (9, 14, 12, .5))
+    R(a, 250, 352, 524, 262, 44, CREAM, SOFT)
+    glass = Sheet(W, W, 73); R(glass, 270, 372, 484, 222, 32, "bfe3ec", None); g = glass.img(); hole = g.getchannel("A")
+    # Liam and Ezra look out
+    crew = Image.new("RGBA", (W, W))
+    for f, h, x, y in (("av_1", 400, 392, 398), ("av_2", 372, 630, 392)):
+        i = Image.open(ROOT / f"art/{f}.png").convert("RGBA")
+        if f == "av_1": i = i.crop((62, 0, 240, i.height))
+        i = i.resize((round(i.width * h / i.height), h), Image.LANCZOS); crew.alpha_composite(i, (x - i.width // 2 + P, y + P))
+    crew.putalpha(ImageChops.multiply(crew.getchannel("A"), hole)); top = Sheet(W, W, 74)
+    cut(top, [(300, 384), (372, 384), (318, 584), (284, 584)], "ffffff", 70, 1.4, None)
+    shine = top.img(); shine.putalpha(shine.getchannel("A").point(lambda v: v * 70 // 255)); b = Sheet(W, W, 75)
+    # The front is a friendly face: lamps for eyes and a grille that smiles
+    cut(b, box(214, 640, 596, 34), CREAM, 70, 1.8, None)
+    for q in (-1, 1): disc(b, 512 + q * 206, 752, 74, "3b3a48", SOFT); disc(b, 512 + q * 206, 752, 60, "fff0b8"); disc(b, 512 + q * 206 - 16, 734, 18, "ffffff")
+    cut(b, curve([(398, 712), (512, 722), (626, 712), (616, 780), (572, 816), (512, 826), (452, 816), (408, 780)], 8), INK, 30, 1.4, SOFT)
+    for x, y0, y1 in ((444, 734, 796), (478, 738, 808), (512, 740, 812), (546, 738, 808), (580, 734, 796)): b.crayon(at([(x, y0), (x, y1)]), 9, "c9c4b8", 1, 0)
+    R(b, 176, 850, 672, 74, 26, "d9d3c4"); [disc(b, x, 887, 20, ORANGE, SOFT) for x in (222, 802)]; cut(b, star(512, 887, 28), RED, 30, .8, None)
+    return [a.img(), g, crew, shine, b.img()]
+def star(x, y, r): return [(x + math.cos(-math.pi / 2 + i * math.pi / 5) * r * (1 if i % 2 == 0 else .48), y + math.sin(-math.pi / 2 + i * math.pi / 5) * r * (1 if i % 2 == 0 else .48)) for i in range(10)]
 
-IDEAS = dict(city=city, letter=letter, crew=crew); img = lambda q: q.img() if isinstance(q, Sheet) else q
-def full(n):
-    b, L = IDEAS[n](); o = img(b).convert("RGBA")
-    for q in L: o.alpha_composite(img(q))
-    return o
-def rounded(o, r=220): m = Image.new("L", (N * 2, N * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, N * 2 - 1, N * 2 - 1), r * 2, fill=255); o = o.copy(); o.putalpha(m.resize((N, N), Image.LANCZOS)); return o
-if __name__ == "__main__" and len(sys.argv) < 2:
-    W = Image.new("RGB", (1980, 900), "#e8e4dc")
-    for i, n in enumerate(IDEAS):
-        o = rounded(full(n)); o.save(f"/tmp/icon_{n}.png"); q = o.resize((580, 580), Image.LANCZOS); W.paste(q, (50 + i * 640, 40), q)
-        for k, x in ((180, 50), (110, 270), (64, 420), (36, 520)): t = o.resize((k, k), Image.LANCZOS); W.paste(t, (50 + i * 640 + x - 50, 660), t)
-    W.save("/tmp/h.png")
+if __name__ == "__main__":
+    bg = back().img().convert("RGBA"); fg = Image.new("RGBA", (W, W)); [fg.alpha_composite(q) for q in truck()]
+    full = bg.copy(); full.alpha_composite(fg); full = full.crop((P, P, P + N, P + N)); m = Image.new("L", (N * 2, N * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, N * 2 - 1, N * 2 - 1), 440, fill=255); full.putalpha(m.resize((N, N), Image.LANCZOS))
+    full.save(ROOT / "docs/fam-logo.png"); full.resize((512, 512), Image.LANCZOS).save(ROOT / "art/icon.png")
+    # The middle two thirds show for sure, and the corners can be round: the truck gets a little smaller there
+    k = .9; s = fg.resize((round(W * k),) * 2, Image.LANCZOS); f = Image.new("RGBA", (W, W)); f.alpha_composite(s, ((W - s.width) // 2, (W - s.height) // 2 - 6))
+    f.resize((432, 432), Image.LANCZOS).save(ROOT / "art/icon_fg.png"); bg.convert("RGB").resize((432, 432), Image.LANCZOS).save(ROOT / "art/icon_bg.png")
+    # One color: the light parts are open
+    a = f.getchannel("A").point(lambda v: 255 if v > 200 else 0); l = f.convert("L").point(lambda v: 0 if v > 175 else 255).filter(ImageFilter.MedianFilter(9)); w = Image.new("RGBA", (W, W), (255, 255, 255, 0)); w.putalpha(ImageChops.multiply(a, l).filter(ImageFilter.GaussianBlur(1.5))); w.resize((432, 432), Image.LANCZOS).save(ROOT / "art/icon_mono.png")

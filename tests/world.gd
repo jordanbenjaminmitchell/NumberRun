@@ -192,6 +192,7 @@ func run() -> void:
 	for a in OS.get_cmdline_user_args(): if "x" in a: flat = Vector2i(int(a.split("x")[0]), int(a.split("x")[1]))
 	root.size = flat
 	save.enlist(1, 1, "Liam")
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("hub")

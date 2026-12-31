@@ -13,6 +13,7 @@ func cab_whole(cab, t: String) -> void:
 	for q in cab.plan.get("sticks", []): check(cab.pic("stick_" + q[0]) != null, t + " stick " + q[0])
 	check(cab.pic("hood_" + cab.plan.hood) != null, t + " bow")
 func run() -> void:
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	var save = root.get_node("Save"); var sound = root.get_node("Sound")

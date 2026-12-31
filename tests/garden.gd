@@ -406,6 +406,7 @@ func run() -> void:
 	saves()
 	credit()
 	print("logic done, %d checks, %d bad" % [done, bad])
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await until("hub")

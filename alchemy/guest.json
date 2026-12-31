@@ -1,0 +1,8 @@
+{
+ "scene": "res://alchemy/main.tscn",
+ "width": 1280,
+ "height": 720,
+ "aspect": "expand",
+ "upright": false,
+ "version": "2.0.0"
+}

@@ -47,6 +47,7 @@ func pattern(m, code: String, list: Array, extra := {}) -> Object:
 	return c
 
 func run() -> void:
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	save = root.get_node("Save"); var sound = root.get_node("Sound")

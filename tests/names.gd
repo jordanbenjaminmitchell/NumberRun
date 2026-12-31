@@ -52,6 +52,7 @@ func run() -> void:
 	print(names.size(), " lines with names, and ", lines.size(), " more in Siren City")
 
 	# ---- the first question
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	check(save.stranger(), "nobody has a name yet")

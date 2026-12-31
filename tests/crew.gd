@@ -64,6 +64,7 @@ func run() -> void:
 		if lv != 8: last_squares = squares  # three boxes on top of each other count for more
 
 	# ---- a full box is never the end, for every friend
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await frames(4)

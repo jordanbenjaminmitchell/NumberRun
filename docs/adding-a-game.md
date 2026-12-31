@@ -10,10 +10,11 @@ The picture is for the screen of the cabinet: any screenshot, the middle is used
 
 ## What the tool does
 
-- Copies the game into `alchemy`, without tests, notes and saves.
+- Copies the game into `alchemy`, without notes and saves. Its tests come along, but stay out of the finished app.
 - Changes every `res://` path, and sends `res://user-data/` and `user://` to a folder of the player who is playing. Every player has their own run and grimoire.
 - Turns quitting into going back to the arcade.
 - Writes `alchemy/guest.json` with the size of its screen, taken from its `project.godot`.
+- Puts in the crew the way they look in the app today.
 - Loads every script once, and lists everything that needs a look.
 
 ## What the game has to keep to

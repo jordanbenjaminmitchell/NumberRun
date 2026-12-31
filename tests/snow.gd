@@ -8,6 +8,7 @@ func run() -> void:
 		root.size = z
 		if app: app.queue_free()
 		await process_frame
+		root.get_node("Save").set_meta("bare", true)  # players of its own
 		app = load("res://scenes/App.tscn").instantiate()
 		root.add_child(app)
 		await frames(10)

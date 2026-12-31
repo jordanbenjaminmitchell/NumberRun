@@ -27,6 +27,7 @@ func run() -> void:
 	root.size = Vector2i(2400, 1080)
 	save.enlist(1, -1, "Liam")
 	save.cfg.set_value("first", "on", false)
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await frames(5)
@@ -38,7 +39,7 @@ func run() -> void:
 		await frames(8)
 		var view := Rect2(Vector2.ZERO, root.get_visible_rect().size)
 		var l := buttons(app.screen)
-		check(l.size() == 8, "six cabinets, home and the reader: %d" % l.size())
+		check(l.size() == 9, "seven cabinets, home and the reader: %d" % l.size())
 		for i in l.size():
 			check(view.grow(3).encloses(l[i].get_global_rect()), "on the screen: %s" % l[i].get_global_rect())
 			for j in i: check(not l[i].get_global_rect().grow(-5).intersects(l[j].get_global_rect().grow(-5)), "nothing overlaps")

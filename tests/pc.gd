@@ -37,6 +37,7 @@ func until(app, where: String) -> bool:
 	return false
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
+	root.get_node("Save").set_meta("bare", true)  # players of its own
 	var app = load("res://scenes/App.tscn").instantiate()
 	root.add_child(app)
 	await frames(4)

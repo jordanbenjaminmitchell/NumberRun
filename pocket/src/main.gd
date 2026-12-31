@@ -17,7 +17,7 @@ var F_PIXB: Font = preload("res://pocket/fonts/title.tres")
 ## Rounded and smooth: every score, price and ball number uses this, so headings can stay pixel art.
 var F_NUM: Font = _number_font()
 
-var app: Node              # Mitchell Fam Games, when it is played inside the app
+var app: Node              # Mitchellaneous Games, when it is played inside the app
 var front := false          # the first page is open, so going back leaves the game
 var state := S.TITLE
 var run := RunState.new()
@@ -5315,7 +5315,7 @@ func _show_credits() -> void:
 	rt.add_theme_font_size_override("bold_font_size", 17)
 	rt.text = """[b]Pocket Science[/b]
 Game design and direction: Jordan Mitchell
-Part of Mitchell Fam Games
+Part of Mitchellaneous Games
 
 [b]Music[/b]
 Original Pocket Science score, composed for the project (see licenses/MUSIC-NOTE.md)
