@@ -1,6 +1,6 @@
 # Downloads
 
-**Mitchellaneous Games 2.20.1** (ABC 123 Journey, Blocky Blaster, Siren City, Our Town and an arcade with seven games in one app): [MitchellaneousGames.apk](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.apk)
+**Mitchellaneous Games 2.21.0** (ABC 123 Journey, Blocky Blaster, Siren City, Our Town and an arcade with seven games in one app): [MitchellaneousGames.apk](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.apk)
 
 **For Windows**: [MitchellaneousGames.exe](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.exe)
 
