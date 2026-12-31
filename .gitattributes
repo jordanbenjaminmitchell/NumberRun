@@ -1,2 +1,4 @@
+MitchellaneousGames.apk filter=lfs diff=lfs merge=lfs -text
+MitchellaneousGames.exe filter=lfs diff=lfs merge=lfs -text
 MitchellFamGames.apk filter=lfs diff=lfs merge=lfs -text
 MitchellFamGames.exe filter=lfs diff=lfs merge=lfs -text
