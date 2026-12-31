@@ -81,6 +81,7 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 ## What's new
 
 **Next:**
+- **Snowball fight:** build ten snowballs at once and watch the pyramid grow, up to three of them. Giant, Triple, Bouncy, Frosty and Golden snowballs come out of presents and out of every full pyramid, and a full pyramid can be thrown all at once.
 - **Alchemist Apprentice is a full roguelite.** There is no tutorial, every door in the workshop is open from night 1, and full nights are the ones it starts with. A lost tower ends a full run, and the book keeps every recipe. Easy and No rush are still on the title page, and there a lost night starts again.
 
 **2.20.1:** Alchemist Apprentice takes its time.

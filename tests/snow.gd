@@ -48,13 +48,66 @@ func run() -> void:
 		await frames(5)
 		check(j.state == "play" and j.level == 2 and j.kids.size() == 4 and j.hits == 0, "again, with one more")
 		# A tap in the snow runs there
-		var x: float = 200.0 if j.me.x > j.size.x / 2 else j.size.x - 200
+		var x: float = 200.0 if j.me.x > j.size.x / 2 else j.size.x - 330
 		await tap(o + Vector2(x, j.size.y - 60))
 		await frames(100)
 		check(absf(j.me.x - x) < 80 or j.me.snow > 0, "a tap in front runs there")
+		# Ten more snowballs make a pyramid
+		var h := 0
+		j.me.snow = 0.0
+		j.me.lucky = 99.0
+		j.goal = 999
+		var special: int = j.bag.values().reduce(func(a, b): return a + b, 0)
+		await tap(o + j.pads()[0][0].get_center())
+		check(j.rolling >= 9, "ten are on the way")
+		await frames(170)
+		check(j.pile == 10 and j.bag.values().reduce(func(a, b): return a + b, 0) >= special + 1, "a pyramid of ten, and something special, %d" % j.pile)
+		var room := Rect2(Vector2.ZERO, j.size)
+		check(j.pads().size() == 7 and j.pads().all(func(q): return room.encloses(q[0])), "every button fits")
+		for q in j.pads(): for w in j.pads(): check(is_same(q, w) or q[1] == w[1] or not q[0].intersects(w[0]), "no button on another")
+		h = 0
+		j.hits = 0
+		await tap(o + j.pads()[6][0].get_center())
+		await frames(150)
+		check(j.pile == 0 and j.hits >= 3, "the avalanche, %d hits" % j.hits)
+		for q in 5: j.build_ten()
+		check(j.rolling == 30, "never more than three pyramids")
+		j.rolling = 0
+		# Each special one does what it says
+		for what in j.KINDS:
+			for k in j.kids: k.snow = 0.0
+			j.balls.clear()
+			j.gift = {}
+			j.gift_in = 99.0
+			j.chill = 0.0
+			j.rest = 0.0
+			j.hits = 0
+			j.bag = {what: 1}
+			j.pick(what)
+			check(j.kind == what, "picked " + what)
+			j.pal.wait = 99.0
+			j.throw(j.mid(j.kids[1]))
+			check(j.bag[what] == 0 and j.kind == "", what + " is used up")
+			await frames(130)
+			match what:
+				"giant": check(j.hits >= 1, "giant")
+				"triple": check(j.hits >= 2, "triple hits more, %d" % j.hits)
+				"bouncy": check(j.hits >= 3, "bouncy jumps on, %d" % j.hits)
+				"frosty": check(j.chill > 0 and j.hits == 1, "frosty is cold")
+				"golden": check(j.hits == 2, "golden is two")
+		# A present
+		j.balls.clear()
+		j.gift = {x = 600.0, y = 200.0, t = 0.0, kind = "golden"}
+		j.toss(Vector2(600, 600), Vector2(600, 200), 0.1, 10, "me")
+		await frames(20)
+		check(j.gift.is_empty() and j.bag.golden == 2, "a snowball opens the present")
+		j.bag = {}
+		j.pile = 0
+		j.me.lucky = 0.0
+		j.goal = 12
 		# Hit by a snowball: a snowman for a moment, and nothing is lost
 		j.me.snow = 0.0
-		var h: int = j.hits
+		h = j.hits
 		j.splat({to = j.mid(j.me), who = "them", aim = -1, t = 1.0})
 		check(j.me.snow > 0 and j.hits == h, "a snowman, and nothing is lost")
 		j.throw(j.mid(j.kids[0]))
@@ -74,6 +127,6 @@ func run() -> void:
 		app.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 		await frames(6)
 		check(g.stage == "drive", "the swipe goes back")
-	for q in ["sb_hi", "sb_hi_pc", "sb_join", "sb_win"]: check(ResourceLoader.exists("res://voice/%s.mp3" % q), "words: " + q)
+	for q in ["sb_hi", "sb_hi_pc", "sb_join", "sb_win", "sb_ten", "sb_storm", "sb_giant", "sb_triple", "sb_bouncy", "sb_frosty", "sb_golden"]: check(ResourceLoader.exists("res://voice/%s.mp3" % q), "words: " + q)
 	print("%d checks, %d wrong" % [done, bad])
 	quit(mini(bad, 100))
