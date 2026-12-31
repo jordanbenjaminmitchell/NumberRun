@@ -87,20 +87,32 @@ func fit(s: String, w: float, sz: int) -> int:
 	while sz > 14 and Art.font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w: sz -= 1
 	return sz
 
+## Two floors: the longer row stands upstairs. A cabinet can be wide this way, however many games there are.
+func floors() -> Array:
+	var up := ceili(row.size() / 2.0)
+	return [row.slice(0, up), row.slice(up)]
+var deck := 0.0           # where the floor of the balcony is
+
 func build() -> void:
 	for c in get_children(): c.queue_free()
 	add_child(Btn.make(Rect2(28, 22, 88, 88), "home", "", Color("c4472d"), func(): main.open("menu")))
 	add_child(Reader.button(Rect2(132, 22, 88, 88)))
-	var gap := 14.0 if row.size() < 7 else 10.0
-	var w := minf(290, (size.x - 60 - gap * (row.size() - 1)) / row.size())
-	var h := minf(size.y - 236, w * 2.25)
-	var left := size.x / 2 - (w * row.size() + gap * (row.size() - 1)) / 2
-	for i in row.size():
-		var g: Array = row[i]
-		var b := Btn.make(Rect2(left + i * (w + gap), 196 + (size.y - 236 - h) / 2, w, h), "", "", Color(g[2]), go.bind(g[0]))
-		b.set_meta("read", g[1][0] + " " + g[1][1])
-		b.draw_more = cabinet.bind(g, w, h)
-		add_child(b)
+	var two := floors()
+	var gap := 26.0
+	var w := minf(370, (size.x - 72 - gap * (two[0].size() - 1)) / two[0].size())
+	var h := minf((size.y - 158 - 64 - 22) / 2, w * 1.02)
+	var spare := (size.y - 158 - 64 - 22 - h * 2) / 3
+	for f in 2:
+		var y := 158 + spare + f * (h + 64 + spare)
+		if f == 0: deck = y + h
+		for i in two[f].size():
+			var g: Array = two[f][i]
+			var x: float = size.x / 2 - (w * two[f].size() + gap * (two[f].size() - 1)) / 2 + i * (w + gap)
+			var b := Btn.make(Rect2(x, y, w, h), "", "", Color(g[2]), go.bind(g[0]))
+			b.set_meta("read", g[1][0] + " " + g[1][1])
+			b.draw_more = cabinet.bind(g, w, h)
+			add_child(b)
+	queue_redraw()
 
 func cabinet(q: Btn, c: Vector2, g: Array, w: float, h: float) -> void:
 	var dip := c.y - (h - 7) / 2
@@ -108,43 +120,48 @@ func cabinet(q: Btn, c: Vector2, g: Array, w: float, h: float) -> void:
 	var move := 0.0 if Art.calm() else t
 	q.draw_set_transform(Vector2(0, dip))
 	body(q, g[0], w, h, move)
-	# The sign on top
-	Art.panel(q, Rect2(10, 12, w - 20, h * 0.2), Color(look[0]), 0, 0, false)
-	var px := mini(fit(g[1][0], w - 44, 36), fit(g[1][1], w - 44, 36))
-	for i in 2:
-		# Always the thick letters, also when the sign is narrow
-		var ww := Art.font.get_string_size(g[1][i], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		q.draw_string(Art.font, Vector2(w / 2 - ww / 2, 12 + h * (0.055 + i * 0.09) + px * 0.33), g[1][i], HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(look[1]))
+	# The sign, in one line
+	var sign_ := Rect2(12, 9, w - 24, maxf(44, h * 0.18))
+	Art.panel(q, sign_, Color(look[0]), 0, 0, false)
+	var words: String = g[1][0] + " " + g[1][1]
+	var px := fit(words, w - 52, 36)
+	var ww := Art.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	q.draw_string(Art.font, sign_.get_center() + Vector2(-ww / 2, px * 0.33), words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(look[1]))
 	# The screen
-	var s := Rect2(16, h * 0.265, w - 32, h * 0.35)
+	var low := maxf(62, h * 0.24)
+	var s := Rect2(20, sign_.end.y + 13, w - 40, h - sign_.end.y - 13 - low - 26)
 	q.draw_rect(s.grow(6), Color("1f2333"))
 	var tx := Fam.pic("res://art/%s.jpg" % g[3])
 	var z := maxf(s.size.x / tx.get_width(), s.size.y / tx.get_height())
 	var part := s.size / z
 	q.draw_texture_rect_region(tx, s, Rect2((Vector2(tx.get_size()) - part) / 2, part))
-	q.draw_colored_polygon(PackedVector2Array([s.position, s.position + Vector2(s.size.x * 0.4, 0), s.position + Vector2(s.size.x * 0.12, s.size.y), s.position + Vector2(0, s.size.y)]), Color(1, 1, 1, 0.09))
+	q.draw_colored_polygon(PackedVector2Array([s.position, s.position + Vector2(s.size.x * 0.3, 0), s.position + Vector2(s.size.x * 0.14, s.size.y), s.position + Vector2(0, s.size.y)]), Color(1, 1, 1, 0.09))
 	frame(q, g[0], s, move)
-	# The shelf
-	var y := h * 0.69
-	q.draw_colored_polygon(PackedVector2Array([Vector2(10, y - 26), Vector2(w - 10, y - 26), Vector2(w - 2, y + 26), Vector2(2, y + 26)]), Color(look[2]))
-	controls(q, g[0], w, y, move)
-	# Who is the best
-	var r := Rect2(12, h * 0.785, w - 24, h * 0.175)
-	Art.panel(q, r, Art.CREAM, 0, 0, false)
+	# The shelf with the controls on the left, and on the right who is the best
+	var cw := w * 0.45
+	var y := h - 14 - low / 2
+	q.draw_set_transform(Vector2(6, dip))
+	q.draw_colored_polygon(PackedVector2Array([Vector2(8, y - 27), Vector2(cw - 6, y - 27), Vector2(cw, y + 27), Vector2(2, y + 27)]), Color(look[2]))
+	controls(q, g[0], cw, y, move)
+	q.draw_set_transform(Vector2(0, dip))
 	topper(q, g[0], w, move)
+	var r := Rect2(cw + 14, y - low / 2 + 2, w - cw - 26, low - 4)
+	Art.panel(q, r, Art.CREAM, 0, 0, false)
 	var top: Dictionary = tops[g[0]]
 	if top.is_empty():
-		Art.text(q, "No score yet", r.get_center(), fit("No score yet", r.size.x - 20, 26), Color("8d867b"))
+		Art.text(q, "No score yet", r.get_center(), fit("No score yet", r.size.x - 20, 24), Color("8d867b"))
 		q.draw_set_transform(Vector2.ZERO)
 		return
 	var name: String = Save.people.get_value(str(top.id), "name", "")
 	if name == "": name = "Player %d" % top.id
-	var x := r.position.x + 66 + (r.size.x - 74) / 2
-	Art.text(q, name, Vector2(x, r.position.y + r.size.y * 0.3), fit(name, r.size.x - 82, 24), Art.INK)
-	Art.text(q, top.s, Vector2(x, r.position.y + r.size.y * 0.68), fit(top.s, r.size.x - 82, 30), Color("c4472d"))
+	var x := r.position.x + 68 + (r.size.x - 80) / 2
+	Art.text(q, name, Vector2(x, r.position.y + r.size.y * 0.29), fit(name, r.size.x - 84, 22), Art.INK)
+	var sz := fit(top.s, r.size.x - 84, 28)
+	var sw := Art.font.get_string_size(top.s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	q.draw_string(Art.font, Vector2(x - sw / 2, r.position.y + r.size.y * 0.68 + sz * 0.33), top.s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color("c4472d"))
 	# The face moves the drawing place itself, so it comes last
 	q.draw_set_transform(Vector2.ZERO)
-	Art.number(q, Save.face(top.id), Vector2(r.position.x + 36, r.end.y - 12 + dip), minf(50, r.size.y * 0.66))
+	Art.number(q, Save.face(top.id), Vector2(r.position.x + 32, r.end.y - 8 + dip), minf(42, r.size.y * 0.72))
 
 const DARK := Color(0.13, 0.09, 0.12, 0.28)
 func blob(q: Btn, p: Vector2, r: float, c: Color, n := 9, lift := true) -> void:
@@ -314,8 +331,8 @@ func topper(q: Btn, what: String, w: float, m: float) -> void:
 	match what:
 		"alchemy":
 			# A cone roof, and a big flask that steams in front of it
-			q.draw_colored_polygon(PackedVector2Array([Vector2(-4, 14), Vector2(w * 0.5, -58), Vector2(w + 4, 14)]), Color("a8456b"))
-			for i in 3: q.draw_line(Vector2(w * (0.13 + i * 0.12), 1 - i * 17), Vector2(w * (0.87 - i * 0.12), 1 - i * 17), Color(0, 0, 0, 0.16), 3)
+			q.draw_colored_polygon(PackedVector2Array([Vector2(-4, 14), Vector2(w * 0.5, -50), Vector2(w + 4, 14)]), Color("a8456b"))
+			for i in 3: q.draw_line(Vector2(w * (0.13 + i * 0.12), 0 - i * 14), Vector2(w * (0.87 - i * 0.12), 0 - i * 14), Color(0, 0, 0, 0.16), 3)
 			for i in 4:
 				var f := fmod(m * 0.35 + i * 0.25, 1.0)
 				q.draw_circle(Vector2(w / 2 + sin(m + i * 2) * 8, -44 - f * 34), 4 + f * 7, Color(0.75, 0.95, 0.8, 0.5 * (1 - f)), true, -1, true)
@@ -404,6 +421,14 @@ func _draw() -> void:
 		var a := -PI / 2 + (i - 4) * 0.34 + (0.0 if Art.calm() else sin(t * 0.3) * 0.05)
 		var c := Vector2(size.x / 2, size.y * 0.9)
 		draw_colored_polygon(PackedVector2Array([c, c + Vector2.from_angle(a - 0.07) * size.x, c + Vector2.from_angle(a + 0.07) * size.x]), Color(1, 0.9, 0.7, 0.05))
+	# The balcony, with its rail and the lamps under it
+	draw_rect(Rect2(0, deck - 10, size.x, 22), Color("6a5590"))
+	draw_rect(Rect2(0, deck + 12, size.x, 9), Color("2f284a"))
+	for x in range(0, int(size.x) + 60, 60): draw_rect(Rect2(x, deck - 10, 30, 22), Color("7d67a6"))
+	for x in range(1, int(size.x / 220) + 1):
+		var p := Vector2(x * size.x / (int(size.x / 220) + 1), deck + 21)
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-9, 0), p + Vector2(9, 0), p + Vector2(70, 190), p + Vector2(-70, 190)]), Color(1, 0.93, 0.7, 0.05))
+		draw_circle(p + Vector2(0, 3), 7, Color("ffe9a8"), true, -1, true)
 	var g := size.y - 116
 	draw_rect(Rect2(0, g, size.x, 120), Color("2f284a"))
 	for y in 3: for x in int(size.x / 64) + 2: if (x + y) % 2: draw_rect(Rect2(x * 64 - 32, g + y * 40, 64, 40), Color("5a4a80"))
