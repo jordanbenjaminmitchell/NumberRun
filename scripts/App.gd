@@ -130,7 +130,7 @@ func from_town(to: String, first := "", data := {}) -> void:
 func arcade_game(what: String) -> void:
 	in_arcade = true
 	match what:
-		"blocky": play("blocky", "score")
+		"blocky": play("blocky")
 		"add": play("numbers", "collect")
 		_: open(what)
 func snow_over() -> void: open.call_deferred("menu")
@@ -155,8 +155,9 @@ func let_go() -> void:
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): stale = true
 
 func _input(e: InputEvent) -> void:
-	# A new press means that the old finger is gone, whatever was heard about it
-	if stale and (e is InputEventMouseButton and e.pressed or e is InputEventScreenTouch and e.pressed and e.index == 0): stale = false
+	# A new press means that the old finger is gone, whatever was heard about it. Only the mouse press counts:
+	# on a phone the touch itself is told a moment after it, and would open the way for the same finger
+	if stale and e is InputEventMouseButton and e.pressed: stale = false
 	if not stale:
 		reader.touch(e)
 		return

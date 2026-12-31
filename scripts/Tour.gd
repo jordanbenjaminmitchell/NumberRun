@@ -35,7 +35,9 @@ func show_game(i: int) -> void:
 
 func go(g: String) -> void:
 	Sound.hush()
-	if g in ["town", "bounce", "arcade"]: main.open(g)
+	# These two are in the arcade, so that is where home leads from them
+	if g in ["blocky", "bounce"]: main.arcade_game(g)
+	elif g in ["town", "arcade"]: main.open(g)
 	else: main.play(g)
 
 func fit(s: String, w: float, sz: int) -> int:

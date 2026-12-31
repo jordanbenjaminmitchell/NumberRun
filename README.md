@@ -16,7 +16,7 @@ Games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren City, Mo
 | **[Blocky Blaster](docs/blocky-blaster.md):** fit wooden pieces together to clear rows and columns, and collect stickers that change how you play. The phone turns upright for this one. | ![Blocky Blaster](docs/fam-blocky.png) |
 | **[Siren City](docs/siren-city.md):** drive 25 vehicles around a toy town, answer rescue calls, visit the Moon, dinosaurs and Siren Bay, and build your own Super-Truck. | ![Siren City](docs/fam-siren.png) |
 | **Moon Bounce:** bounce from the ground to the Moon, past real things at their real heights: a skyscraper, clouds, airplanes, a weather balloon, the northern lights and the space station. Eight helpers float by, a fall never ends the trip for good, and the record is the fewest jumps. Hard mode has three hearts. | ![Moon Bounce](docs/moon-bounce.png) |
-| **Arcade:** five cabinets, each with the best score of the family and whose it is. Munch Maze, Blocky Blaster for points, Moon Bounce, the snowball fight and Add It Up. | ![Arcade](docs/arcade.png) |
+| **Arcade:** five cabinets, each with the best score of the family and whose it is. Munch Maze, Blocky Blaster, Moon Bounce, the snowball fight and Add It Up. | ![Arcade](docs/arcade.png) |
 | **Our Town:** the Help button leads here. Three neighbors always need a hand, and every one of them asks for something in a game that fits the child. Stars put up houses, a fire station, a big wheel and more. Walk around, go inside, play in it together, and go to work at the bakery, the post office or the fire station. | ![Our Town](docs/our-town.png) |
 
 ## What they share
@@ -76,6 +76,8 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 `siren/tests` and `blocky/tests` hold each game's own checks. For Android, install the matching export templates, set the Android SDK and Java paths, then export the Android preset. The Windows preset works the same way, and `FAM_PC=1 godot --headless -s tests/pc.gd` checks its keys and layout on any computer. Keep signing files outside the repository. See [credits](CREDITS.md).
 
 ## What's new
+
+**2.19.1:** Blocky Blaster and Moon Bounce moved into the arcade, so the home screen has four big cards: ABC 123 Journey, Arcade, Our Town and Siren City. Every way to play is still there. Also fixed: one tap could go through two screens at once.
 
 **2.19.0:** the arcade, and a new game in it.
 - **Munch Maze.** Run through a maze, eat every cookie, and stay away from the monsters. Every maze is new, there are six lands, and no dead ends. The easy way can not be lost, and hard mode has three hearts.

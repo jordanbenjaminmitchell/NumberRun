@@ -108,6 +108,7 @@ func press_town(method: String, args := []) -> void:
 	if b: await tap(middle(b))
 
 func to_hub() -> void:
+	app.in_arcade = false
 	app.after = ""
 	if app.where != "hub":
 		app.open("menu")
@@ -118,7 +119,7 @@ func to_hub() -> void:
 
 func enter_town() -> void:
 	await to_hub()
-	await tap(middle(app.screen.cards[5]))
+	await tap(middle(app.screen.cards[3]))
 	await until("siren")
 	g = app.screen
 	await frames(5)
@@ -496,7 +497,7 @@ func solve(o: Vector2) -> void:
 var b
 func enter_blocky() -> void:
 	await to_hub()
-	await tap(middle(app.screen.cards[2]))
+	app.arcade_game("blocky")
 	await until("blocky")
 	# The phone turns upright, a moment late
 	root.size = Vector2i(mini(flat.x, flat.y), maxi(flat.x, flat.y))
@@ -589,15 +590,15 @@ func blocky_test() -> void:
 		await frames(3)
 		while app.where == "loading": await process_frame
 		if h.action in ["open_settings", "open_vault", "vault", "settings", "leave", "start", "play"]: check(app.where != "blocky" or [b.view, JSON.stringify(b.save_data), b.chosen_mode, b.run.get("pilot", -1)] != was, "home button %s does something" % h.action)
-	# Leaving must land on the home screen and stay there, wherever the button was
+	# Leaving must land on the arcade and stay there, wherever the button was
 	if app.where != "blocky": await enter_blocky()
 	b.view = "home"
 	b._mark_dirty()
 	await frames(6)
 	check(await act("leave"), "there is a way home")
-	await until("hub")
+	await until("arcade")
 	await frames(120)
-	check(app.where == "hub", "leaving Blocky does not open another game")
+	check(app.where == "arcade", "leaving Blocky does not open another game")
 
 # ---------------------------------------------------------------- ABC 123 Journey
 var m

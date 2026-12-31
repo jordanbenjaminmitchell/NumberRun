@@ -202,7 +202,7 @@ func reader_test() -> void:
 	while R.reading() and Time.get_ticks_msec() < by:
 		if snd.now != "": heard_now[snd.now] = true
 		await process_frame
-	for w in ["ui_abc_123_journey", "ui_blocky_blaster", "ui_siren_city", "ui_help", "ui_books", "ui_make", "ui_my_things", "ui_play"]: check(heard_now.has(w), "the home screen reads %s, heard %s" % [w, heard_now.keys()])
+	for w in ["ui_abc_123_journey", "ui_arcade", "ui_siren_city", "ui_help", "ui_books", "ui_make", "ui_my_things", "ui_play"]: check(heard_now.has(w), "the home screen reads %s, heard %s" % [w, heard_now.keys()])
 	R.start()
 	await frames(20)
 	check(R.reading(), "reads again")

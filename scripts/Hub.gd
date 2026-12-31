@@ -1,7 +1,7 @@
 extends Control
 const Fam := preload("res://scripts/Fam.gd")
 ## The home screen: a paper window for each game, and one for the town they build together.
-const GAMES := [["numbers", "ABC 123 Journey", "4e7f4b"], ["arcade", "Arcade", "6a4a8c"], ["blocky", "Blocky Blaster", "2f5d8a"], ["bounce", "Moon Bounce", "4a4e8a"], ["town", "Our Town", "b0476a"], ["siren", "Siren City", "c4472d"]]
+const GAMES := [["numbers", "ABC 123 Journey", "4e7f4b"], ["arcade", "Arcade", "6a4a8c"], ["town", "Our Town", "b0476a"], ["siren", "Siren City", "c4472d"]]
 const KID_PICS := {liam = "res://blocky/assets/art/pilot_0.png", ezra = "res://blocky/assets/art/pilot_1.png"}
 var main
 var t := 0.0
@@ -34,7 +34,7 @@ func build() -> void:
 		var b := Btn.make(Rect2(left + i * (w + gap), 136, w, h), "", "", Color(g[2]), func(): choose(g[0]))
 		b.draw_more = func(q: Btn, c: Vector2):
 			q.drawn(g[1])
-			if Save.fam_day().done.has(g[0]):
+			if Save.fam_day().done.has("blocky" if g[0] == "arcade" else g[0]):      # Blocky Blaster is in the arcade
 				var p := Vector2(q.size.x - 26, 22)
 				q.draw_colored_polygon(Art.snipped(p, 30, 14), Art.CREAM)
 				q.draw_colored_polygon(Art.snipped(p, 25, 14), Color("4e7f4b"))
