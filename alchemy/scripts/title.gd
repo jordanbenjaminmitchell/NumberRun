@@ -55,21 +55,26 @@ func build() -> void:
 	play.draw_more = func(z, m):
 		z.glyph("next", Vector2(70, m.y), 34, P.CREAM)
 		P.text(z, "Play" if not run else "Keep going", Vector2(m.x + 30, m.y - (12 if run else 0)), 54 if not run else 46, P.CREAM)
-		if run: P.text(z, "Night %d, %s" % [g.sim.day, g.sim.route], Vector2(m.x + 30, m.y + 32), 26, Color(P.CREAM, 0.9))
+		if run: P.text(z, "Night %d of 9" % g.sim.day, Vector2(m.x + 30, m.y + 32), 26, Color(P.CREAM, 0.9))
 	add_child(play)
 	var y := top + 152
-	var soft: bool = g.on("easy")
-	var hard := Key.make(Rect2(x, y, w, 92), "", "", P.TEAL if soft else P.ORANGE, func():
-		g.flip("easy")
+	var kind: int = 0 if g.on("norush", false) else 1 if g.on("easy") else 2
+	var about: Array = [["i_Time", "No rush", "Foes wait for you", P.BLUE, "u_norush"], ["i_Moon", "Easy nights", "Slow and gentle", P.TEAL, "u_easy"], ["f_bruiser", "Full nights", "Quicker, and tougher foes", P.ORANGE, "u_hard"]]
+	var hard := Key.make(Rect2(x, y, w, 92), "", "", about[kind][3], func():
+		kind = (kind + 1) % 3
+		g.set_up.norush = kind == 0
+		g.set_up.easy = kind < 2
+		g.Keep.keep_settings(g.set_up)
+		g.suit()
 		g.sounds.play("tap")
-		# A run keeps the kind of nights it was started with, until the first thing is done
-		if not g.has_run(): g.sim.gentle = g.on("easy")
-		g.say(["u_easy" if g.on("easy") else "u_hard"])
+		g.say([about[kind][4]])
 		build())
+	hard.set_meta("id", "kind")
 	hard.draw_more = func(z, m):
-		P.fit(z, "i_Moon" if soft else "f_bruiser", Vector2(62, m.y), Vector2(74, 74))
-		P.text(z, "Easy nights" if soft else "Full nights", Vector2(m.x + 24, m.y - (13 if run else 0)), 38, P.CREAM)
-		if run: P.text(z, "for the next run", Vector2(m.x + 24, m.y + 24), 22, Color(P.CREAM, 0.85))
+		P.fit(z, about[kind][0], Vector2(62, m.y), Vector2(74, 74))
+		P.text(z, about[kind][1], Vector2(m.x + 14, m.y - 14), 38, P.CREAM)
+		P.text(z, about[kind][2], Vector2(m.x + 14, m.y + 23), 22, Color(P.CREAM, 0.95))
+		for i in 3: z.draw_circle(Vector2(z.size.x - 34, m.y - 20 + i * 20), 6, P.CREAM if i == kind else Color(P.CREAM, 0.35), true, -1, true)
 	add_child(hard)
 	var stone := Key.make(Rect2(x, y + 108, w / 2 - 8, 124), "", "", P.RED, func():
 		g.sounds.play("tap")

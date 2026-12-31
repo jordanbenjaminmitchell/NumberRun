@@ -49,7 +49,7 @@ static func status(s, e: Dictionary, p: Dictionary, source: String, scale: float
   e.x = clampf(e.x + direction*p.push * scale / e.mass,s.TOWER_X,932)
   s.Roles.disrupt(s,e)
  if p.get("rewind", 0) > 0 and not e.history.is_empty():
-  var when: float = s.clock - p.rewind * scale
+  var when: float = s.age() - p.rewind * scale
   var destination: float = e.history[0].x
   for entry in e.history:
    if entry.time <= when: destination = entry.x
@@ -130,7 +130,7 @@ static func apply(s, p: Dictionary, source: String, point: Vector2, allow_field:
    e.x = lerpf(e.x,point.x,clampf(factor,0,0.9))
    s.Roles.disrupt(s,e)
    if p.has("followup_window") and e.hp > 0 and absf(before_pull-e.x) >= 12.0:
-    e.pull_setup_until = s.clock + p.followup_window
+    e.pull_setup_until = s.age() + p.followup_window
     e.pull_setup_source = source
   if p.get("ignite", false) and e.status.get("oil", 0) > 0 and not s.zones.any(func(z): return z.get("oil", 0) > 0 and s.zone_contains(e,z)):
    e.effects["Combustion"] = {"life": e.status.oil, "burn": e.status.get("oil_power", 0), "dot": 0, "bleed": 0, "erode": 0, "source": source}
@@ -175,8 +175,8 @@ static func apply(s, p: Dictionary, source: String, point: Vector2, allow_field:
 
 static func enemy_tick(s, e: Dictionary, dt: float):
  state(e)
- e.history.append({"time": s.clock, "x": e.x})
- while e.history.size() > 1 and e.history[1].time < s.clock - 5.0: e.history.pop_front()
+ e.history.append({"time": s.age(), "x": e.x})
+ while e.history.size() > 1 and e.history[1].time < s.age() - 5.0: e.history.pop_front()
  # Timers with magnitudes are owned here; Magic handles simple status timers.
  if e.status.get("armor_shred_time", 0) <= 0: e.status.armor_shred = 0.0
  e.armor = maxf(0, (e.base_armor + (e.status.get("branchArmor_power",0) if e.status.get("branchArmor",0)>0 else 0)) * (1.0 - e.status.get("armor_shred", 0)) - e.status.get("erosion", 0))

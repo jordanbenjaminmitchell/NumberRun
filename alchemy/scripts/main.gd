@@ -94,14 +94,29 @@ func _input(e: InputEvent) -> void:
 func keep() -> bool:
 	if sim == null: return false
 	var ok := Keep.write_book(sim)
-	if sim.phase == "defeat": Keep.drop_run()
+	if sim.phase == "defeat":
+		# Closing the game now must not cost more than this one night
+		var s := Keep.again(sim)
+		if s: ok = Keep.write_run(s) and ok
+		else: Keep.drop_run()
 	else: ok = Keep.write_run(sim) and ok
 	return ok
+
+## Easy or full: a night that has begun stays as it is, the next one follows the title page.
+func suit() -> void: if sim.phase != "siege": sim.gentle = on("easy")
+
+func try_again() -> void:
+	var s := Keep.again(sim)
+	if s == null: return new_run()
+	sim = s
+	Keep.write_dusk(sim)
+	keep()
 
 func has_run() -> bool: return sim.phase != "planning" or sim.day > 1 or not sim.choices.is_empty() or not sim.purchases.is_empty()
 
 ## Where the run is now.
 func carry_on() -> void:
+	suit()
 	if not sim.pending_binding.is_empty(): go("stone", {binding = true})
 	elif not sim.anchor_choices().is_empty(): go("night", {mode = "anchor"})
 	elif sim.phase == "siege": go("field")

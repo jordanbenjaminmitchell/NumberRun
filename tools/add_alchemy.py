@@ -1,4 +1,5 @@
-"""Puts Alchemist Apprentice into the app, as the folder alchemy. Run it again for every new version: the folder is made fresh.
+"""Puts Alchemist Apprentice into the app, as the folder alchemy. Run it again for every new version: the folder is made fresh,
+so whatever was changed in alchemy/ since 2.20.1 has to be put back by hand.
 Usage: python3 tools/add_alchemy.py PATH_TO_THE_GODOT_PROJECT [picture.png for the cabinet]
 It moves the paths, sends the saves to the player's own folder, turns quitting into going back to the arcade, and tells what still has to be looked at."""
 import configparser, json, re, shutil, subprocess, sys

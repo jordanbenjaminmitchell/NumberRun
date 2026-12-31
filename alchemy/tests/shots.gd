@@ -60,7 +60,9 @@ func go() -> void:
 	await tap_key("Brew 3")
 	await wait(20)
 	await snap("05got")
-	await wait(110)
+	await wait(60)
+	await tap(m.size / 2)
+	await wait(20)
 	await tap_key("mix")
 	await tap_key("Fire")
 	await tap_key("Water")
@@ -69,7 +71,9 @@ func go() -> void:
 	await tap_key("Mix!")
 	await wait(25)
 	await snap("07made")
-	await wait(200)
+	await wait(60)
+	await tap(m.size / 2)
+	await wait(30)
 	await snap("08night2")
 	await tap_key("door")
 	await wait(30)
@@ -80,6 +84,12 @@ func go() -> void:
 		await process_frame
 		if m.where != "field" or m.page.get_script() == null or not m.page.has_method("lesson"): break
 		f = m.page
+		if f.card:
+			await wait(12)
+			await snap("13meet_" + f.stranger)
+			f.meet_over(true)
+			await wait(4)
+			continue
 		var c: String = f.coach
 		var tag: String = c + (("_" + f.chosen) if c != "" else "")
 		if tag != "" and not shot.has(tag):

@@ -6,9 +6,11 @@ const Checkpoint := preload("res://alchemy/engine/run_checkpoint.gd")
 static var BOOK: String: get = book_at
 static var RUN: String: get = run_at
 static var SETTINGS: String: get = settings_at
+static var DUSK: String: get = dusk_at
 ## Asked for every time, because in the family app each player has a folder of their own.
 static func book_at() -> String: return (str(Engine.get_meta("alchemy_home", "user://")) + "") + "grimoire.json"
 static func run_at() -> String: return (str(Engine.get_meta("alchemy_home", "user://")) + "") + "run.dat"
+static func dusk_at() -> String: return (str(Engine.get_meta("alchemy_home", "user://")) + "") + "dusk.dat"
 static func settings_at() -> String: return (str(Engine.get_meta("alchemy_home", "user://")) + "") + "settings.json"
 
 static func settings() -> Dictionary:
@@ -59,3 +61,15 @@ static func drop_run() -> void: if FileAccess.file_exists(RUN): DirAccess.remove
 static func read_run() -> RefCounted:
 	if not FileAccess.file_exists(RUN): return null
 	return Checkpoint.read(RUN).get("sim")
+
+## How things stood when the big door was opened. A night that is lost starts again from here.
+static func write_dusk(s) -> bool: return Checkpoint.write(DUSK, s, {})
+static func read_dusk() -> RefCounted: return Checkpoint.read(DUSK).get("sim") if FileAccess.file_exists(DUSK) else null
+## The same night, with the tower patched up and two more bottles. Whatever was learned stays learned.
+static func again(lost) -> RefCounted:
+	var s := read_dusk()
+	if s == null or s.day != lost.day or s.route != lost.route: return null
+	s.hp = maxf(s.hp, 70)
+	for b in ["Fire", "Water"]: s.stock[b] = s.stock.get(b, 0) + 1
+	for k in lost.known_synergies: if not k in s.known_synergies: s.known_synergies.append(k)
+	return s

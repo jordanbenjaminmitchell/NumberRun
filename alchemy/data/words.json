@@ -862,7 +862,7 @@
  "anchors": {
   "anchor_master_candle": [
    "Master's First Candle",
-   "Start every run with ten gold and a shuffle."
+   "Start every first night with ten gold and a shuffle."
   ],
   "anchor_random_potions": [
    "Familiar Bottle Rain",
@@ -878,7 +878,7 @@
   ],
   "anchor_starter_gold": [
    "Coin Under The Tongue",
-   "Start every run with twenty gold."
+   "Start every first night with twenty gold."
   ],
   "anchor_extra_core": [
    "Second Artificer Core",
@@ -894,11 +894,11 @@
   ],
   "anchor_deep_well": [
    "Deep Mana Well",
-   "Start every run with more mana."
+   "Start every first night with more mana."
   ],
   "anchor_margin_reroll": [
    "Restless Margins",
-   "Start every run with a shuffle."
+   "Start every first night with a shuffle."
   ]
  },
  "tech": {
@@ -940,14 +940,14 @@
   "story1": "You are the new apprentice. The old master left you a tower, a cauldron and an empty book.",
   "story2": "Every night, silly foes march to the tower. Keep them away until the sun comes up!",
   "story3": "Hold for nine nights, and a stone gets its true name. There are thirty two.",
-  "night": "Night time. What will you make?",
+  "night": "Night time. Every candle is one thing you can do. Look for the good idea!",
   "last": "One candle left. One more thing to do.",
   "ready": "You are ready! Tap the big door.",
   "locked": "That opens on another night.",
   "brew": "Pick a bottle to brew.",
   "gather": "Pick something new to gather.",
   "mix": "Pick two things for the cauldron. What will happen?",
-  "read": "Pick a page. You keep it for this run.",
+  "read": "Pick a page. Its power stays with you for all nine nights.",
   "turret": "Pick something for your turret.",
   "shop": "The shop! It costs gold, but no candle.",
   "book": "Your book. Everything you have found.",
@@ -974,7 +974,7 @@
   "win0": "The sun is up! The tower stands!",
   "win1": "Good morning! You did it!",
   "win2": "They all ran home to bed!",
-  "lose": "The tower is worn out. But the book remembers everything.",
+  "lose": "The tower is worn out. That is all right! We mended it, and packed two more bottles.",
   "lose2": "Try again. You know more now.",
   "anchor": "The rival dropped a time anchor! Pick one. You keep it forever.",
   "bind": "Nine nights! The stone has a true name now.",
@@ -982,11 +982,14 @@
   "stone": "The Stone. Every name is a new adventure.",
   "half": "Half of the stone is awake!",
   "end": "The stone is whole. Thirty two names! You are not an apprentice anymore. You are an alchemist!",
-  "easy": "Easy nights. Foes are gentle.",
-  "hard": "Full nights. The real thing!",
+  "easy": "Easy nights. Foes are slow and gentle.",
+  "hard": "Full nights. Foes are quicker, and tougher.",
   "saved": "Your game is saved.",
   "low": "The tower needs mending!",
   "empty": "No more of those.",
-  "nomana": "Not enough mana yet."
+  "nomana": "Not enough mana yet.",
+  "norush": "No rush. Foes wait, until you do something.",
+  "wave2": "Here comes the second wave!",
+  "wave3": "Last wave! Hold on until the sun is up!"
  }
 }

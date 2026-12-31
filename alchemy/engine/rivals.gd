@@ -15,7 +15,7 @@ static func combat_hint(s)->String:
   if e.rival_hit_lock>0:return "CASTING · interrupt ready in %.1fs"%(ceilf(e.rival_hit_lock*10)/10)
   return "CASTING · hit now to interrupt"
  if s.route=="Moon":
-  if s.Roster.phased(e):return "PHASE %.1fs · reveal to hit fully"%(ceilf(maxf(0,2-fmod(s.clock,4))*10)/10)
+  if s.Roster.phased(e):return "PHASE %.1fs · reveal to hit fully"%(ceilf(maxf(0,2-fmod(s.age(),4))*10)/10)
   return "EXPOSED · direct hits deal full damage"
  return "Route before dawn. The tower must survive."
 static func encounter(day:int,route:String="Fire")->Dictionary:
@@ -50,7 +50,7 @@ static func anchor_day(id:String)->int:
  return 3 if id in ANCHOR_IDS else (6 if id in SECOND_ANCHOR_IDS else 0)
 static func tick(s,e:Dictionary,dt:float):
  e.rival_hit_lock=maxf(0,e.rival_hit_lock-dt)
- if e.get("rival_moon",false):Moon.update(e,s.clock,dt)
+ if e.get("rival_moon",false):Moon.update(e,s.age(),dt)
  if e.stun>0 or e.sleep>0 or e.confuse>0:
   stop_cast(s,e)
   e.rival_cooldown=maxf(.75,e.rival_cooldown)

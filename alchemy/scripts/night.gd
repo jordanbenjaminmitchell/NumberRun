@@ -10,6 +10,8 @@ const MOD_PIC := {turret_damage = "g_lens", turret_range = "g_scope", turret_rat
 const ANCHOR_PIC := {anchor_master_candle = "g_candle", anchor_random_potions = "g_belt", anchor_extra_pages = "g_book", anchor_mana_regen = "g_mana", anchor_starter_gold = "g_coin", anchor_extra_core = "g_whole", anchor_bigger_batches = "b_Fire", anchor_quick_corks = "g_cork", anchor_deep_well = "i_Water", anchor_margin_reroll = "g_dice"}
 ## A picture for a page of the grimoire, by the first thing it does.
 const PAGE_PIC := [["spellPush", "i_Air"], ["spellChain", "m_Chain"], ["spellEcho", "m_EchoOrb"], ["bruiserSpell", "i_Iron"], ["brewOutput", "g_belt"], ["splitBrewBonus", "g_belt"], ["freeComboTest", "g_steam"], ["startTurretCore", "g_whole"], ["manaOnKill", "g_mana"], ["scouting", "g_scope"], ["rerolls", "g_dice"], ["potion_field_time", "g_hour"], ["shatterDamage", "i_Vitriol"], ["spellGold", "g_coin"], ["killHaste", "g_hour"], ["potionHaste", "g_cork"], ["lanceDamage", "m_Lance"], ["lanceDiscount", "m_Lance"], ["lanceBurn", "m_Lance"], ["spellBurn", "i_Fire"], ["spellSlow", "i_Water"], ["spellCrit", "g_lens"], ["spellCooldown", "g_hour"], ["spellRadius", "g_lens"], ["spellDamage", "m_Lance"], ["maxMana", "g_mana"]]
+## What happens behind each door, in a few words.
+const SUB := {brew = "Make %d bottles", gather = "Find a new one", mix = "Two make a new one", read = "Learn a power", turret = "Make it better", shop = "Spend your gold", deal = "Win extra gold", tech = "Learn one trick", book = "All you found"}
 const NAMES := {brew = "Brew", gather = "Gather", mix = "Mix", read = "Read", turret = "Turret", shop = "Shop", book = "My Book", tonight = "Tonight", deal = "A Deal", tech = "One Trick", anchor = "Time Anchor"}
 var g
 var s
@@ -131,7 +133,23 @@ func fill() -> void:
 						items.append(q)
 				"foes": for k in g.words.foes: items.append({id = k, pic = "f_" + k, name = g.words.foes[k][0], line = g.words.foes[k][1], star = false, voice = "f_" + k})
 				"magic": for k in g.words.magic: items.append({id = k, pic = "m_" + k, name = s.Night.SPELLS[k].label, line = g.words.magic[k][0], small = "Costs %d mana" % s.Night.SPELLS[k].cost, star = k in s.unlocked_spells, voice = "m_" + k})
-	if mode in ["gather", "brew"]: items.sort_custom(func(a, b): return a.star and not b.star if a.star != b.star else false)
+	if mode in ["gather", "brew"]:
+		# Only the three that help the most tonight get a star, and they come first
+		for i in items.size(): items[i].rank = worth(items[i].foes) - i * 0.001
+		items.sort_custom(func(a, b): return a.rank > b.rank)
+		for i in items.size(): items[i].star = i < 3 and items[i].foes.size() > 0
+
+## How many of tonight's foes this is good against.
+func worth(foes: Array) -> int: return s.schedule.filter(func(e): return e.kind in foes).size()
+
+## A good next thing to do, for whoever does not know where to start.
+func idea() -> String:
+	if s.hp <= 60 and locked("shop") == 0 and s.Night.SHOP.any(func(o): return o.id == "repair" and s.can_buy(o)): return "shop"
+	if s.actions <= 0: return "door"
+	if not Prep.ready_experiment(s).is_empty() and s.actions >= s.test_cost(): return "mix"
+	if Ready.total(s) < 9: return "brew"
+	if locked("read") == 0 and s.pages.size() < s.day - 1: return "read"
+	return "gather" if s.active_essences.size() < s.day + 3 else "brew"
 
 func item(id: String) -> Dictionary:
 	for q in items: if q.id == id: return q
@@ -364,7 +382,7 @@ func home() -> void:
 	var go_on := add(Key.make(Rect2(size.x - 380, y3, 360, size.y - y3 - 16), "", "", P.GREEN, func():
 		tap("bong")
 		g.go("field")))
-	go_on.picked = s.actions <= 0
+	go_on.picked = idea() == "door"
 	go_on.set_meta("id", "door")
 	go_on.draw_more = func(q, m):
 		P.fit(q, "tower", Vector2(62, m.y), Vector2(90, q.size.y - 26))
@@ -383,21 +401,35 @@ func station(q: Array, r: Rect2) -> void:
 			open(what)))
 	b.set_meta("id", what)
 	b.faint = shut > 0
+	b.picked = what == idea()
 	b.draw_more = func(z: Button, m: Vector2):
 		var dip := m.y - (r.size.y - 7) / 2
-		var tall := r.size.y - 58
+		var tall := r.size.y - 74
 		if what == "tonight":
 			P.text(z, "Tonight", Vector2(76, 34 + dip), 32, P.CREAM)
+			# The new faces first, then the biggest crowds. Tap to see everybody
 			var list: Array = s.night_forecast()
-			var each := minf(84, (r.size.x - 30) / maxi(1, list.size()))
+			var met: Array = g.set_up.get("met", [])
+			list.sort_custom(func(a, c): return [a.kind in met, -a.count] < [c.kind in met, -c.count])
+			var more: int = maxi(0, list.size() - 6)
+			if list.any(func(a): return not a.kind in met):
+				P.star(z, Vector2(176, 33 + dip), 12)
+				P.text(z, "new", Vector2(212, 34 + dip), 24, P.CREAM)
+			if more: P.text(z, "and %d more" % more, Vector2(r.size.x - 84, 34 + dip), 24, P.CREAM)
+			list = list.slice(0, 6)
+			var each := minf(100, (r.size.x - 30) / maxi(1, list.size()))
 			for i in list.size():
 				var c := Vector2(20 + each * (i + 0.5), 58 + (r.size.y - 76) / 2 + dip)
 				P.fit(z, "f_" + list[i].kind, c, Vector2(each - 4, r.size.y - 78))
-				P.text(z, str(list[i].count), Vector2(c.x + each * 0.28, r.size.y - 26 + dip), 22, P.CREAM)
+				P.text(z, "x%d" % list[i].count, Vector2(c.x + each * 0.3, r.size.y - 24 + dip), 24, P.CREAM)
+				if not list[i].kind in met: P.star(z, c + Vector2(-each * 0.3, -r.size.y * 0.2), 13)
 			return
 		P.fit(z, q[1], Vector2(r.size.x / 2, 14 + tall / 2 + dip), Vector2(r.size.x - 40, tall - 16), Color(1, 1, 1, 0.35 if shut else 1.0))
 		if what == "mix": P.fit(z, "g_steam", Vector2(r.size.x / 2, 34 + dip + (0.0 if P.calm else sin(t * 2) * 5)), Vector2(64, 50), Color(1, 1, 1, 0.8))
-		P.text(z, {deal = "Deal", tech = "Trick", book = "Book"}.get(what, NAMES[what]), Vector2(r.size.x / 2, r.size.y - 32 + dip), 34, P.INK if q[2] == P.GOLD else P.CREAM)
+		P.text(z, {deal = "Deal", tech = "Trick", book = "Book"}.get(what, NAMES[what]), Vector2(r.size.x / 2, r.size.y - 52 + dip), 34, P.INK if q[2] == P.GOLD else P.CREAM)
+		var sub: String = SUB[what] % s.brew_output() if what == "brew" else SUB[what]
+		P.text(z, sub, Vector2(r.size.x / 2, r.size.y - 24 + dip), P.size_for(sub, r.size.x - 16, 21, 14), P.INK if q[2] == P.GOLD else P.CREAM)
+		if what == idea(): P.text(z, "Good idea!", Vector2(r.size.x / 2 - 18, 20 + dip), 21, P.INK, true)
 		if shut: P.text(z, "Night %d" % shut, Vector2(r.size.x / 2, 14 + tall / 2 + dip), 30, P.INK, true)
 		elif what in ["brew", "gather", "mix", "read", "turret", "tech"] and not (what == "tech" and s.field_technique != ""): P.fit(z, "g_candle" if s.actions > 0 and not (what == "mix" and s.test_cost() == 0) else "g_candle_out", Vector2(r.size.x - 26, 32 + dip), Vector2(46, 46))
 		if what == "deal" and s.night_contract != "" or what == "tech" and s.field_technique != "": P.star(z, Vector2(30, 32 + dip), 20)
@@ -474,7 +506,7 @@ func _process(d: float) -> void:
 	t += d
 	if not pop.is_empty():
 		pop.t += d
-		if pop.t > (3.2 if pop.has("big") else 1.7): pop = {}
+		if pop.t > (12.0 if pop.has("big") else 7.0): pop = {}
 		if not over: make_over()
 	if over: over.queue_redraw()
 	if over and pop.is_empty():
@@ -502,7 +534,8 @@ func make_over() -> void:
 		P.fit(over, pop.pic, c - Vector2(0, 74), Vector2(230, 230) * q * (1.0 + 0.12 * maxf(0, sin(pop.t * 5) * (1 - pop.t))))
 		if q < 1: return
 		P.text(over, pop.name, c + Vector2(0, 74), P.size_for(pop.name, 520, 50), P.RED)
-		P.para(over, pop.line, Rect2(c.x - 250, c.y + 110, 500, 88), 28, P.INK, true))
+		P.para(over, pop.line, Rect2(c.x - 250, c.y + 110, 500, 88), 28, P.INK, true)
+		if pop.t > 1.2: P.text(over, "Tap to go on", c + Vector2(0, 252), 26, P.CREAM))
 	add_child(over)
 
 func _draw() -> void:
@@ -516,13 +549,13 @@ func _draw() -> void:
 	if at != "": closeup(item(at))
 
 func head() -> void:
-	var words: String = "Night %d" % s.day if mode == "home" else NAMES[mode]
+	var words: String = "Night %d of 9" % s.day if mode == "home" else NAMES[mode]
 	P.title(self, words, Vector2(126 + P.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x * 0.56, 58), 54, t)
 	if mode == "home":
 		# The name this run is for
-		P.panel(self, Rect2(382, 24, 200, 66), P.CREAM)
-		P.fit(self, "i_" + s.route, Vector2(416, 57), Vector2(56, 56))
-		P.text(self, s.route, Vector2(506, 57), P.size_for(s.route, 118, 28), P.INK)
+		var at_x := 126 + P.font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x * 1.12 + 24
+		P.panel(self, Rect2(at_x, 24, 66, 66), P.CREAM)
+		P.fit(self, "i_" + s.route, Vector2(at_x + 33, 57), Vector2(54, 54))
 	if mode in ["book", "anchor"]: return
 	var x := size.x - 20
 	x = chip(x, "g_coin", str(int(s.gold)), P.GOLD)
@@ -530,6 +563,7 @@ func head() -> void:
 	# The candles that are left
 	var most: int = maxi(2 + int(s.bonuses.get("night_actions", 0)), s.actions)
 	for i in most: P.fit(self, "g_candle" if most - i <= s.actions else "g_candle_out", Vector2(x - 40 - i * 56, 54 + (0.0 if P.calm else sin(t * 3 + i) * 2)), Vector2(76, 80))
+	if mode in ["home", "gather", "brew", "read", "turret", "mix", "tech"]: P.text(self, ["No candles left", "1 thing to do", "2 things to do", "3 things to do"][mini(3, s.actions)], Vector2(x - 40 - (most - 1) * 28, 102), 21, P.INK, true)
 
 func chip(x: float, pic: String, words: String, col: Color) -> float:
 	var w := 74 + P.wide(words, 32)

@@ -4,6 +4,7 @@ extends Control
 const P := preload("res://alchemy/scripts/paper.gd")
 const Key := preload("res://alchemy/scripts/key.gd")
 const Siege := preload("res://alchemy/engine/siege.gd")
+const Help := preload("res://alchemy/scripts/help.gd")
 const Setups := preload("res://alchemy/engine/potion_setups.gd")
 const TALL := {minion = 58, runner = 58, bruiser = 88, warden = 62, regenerator = 64, healer = 60, veil = 64, ram = 68, scribe = 62, rival = 84, shield = 72, flyer = 58, construct = 92, burrower = 56, summoner = 64, siphon = 56, bomber = 54, splitter = 62, phantom = 64, harrier = 62, spitter = 62}
 const CHEERS := {shattered = "Crack!", pull_followup = "Combo!", armor_followup = "Soft spot!", steam_combo = "Steam!", shatter_combo = "Shatter!", echo_combo = "Again!", wet_combo = "Steam!", ignited = "Whoosh!", exposed = "Found you!", interrupted = "Stopped!", call = "Stopped!", drain = "Stopped!", spit = "Stopped!", dive = "Stopped!", fuse_pause = "Stopped!", fuse_slow = "Fizzle!", fuse_stop = "Fizzle!", blast_half = "Small boom!"}
@@ -35,6 +36,14 @@ var coach := ""               # the first night shows one thing at a time
 var coached := {}
 var teach := false
 var said := {}
+var wait_for_me := false      # no rush: the night only moves while the player does something
+var budget := 0.0             # how much longer it moves
+var tempo := 1.0              # the speed of this night
+var banner := ""              # Wave 2 of 3
+var banner_t := 0.0
+var stranger := ""            # a foe that was never met before, on a card
+var card: Control
+var card_t := 0.0
 var back_drop := Node2D.new()
 var rng := RandomNumberGenerator.new()
 
@@ -52,8 +61,13 @@ func _ready() -> void:
 	for e in s.schedule: P.pic("f_" + e.kind)
 	for b in s.stock: if s.stock[b] > 0: P.pic("b_" + b)
 	g.sounds.tune("rival" if s.day in [3, 6, 9] else "siege")
+	s.set_pace()
+	tempo = s.pace
+	wait_for_me = g.on("norush", false)
 	if s.phase == "planning":
+		g.Keep.write_dusk(s)
 		s.start()
+		wave_on(1)
 		g.keep()
 	else: rest()
 	for e in s.enemies: seen[e.id] = {x = e.x, y = e.y, kind = e.kind, hit = 0.0, born = 1.0}
@@ -150,7 +164,7 @@ func _gui_input(e: InputEvent) -> void:
 			for q in slots: if q[0].grow(4).has_point(e.position): press_slot(q[1])
 
 func down(p: Vector2, who: int) -> void:
-	if resting or over >= 0: return
+	if resting or card or over >= 0: return
 	if Rect2(10, 8, 94, 94).has_point(p):
 		g.sounds.play("tap")
 		return rest()
@@ -163,7 +177,11 @@ func down(p: Vector2, who: int) -> void:
 
 ## On a computer: the numbers pick what is in the dock, the space bar is the light bulb, and P is a rest.
 func _unhandled_key_input(e: InputEvent) -> void:
-	if not e.pressed or e.echo or resting or over >= 0: return
+	if card and e.pressed and not e.echo and e.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+		meet_over()
+		get_viewport().set_input_as_handled()
+		return
+	if not e.pressed or e.echo or resting or card or over >= 0: return
 	if e.keycode == KEY_SPACE: helper()
 	elif e.keycode == KEY_P: rest()
 	elif e.keycode >= KEY_1 and e.keycode <= KEY_9:
@@ -189,7 +207,9 @@ func up(p: Vector2, who: int) -> void:
 func place() -> void:
 	var best := -1
 	for i in 3: if absf(s.PADS[i].x - aim.x) < 100 and (best < 0 or absf(s.PADS[i].x - aim.x) < absf(s.PADS[best].x - aim.x)): best = i
-	if best >= 0 and s.place_turret(best): chosen = "Spell"
+	if best >= 0 and s.place_turret(best):
+		chosen = "Spell"
+		budget = 2.0
 
 func use(what: String, at: Vector2) -> void:
 	if s.phase != "siege": return
@@ -198,6 +218,7 @@ func use(what: String, at: Vector2) -> void:
 	if s.cast(what, at):
 		waiting = {}
 		pose = 0.35
+		budget = 0.9 if what == "Spell" else 1.6
 		if what != "Spell":
 			g.sounds.play("whoosh", 1.0 if s.POTIONS.has(what) else 1.3)
 			if chosen == what: chosen = "Spell"
@@ -206,20 +227,21 @@ func use(what: String, at: Vector2) -> void:
 
 func tell(words: String) -> void:
 	note = words
-	note_t = 2.2
+	note_t = 2.4 + words.length() * 0.03
 
 # ---------------------------------------------------------------- time
 func _process(d: float) -> void:
 	d = minf(d, 0.1)
 	if not resting:
 		t += d
-		step(d)
+		if card == null: step(d)
 	queue_redraw()
 
 func step(d: float) -> void:
 	shake = maxf(0, shake - d * 3)
 	pose = maxf(0, pose - d)
 	note_t = maxf(0, note_t - d)
+	banner_t = maxf(0, banner_t - d)
 	help_rest = maxf(0, help_rest - d)
 	for f in fx: f.t += d
 	fx = fx.filter(func(f): return f.t < f.long)
@@ -239,6 +261,7 @@ func step(d: float) -> void:
 		waiting.t -= d
 		if waiting.t <= 0: waiting = {}
 		else: use(waiting.what, waiting.at)
+	set_tempo(d)
 	acc += d
 	while acc >= 1.0 / 60:
 		s.tick(1.0 / 60)
@@ -256,14 +279,77 @@ func step(d: float) -> void:
 		old.y = lerpf(old.y, e.y, minf(1, d * 9))
 		now[e.id] = old
 	if s.phase == "siege": seen = now
-	if s.clock > 17 and not said.has("rush"):
-		said.rush = true
-		tell("Here comes a big rush!")
-		if g.sounds.quiet(): g.say(["u_rush"])
+	meet()
 	if s.hp < 35 and not said.has("low"):
 		said.low = true
 		if g.sounds.quiet(): g.say(["u_low"])
 	if s.phase in ["victory", "defeat"]: finish()
+
+## Foes go slower while a bottle is being aimed. On a no rush night they stand still until something is done.
+func set_tempo(d: float) -> void:
+	var some: bool = s.enemies.any(func(e): return e.hp > 0 and e.x < 915)
+	budget = maxf(0, budget - d)
+	s.pace = tempo
+	if chosen != "Spell" and some: s.pace *= 0.3 if s.gentle else 0.5
+	if wait_for_me and some and budget <= 0: s.pace = 0.0
+
+func wave_on(n: int) -> void:
+	banner = "Wave %d of 3" % n if n < 3 else "Last wave!"
+	banner_t = 2.6
+	if n == 1: return
+	g.sounds.play("ding")
+	if g.sounds.quiet(): g.say(["u_wave%d" % n])
+
+## The first time a new kind of foe walks in, everything stops for its card.
+func meet() -> void:
+	if card or resting or over >= 0 or s.phase != "siege" or coach != "" or finger != -9 or chosen != "Spell": return
+	var met: Array = g.set_up.get("met", [])
+	for e in s.enemies:
+		if e.hp <= 0 or e.x > 870 or e.kind in met or not g.words.foes.has(e.kind): continue
+		met.append(e.kind)
+		g.set_up.met = met
+		g.Keep.keep_settings(g.set_up)
+		return show_card(e.kind)
+
+func show_card(kind: String) -> void:
+	stranger = kind
+	card_t = t
+	g.sounds.play("sparkle")
+	g.say(["f_" + kind])
+	var help: Array = Help.answers(s, kind, true)
+	card = Control.new()
+	card.name = "Meet"
+	card.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	card.mouse_filter = MOUSE_FILTER_STOP
+	card.draw.connect(func():
+		var c := size / 2
+		card.draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.08, 0.2, 0.5))
+		var r := Rect2(c - Vector2(430, 250), Vector2(860, 500))
+		P.panel(card, r, P.CREAM)
+		P.fit(card, "f_" + kind, r.position + Vector2(170, 240), Vector2(270, 320))
+		P.left(card, "New foe!", r.position + Vector2(340, 50), 28, P.TEAL)
+		P.left(card, g.words.foes[kind][0], r.position + Vector2(340, 98), P.size_for(g.words.foes[kind][0], 490, 50), P.RED)
+		P.para(card, g.words.foes[kind][1], Rect2(r.position + Vector2(340, 134), Vector2(490, 110)), 32)
+		if help.is_empty(): P.left(card, "Your wand works too. Keep tapping!", r.position + Vector2(340, 292), 26, P.GREY)
+		else:
+			P.left(card, "Try", r.position + Vector2(340, 292), 32, P.INK)
+			for i in help.size():
+				var at := r.position + Vector2(470 + i * 190, 290)
+				P.fit(card, "b_" + help[i], at, Vector2(92, 92))
+				P.text(card, s.POTIONS[help[i]].label, at + Vector2(0, 60), P.size_for(s.POTIONS[help[i]].label, 180, 26), P.INK))
+	add_child(card)
+	card.add_child(Key.make(Rect2(size.x / 2 + 20, size.y / 2 + 148, 330, 82), "next", "Got it!", P.GREEN, meet_over))
+	card.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed: meet_over())
+
+func meet_over(sure := false) -> void:
+	# The finger that was zapping must not close it unread
+	if card == null or not sure and t - card_t < 0.7: return
+	g.sounds.play("tap")
+	g.sounds.hush()
+	card.queue_free()
+	card = null
+	stranger = ""
 
 func finish() -> void:
 	over = 0.0
@@ -297,7 +383,10 @@ func events() -> void:
 				fx.append({what = "word", p = e.pos - Vector2(0, 60), s = "Steam!", t = 0.0, long = 1.1})
 				g.sounds.play("squeak", 0.7)
 				coached.steam = true
-			"hit": if seen.has(e.enemy): seen[e.enemy].hit = 0.12
+			"hit":
+				if seen.has(e.enemy): seen[e.enemy].hit = 0.12
+				if e.get("source", "") == "Spell": clink(e)
+			"wave": wave_on(e.n)
 			"death":
 				fx.append({what = "bye", p = e.pos - Vector2(0, 24), kind = e.kind, t = 0.0, long = 0.7, n = randi() % 99})
 				g.sounds.play("pop", randf_range(0.8, 1.25))
@@ -334,6 +423,19 @@ func events() -> void:
 			"contract_counter_done": tell("Deal done!")
 	s.events.clear()
 
+## The wand hardly scratches thick armor, so the game says so, and says what does work.
+func clink(e: Dictionary) -> void:
+	for q in s.enemies:
+		if q.id != e.enemy or q.armor < 4.5: continue
+		if t - float(said.get("clink", -9.0)) > 1.6:
+			said.clink = t
+			fx.append({what = "word", p = Vector2(q.x, q.y - 86), s = "Clink!", t = 0.0, long = 0.9})
+			g.sounds.play("ding", 1.5)
+		if not said.has("armor") and note_t <= 0:
+			said.armor = true
+			var help: Array = Help.answers(s, q.kind, true)
+			tell("Thick armor! " + ("Try " + s.POTIONS[help[0]].label + "." if help.size() else "Keep zapping."))
+
 # ---------------------------------------------------------------- the first night
 func coach_on(what: String, line: String) -> void:
 	if coach == what: return
@@ -347,9 +449,9 @@ func lesson() -> void:
 		if not coached.has("wand") and alive.size(): coach_on("wand", "u_t_wand")
 		elif coached.has("wand") and not coached.has("bottle") and s.clock > 7 and alive.size() >= 2 and s.stock.get("Fire", 0) > 0: coach_on("bottle", "u_t_bottle")
 		elif coached.has("bottle") and not coached.has("turret") and s.clock > 11.5 and s.deployments_left > 0: coach_on("turret", "u_t_turret")
-		elif coached.has("turret") and not coached.has("water") and s.clock > 14 and alive.size() >= 3 and s.stock.get("Water", 0) > 0: coach_on("water", "u_t_water")
+		elif coached.has("turret") and not coached.has("water") and s.clock > 14 and alive.size() >= 2 and s.stock.get("Water", 0) > 0: coach_on("water", "u_t_water")
 		elif coached.has("water") and not coached.has("steam") and s.stock.get("Fire", 0) > 0 and alive.any(func(e): return e.wet > 1): coach_on("steam", "u_t_steam")
-		elif coached.has("water") and not coached.has("help") and s.clock > 21: coach_on("help", "u_t_help")
+		elif coached.has("bottle") and not coached.has("help") and s.clock > 22: coach_on("help", "u_t_help")
 	match coach:
 		"wand":
 			if s.stats.basic_casts >= 3 or s.clock > 6.5: done("wand")
@@ -361,7 +463,7 @@ func lesson() -> void:
 		"turret": if s.turret.life > 0: done("turret")
 		"water": if s.projectiles.any(func(p): return p.kind == "Water"): done("water")
 		"steam": if s.projectiles.any(func(p): return p.kind == "Fire"): done("steam")
-		"help": if s.clock > 25 or help_rest > 0: done("help")
+		"help": if s.clock > 26 or help_rest > 0: done("help")
 
 func done(what: String) -> void:
 	coached[what] = true
@@ -395,6 +497,7 @@ func hand_at() -> Vector2:
 # ---------------------------------------------------------------- pausing
 func rest() -> void:
 	if over >= 0 or resting: return
+	if card: meet_over(true)
 	resting = true
 	finger = -9
 	aim = Vector2.INF
@@ -501,7 +604,21 @@ func _draw() -> void:
 	hud()
 	dock()
 	if teach and coach != "": pointer()
-	if note_t > 0 and over < 0: P.text(self, note, Vector2(size.x / 2, 152), 34, P.INK, true)
+	if note_t > 0 and over < 0 and coach == "": P.text(self, note, Vector2(size.x / 2, 152), 34, P.INK, true)
+	elif chosen != "Spell" and over < 0 and coach == "": P.text(self, about(), Vector2(size.x / 2, 152), P.size_for(about(), size.x - 760, 28, 20), P.INK, true)
+	if banner_t > 0 and over < 0 and coach == "" and chosen == "Spell": big_words()
+
+## What the thing in hand does.
+func about() -> String:
+	if chosen == "Turret": return "Tap a glowing circle for your turret."
+	if s.POTIONS.has(chosen): return s.POTIONS[chosen].label + ": " + g.words.potions[chosen][0]
+	return s.Night.SPELLS[chosen].label + ": " + g.words.magic[chosen][0]
+
+func big_words() -> void:
+	var q := minf(1, minf((2.6 - banner_t) * 4, banner_t * 3))
+	var at := Vector2(size.x / 2, 236)
+	draw_string_outline(P.font, at - Vector2(P.font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 78).x / 2, 0), banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 78, 20, Color(P.INK, q))
+	draw_string(P.font, at - Vector2(P.font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 78).x / 2, 0), banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 78, Color(P.GOLD, q))
 
 func perch() -> void:
 	var c := px(Vector2(812, 446))
@@ -729,6 +846,11 @@ func hud() -> void:
 	P.fit(self, "f_minion", r.position + Vector2(r.size.x * s.clock / 30.0, 10), Vector2(46, 46))
 	P.panel(self, Rect2(size.x - 190, 16, 172, 60), P.PURPLE)
 	P.text(self, "Night %d" % s.day, Vector2(size.x - 104, 44), 32)
+	var where: String = "Wave %d of 3" % s.wave()
+	if s.held > 0: where = "The next wave is waiting"
+	elif wait_for_me and s.pace <= 0: where = "Foes wait for you"
+	elif s.wave() == 3: where = "Last wave, till the sun is up"
+	P.text(self, where, Vector2(r.get_center().x, r.end.y + 28), 24, P.CREAM)
 	if not s.rival.is_empty() and s.rival.hp > 0 and s.rival_outcome == "active":
 		var w := 300.0
 		var at := Vector2(size.x - w - 18, 88)
@@ -762,26 +884,39 @@ func dock() -> void:
 				P.star(self, c + Vector2(22, -20), 22)
 				P.text(self, "Wand", Vector2(c.x + 20, r.end.y - 16), 20, P.CREAM)
 			"Turret":
-				P.fit(self, "g_whole", c - Vector2(0, 6), Vector2(84, 84), Color(1, 1, 1, 0.4 if blocked else 1.0))
-				P.text(self, "x%d" % s.deployments_left, Vector2(r.end.x - 20, r.end.y - 16), 24, P.CREAM)
+				P.fit(self, "g_whole", c - Vector2(0, 14), Vector2(72, 72), Color(1, 1, 1, 0.4 if blocked else 1.0))
+				P.text(self, "Turret", Vector2(c.x, r.end.y - 16), 20, P.CREAM)
+				count(Vector2(r.end.x - 17, r.position.y + 18), s.deployments_left)
 			"bulb":
-				var l := c - Vector2(0, 8)
+				var l := c - Vector2(0, 12)
 				draw_circle(l, 25, P.GOLD if not blocked else P.GREY, true, -1, true)
 				draw_rect(Rect2(l + Vector2(-11, 22), Vector2(22, 15)), P.CREAM)
 				if not blocked: for i in 5: draw_line(l + Vector2.from_angle(PI + i * PI / 4) * 31, l + Vector2.from_angle(PI + i * PI / 4) * 41, P.CREAM, 5, true)
+				P.text(self, "Help", Vector2(c.x, r.end.y - 14), 20, P.CREAM)
 			"more": draw_colored_polygon(PackedVector2Array([c + Vector2(-16, -22), c + Vector2(20, 0), c + Vector2(-16, 22)]), P.CREAM)
 			_:
 				if s.POTIONS.has(what):
-					P.fit(self, "b_" + what, c - Vector2(0, 5), Vector2(92, 92))
-					draw_circle(Vector2(r.end.x - 15, r.end.y - 16), 17, P.RED, true, -1, true)
-					P.text(self, str(int(s.stock.get(what, 0))), Vector2(r.end.x - 15, r.end.y - 16), 23, P.CREAM)
+					P.fit(self, "b_" + what, c - Vector2(0, 14), Vector2(76, 76))
+					tag(s.POTIONS[what].label, r)
+					count(Vector2(r.end.x - 17, r.position.y + 18), int(s.stock.get(what, 0)))
 				else:
 					var cost: float = s.Magic.spell_cost(s, what)
 					var cool: float = s.spell_cooldowns.get(what, 0.0)
-					P.fit(self, "m_" + what, c - Vector2(0, 8), Vector2(76, 76), Color(1, 1, 1, 0.45 if cool > 0 or s.mana < cost else 1.0))
+					P.fit(self, "m_" + what, c - Vector2(0, 14), Vector2(66, 66), Color(1, 1, 1, 0.45 if cool > 0 or s.mana < cost else 1.0))
 					if cool > 0: draw_rect(Rect2(r.position + Vector2(6, 6), Vector2((r.size.x - 12) * minf(1, cool / maxf(0.1, float(s.Night.SPELLS[what].cooldown))), 7)), P.BLUE)
-					P.fit(self, "i_Water", Vector2(r.position.x + 22, r.end.y - 14), Vector2(24, 24))
-					P.text(self, str(int(cost)), Vector2(r.position.x + 52, r.end.y - 14), 21, P.INK)
+					tag(s.Night.SPELLS[what].label, r, true)
+					P.fit(self, "g_mana", Vector2(r.end.x - 17, r.position.y + 18), Vector2(40, 40))
+					P.text(self, str(int(cost)), Vector2(r.end.x - 17, r.position.y + 21), 19, P.CREAM)
+
+func count(at: Vector2, n: int) -> void:
+	draw_circle(at, 17, P.RED if n > 0 else P.GREY, true, -1, true)
+	P.text(self, str(n), at, 23, P.CREAM)
+
+## The name under a bottle or a spell. A long one keeps its first word; the whole name shows once it is picked.
+func tag(label: String, r: Rect2, last := false) -> void:
+	var words := label
+	if P.wide(words, 19) > r.size.x - 6 and words.contains(" "): words = words.split(" ")[-1 if last else 0]
+	P.text(self, words, Vector2(r.get_center().x, r.end.y - 16), P.size_for(words, r.size.x - 8, 20, 13), P.INK)
 
 func pointer() -> void:
 	var at := hand_at()

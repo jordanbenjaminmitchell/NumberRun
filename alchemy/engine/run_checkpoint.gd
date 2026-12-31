@@ -15,7 +15,7 @@ const FIELDS = [
  "run_anchor_claims", "applied_anchors", "pending_anchor_claim", "active_synergies",
  "known_synergies", "bench_restock", "bound_essences", "pending_binding",
  "applied_binding", "binding_supplies_applied", "spawn_queue", "tower_corrosion",
- "anchor_pulse", "supply_day", "furthest_night", "tower_cooldown", "night_contract", "field_technique", "branch_failures", "replay_mode", "gentle"
+ "anchor_pulse", "supply_day", "furthest_night", "tower_cooldown", "night_contract", "field_technique", "branch_failures", "replay_mode", "gentle", "held", "held_all"
 ]
 
 static func snapshot(sim, presentation:Dictionary)->Dictionary:
@@ -62,7 +62,7 @@ static func restore(record:Dictionary)->Dictionary:
  var sim = Siege.new(record.seed)
  for field in FIELDS:
   if not fields.has(field):
-   if field in ["branch_failures", "replay_mode", "gentle"]:continue
+   if field in ["branch_failures", "replay_mode", "gentle", "held", "held_all"]:continue
    return {}
   var expected = typeof(sim.get(field))
   var actual = typeof(fields[field])

@@ -53,7 +53,7 @@ func _initialize():
  check(is_equal_approx(s.hp, 70 + minf(Night.POTIONS.Soul.heal_cap, Night.POTIONS.Soul.heal + Night.POTIONS.Soul.heal_kill)), "soul healing respects per-potion cap")
  s = Siege.new(); s.start(); e = s.spawn("minion", 550)
  var gold = s.gold; s.impact("Platinum", Vector2(550, 431)); s.damage(e, 1000, "Spell", true)
- check(s.gold == gold + 2 + roundi(Night.POTIONS.Platinum.bounty), "bounty pays on kill")
+ check(s.gold == gold + 3 + roundi(Night.POTIONS.Platinum.bounty), "bounty pays on kill")
  s = Siege.new(); s.start(); e = s.spawn("bruiser", 550)
  s.impact("VolatileSpirits", Vector2(550, 431)); check(not s.delayed.is_empty(), "volatile mixture telegraphs delayed blast")
  s = Siege.new(); s.start(); e = s.spawn("bruiser", 550); other = s.spawn("minion", 555)

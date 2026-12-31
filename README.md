@@ -80,12 +80,20 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
+**2.20.1:** Alchemist Apprentice takes its time.
+- **Half as many foes, and twice the time.** A night is 23 to 42 foes in about a minute, a little less on Full. It used to be 41 to 90 in thirty seconds. They get tougher little by little from night 1 to night 9.
+- **Three waves, with a breather between them.** The next wave waits while you clear the road, and foes slow down while you aim a bottle.
+- **No rush** is a new kind of night. Foes only walk when you do something. The title page switches between No rush, Easy and Full.
+- **A lost night starts again**, not the whole game. The tower gets mended a bit, and there are two more bottles.
+- **Every new foe has a card** that stops the night, says what it does and shows which of your bottles work.
+- Every door in the workshop says what it is for, one of them is marked as a good idea, stars go only to the three best bottles for tonight, and everything at the bottom of the screen has its name on it.
+
 **2.20.0:** a new name, a new symbol, and two big games in the arcade.
 - **Mitchellaneous Games** is the new name. The saved games stay where they are, and the update installs over the old app.
 - **Liam and Ezra are always there.** They are on the list from the very first start. If one of them is ever missing, he is back at the next one.
 
 **Alchemist Apprentice.** Brew potions by night, and guard the tower till dawn.
-- Two candles every night: brew, gather, mix, read a page or improve the turret. Then the tower has to hold for 30 seconds against everything that comes out of the woods.
+- Two candles every night: brew, gather, mix, read a page or improve the turret. Then the tower has to hold for about a minute, in three waves, against everything that comes out of the woods.
 - 64 potions, 32 spells, rivals on nights 3, 6 and 9, and 32 names to give to the Stone. Easy nights are for children, full nights for everybody else.
 - One finger plays all of it, the cards are read out loud, and a light bulb helps whoever is stuck.
 - Every player has their own book, and a night brings stars for the shop.

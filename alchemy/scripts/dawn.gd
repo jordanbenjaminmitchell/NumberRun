@@ -2,6 +2,7 @@ extends Control
 ## The morning after: what went well, what hurt the tower, and one thing to try.
 const P := preload("res://alchemy/scripts/paper.gd")
 const Key := preload("res://alchemy/scripts/key.gd")
+const Help := preload("res://alchemy/scripts/help.gd")
 var g
 var s
 var t := 0.0
@@ -34,15 +35,23 @@ func build() -> void:
 	add_child(Key.make(Rect2(20, 16, 84, 84), "home", "", P.RED, func():
 		g.sounds.play("tap")
 		g.go("title")))
-	var b := Key.make(Rect2(size.x / 2 - 250, size.y - 132, 500, 112), "next", "Next night" if won else "Try again", P.GREEN, func():
+	var b := Key.make(Rect2(size.x / 2 - 250, size.y - 132, 500, 112), "next", "Next night" if won else "Try this night again", P.GREEN, func():
 		g.sounds.play("ding")
 		if won: s.next_night()
-		else: g.new_run()
+		else: g.try_again()
+		g.suit()
 		g.keep()
 		g.go("night"))
 	b.picked = true
-	b.size_px = 46
+	b.size_px = 46 if won else 38
 	add_child(b)
+	if won: return
+	var fresh := Key.make(Rect2(size.x - 264, size.y - 116, 240, 88), "", "From night 1", P.BLUE, func():
+		g.sounds.play("tap")
+		g.new_run()
+		g.go("night"))
+	fresh.size_px = 28
+	add_child(fresh)
 func _process(d: float) -> void:
 	t += d
 	queue_redraw()
@@ -75,7 +84,7 @@ func _draw() -> void:
 		P.fit(self, "f_" + worst, Vector2(r.position.x + 122, y + 162 + (r.size.y - 166) / 2), Vector2(170, r.size.y - 186))
 		P.left(self, g.words.foes[worst][0] + ("" if won else " got you!"), Vector2(r.position.x + 236, y + 198), 36, P.RED)
 		P.para(self, g.words.foes[worst][1], Rect2(r.position.x + 236, y + 226, 470, r.size.y - 240), 28)
-		var help := answers()
+		var help := Help.answers(s, worst)
 		for i in help.size():
 			var c := Vector2(r.end.x - 74 - i * 124, y + 164 + (r.size.y - 176) / 2)
 			P.fit(self, "b_" + help[i], c, Vector2(112, r.size.y - 206))
@@ -83,18 +92,3 @@ func _draw() -> void:
 	else:
 		P.hero(self, g.hero(), Vector2(r.position.x + 150, r.end.y - 20), minf(170, r.size.y - 200), t * 8, 0, true)
 		P.para(self, g.ui("win%d" % (s.day % 3)), Rect2(r.position.x + 290, y + 188, 700, 100), 38)
-
-## Two bottles that work on whoever did the most damage. The ones that can be brewed come first.
-func answers() -> Array:
-	var i: Dictionary = s.ENEMIES[worst]
-	var role: String = i.get("role", "")
-	var all: Array = ["Water", "Fire", "Air"]
-	if i.armor > 4: all = ["Acid", "Iron", "Digestion"]
-	if i.get("shield", 0) > 0: all = ["Salt", "Sun", "Aether"]
-	if i.get("regen", 0) > 0 or i.get("heal_aura", 0) > 0: all = ["Vinegar", "Sulfur", "Salt"]
-	if role in ["bomb", "spit", "burrow"]: all = ["Water", "Liquid", "Flood"]
-	if role == "phase" or i.get("veiled", false): all = ["Sun", "Dye"]
-	if role in ["ward", "summon", "siphon"]: all = ["Moon", "Air", "Salt"]
-	if worst == "rival": all = ["Fire", "Air", "Quicksilver"]
-	all.sort_custom(func(a, b): return s.can_brew(a) and not s.can_brew(b))
-	return all.slice(0, 2)

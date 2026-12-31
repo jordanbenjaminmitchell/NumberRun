@@ -28,8 +28,8 @@ static func report(s,e:Dictionary,kind:String,label:String=""):
  if kind not in DATA:return
  s.Contracts.record_counter(s,e,kind)
  var last:Dictionary=e.get("feedback_times",{})
- if s.clock-float(last.get(kind,-10.0))<.8:return
- last[kind]=s.clock;e.feedback_times=last
+ if s.age()-float(last.get(kind,-10.0))<.8:return
+ last[kind]=s.age();e.feedback_times=last
  s.events.append({"type":"counter","kind":kind,"label":label,"enemy":e.id,"pos":Vector2(e.x,e.y+18),"target":Vector2(e.x,e.y-22)})
  if not s.stats.has("counters"):s.stats.counters={}
  s.stats.counters[kind]=s.stats.counters.get(kind,0)+1

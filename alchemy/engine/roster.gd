@@ -97,10 +97,10 @@ static func tick(s,e:Dictionary,dt:float)->bool:
   return false
  if e.role=="split":return false
  if e.role=="phase":
-  e.status.phase=1.0 if fmod(s.clock+e.id*.3,4.0)<2.0 and e.status.get("reveal",0)<=0 else 0.0
+  e.status.phase=1.0 if fmod(s.age()+e.id*.3,4.0)<2.0 and e.status.get("reveal",0)<=0 else 0.0
   return false
  if e.role=="burrow":
-  e.buried=fmod(s.clock+e.id*.4,4.5)<2.2 and e.x>s.TOWER_X+85 and not disabled and e.wet<=0 and e.slow_time<=0 and e.status.get("reveal",0)<=0
+  e.buried=fmod(s.age()+e.id*.4,4.5)<2.2 and e.x>s.TOWER_X+85 and not disabled and e.wet<=0 and e.slow_time<=0 and e.status.get("reveal",0)<=0
   return false
  e.role_cooldown=maxf(0,e.role_cooldown-dt)
  var sealed:bool=e.status.get("blockHealing",0)>0 and e.role in ["summon","siphon","spit"]

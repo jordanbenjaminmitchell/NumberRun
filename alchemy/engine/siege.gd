@@ -60,6 +60,7 @@ const TECHNIQUES = {
  "last_salvo": {"title":"Last salvo", "detail":"The first three loaded shots charge the turret. At expiry it bursts around its current target within reach, or the socket if none. Each charge adds 6 damage in an 84px radius."}
 }
 const WAVE_END = 30.0
+const GROW = 0.07   # how much tougher foes get every night
 const SPELL_SPLASH_RADIUS = 75.0
 const SPELL_SPLASH_SCALE = 0.5
 const TOWER_DAMAGE = 8.0
@@ -133,6 +134,13 @@ var night_contract = ""
 var field_technique = ""
 var branch_failures:Dictionary = {}
 var replay_mode = false
+# How fast the night goes by for one real second. The wand and the bottles always keep their own speed.
+var pace = 1.0
+# How long, in real seconds, the next wave waits for the last one to be cleared. 0: it never waits.
+var breathe = 0.0
+var early_soft = false
+var held = 0.0
+var held_all = 0.0
 ## Easy nights: foes have less health, walk slower and hit softly. The rules stay the same.
 var gentle = false
 
@@ -143,24 +151,40 @@ func _init(run_seed: int = 1731):
  offer_rng.seed = seed_value + 7001
  _build_schedule()
 
+static func crowd(night:int, band:int)->int:
+ var n = mini(night - 1, 8)
+ return [4, 8, 11][band] + [(n + 1) / 2, n * 3 / 4, n][band]
+
+## The speed a night is played at. Full nights get a little quicker, easy ones hardly.
+func set_pace():
+ pace = 0.5 + 0.0125 * (day - 1) if gentle else 0.7 + 0.019 * (day - 1)
+ breathe = 14.0 if gentle else 7.0
+ early_soft = true
+
+## Which of the three waves is on now: 1, 2 or 3.
+func wave()->int:return mini(3, int(clock / 10.0) + 1)
+
+## Seconds that foes have lived through, also while the next wave waits.
+func age()->float:return clock + held_all
+
 func _build_schedule():
  schedule.clear()
  rival={};rival_outcome="waiting" if not Rivals.encounter(day,route).is_empty() else ""
- # Increasing density: 5, 12, then 24 threats. Late arrivals enter from the nearer mist.
+ # Three waves, each bigger than the last. Late arrivals enter from the nearer mist.
  for band in range(3):
-  var count = [5, 12, 24][band] + mini(day - 1, 8) * (band + 1)
+  var count = crowd(day, band)
   for i in range(count):
    var t = band * 10.0 + i * (8.0 / count)
    var kind = "minion"
    if band > 0 and i % 4 == 1: kind = "runner"
    if band > 0 and i % 9 == 3: kind = "bruiser"
-   if band > 0 and i % 12 == 5: kind = "warden"
-   if day >= 2 and band > 0 and i % 13 == 7: kind = "regenerator"
-   if day >= 2 and band > 0 and i % 17 == 9: kind = "healer"
-   if day >= 3 and band > 0 and i % 11 == 8: kind = "veil"
-   if day>=4 and band==2 and i==3:kind="ram"
-   if day>=5 and band==2 and i==5:kind="scribe"
-   var entry_x=900.0 if band<2 else 500.0+(i%3)*70.0
+   if band > 0 and i % 12 == 5 and day % 3 != 0: kind = "warden"
+   if day % 2 == 0 and band > 0 and i % 13 == 7: kind = "regenerator"
+   if day % 3 == 0 and band > 0 and i % 17 == 9: kind = "healer"
+   if day >= 3 and day % 2 == 1 and band > 0 and i % 11 == 8: kind = "veil"
+   if day>=4 and day%2==0 and band==2 and i==3:kind="ram"
+   if day>=5 and day%2==1 and band==2 and i==5:kind="scribe"
+   var entry_x=900.0 if band<2 else 640.0+(i%3)*70.0
    # The second rival takes attention away from the lane; preserve a short response margin.
    if day in [6,9] and band==2:entry_x+=35.0
    schedule.append({"time": t, "kind": kind, "x":entry_x})
@@ -190,6 +214,8 @@ func next_night() -> bool:
   stock[kind]=maxi(2,int(stock.get(kind,0)))
  phase = "planning"
  clock = 0.0
+ held = 0.0
+ held_all = 0.0
  actions = 2 + int(bonuses.get("night_actions", 0))
  gold += 25
  if gentle:hp = minf(100, hp + 20)
@@ -454,9 +480,11 @@ func start() -> bool:
 
 func spawn(kind: String, x: float = 929.0) -> Dictionary:
  var info: Dictionary = ENEMIES[kind]
- var e = {"id": next_id, "kind": kind, "x": x, "y": 443.0 + rng.randf_range(-8, 5), "hp": info.hp * (1 + (day - 1) * 0.04), "max_hp": info.hp * (1 + (day - 1) * 0.04), "armor": info.armor, "corrosion": 0.0, "burn_dps": 6.0, "status": {}, "slow_time": 0.0, "slow_power": 0.0, "bounty": 0, "bounty_time": 0.0, "sleep": 0.0, "confuse": 0.0, "weak_time": 0.0, "weak": 0.0, "mark": 0.0, "acid_hits": 0, "stun": 0.0, "wet": 0.0, "burn": 0.0, "slow": 1.0, "attack": 0.0, "windup": -1.0, "hit": 0.0}
+ var e = {"id": next_id, "kind": kind, "x": x, "y": 443.0 + rng.randf_range(-8, 5), "hp": info.hp * (1 + (day - 1) * GROW), "max_hp": info.hp * (1 + (day - 1) * GROW), "armor": info.armor, "corrosion": 0.0, "burn_dps": 6.0, "status": {}, "slow_time": 0.0, "slow_power": 0.0, "bounty": 0, "bounty_time": 0.0, "sleep": 0.0, "confuse": 0.0, "weak_time": 0.0, "weak": 0.0, "mark": 0.0, "acid_hits": 0, "stun": 0.0, "wet": 0.0, "burn": 0.0, "slow": 1.0, "attack": 0.0, "windup": -1.0, "hit": 0.0}
  next_id += 1
- e.base_armor = info.armor
+ # The first nights wear thinner armor, so the wand still counts
+ e.armor = info.armor * clampf(0.4 + 0.08 * day, 0.5, 1.0) if early_soft else info.armor
+ e.base_armor = e.armor
  e.base_speed = info.speed * (0.82 if gentle else 1.0)
  if gentle:
   e.hp *= 0.62;e.max_hp = e.hp
@@ -557,7 +585,7 @@ func damage(e: Dictionary, amount: float, source: String, pierce: bool = false, 
      Feedback.report(self,e,"armor_followup")
     else:
      Contracts.record_counter(self,e,"armor_followup")
- if not pierce and actual+absorbed > 0 and e.get("pull_setup_until", 0.0) > clock and source != e.get("pull_setup_source", ""):
+ if not pierce and actual+absorbed > 0 and e.get("pull_setup_until", 0.0) > age() and source != e.get("pull_setup_source", ""):
   e.erase("pull_setup_until")
   stats["pull_followups"] = stats.get("pull_followups", 0) + 1
   if brittle == 0.0:
@@ -578,7 +606,7 @@ func damage(e: Dictionary, amount: float, source: String, pierce: bool = false, 
   Roster.died(self,e)
   if not e.get("rewarded",true):
    events.append({"type":"death","pos":Vector2(e.x,e.y),"kind":e.kind});return
-  var base_reward = 12 if e.kind=="rival" else (8 if e.kind in ["bruiser","ram"] else 2)
+  var base_reward = 12 if e.kind=="rival" else (8 if e.kind in ["bruiser","ram"] else 3)
   gold += base_reward + (e.bounty if e.bounty_time > 0 else 0)
   if buffs.get("GildedPact",0)>0:economic_reward("GildedPact",base_reward)
   if e.status.get("GoldenHaze",0)>0:economic_reward("GoldenHaze",2)
@@ -665,8 +693,18 @@ func impact(kind: String, point: Vector2):
 func tick(delta: float):
  if phase != "siege":
   return
- delta = minf(maxf(0, delta), WAVE_END - clock)
- clock = minf(WAVE_END, clock + delta)
+ var real = maxf(0, delta)
+ delta = minf(real * pace, WAVE_END - clock)
+ var mark = 10.0 * wave()
+ if breathe > 0 and mark < WAVE_END and clock + delta >= mark and held < breathe and enemies.any(func(e):return e.hp > 0 and e.kind != "rival"):
+  # The next wave waits a little for this one
+  held += real
+  held_all += delta
+ else:
+  if clock + delta >= mark and mark < WAVE_END:
+   held = 0.0
+   events.append({"type":"wave", "n":wave() + 1})
+  clock = minf(WAVE_END, clock + delta)
  for enemy in enemies:Roles.expire_ward(enemy,delta)
  Magic.tick(self, delta)
  anchor_pulse+=delta
@@ -676,7 +714,7 @@ func tick(delta: float):
  if tower_corrosion>0:
   var elapsed=minf(delta,tower_corrosion);tower_corrosion=maxf(0,tower_corrosion-delta)
   hurt_tower({"kind":"spitter","weak_time":0,"status":{}},elapsed,false)
- cast_cooldown = maxf(0, cast_cooldown - delta)
+ cast_cooldown = maxf(0, cast_cooldown - real)
  while next_spawn < schedule.size() and clock >= schedule[next_spawn].time:
   var entry = schedule[next_spawn]
   var enemy = spawn(entry.kind, entry.get("x", 929.0))
@@ -694,7 +732,7 @@ func tick(delta: float):
    events.append({"type":"contract_arrived", "title":entry.contract_title})
   next_spawn += 1
  for p in projectiles:
-  p.elapsed += delta
+  p.elapsed += real
   if p.elapsed >= p.duration:
    impact(p.kind, p.to)
  projectiles = projectiles.filter(func(p): return p.elapsed < p.duration)
@@ -735,7 +773,7 @@ func tick(delta: float):
    continue
   if e.x > TOWER_X:
    var old_x: float = e.x
-   var sprint = 1.5 if e.kind == "runner" and fmod(clock + e.id * 0.2, 4.0) < 0.8 else 1.0
+   var sprint = 1.5 if e.kind == "runner" and fmod(age() + e.id * 0.2, 4.0) < 0.8 else 1.0
    if e.role_state=="charge":sprint*=2.4
    var haste = 1.25 if e.status.get("haste", 0) > 0 else 1.0
    e.x = clampf(e.x - e.base_speed * e.slow * delta * sprint * haste * (-0.5 if e.confuse > 0 else 1.0) * (1.12 if buffs.get("GildedPact", 0) > 0 else 1.0), TOWER_X, 932)
@@ -773,7 +811,7 @@ func tick(delta: float):
   events.append({"type": "finish", "phase": phase})
 
 func hurt_tower(e:Dictionary,amount:float,feedback:bool=true):
- var raw=amount*(0.4 if gentle else 1.0)*(1.0-minf(.6,bonuses.get("tower_armor",0)))*(1.0-e.get("weak",0) if e.get("weak_time",0)>0 else 1.0)
+ var raw=amount*(0.4 if gentle else 0.8)*(1.0-minf(.6,bonuses.get("tower_armor",0)))*(1.0-e.get("weak",0) if e.get("weak_time",0)>0 else 1.0)
  if e.status.get("rival_fury",0)>0:raw*=1.0+e.status.get("rival_power",0)
  if buffs.get("BastionField",0)>0:
   var absorbed=minf(mana,raw*.5);mana-=absorbed;raw-=absorbed

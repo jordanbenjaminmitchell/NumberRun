@@ -7,7 +7,7 @@ func _initialize():
   for day in range(1,10):
    var s=Siege.new(301);check(s.choose_route(route),route+" selection")
    s.day=day;s._build_schedule()
-   check(s.schedule.size()==41+6*(day-1)+(1 if day in [3,6,9] else 0),route+" body budget")
+   check(s.schedule.size()==s.crowd(day,0)+s.crowd(day,1)+s.crowd(day,2)+(1 if day in [3,6,9] else 0),route+" body budget")
    check((s.day<3 or s.schedule.any(func(entry):return entry.get("lane","")=="bridge")),route+" bridge pressure")
    check(s.schedule.all(func(entry):return entry.kind in s.ENEMIES and entry.time>=0 and entry.time<30),route+" valid schedule")
    for kind in s.Roster.CAPS:check(s.schedule.filter(func(entry):return entry.kind==kind).size()<=s.Roster.CAPS[kind],route+" cap "+kind)
