@@ -6,7 +6,7 @@ Games for young kids in one app: ABC 123 Journey, Blocky Blaster, Siren City, Mo
 
 **[Download the Android APK](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.apk)** for 64-bit phones and tablets with Android 7 or newer.
 
-**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.exe)** (347 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. The arrow keys or WASD drive in Siren City, steer in Moon Bounce and walk in Our Town, and the space bar is the big button. In the settings of Siren City the mouse can drive too. Stars are kept on each device separately.
+**[Download for Windows](https://github.com/jordanbenjaminmitchell/NumberRun/raw/apk/MitchellaneousGames.exe)** (353 MB): the whole game in one file for 64-bit Windows, with nothing to install. It is not signed, so Windows may ask first: choose More info, then Run anyway. Esc goes back and F11 changes between full screen and a window. The arrow keys or WASD drive in Siren City, steer in Moon Bounce and walk in Our Town, and the space bar is the big button. In the settings of Siren City the mouse can drive too. Stars are kept on each device separately.
 
 ![Home screen](docs/fam-home.png)
 
@@ -80,10 +80,13 @@ godot --headless --fixed-fps 60 --script tests/test.gd
 
 ## What's new
 
-**Next:**
+**2.21.0:** 45 new things to do at a rescue, a bigger snowball fight, and a roguelite Alchemist Apprentice.
 - **45 new things to do at a rescue in Siren City, 66 in all.** There were 21. 35 of them are brand new calls, and 10 old calls got a better job. The ambulance weaves through traffic, brushes a hippo's teeth and pulls prickles out of a lion's paw. The police car chases a fox with a box of donuts, clears a traffic jam and pulls down a runaway balloon. The fire truck catches jumping animals in a bouncy net, plays the firehouse bells and gets a bath. The bulldozer rolls a snowman, the crane swings a wrecking ball, the excavator digs up a dinosaur, the mail truck sorts, stamps and throws newspapers, the dump truck hauls pumpkins, and the tow truck changes a tire. None of them has a clock, and none can be lost.
 - **Snowball fight:** build ten snowballs at once and watch the pyramid grow, up to three of them. Giant, Triple, Bouncy, Frosty and Golden snowballs come out of presents and out of every full pyramid, and a full pyramid can be thrown all at once. It lives in the arcade now, and one of the calls in Siren City is a snowball fight too.
 - **Alchemist Apprentice is a full roguelite.** There is no tutorial, every door in the workshop is open from night 1, and full nights are the ones it starts with. A lost tower ends a full run, and the book keeps every recipe. Easy and No rush are still on the title page, and there a lost night starts again.
+
+| ![Rush hour to the hospital](docs/rescue-ambulance.png) | ![Jump into the net](docs/rescue-net.png) |
+|---|---|
 
 **2.20.1:** Alchemist Apprentice takes its time.
 - **Half as many foes, and twice the time.** A night is 23 to 42 foes in about a minute, a little less on Full. It used to be 41 to 90 in thirty seconds. They get tougher little by little from night 1 to night 9.
